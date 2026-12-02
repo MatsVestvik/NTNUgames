@@ -93,7 +93,16 @@
     aliasToId: {},
     lastVersion: -1,
     pathMap: new Map(), // cid -> SVGPathElement
-    pollTimer: null,
+    pathBBoxes: [], // [{ id, d, x, y, width, height }]
+    pathBBoxMap: new Map(), // cid -> bboxEntry
+    activeHintContinent: null,
+    revealedHintIds: new Set(),
+    vpRect: null,
+    hoverRafId: null,
+    pendingHoverEvent: null,
+    lastHoverCid: null,
+    pollTimeoutId: null,
+    isPolling: false,
   };
 
   const DEPENDENT_PATHS = {
@@ -156,6 +165,14 @@
     el.continentBreakdown = document.getElementById("continentBreakdown");
 
     // Modals
+    el.modalContinentHints = document.getElementById("modalContinentHints");
+    el.btnCloseContinentHints = document.getElementById("btnCloseContinentHints");
+    el.hintModalTitle = document.getElementById("hintModalTitle");
+    el.hintModalSub = document.getElementById("hintModalSub");
+    el.hintModalInput = document.getElementById("hintModalInput");
+    el.hintModalFlash = document.getElementById("hintModalFlash");
+    el.continentHintsGrid = document.getElementById("continentHintsGrid");
+
     el.modalCountryList = document.getElementById("modalCountryList");
     el.btnCloseCountryList = document.getElementById("btnCloseCountryList");
     el.modalSearchFilter = document.getElementById("modalSearchFilter");
@@ -243,10 +260,46 @@
 
   function cacheSvgPaths(svgEl) {
     state.pathMap.clear();
+    state.pathBBoxes = [];
+    state.pathBBoxMap.clear();
     const paths = svgEl.querySelectorAll("path[id]");
     paths.forEach(p => {
-      state.pathMap.set(p.id.toLowerCase(), p);
+      const id = p.id.toLowerCase();
+      state.pathMap.set(id, p);
     });
+    computePathBBoxes();
+  }
+
+  function computePathBBoxes() {
+    if (!state.pathMap.size) return;
+    const boxes = [];
+    const boxMap = new Map();
+    let validCount = 0;
+
+    state.pathMap.forEach((p, id) => {
+      const d = p.getAttribute("d") || "";
+      if (!d) return;
+      try {
+        const b = p.getBBox();
+        if (b && (b.width > 0 || b.height > 0)) {
+          validCount++;
+          const entry = { id, d, x: b.x, y: b.y, width: b.width, height: b.height };
+          boxes.push(entry);
+          boxMap.set(id, entry);
+        }
+      } catch (e) {}
+    });
+
+    if (validCount > 0) {
+      state.pathBBoxes = boxes;
+      state.pathBBoxMap = boxMap;
+    }
+  }
+
+  function ensurePathBBoxes() {
+    if (state.pathBBoxes.length === 0) {
+      computePathBBoxes();
+    }
   }
 
   function clearAllCountryPaths() {
@@ -271,21 +324,47 @@
     });
   }
 
+  function updateViewportRect() {
+    if (el.mapViewport) {
+      state.vpRect = el.mapViewport.getBoundingClientRect();
+    }
+  }
+
   function initSvgInteractions() {
     const vp = el.mapViewport;
     if (!vp) return;
 
-    // Hover tooltip tracking on discovered countries only
-    vp.addEventListener("pointermove", handleHoverTooltip);
-    vp.addEventListener("pointerleave", hideTooltip);
+    updateViewportRect();
+    window.addEventListener("resize", updateViewportRect, { passive: true });
+
+    // Throttled hover tooltip tracking on discovered countries only
+    vp.addEventListener("pointermove", (e) => {
+      state.pendingHoverEvent = e;
+      if (!state.hoverRafId) {
+        state.hoverRafId = requestAnimationFrame(processHoverTooltip);
+      }
+    }, { passive: true });
+
+    vp.addEventListener("pointerleave", () => {
+      if (state.hoverRafId) {
+        cancelAnimationFrame(state.hoverRafId);
+        state.hoverRafId = null;
+      }
+      state.pendingHoverEvent = null;
+      hideTooltip();
+    });
   }
 
   // =========================================================================
   // TOOLTIP CONTROLLER (STRICTLY DISCOVERED COUNTRIES ONLY - NO SPOILERS)
   // =========================================================================
-  function handleHoverTooltip(e) {
-    if (!el.mapTooltip) return;
-    const targetPath = e.target.closest("path[id]");
+  function processHoverTooltip() {
+    state.hoverRafId = null;
+    const e = state.pendingHoverEvent;
+    state.pendingHoverEvent = null;
+    if (!e || !el.mapTooltip) return;
+
+    const targetPath = e.target && e.target.closest ? e.target.closest("path[id]") : null;
     if (!targetPath) {
       hideTooltip();
       return;
@@ -306,15 +385,21 @@
       return;
     }
 
-    el.ttFlag.textContent = country.flag || "🌍";
-    el.ttTitle.textContent = country.name_no || country.name_en;
-    el.ttSub.textContent = `Hovedstad: ${country.capital || "–"} • ${country.continent}`;
-    el.ttClaim.textContent = `✓ Funnet av ${disc.playerName}!`;
-    el.ttClaim.style.color = disc.playerColor || "#10b981";
-    el.ttClaim.classList.remove("hidden");
+    if (state.lastHoverCid !== cid) {
+      state.lastHoverCid = cid;
+      el.ttFlag.textContent = country.flag || "🌍";
+      el.ttTitle.textContent = country.name_no || country.name_en;
+      el.ttSub.textContent = `Hovedstad: ${country.capital || "–"} • ${country.continent}`;
+      el.ttClaim.textContent = `✓ Funnet av ${disc.playerName}!`;
+      el.ttClaim.style.color = disc.playerColor || "#10b981";
+      el.ttClaim.classList.remove("hidden");
+    }
 
-    // Position tooltip using GPU translate3d
-    const vpRect = el.mapViewport.getBoundingClientRect();
+    // Position tooltip using cached viewport rect + GPU translate3d
+    if (!state.vpRect || state.vpRect.width === 0) {
+      updateViewportRect();
+    }
+    const vpRect = state.vpRect;
     const x = e.clientX - vpRect.left;
     const y = e.clientY - vpRect.top;
     el.mapTooltip.style.transform = `translate3d(${x}px, ${y - 14}px, 0) translate(-50%, -100%)`;
@@ -322,6 +407,7 @@
   }
 
   function hideTooltip() {
+    state.lastHoverCid = null;
     if (el.mapTooltip) el.mapTooltip.classList.add("hidden");
   }
 
@@ -357,7 +443,8 @@
 
   let lastCheckedVal = "";
 
-  async function checkAndSubmitGuess(textRaw, forceEnter = false) {
+  async function checkAndSubmitGuess(textRaw, forceEnter = false, opts = {}) {
+    const fromHintModal = Boolean(opts && opts.fromHintModal);
     const text = normalizeInput(textRaw);
     if (!text || text.length < 2) return;
     if (text === lastCheckedVal && !forceEnter) return;
@@ -381,13 +468,21 @@
     lastCheckedVal = text;
 
     // Clear input field immediately for snappy game feel
-    el.inputCountry.value = "";
-    if (el.btnClearInput) el.btnClearInput.classList.add("hidden");
+    if (fromHintModal && el.hintModalInput) {
+      el.hintModalInput.value = "";
+    } else if (el.inputCountry) {
+      el.inputCountry.value = "";
+      if (el.btnClearInput) el.btnClearInput.classList.add("hidden");
+    }
 
     // 1. Check if already discovered
     if (state.discovered[matchedCid]) {
       const disc = state.discovered[matchedCid];
-      showFlashBadge(country.flag, country.name_no, `Funnet av ${disc.playerName}`, true);
+      if (fromHintModal) {
+        showHintModalFlash(`${country.flag || "🌍"} ${country.name_no} er allerede funnet`, true);
+      } else {
+        showFlashBadge(country.flag, country.name_no, `Funnet av ${disc.playerName}`, true);
+      }
       playDuplicateSound();
       return;
     }
@@ -415,9 +510,17 @@
     state.discovered[matchedCid] = discoveryRecord;
     state.renderedColors.set(matchedCid, claimColor);
     fillCountryPath(matchedCid, claimColor, true);
-    showFlashBadge(country.flag, country.name_no, "+1", false);
+    if (fromHintModal) {
+      showHintModalFlash(`${country.flag || "🌍"} +1 ${country.name_no}`, false);
+    } else {
+      showFlashBadge(country.flag, country.name_no, "+1", false);
+    }
     playFoundSound();
     updateProgressUI();
+
+    if (el.modalContinentHints && el.modalContinentHints.open) {
+      renderContinentHintsGrid();
+    }
 
     // 3. Send to Server for 1-16 player sync
     if (state.roomCode) {
@@ -524,7 +627,10 @@
   function renderContinentBreakdown() {
     if (!el.continentBreakdown || !state.countries.length) return;
 
-    const continents = ["Europa", "Asia", "Afrika", "Amerika", "Oseania"];
+    const allContinents = ["Europa", "Asia", "Afrika", "Amerika", "Oseania"];
+    const continents = state.region !== "all"
+      ? allContinents.filter(c => c.toLowerCase() === state.region.toLowerCase())
+      : allContinents;
     const counts = {};
     const totals = {};
 
@@ -543,14 +649,209 @@
       const cur = counts[c];
       const tot = totals[c];
       const pct = tot > 0 ? Math.round((cur / tot) * 100) : 0;
+      const isComplete = tot > 0 && cur >= tot;
       return `
-        <div class="cont-row">
+        <button type="button" class="cont-row-btn ${isComplete ? 'is-complete' : ''}" data-continent="${c}" title="Klikk for å se kart-hint for manglende land i ${c}">
           <div class="cont-row-head">
             <span>${c}</span>
-            <span>${cur}/${tot} (${pct}%)</span>
+            <span class="cont-row-meta">
+              <span>${cur}/${tot} (${pct}%)</span>
+              <span class="cont-row-arrow">${isComplete ? '✓' : '›'}</span>
+            </span>
           </div>
           <div class="cont-bar-track">
             <div class="cont-bar-fill" style="width: ${pct}%;"></div>
+          </div>
+        </button>
+      `;
+    }).join("");
+  }
+
+  // =========================================================================
+  // CONTINENT MISSING-COUNTRY MAP HINTS MODAL
+  // =========================================================================
+  function showHintModalFlash(msg, isDuplicate = false) {
+    if (!el.hintModalFlash) return;
+    el.hintModalFlash.textContent = msg;
+    el.hintModalFlash.classList.toggle("is-dup", isDuplicate);
+    el.hintModalFlash.classList.remove("hidden");
+    clearTimeout(el.hintModalFlash._timer);
+    el.hintModalFlash._timer = setTimeout(() => {
+      el.hintModalFlash.classList.add("hidden");
+    }, 1800);
+  }
+
+  function openContinentHintsModal(continent) {
+    if (!el.modalContinentHints) return;
+    ensurePathBBoxes();
+    state.activeHintContinent = continent;
+    if (el.hintModalInput) el.hintModalInput.value = "";
+    if (el.hintModalFlash) el.hintModalFlash.classList.add("hidden");
+    renderContinentHintsGrid();
+    el.modalContinentHints.showModal();
+    if (el.hintModalInput) {
+      setTimeout(() => el.hintModalInput.focus(), 40);
+    }
+  }
+
+  function closeContinentHintsModal() {
+    if (el.modalContinentHints && el.modalContinentHints.open) {
+      el.modalContinentHints.close();
+    }
+    state.activeHintContinent = null;
+    if (el.inputCountry && state.status === "playing") {
+      el.inputCountry.focus();
+    }
+  }
+
+  function computeMiniMapViewBox(bbox) {
+    const MAP_W = 1010;
+    const MAP_H = 666;
+    const ASPECT = 16 / 11;
+
+    const padW = Math.max(bbox.width * 2.0, 56);
+    const padH = Math.max(bbox.height * 2.0, 38.5);
+    let vw, vh;
+    if (padW / padH < ASPECT) {
+      vh = padH;
+      vw = vh * ASPECT;
+    } else {
+      vw = padW;
+      vh = vw / ASPECT;
+    }
+    if (vw > MAP_W) {
+      vw = MAP_W;
+      vh = vw / ASPECT;
+    }
+    if (vh > MAP_H) {
+      vh = MAP_H;
+      vw = vh * ASPECT;
+    }
+
+    const cx = bbox.x + bbox.width / 2;
+    const cy = bbox.y + bbox.height / 2;
+    const vx = Math.max(0, Math.min(MAP_W - vw, cx - vw / 2));
+    const vy = Math.max(0, Math.min(MAP_H - vh, cy - vh / 2));
+
+    return { vx, vy, vw, vh, cx, cy };
+  }
+
+  function isPathDiscovered(pathId) {
+    if (state.discovered[pathId]) return true;
+    for (const [parentId, deps] of Object.entries(DEPENDENT_PATHS)) {
+      if (deps.includes(pathId) && state.discovered[parentId]) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function buildHintMiniMapSvg(cid) {
+    const targetBox = state.pathBBoxMap.get(cid);
+    if (!targetBox) {
+      return `<div style="color:#64748b;font-size:0.78rem;">Kartutsnitt utilgjengelig</div>`;
+    }
+
+    const vb = computeMiniMapViewBox(targetBox);
+    const x2 = vb.vx + vb.vw;
+    const y2 = vb.vy + vb.vh;
+    const swScale = Math.max(0.42, Math.min(2.2, vb.vw / 72));
+    const nbSw = (0.45 * swScale).toFixed(2);
+    const tgSw = (0.85 * swScale).toFixed(2);
+
+    const neighborPaths = [];
+    for (let i = 0; i < state.pathBBoxes.length; i++) {
+      const p = state.pathBBoxes[i];
+      if (p.id === cid) continue;
+      if (p.x + p.width < vb.vx || p.x > x2 || p.y + p.height < vb.vy || p.y > y2) {
+        continue;
+      }
+      const foundCls = isPathDiscovered(p.id) ? " is-found" : "";
+      neighborPaths.push(`<path class="hm-neighbor${foundCls}" d="${p.d}" stroke-width="${nbSw}"></path>`);
+    }
+
+    let microRing = "";
+    if (targetBox.width < 10 && targetBox.height < 10) {
+      const r = Math.max(Math.max(targetBox.width, targetBox.height) * 0.9, Math.min(vb.vw, vb.vh) * 0.14);
+      const ringSw = (1.1 * swScale).toFixed(2);
+      const dashA = (2.2 * swScale).toFixed(1);
+      const dashB = (1.5 * swScale).toFixed(1);
+      microRing = `<circle class="hm-micro-ring" cx="${vb.cx.toFixed(1)}" cy="${vb.cy.toFixed(1)}" r="${r.toFixed(1)}" stroke-width="${ringSw}" stroke-dasharray="${dashA} ${dashB}"></circle>`;
+    }
+
+    const vbStr = `${vb.vx.toFixed(1)} ${vb.vy.toFixed(1)} ${vb.vw.toFixed(1)} ${vb.vh.toFixed(1)}`;
+    return `<svg class="vk-hint-svg" viewBox="${vbStr}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${neighborPaths.join("")}<path class="hm-target" d="${targetBox.d}" stroke-width="${tgSw}"></path>${microRing}</svg>`;
+  }
+
+  function formatNameHint(name) {
+    const clean = (name || "").trim();
+    if (!clean) return "";
+    let revealedFirst = false;
+    let letterCount = 0;
+    const masked = [...clean].map(ch => {
+      if (ch === " " || ch === "-") return ch === " " ? "  " : " - ";
+      letterCount++;
+      if (!revealedFirst) {
+        revealedFirst = true;
+        return ch.toUpperCase();
+      }
+      return "_";
+    }).join(" ");
+    return `${masked} (${letterCount})`;
+  }
+
+  function buildHintClueHtml(country) {
+    const cap = country.capital ? escapeHtml(country.capital) : "Ingen";
+    const masked = escapeHtml(formatNameHint(country.name_no || country.name_en));
+    return `Hovedstad: <strong>${cap}</strong><br>Navn: <strong>${masked}</strong>`;
+  }
+
+  function renderContinentHintsGrid() {
+    if (!el.continentHintsGrid || !state.activeHintContinent) return;
+    const continent = state.activeHintContinent;
+    const continentCountries = state.countries.filter(c => c.continent === continent);
+    const missing = continentCountries.filter(c => !state.discovered[c.id.toLowerCase()]);
+
+    // Sort geographically (west-to-east bands, then north-to-south) so alphabetical order never spoils answers
+    missing.sort((a, b) => {
+      const ba = state.pathBBoxMap.get(a.id.toLowerCase());
+      const bb = state.pathBBoxMap.get(b.id.toLowerCase());
+      const bandA = ba ? Math.floor(ba.x / 60) : 999;
+      const bandB = bb ? Math.floor(bb.x / 60) : 999;
+      if (bandA !== bandB) return bandA - bandB;
+      return (ba ? ba.y : 999) - (bb ? bb.y : 999);
+    });
+
+    const foundCount = continentCountries.length - missing.length;
+    if (el.hintModalTitle) {
+      el.hintModalTitle.textContent = `${continent} – ${missing.length} manglende land`;
+    }
+    if (el.hintModalSub) {
+      el.hintModalSub.textContent = missing.length > 0
+        ? `Funnet ${foundCount} av ${continentCountries.length}. Det blå området er landet du mangler.`
+        : `Alle ${continentCountries.length} land i ${continent} er funnet!`;
+    }
+
+    if (missing.length === 0) {
+      el.continentHintsGrid.innerHTML = `<div class="vk-hint-empty">🎉 Du har funnet alle landene i ${escapeHtml(continent)}!</div>`;
+      return;
+    }
+
+    el.continentHintsGrid.innerHTML = missing.map(c => {
+      const cid = c.id.toLowerCase();
+      const isRevealed = state.revealedHintIds.has(cid);
+      return `
+        <div class="vk-hint-card" data-cid="${cid}">
+          <div class="vk-hint-map">
+            ${buildHintMiniMapSvg(cid)}
+          </div>
+          <div class="vk-hint-foot">
+            <button type="button" class="vk-hint-toggle" data-cid="${cid}">
+              ${isRevealed ? "Skjul teksthint" : "💡 Vis teksthint"}
+            </button>
+            <div class="vk-hint-clue${isRevealed ? "" : " hidden"}">
+              ${isRevealed ? buildHintClueHtml(c) : ""}
+            </div>
           </div>
         </div>
       `;
@@ -561,6 +862,61 @@
   // FASIT & COUNTRY LIST MODAL
   // =========================================================================
   function initModals() {
+    if (el.continentBreakdown) {
+      el.continentBreakdown.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cont-row-btn[data-continent]");
+        if (!btn) return;
+        openContinentHintsModal(btn.dataset.continent);
+      });
+    }
+
+    if (el.btnCloseContinentHints) {
+      el.btnCloseContinentHints.addEventListener("click", closeContinentHintsModal);
+    }
+
+    if (el.modalContinentHints) {
+      el.modalContinentHints.addEventListener("click", (e) => {
+        if (e.target === el.modalContinentHints) {
+          closeContinentHintsModal();
+        }
+      });
+    }
+
+    if (el.hintModalInput) {
+      el.hintModalInput.addEventListener("input", () => {
+        checkAndSubmitGuess(el.hintModalInput.value, false, { fromHintModal: true });
+      });
+      el.hintModalInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          checkAndSubmitGuess(el.hintModalInput.value, true, { fromHintModal: true });
+        }
+      });
+    }
+
+    if (el.continentHintsGrid) {
+      el.continentHintsGrid.addEventListener("click", (e) => {
+        const toggleBtn = e.target.closest(".vk-hint-toggle[data-cid]");
+        if (!toggleBtn) return;
+        const cid = toggleBtn.dataset.cid;
+        const card = toggleBtn.closest(".vk-hint-card");
+        const clueEl = card ? card.querySelector(".vk-hint-clue") : null;
+        const country = state.countriesById[cid];
+        if (!clueEl || !country) return;
+
+        if (state.revealedHintIds.has(cid)) {
+          state.revealedHintIds.delete(cid);
+          clueEl.classList.add("hidden");
+          toggleBtn.textContent = "💡 Vis teksthint";
+        } else {
+          state.revealedHintIds.add(cid);
+          clueEl.innerHTML = buildHintClueHtml(country);
+          clueEl.classList.remove("hidden");
+          toggleBtn.textContent = "Skjul teksthint";
+        }
+      });
+    }
+
     if (el.btnCloseCountryList) {
       el.btnCloseCountryList.addEventListener("click", () => {
         el.modalCountryList.close();
@@ -586,6 +942,7 @@
           // Solo restart
           state.discovered = {};
           state.renderedColors.clear();
+          state.revealedHintIds.clear();
           clearAllCountryPaths();
           updateProgressUI();
           showView("game");
@@ -737,7 +1094,8 @@
   // HIGH-PERFORMANCE SERVER SYNC & ROOM POLLING
   // =========================================================================
   async function pollRoomState() {
-    if (!state.roomCode) return;
+    if (!state.roomCode || state.isPolling) return;
+    state.isPolling = true;
     try {
       const resp = await fetch(`/api/verdenskart/state?roomCode=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.playerId || "")}`);
       const data = await resp.json();
@@ -770,6 +1128,7 @@
       const newDiscovered = data.discovered || {};
       if (state.status === "playing" && Object.keys(newDiscovered).length === 0 && state.renderedColors.size > 0) {
         state.renderedColors.clear();
+        state.revealedHintIds.clear();
         clearAllCountryPaths();
         if (el.modalVictory.open) {
           el.modalVictory.close();
@@ -791,6 +1150,9 @@
 
       if (hasNewDiscoveries) {
         updateProgressUI();
+        if (el.modalContinentHints && el.modalContinentHints.open) {
+          renderContinentHintsGrid();
+        }
       }
 
       renderLeaderboard(data.leaderboard || state.players);
@@ -809,7 +1171,22 @@
       }
     } catch (err) {
       console.warn("Poll state error:", err);
+    } finally {
+      state.isPolling = false;
     }
+  }
+
+  function scheduleNextPoll(delay = 650) {
+    clearTimeout(state.pollTimeoutId);
+    if (!state.roomCode) return;
+    state.pollTimeoutId = setTimeout(async () => {
+      if (document.hidden) {
+        scheduleNextPoll(1500);
+        return;
+      }
+      await pollRoomState();
+      scheduleNextPoll(650);
+    }, delay);
   }
 
   function renderLobbyUI(data) {
@@ -842,8 +1219,12 @@
     if (el.viewLobby) el.viewLobby.classList.toggle("hidden", viewName !== "lobby");
     if (el.viewGame) el.viewGame.classList.toggle("hidden", viewName !== "game");
 
-    if (viewName === "game" && el.inputCountry) {
-      el.inputCountry.focus();
+    if (viewName === "game") {
+      updateViewportRect();
+      ensurePathBBoxes();
+      if (el.inputCountry && !(el.modalContinentHints && el.modalContinentHints.open)) {
+        el.inputCountry.focus();
+      }
     }
   }
 
@@ -874,9 +1255,13 @@
       // Initial state fetch
       await pollRoomState();
 
-      // Start polling
-      clearInterval(state.pollTimer);
-      state.pollTimer = setInterval(pollRoomState, 450);
+      // Start non-overlapping visibility-aware polling
+      scheduleNextPoll(650);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && state.roomCode) {
+          pollRoomState().then(() => scheduleNextPoll(650));
+        }
+      });
     } else {
       // Local Solo Training Practice Mode
       state.status = "playing";

@@ -9,22 +9,12 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="apple-touch-icon" href="assets/icon.png" />
-  <link rel="stylesheet" href="/hub.css?v=2.2" />
-  <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
+  <link rel="stylesheet" href="/hub.css?v=2.5" />
   <link rel="stylesheet" href="/character/character-creator.css" />
-  <link rel="stylesheet" href="styles.css?v=1.0" />
+  <link rel="stylesheet" href="styles.css?v=2.0" />
 </head>
 
 <body class="vk-body">
-  <!-- Parallax Backdrop -->
-  <div class="dynamic-parallax-bg" id="dynamicParallaxBg" aria-hidden="true">
-    <div class="parallax-layer layer-1-sky" id="plSky" data-depth="0.04"></div>
-    <div class="parallax-layer layer-2-fjord" id="plFjord" data-depth="0.10"></div>
-    <div class="parallax-layer layer-3-campus" id="plCampus" data-depth="0.22"></div>
-    <div class="parallax-layer layer-4-lawn" id="plLawn" data-depth="0.50"></div>
-    <div class="parallax-vignette-overlay"></div>
-  </div>
-
   <div class="vk-shell">
     <!-- Top Sticky Header -->
     <header class="vk-header">
@@ -166,18 +156,43 @@
             </div>
           </div>
 
-          <!-- Continent Progress Breakdown -->
+          <!-- Continent Progress Breakdown (Clickable for Map Hints) -->
           <div class="vk-side-section vk-breakdown-section">
             <div class="side-sec-header">
               <h3 class="side-sec-title">📊 Verdensdeler</h3>
+              <span class="side-sec-sub">Klikk for hint</span>
             </div>
             <div class="vk-continent-breakdown" id="continentBreakdown">
-              <!-- Continent bars dynamically rendered -->
+              <!-- Continent buttons dynamically rendered -->
             </div>
           </div>
         </aside>
       </div>
     </main>
+
+    <!-- MODAL: CONTINENT MISSING-COUNTRY MAP HINTS -->
+    <dialog class="vk-modal vk-hints-modal" id="modalContinentHints">
+      <div class="vk-modal-shell vk-hints-shell">
+        <div class="vk-modal-header">
+          <div>
+            <h2 class="vk-modal-title" id="hintModalTitle">Manglende land</h2>
+            <p class="vk-hints-sub" id="hintModalSub">Kartutsnitt av landene du mangler i denne verdensdelen</p>
+          </div>
+          <button type="button" class="vk-modal-close" id="btnCloseContinentHints" aria-label="Lukk">✕</button>
+        </div>
+
+        <div class="vk-hints-input-bar">
+          <input type="text" id="hintModalInput" class="vk-modal-search"
+            placeholder="Gjett et manglende land her..."
+            autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+          <span class="vk-hints-flash hidden" id="hintModalFlash"></span>
+        </div>
+
+        <div class="vk-modal-body">
+          <div class="vk-hints-grid" id="continentHintsGrid"></div>
+        </div>
+      </div>
+    </dialog>
 
     <!-- MODAL: COUNTRY LIST & FASIT -->
     <dialog class="vk-modal" id="modalCountryList">
@@ -241,8 +256,7 @@
   </div>
 
   <script src="/character/character-creator.js?v=2.2"></script>
-  <script src="app.js?v=1.0"></script>
-  <script src="/parallax-bg.js?v=2.2"></script>
+  <script src="app.js?v=2.0"></script>
 </body>
 
 </html>
