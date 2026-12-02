@@ -4,12 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz – Exphil | NTNU Games</title>
+  <title>Quiz – Exphil &amp; AlgDat | NTNU Games</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" href="/assets/icons/kviss.png" />
   <link rel="stylesheet" href="/hub.css?v=2.5" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=4.0" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=4.1" />
 </head>
 
 <body class="qz-body">
@@ -40,9 +40,6 @@
         <button type="button" class="qz-hdr-btn hidden" id="btnBackToSetup">Avslutt</button>
       </div>
     </header>
-
-    <!-- Live Scoreboard Strip -->
-    <section class="qz-scoreboard-bar hidden" id="scoreboardBar" aria-label="Poeng"></section>
 
     <!-- Toast -->
     <div class="qz-toast hidden" id="qzToast" role="status" aria-live="polite"></div>
@@ -170,10 +167,19 @@
     </main>
 
     <!-- ========================================================= -->
-    <!-- VIEW 3: ACTIVE GAMEPLAY STAGE                             -->
+    <!-- VIEW 3: ACTIVE GAMEPLAY STAGE + MARGIN LEADERBOARD        -->
     <!-- ========================================================= -->
     <main class="qz-view hidden" id="viewGame">
-      <div id="gamemodeMount"></div>
+      <div class="qz-game-layout">
+        <div class="qz-game-main" id="gamemodeMount"></div>
+        <aside class="qz-card qz-leaderboard-aside" id="leaderboardAside" aria-label="Ledertavle">
+          <div class="qz-lb-header">
+            <span class="qz-lb-title">Ledertavle</span>
+            <span class="qz-lb-round" id="lbRoundMeta"></span>
+          </div>
+          <div class="qz-lb-list" id="lbList"></div>
+        </aside>
+      </div>
     </main>
 
     <!-- ========================================================= -->
@@ -201,8 +207,8 @@
     </main>
   </div>
 
-  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=4.0"></script>
-  <script src="/quiz/app.js?v=4.0"></script>
+  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=4.1"></script>
+  <script src="/quiz/app.js?v=4.1"></script>
   <script src="/parallax-bg.js?v=2.3"></script>
 </body>
 

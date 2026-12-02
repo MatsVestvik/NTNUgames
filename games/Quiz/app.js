@@ -23,7 +23,8 @@
     pillRoomCode: document.getElementById("pillRoomCode"),
     btnBackToSetup: document.getElementById("btnBackToSetup"),
 
-    scoreboardBar: document.getElementById("scoreboardBar"),
+    lbRoundMeta: document.getElementById("lbRoundMeta"),
+    lbList: document.getElementById("lbList"),
     qzToast: document.getElementById("qzToast"),
 
     viewSetup: document.getElementById("viewSetup"),
@@ -102,9 +103,7 @@
     el.viewResults.classList.toggle("hidden", viewName !== "results");
 
     const inRoom = viewName !== "setup";
-    const showScores = viewName === "game" && ((app.roomState?.players?.length || 0) > 1);
     el.headerLiveMeta.classList.toggle("hidden", !inRoom);
-    el.scoreboardBar.classList.toggle("hidden", !showScores);
     el.btnBackToSetup.classList.toggle("hidden", !(app.isHost && (viewName === "game" || viewName === "results")));
   }
 
@@ -251,18 +250,54 @@
   }
 
   // -------------------------------------------------------------------------
-  // SCOREBOARD, HEADER & RESULTS
+  // MARGIN LEADERBOARD, HEADER & RESULTS
   // -------------------------------------------------------------------------
-  function renderScoreboard(state) {
-    if (!el.scoreboardBar || !state) return;
-    const players = state.leaderboard || state.players || [];
-    el.scoreboardBar.innerHTML = players.map((p) => `
-      <div class="qz-score-chip ${p.id === app.playerId ? "is-me" : ""}">
-        <span class="qz-score-dot" style="background: ${esc(p.color || "#38bdf8")};"></span>
-        <span class="qz-score-name">${esc(p.name)}</span>
-        <span class="qz-score-val">${p.score}</span>
-      </div>
-    `).join("");
+  function renderLeaderboard(state) {
+    if (!el.lbList || !state) return;
+    const g = state.game || {};
+    const lb = state.leaderboard || state.players || [];
+    const lockedSet = new Set(g.lockedIds || []);
+    const readySet = new Set(g.readyNextIds || []);
+    const roundScoreMap = {};
+    (g.roundResults || []).forEach((r) => {
+      roundScoreMap[r.playerId] = r.score;
+    });
+
+    if (el.lbRoundMeta) {
+      el.lbRoundMeta.textContent = g.totalRounds ? `Runde ${g.currentRound}/${g.totalRounds}` : "";
+    }
+
+    el.lbList.innerHTML = lb.map((p, idx) => {
+      const isMe = p.id === app.playerId;
+      const isLeader = idx === 0 && p.score > 0;
+      let statusHtml = "";
+      if (g.phase === "writing") {
+        statusHtml = lockedSet.has(p.id)
+          ? `<span class="qz-lb-status is-done">Levert</span>`
+          : `<span class="qz-lb-status">Skriver...</span>`;
+      } else if (g.phase === "grading") {
+        statusHtml = `<span class="qz-lb-status">Vurderes...</span>`;
+      } else if (g.phase === "reveal") {
+        const gained = roundScoreMap[p.id];
+        const gainTag = (gained !== undefined) ? `<span class="qz-lb-delta">+${gained}</span>` : "";
+        const readyTag = readySet.has(p.id) ? `<span class="qz-lb-status is-done">Klar</span>` : "";
+        statusHtml = `${gainTag}${readyTag}`;
+      }
+
+      return `
+        <div class="qz-lb-row ${isLeader ? "is-leader" : ""} ${isMe ? "is-me" : ""}">
+          <div class="qz-lb-row-top">
+            <div class="qz-lb-player">
+              <span class="qz-lb-rank">${idx + 1}.</span>
+              <span class="qz-score-dot" style="background: ${esc(p.color || "#38bdf8")};"></span>
+              <span class="qz-lb-name">${esc(p.name)}${isMe && lb.length > 1 ? " (Deg)" : ""}</span>
+            </div>
+            <span class="qz-lb-score">${p.score}</span>
+          </div>
+          ${statusHtml ? `<div class="qz-lb-row-sub">${statusHtml}</div>` : ""}
+        </div>
+      `;
+    }).join("");
   }
 
   function updateHeaderPills(state) {
@@ -337,7 +372,7 @@
 
     if (state.status === "playing") {
       showView("game");
-      if ((state.players || []).length > 1) renderScoreboard(state);
+      renderLeaderboard(state);
       if (window.FritekstMode) {
         window.FritekstMode.render(el.gamemodeMount, {
           state,

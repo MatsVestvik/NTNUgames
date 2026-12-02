@@ -1,0 +1,1553 @@
+{
+  "id": "ALGDAT",
+  "code": "IDATT2101",
+  "name": "AlgDat",
+  "fullName": "Algoritmer og datastrukturer (IDATT2101)",
+  "description": "Kompleksitet, sortering, trær & heaper, hashtabeller, grafer, datakompresjon og NP-teori (Hafting & Ljosland + eksamener 2019–2025).",
+  "categories": [
+    {
+      "id": "kompleksitet",
+      "name": "Kompleksitet & Rekursjon",
+      "shortName": "Kompleksitet"
+    },
+    {
+      "id": "sortering",
+      "name": "Sortering",
+      "shortName": "Sortering"
+    },
+    {
+      "id": "datastrukturer",
+      "name": "Lister, Trær & Heaper",
+      "shortName": "Trær & Heaper"
+    },
+    {
+      "id": "hashing",
+      "name": "Hashtabeller",
+      "shortName": "Hashing"
+    },
+    {
+      "id": "grafer",
+      "name": "Grafer, Korteste vei & Flyt",
+      "shortName": "Grafer & Flyt"
+    },
+    {
+      "id": "kompresjon_teori",
+      "name": "Kompresjon, DP & NP-teori",
+      "shortName": "Kompresjon & NP"
+    }
+  ],
+  "questions": [
+    {
+      "id": "ad_komp_e1",
+      "category": "kompleksitet",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 1",
+      "prompt": "Forklar forskjellen mellom asymptotisk notasjon O, Ω (Omega) og Θ (Theta) i algoritmeanalyse.",
+      "modelAnswer": "O(f(n)) angir en øvre grense for kjøretiden (algoritmen er ikke tregere enn f(n) i størrelsesorden). Ω(f(n)) angir en nedre grense (den bruker minst størrelsesorden f(n)). Θ(f(n)) angir både øvre og nedre grense samtidig – kjøretiden vokser nøyaktig i samme størrelsesorden som f(n).",
+      "keyPoints": [
+        "O gir øvre grense for kjøretiden",
+        "Omega gir nedre grense for kjøretiden",
+        "Theta gir både øvre og nedre grense (tett binding)",
+        "ser bort fra konstanter og lavereordens ledd for store n"
+      ]
+    },
+    {
+      "id": "ad_komp_e2",
+      "category": "kompleksitet",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2025, oppg. 1a",
+      "prompt": "Finn kjøretiden (bruk Θ hvis mulig) for løkken: for (i=0; i<n; ++i) for (j=0; j<n; ++j) for (k=0; k<50; ++k) sum += i*j*k; Begrunn svaret.",
+      "modelAnswer": "Kjøretiden er Θ(n^2). De to ytterste løkkene går n ganger hver, som gir n * n = n^2 iterasjoner. Den innerste løkken går alltid nøyaktig 50 ganger, som er en konstant faktor Θ(1) og sløyfes i asymptotisk notasjon.",
+      "keyPoints": [
+        "kjøretiden er Theta(n^2)",
+        "to nøstede løkker opp til n gir n^2",
+        "innerste løkke med fast grense 50 er konstant tid O(1)",
+        "konstante faktorer sløyfes i asymptotisk notasjon"
+      ]
+    },
+    {
+      "id": "ad_komp_e3",
+      "category": "kompleksitet",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2022, oppg. 1e",
+      "prompt": "Finn kjøretiden for to påfølgende løkker: for (i=1; i<a; ++i) sum *= i; for (j=1; j<b; ++j) sum += j; (alle parametre positive). Forklar kort.",
+      "modelAnswer": "Kjøretiden er Θ(a + b). Siden løkkene kommer etter hverandre og ikke er nøstet, adderer vi tidsbruken fra første løkke (Θ(a)) og andre løkke (Θ(b)). Siden vi ikke vet om a eller b er størst, må begge beholdes i uttrykket.",
+      "keyPoints": [
+        "kjøretiden er Theta(a + b)",
+        "sekvensielle (ikke nøstede) løkker adderes",
+        "første løkke tar Theta(a) og andre tar Theta(b)",
+        "begge variabler må med siden forholdet mellom a og b er ukjent"
+      ]
+    },
+    {
+      "id": "ad_komp_e4",
+      "category": "kompleksitet",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2022, oppg. 1d",
+      "prompt": "Finn kjøretiden for funksjonen: double f(int n, float x) { if (n <= 0) return 1.0; return x * f(n/2, x); } og forklar hvorfor.",
+      "modelAnswer": "Kjøretiden er Θ(log n). I hvert rekursive kall utføres konstant arbeid Θ(1) og problemet halveres (n/2). Antall ganger n kan halveres før det når 0 er log2(n), som gir Θ(log n).",
+      "keyPoints": [
+        "kjøretiden er Theta(log n)",
+        "n halveres i hvert rekursive kall",
+        "konstant arbeid per kall",
+        "antall nivåer i rekursjonen er log2(n)"
+      ]
+    },
+    {
+      "id": "ad_komp_e5",
+      "category": "kompleksitet",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2021, oppg. 1d",
+      "prompt": "Finn kjøretiden for: double f(int n, float x) { if (n == 0) return 1.0; return x * f(n - 1, x); } og sammenlign med varianten der n halveres.",
+      "modelAnswer": "Kjøretiden er Θ(n) fordi n reduseres med 1 i hvert steg og det gjøres konstant arbeid per kall, altså n rekursive kall. Sammenlignet med halvering (Θ(log n)) er lineær reduksjon mye tregere for store n og bruker i tillegg Θ(n) stakkplass.",
+      "keyPoints": [
+        "kjøretiden er Theta(n)",
+        "lineær rekursjon med n kall og O(1) arbeid per kall",
+        "mye tregere enn halvering som gir Theta(log n)",
+        "bruker også Theta(n) kallstakkplass"
+      ]
+    },
+    {
+      "id": "ad_komp_e6",
+      "category": "kompleksitet",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 2",
+      "prompt": "Hva kjennetegner en «splitt og hersk»-algoritme? Nevn de tre hovedstegene og gi to eksempler fra pensum.",
+      "modelAnswer": "En splitt og hersk-algoritme deler et stort problem i mindre delproblemer av samme type, løser delproblemene rekursivt (ned til et enkelt basistilfelle), og setter delsvarene sammen til en løsning på hovedproblemet. Klassiske eksempler fra pensum er flettesortering, quicksort og binærsøk.",
+      "keyPoints": [
+        "splitt problemet i mindre delproblemer av samme type",
+        "løs delproblemene rekursivt ned til basistilfelle",
+        "kombiner delsvarene til total løsning",
+        "eksempler som flettesortering, quicksort eller binærsøk"
+      ]
+    },
+    {
+      "id": "ad_komp_m1",
+      "category": "kompleksitet",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2022, oppg. 1b",
+      "prompt": "Analyser kjøretiden til: for (int i=0; i<q; i+=r) { sum += i*(q-r); if (sum > p) return sum; } (positive parametre). Hvorfor kan vi ikke bruke Θ her?",
+      "modelAnswer": "Kjøretiden er O(q/r) og Ω(1). Vi kan ikke bruke Θ fordi if-setningen kan avslutte løkken med return allerede i første iterasjon (beste tilfelle Ω(1)), mens den i verste fall går gjennom hele løkken med steglengde r, altså omtrent q/r ganger (O(q/r)).",
+      "keyPoints": [
+        "øvre grense O(q/r) på grunn av steglengde r",
+        "nedre grense Omega(1) på grunn av tidlig return",
+        "kan ikke bruke Theta når beste og verste tilfelle har ulik orden",
+        "begrunner hvordan betingelsen påvirker antall iterasjoner"
+      ]
+    },
+    {
+      "id": "ad_komp_m2",
+      "category": "kompleksitet",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2020, oppg. 2c",
+      "prompt": "Analyser kjøretiden til: float f(int n, float[] tab) { if (n<=0) return 0; for (i=0; i<n; ++i) sum += tab[i]; return sum + f(n/2, tab); }",
+      "modelAnswer": "Rekursjonslikningen er T(n) = T(n/2) + Θ(n). Arbeidet per nivå danner den geometriske rekken n + n/2 + n/4 + ... < 2n, som gir total kjøretid Θ(n). Det meste av arbeidet gjøres på øverste nivå.",
+      "keyPoints": [
+        "rekursjonslikning T(n) = T(n/2) + Theta(n)",
+        "geometrisk rekke n + n/2 + n/4 + ... = 2n",
+        "kjøretiden blir Theta(n) (ikke n log n)",
+        "begrunnelse med rekkesum eller Masterteoremet"
+      ]
+    },
+    {
+      "id": "ad_komp_m3",
+      "category": "kompleksitet",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2021, oppg. 1c",
+      "prompt": "Analyser kjøretiden til: if (q > 0) { sum += f(q/2, n/4, tab); for (i=0; i<q; ++i) sum += tab[i]; sum += f(q/2, n/4, tab); }",
+      "modelAnswer": "Rekursjonen styres kun av q (ikke n). Rekursjonslikningen er T(q) = 2T(q/2) + Θ(q). Hvert nivå gjør totalt Θ(q) arbeid og det er log2(q) nivåer, som ved Masterteoremet (tilfelle 2) gir Θ(q log q).",
+      "keyPoints": [
+        "variabelen n påvirker ikke kjøretiden",
+        "rekursjonslikning T(q) = 2T(q/2) + Theta(q)",
+        "hvert nivå har arbeid Theta(q) og dybden er log q",
+        "total kjøretid Theta(q log q)"
+      ]
+    },
+    {
+      "id": "ad_komp_m4",
+      "category": "kompleksitet",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2022, oppg. 1c",
+      "prompt": "Analyser kjøretiden til: if (n > 0) { sum += f(n/4); for (i=0; i<n; ++i) sum += tab[i]; sum += f(n/4); } og forklar hvorfor resultatet skiller seg fra 2T(n/2) + n.",
+      "modelAnswer": "Her er T(n) = 2T(n/4) + Θ(n). På nivå 0 gjøres n arbeid, på nivå 1 gjøres 2*(n/4) = n/2 arbeid, på nivå 2 gjøres n/4 osv. Summen er en geometrisk rekke som konvergerer mot 2n, altså Θ(n). I 2T(n/2) + n er arbeidet likt (n) på hvert nivå, som gir Θ(n log n).",
+      "keyPoints": [
+        "T(n) = 2T(n/4) + Theta(n)",
+        "arbeidet halveres for hvert nivå (n + n/2 + n/4 + ...)",
+        "gir total kjøretid Theta(n) (Masterteoremet tilfelle 3)",
+        "forklarer kontrasten mot 2T(n/2) + n = Theta(n log n)"
+      ]
+    },
+    {
+      "id": "ad_komp_m5",
+      "category": "kompleksitet",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2021, oppg. 1f",
+      "prompt": "Analyser kjøretiden til: int f(int n) { if (n > 0) { for (int i=1; i<=6; ++i) prod *= f(n/3); return prod; } return 1; }",
+      "modelAnswer": "Funksjonen gjør 6 rekursive kall med størrelse n/3 og konstant arbeid utenom, så T(n) = 6T(n/3) + Θ(1). Etter Masterteoremet (tilfelle 1) er kjøretiden Θ(n^(log_3(6))), som er omtrent Θ(n^1,63).",
+      "keyPoints": [
+        "T(n) = 6T(n/3) + Theta(1)",
+        "6 rekursive kall med n/3 i hvert steg",
+        "Masterteoremet gir Theta(n^(log_3(6)))",
+        "eventuelt tilnærming ca. n^1.63"
+      ]
+    },
+    {
+      "id": "ad_komp_m6",
+      "category": "kompleksitet",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2024, oppg. 1a",
+      "prompt": "Analyser kjøretiden til: for (i=0; i<a; ++i) for (j=0; j<b; ++j) sum += i*j; for (k=0; k<b; ++k) sum += k; (alle parametre >= 0). Pass på tilfellet a = 0!",
+      "modelAnswer": "De to første løkkene tar Θ(a*b) og den siste tar Θ(b), så samlet kjøretid er Θ(a*b + b). Hvis man bare skriver Θ(a*b) mister man tilfellet der a = 0 mens b er stor, da den siste løkken fortsatt kjører b ganger. (Hvis a >= 1 alltid gjelder, forenkles det til Θ(a*b).)",
+      "keyPoints": [
+        "første del gir a*b og siste løkke gir b",
+        "samlet uttrykk Theta(a*b + b) når parametre kan være 0",
+        "påpeker spesialtilfellet a = 0 der b dominerer",
+        "for a >= 1 dominerer a*b over b"
+      ]
+    },
+    {
+      "id": "ad_komp_h1",
+      "category": "kompleksitet",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamen 2019, oppg. 6a",
+      "prompt": "Analyser kjøretiden til: for (i=0; i<=n-1; ++i) for (j=0; j<m*m; ++j) for (k=1; k<i; ++k) tab[i][k] *= j; Begrunn nøye.",
+      "modelAnswer": "For hver verdi av i kjører j-løkken m^2 ganger, og k-løkken går (i - 1) ganger. Totalt antall operasjoner i innerste løkke er m^2 * sum_{i=2}^{n-1} (i - 1) = m^2 * Θ(n^2) = Θ(n^2 * m^2). (Mer presist Θ(n^2 * m^2 + n * m^2) dersom n kan være 0 eller 1 mens m > 0.)",
+      "keyPoints": [
+        "j-løkken kjører m^2 ganger",
+        "k-løkken avhenger av i og summeres over i=0..n-1 til Theta(n^2)",
+        "samlet produkt blir Theta(n^2 * m^2)",
+        "nevner eventuelt grensetilfellet n<=1 der j-løkken likevel kjører n*m^2"
+      ]
+    },
+    {
+      "id": "ad_komp_h2",
+      "category": "kompleksitet",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamen 2020, oppg. 2d",
+      "prompt": "Analyser kjøretiden til: if (m<=0) return 0; for (i=0; i<m; ++i) for (j=i; j<m; ++j) sum += tab[i]*tab[j]; return sum + f(m/2) + f(m/2);",
+      "modelAnswer": "Den doble trekantløkken kjører m(m+1)/2 = Θ(m^2) ganger. Rekursjonslikningen blir T(m) = 2T(m/2) + Θ(m^2). Siden arbeidet på nivå 1 er 2*(m/2)^2 = m^2/2, halveres arbeidet per nivå (geometrisk rekke m^2 + m^2/2 + m^2/4 + ...). Etter Masterteoremet (tilfelle 3) blir total kjøretid Θ(m^2).",
+      "keyPoints": [
+        "trekantløkke (j=i til m) gir Theta(m^2)",
+        "rekursjonslikning T(m) = 2T(m/2) + Theta(m^2)",
+        "arbeidet krymper geometrisk per nivå (m^2 + m^2/2 + ...)",
+        "total kjøretid blir Theta(m^2) (rotnivået dominerer)"
+      ]
+    },
+    {
+      "id": "ad_komp_h3",
+      "category": "kompleksitet",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamen 2019, oppg. 6d",
+      "prompt": "Analyser kjøretiden til en rekursiv funksjon som ved n > 0 gjør konstant arbeid og kaller seg selv 4 ganger med n/2 (T(n) = 4T(n/2) + Θ(1)). Hva skjer hvis det i tillegg er en for-løkke på Θ(n^2) per kall?",
+      "modelAnswer": "For T(n) = 4T(n/2) + Θ(1) har vi a=4, b=2, så n^(log_2(4)) = n^2. Masterteoremet (tilfelle 1) gir Θ(n^2), fordi løvnodene dominerer. Hvis vi legger til en Θ(n^2)-løkke i hvert kall, blir T(n) = 4T(n/2) + Θ(n^2): nå gjør hvert av de log2(n) nivåene nøyaktig Θ(n^2) arbeid (tilfelle 2), og total kjøretid øker til Θ(n^2 log n).",
+      "keyPoints": [
+        "T(n) = 4T(n/2) + Theta(1) gir Theta(n^2) (a=4, b=2 -> log_2(4)=2)",
+        "med Theta(n^2) per kall blir arbeidet likt på alle nivåer",
+        "T(n) = 4T(n/2) + Theta(n^2) gir Theta(n^2 log n)",
+        "korrekt bruk av Masterteoremet eller rekursjonstre"
+      ]
+    },
+    {
+      "id": "ad_komp_h4",
+      "category": "kompleksitet",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamen 2024, oppg. 1c",
+      "prompt": "Analyser kjøretiden til: if (n > 0) { s += f(n/3) + f(n/2) + f(n/3); for (i=0; i<n; ++i) s += tab[i]; } Forklar hvorfor vanlig Masterteorem ikke kan brukes direkte, og finn størrelsesordenen.",
+      "modelAnswer": "Rekursjonslikningen er T(n) = 2T(n/3) + T(n/2) + Θ(n). Vanlig Masterteorem krever at alle delproblemene har lik størrelse n/b. Her ser vi likevel at summen av brøkene på hvert nivå er 2/3 + 1/2 = 7/6 > 1, så arbeidet øker eksponentielt nedover i treet og løvnodene dominerer: kjøretiden er større enn Θ(n log n), mer presist Θ(n^p) der (2/3^p + 1/2^p = 1), altså ca. Θ(n^1,19).",
+      "keyPoints": [
+        "T(n) = 2T(n/3) + T(n/2) + Theta(n)",
+        "ulike delproblemstørrelser (n/3 og n/2) gjør at standard Masterteorem ikke gjelder direkte",
+        "summen av delstørrelsene per nivå er 2/3 + 1/2 = 7/6 > 1",
+        "kjøretiden vokser raskere enn n log n: Theta(n^p) med p > 1 (ca. 1.19)"
+      ]
+    },
+    {
+      "id": "ad_komp_h5",
+      "category": "kompleksitet",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamen 2023, oppg. 1a & 1e",
+      "prompt": "Analyser to tilfeller med tidlig retur: (1) tre nøstede løkker (a, c, a) med `if (sum > b) return;` innerst, og (2) `if (a < b) { for(i=1..a) ...; for(j=a..b) ...; }`. Oppgi O og Ω for begge.",
+      "modelAnswer": "I (1) er verste tilfelle når if-testen aldri slår til, som gir O(a^2 * c), mens beste tilfelle er tidlig retur i første runde, altså Ω(1). I (2) gir a >= b umiddelbar retur i Ω(1), mens dersom a < b kjører første løkke a ganger og andre løkke (b - a) ganger, som til sammen blir a + (b - a) = b, altså O(b) (ikke O(a+b), siden a < b).",
+      "keyPoints": [
+        "del 1: O(a^2 * c) og Omega(1)",
+        "del 2: Omega(1) når a >= b",
+        "del 2 når a < b: løkkene summerer til a + (b - a) = b, altså O(b)",
+        "forklarer hvorfor Theta ikke kan brukes på noen av dem"
+      ]
+    },
+    {
+      "id": "ad_komp_h6",
+      "category": "kompleksitet",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 2.4",
+      "prompt": "Hva er en prøve-og-feile-algoritme (backtracking), hvordan fungerer den på åtte-dronninger-problemet, og hvorfor kan den likevel være mye raskere enn ren rå kraft?",
+      "modelAnswer": "Backtracking bygger opp en løsning steg for steg (f.eks. én dronning per rad), og avbryter/går tilbake (backtracker) straks en delvis løsning bryter en begrensning (f.eks. to dronninger slår hverandre). Selv om verste tilfelle fortsatt er eksponentielt, beskjærer (pruner) backtracking enorme deler av søketreet tidlig, slik at den tester langt færre kombinasjoner enn rå kraft som genererer alle plasseringer før den sjekker.",
+      "keyPoints": [
+        "bygger løsningen trinnvis med rekursjon",
+        "oppdager ugyldige del-løsninger tidlig og går tilbake (backtracking)",
+        "beskjærer store deler av søketreet sammenlignet med ren rå kraft",
+        "eksempel med åtte dronninger (én per rad/kolonne, sjekk diagonaler)"
+      ]
+    },
+    {
+      "id": "ad_sort_e1",
+      "category": "sortering",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2023 & 2025, oppg. 5a",
+      "prompt": "Forklar kort hvordan quicksort virker.",
+      "modelAnswer": "Quicksort er en splitt-og-hersk-algoritme. Den velger en delingsverdi (pivot), partisjonerer (splitter) tabellen slik at alle elementer mindre enn pivot havner til venstre og alle større til høyre, og sorterer deretter venstre og høyre deltabell rekursivt til deltabellene har lengde 0 eller 1.",
+      "keyPoints": [
+        "splitt-og-hersk-algoritme",
+        "velger en delingsverdi (pivot)",
+        "partisjonerer elementer mindre enn pivot til venstre og større til høyre",
+        "kaller quicksort rekursivt på begge deltabellene"
+      ]
+    },
+    {
+      "id": "ad_sort_e2",
+      "category": "sortering",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 3.3",
+      "prompt": "Forklar hvordan innsettingssortering virker, og oppgi kjøretiden i beste og verste tilfelle.",
+      "modelAnswer": "Innsettingssortering bygger opp en sortert del fra venstre i tabellen: for hvert nytt element flyttes større elementer i den sorterte delen ett hakk til høyre til man finner riktig plass og setter elementet inn. Verste tilfelle (omvendt sortert) tar Θ(n^2), mens beste tilfelle (allerede sortert) tar Θ(n).",
+      "keyPoints": [
+        "bygger sortert del fra venstre ved å sette inn ett og ett element",
+        "skyver større elementer til høyre for å lage plass",
+        "verste tilfelle Theta(n^2)",
+        "beste tilfelle (allerede/nesten sortert) Theta(n)"
+      ]
+    },
+    {
+      "id": "ad_sort_e3",
+      "category": "sortering",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2024, oppg. 5b",
+      "prompt": "Fortell kort hvordan heapsort virker og hva kjøretiden er.",
+      "modelAnswer": "Heapsort gjør først om hele tabellen til en max-heap i Θ(n) tid. Deretter gjentas n-1 ganger: bytt største element (roten på indeks 0) med siste usorterte element, krymp heap-størrelsen med 1, og gjenopprett heap-egenskapen (fiks_heap) i O(log n) tid. Total kjøretid er alltid Θ(n log n) og sorteringen skjer på plass (O(1) ekstra minne).",
+      "keyPoints": [
+        "bygger først en max-heap av tabellen (lag_heap)",
+        "flytter største element fra roten til slutten av usortert del",
+        "reduserer heapen og kjører fiks_heap i O(log n)",
+        "garantert Theta(n log n) og in-place (O(1) ekstra plass)"
+      ]
+    },
+    {
+      "id": "ad_sort_e4",
+      "category": "sortering",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2023, oppg. 5c",
+      "prompt": "Tellesortering kan sortere heltall i lineær tid. Hvorfor egner ikke tellesortering seg for desimaltall (float/double)?",
+      "modelAnswer": "Tellesortering bruker selve nøkkelverdiene som indekser i en hjelpetabell (telle-array). Desimaltall kan ikke brukes direkte som heltallsindekser, og det finnes uendelig mange (eller i praksis milliarder av) mulige flyttallsverdier i et intervall, noe som ville krevd en astronomisk stor tabell og uakseptabelt minnebruk.",
+      "keyPoints": [
+        "tellesortering bruker nøkkelverdier som indekser i en tabell",
+        "krever et lite og avgrenset antall diskrete heltallsverdier",
+        "desimaltall kan ikke indekseres direkte og har enormt mange mulige verdier",
+        "hjelpetabellen ville blitt altfor stor for minnet"
+      ]
+    },
+    {
+      "id": "ad_sort_e5",
+      "category": "sortering",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 3.8",
+      "prompt": "Forklar hvordan flettesortering (mergesort) virker, samt en viktig fordel og en ulempe sammenlignet med quicksort.",
+      "modelAnswer": "Flettesortering deler tabellen på midten rekursivt ned til elementer av lengde 1, og fletter deretter to og to sorterte deltabeller sammen til én sortert tabell. En stor fordel er garantert Θ(n log n) kjøretid i alle tilfeller og at den er stabil. En ulempe er at den krever Θ(n) ekstra minne (hjelpetabell) ved fletting og ofte er litt tregere i praksis enn god quicksort.",
+      "keyPoints": [
+        "deler på midten rekursivt og fletter sorterte deltabeller",
+        "garantert Theta(n log n) også i verste tilfelle",
+        "stabil sortering",
+        "ulempe: krever Theta(n) ekstra plass (ikke in-place)"
+      ]
+    },
+    {
+      "id": "ad_sort_e6",
+      "category": "sortering",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 3",
+      "prompt": "Hva betyr det at en sorteringsalgoritme er «stabil»? Gi et eksempel på når stabilitet er nyttig.",
+      "modelAnswer": "En sorteringsalgoritme er stabil dersom elementer med lik sorteringsnøkkel beholder sin opprinnelige innbyrdes rekkefølge etter sortering. Dette er nyttig når man sorterer på flere felt etter hverandre – for eksempel først sortere studenter alfabetisk på navn, og deretter stabilt på studieprogram, slik at navnene forblir alfabetiske innen hvert program (også nødvendig for radikssortering).",
+      "keyPoints": [
+        "elementer med lik nøkkel beholder opprinnelig rekkefølge",
+        "nyttig ved sortering på flere nøkler etter hverandre",
+        "avgjørende i radikssortering",
+        "konkret eksempel (f.eks. navn og karakter/avdeling)"
+      ]
+    },
+    {
+      "id": "ad_sort_m1",
+      "category": "sortering",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2023 & 2025, oppg. 5c",
+      "prompt": "Forklar hvordan quicksort og innsettingssortering kan kombineres til en raskere sorteringsalgoritme, og hvorfor dette hjelper.",
+      "modelAnswer": "Når deltabellene i quicksort blir små (typisk under en terskel på ca. 10–30 elementer), stopper man rekursjonen og lar innsettingssortering sortere småtabellene (enten direkte i bunnen av rekursjonen eller én samlet gjennomkjøring til slutt). Innsettingssortering har svært lav konstantfaktor og ingen rekursjonsoverhead, og slår derfor quicksort på små og nesten sorterte tabeller.",
+      "keyPoints": [
+        "avbryt quicksort-rekursjon når deltabellen er liten (f.eks. < 15–30 elementer)",
+        "bruk innsettingssortering på små deltabeller eller én siste runde på hele tabellen",
+        "innsettingssortering har lav overhead og ingen rekursjonskostnad",
+        "innsettingssortering er svært rask på små og nesten sorterte data"
+      ]
+    },
+    {
+      "id": "ad_sort_m2",
+      "category": "sortering",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2021 & 2025, oppg. 4b/5b",
+      "prompt": "Dårlig implementert quicksort får store problemer ved (1) allerede sorterte data og (2) data med mange duplikater. Forklar hva som går galt i begge tilfellene, og hvordan vi unngår dem.",
+      "modelAnswer": "Ved allerede sorterte data og valg av første/siste element som pivot blir partisjoneringen maksimalt skjev (0 mot n-1), som gir Θ(n^2) kjøretid; dette unngås med median-av-tre (eller tilfeldig pivot). Ved mange duplikater kan naiv partisjonering (f.eks. <= på én side) legge alle like elementer på samme side og igjen gi Θ(n^2); dette unngås ved at pekere stopper på like verdier og bytter, eller ved 3-veis partisjonering / dual-pivot quicksort.",
+      "keyPoints": [
+        "sortert data + fast endepivot gir skjev splitt og Theta(n^2)",
+        "løsning for sortert data: median-av-tre eller tilfeldig pivot",
+        "mange duplikater gir skjev splitt hvis alle like havner på én side",
+        "løsning for duplikater: la begge pekere stoppe på pivot / 3-veis partisjonering"
+      ]
+    },
+    {
+      "id": "ad_sort_m3",
+      "category": "sortering",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2022 & 2024, oppg. 5b/5c",
+      "prompt": "Sammenlign heapsort og quicksort: hva er styrkene og svakhetene til hver av dem, og når velger du heapsort?",
+      "modelAnswer": "Quicksort er som regel raskest i praksis på grunn av svært god cache-utnyttelse (sekvensiell minnetilgang) og lav konstantfaktor, men har verste tilfelle Θ(n^2). Heapsort har garantert Θ(n log n) i alle tilfeller og bruker O(1) ekstra plass, men hopper mye rundt i minnet (dårligere cache-lokalitet) og er derfor ofte 2–3 ganger tregere i snitt. Heapsort velges når man må ha garantert øvre grense uten risiko for Θ(n^2) (f.eks. sanntidssystemer eller som sikkerhetsnett i introsort).",
+      "keyPoints": [
+        "quicksort: raskest i praksis (god cache-lokalitet), men Theta(n^2) verste tilfelle",
+        "heapsort: garantert Theta(n log n) og O(1) minne, men tregere i snitt pga. dårlig cache-utnyttelse",
+        "heapsort brukes når verste-tilfelle-garanti er kritisk",
+        "kan kombineres (introsort): bytt til heapsort hvis quicksort går for dypt"
+      ]
+    },
+    {
+      "id": "ad_sort_m4",
+      "category": "sortering",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2024, oppg. 5a",
+      "prompt": "Forklar kort hvordan dual-pivot quicksort virker og hvorfor den brukes i blant annet Java (Arrays.sort).",
+      "modelAnswer": "Dual-pivot quicksort velger to delingsverdier (p1 <= p2) i stedet for én, og deler tabellen i tre deler under partisjonering: elementer mindre enn p1, elementer mellom p1 og p2, og elementer større enn p2. Deretter sorteres alle tre delene rekursivt (unntatt midtdelen hvis p1 == p2, som gir stor gevinst ved mange duplikater). Den gir færre cache-bom og er raskere i praksis enn klassisk enkelt-pivot quicksort.",
+      "keyPoints": [
+        "velger to pivotelementer p1 <= p2",
+        "partisjonerer i tre områder: < p1, mellom p1 og p2, og > p2",
+        "sorterer de tre delområdene rekursivt",
+        "bedre cache-ytelse og effektiv håndtering av duplikater (hopper over midtdel hvis p1==p2)"
+      ]
+    },
+    {
+      "id": "ad_sort_m5",
+      "category": "sortering",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2021, oppg. 4a",
+      "prompt": "Gjør rede for sterke og svake sider ved innsettingssortering og quicksort, og gi konkrete eksempler på når du vil bruke den ene fremfor den andre.",
+      "modelAnswer": "Innsettingssortering er svært enkel, stabil, in-place og lynrask (Θ(n)) på små eller nesten ferdigsorterte tabeller, men ubrukelig (Θ(n^2)) på store tilfeldige datasett. Quicksort er ustabil og har Θ(n^2) verste tilfelle, men er svært rask (Θ(n log n)) på store tilfeldige datasett. Bruk innsettingssortering ved små lister (f.eks. < 20 elementer) eller vedlikehold av en nesten sortert liste; bruk quicksort for store datamengder i minnet.",
+      "keyPoints": [
+        "innsettingssortering: enkel, stabil, rask på små/nesten sorterte data, men O(n^2) på store",
+        "quicksort: svært rask O(n log n) på store data, men høyere overhead på små og risiko for O(n^2)",
+        "eksempel for innsetting: små tabeller eller nye elementer i nesten sortert tabell",
+        "eksempel for quicksort: sortering av millioner av poster i minnet"
+      ]
+    },
+    {
+      "id": "ad_sort_m6",
+      "category": "sortering",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 3.12",
+      "prompt": "Forklar hvordan radikssortering virker, hva kjøretiden er, og hvilke krav den stiller til hjelpesorteringen.",
+      "modelAnswer": "Radikssortering sorterer heltall eller strenger siffer for siffer (ofte fra minst signifikante siffer til mest signifikante, LSD). For hvert siffer brukes en stabil lineær sortering som tellesortering. Med d sifre og grunntall k er kjøretiden Θ(d * (n + k)), som er lineær i n når d og k er små konstanter. Stabilitet i delsorteringen er helt nødvendig for at tidligere sorterte sifre ikke skal ødelegges.",
+      "keyPoints": [
+        "sorterer siffer for siffer (typisk fra minst til mest signifikante)",
+        "bruker tellesortering som delalgoritme",
+        "delalgoritmen må være stabil for at rekkefølgen fra tidligere sifre bevares",
+        "kjøretid Theta(d*(n + k)), lineær når antall sifre d er konstant"
+      ]
+    },
+    {
+      "id": "ad_sort_h1",
+      "category": "sortering",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 3.10",
+      "prompt": "Bevis eller forklar hvorfor enhver sammenligningsbasert sorteringsalgoritme må bruke minst Ω(n log n) sammenligninger i verste tilfelle, og hvordan tellesortering omgår denne grensen.",
+      "modelAnswer": "En tabell med n elementer kan stå i n! ulike rekkefølger. Et binært beslutningstre der hver node er én sammenligning (ja/nei) må ha minst n! løvnoder for å kunne skille alle permutasjoner. Høyden h på et binært tre med minst n! løvnoder er minst log2(n!), som med Stirlings approksimasjon er Ω(n log n). Tellesortering og radikssortering omgår grensen fordi de ikke bare sammenligner elementer parvis, men utnytter nøkkelverdiene direkte til indeksering.",
+      "keyPoints": [
+        "n! mulige permutasjoner av n elementer",
+        "binært beslutningstre med minst n! løvnoder",
+        "høyden >= log2(n!) = Omega(n log n) (Stirlings formel)",
+        "lineære algoritmer omgår grensen ved å indeksere direkte på nøkkelverdier i stedet for bare sammenligninger"
+      ]
+    },
+    {
+      "id": "ad_sort_h2",
+      "category": "sortering",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamen 2021, oppg. 4c",
+      "prompt": "Kan vi bruke dynamisk programmering for å lage en enkel og effektiv sorteringsalgoritme? Begrunn svaret ditt.",
+      "modelAnswer": "Nei, dynamisk programmering egner seg dårlig til sortering. DP gir gevinst når et problem har overlappende delproblemer som ellers ville blitt løst mange ganger (slik at mellomlagring sparer arbeid). I sortering (som splitt-og-hersk i flettesort og quicksort) er deltabellene disjunkte og løses bare én gang hver; det finnes ingen overlappende delproblemer å gjenbruke, så DP tilfører bare unødvendig kompleksitet og minnebruk.",
+      "keyPoints": [
+        "nei, DP egner seg ikke godt for sortering",
+        "DP krever overlappende delproblemer for å gi gevinst",
+        "i sortering er delproblemene uavhengige/disjunkte (løses bare én gang)",
+        "splitt-og-hersk er derfor naturlig og optimalt uten tabell for delresultater"
+      ]
+    },
+    {
+      "id": "ad_sort_h3",
+      "category": "sortering",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 3.7",
+      "prompt": "Forklar ideen bak Shellsort, hvorfor den er mye raskere enn ren innsettingssortering, og hva som påvirker kjøretiden.",
+      "modelAnswer": "Shellsort forbedrer innsettingssortering ved først å sortere elementer som ligger langt fra hverandre med en stor steglengde (gap h), og deretter gradvis krympe steglengden ned til h = 1 (vanlig innsettingssortering). Store steg flytter feilplasserte elementer raskt over lange avstander slik at tabellen er nesten sortert når h = 1. Kjøretiden avhenger sterkt av valg av stegfølge (f.eks. O(n^1,5) eller ca. O(n^1,25) i praksis), og den er in-place uten rekursjon.",
+      "keyPoints": [
+        "generaliserer innsettingssortering med avtakende steglengde (gap) ned til 1",
+        "flytter elementer raskt over store avstander tidlig",
+        "siste pass (h=1) er nesten sortert og går raskt",
+        "kjøretiden avhenger av valgt stegfølge (bedre enn O(n^2))"
+      ]
+    },
+    {
+      "id": "ad_sort_h4",
+      "category": "sortering",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 3.9",
+      "prompt": "Hvordan kan quicksort gjøres trygg både mot Θ(n^2) kjøretid og mot stack overflow (for dyp rekursjonsstakk)?",
+      "modelAnswer": "Mot Θ(n^2) kjøretid kan man bruke median-av-tre/tilfeldig pivot samt overvåke rekursjonsdybden og bytte til heapsort hvis dybden overstiger f.eks. 2*log2(n) (introsort). Mot stack overflow (Θ(n) stakkplass i verste fall) bør man alltid gjøre rekursivt kall på den minste deltabellen først og bruke en løkke (halerekursjonseliminering) på den største deltabellen; da overstiger stakkdybden aldri O(log n).",
+      "keyPoints": [
+        "unngå O(n^2) tid med median-av-tre/tilfeldig pivot og fallback til heapsort (introsort)",
+        "unngå stack overflow ved å alltid rekursere på minste deltabell først",
+        "håndtere største deltabell iterativt (halerekursjon)",
+        "garanterer O(log n) stakkdybde i verste tilfelle"
+      ]
+    },
+    {
+      "id": "ad_sort_h5",
+      "category": "sortering",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 3",
+      "prompt": "Du skal sortere 50 millioner poster som ikke får plass i RAM (ligger på disk). Hvilken sorteringsstrategi fra pensum passer best, og hvorfor fungerer quicksort dårlig her?",
+      "modelAnswer": "Ekstern flettesortering passer best: man leser inn biter (runs) som får plass i RAM, sorterer dem i minnet (f.eks. med quicksort), skriver dem til disk, og fletter deretter de sorterte filene sekvensielt (gjerne k-veis fletting med en min-heap). Quicksort fungerer dårlig direkte på disk fordi den krever tilfeldige hopp over hele datasettet, noe som gir katastrofalt mange diskoperasjoner sammenlignet med sekvensiell lesing og skriving.",
+      "keyPoints": [
+        "ekstern flettesortering passer best",
+        "sorter blokker i RAM og flett dem sekvensielt fra disk",
+        "sekvensiell lesing/skriving er langt raskere på disk",
+        "quicksort gjør tilfeldige minneoppslag som gir enorm I/O-kostnad"
+      ]
+    },
+    {
+      "id": "ad_sort_h6",
+      "category": "sortering",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 3.3–3.9",
+      "prompt": "Sammenlign boblesortering, velgesortering og innsettingssortering (alle O(n^2)). Hvilken bør nesten alltid velges av de tre, og i hvilket sjeldent tilfelle kan velgesortering være bedre?",
+      "modelAnswer": "Innsettingssortering er nesten alltid best av de tre fordi den er adaptiv (Θ(n) på nesten sorterte data), stabil og gjør omtrent halvparten så mange sammenligninger i snitt. Velgesortering gjør alltid Θ(n^2) sammenligninger, men har én unik egenskap: den utfører maksimalt n-1 ombyttinger (O(n) skrivinger), noe som gjør den bedre hvis selve flyttingen/skrivingen av svært store objekter (eller til flashminne) er ekstremt kostbar.",
+      "keyPoints": [
+        "innsettingssortering er normalt best (adaptiv Theta(n), stabil, færre sammenligninger)",
+        "boblesortering gjør mange unødvendige ombyttinger og er tregest",
+        "velgesortering gjør alltid Theta(n^2) sammenligninger",
+        "velgesortering gjør maksimalt O(n) ombyttinger, nyttig når skriving/flytting er veldig dyrt"
+      ]
+    },
+    {
+      "id": "ad_ds_e1",
+      "category": "datastrukturer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 5",
+      "prompt": "Forklar forskjellen mellom en stakk (stack) og en kø (queue), og gi ett praktisk bruksområde for hver.",
+      "modelAnswer": "En stakk følger LIFO-prinsippet (Last In, First Out) – det siste elementet som legges inn tas ut først; brukes f.eks. til funksjonskallstakk, angre-funksjon (undo) eller dybde-først-søk (DFS). En kø følger FIFO-prinsippet (First In, First Out) – første element inn tas ut først; brukes f.eks. til bredde-først-søk (BFS), utskriftskøer eller prosessplanlegging.",
+      "keyPoints": [
+        "stakk er LIFO (sist inn, først ut)",
+        "kø er FIFO (først inn, først ut)",
+        "konkret bruk av stakk (funksjonskall, DFS, undo, kalkulator)",
+        "konkret bruk av kø (BFS, oppgavekø, nettverksbuffere)"
+      ]
+    },
+    {
+      "id": "ad_ds_e2",
+      "category": "datastrukturer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 4",
+      "prompt": "Sammenlign tabell (array) og enkeltlenket liste når det gjelder (1) oppslag på indeks i, og (2) innsetting/fjerning først i listen.",
+      "modelAnswer": "I en tabell tar oppslag på indeks i konstant tid O(1), mens innsetting eller fjerning helt først krever forskyvning av alle elementene og tar O(n). I en enkeltlenket liste tar oppslag på indeks i lineær tid O(n) fordi man må følge pekere fra starten, mens innsetting eller fjerning helt først bare endrer hodepekeren og tar O(1).",
+      "keyPoints": [
+        "tabell: O(1) indeksoppslag, O(n) innsetting/sletting først",
+        "lenket liste: O(n) indeksoppslag, O(1) innsetting/sletting først",
+        "tabell krever sammenhengende minne og evt. kopiering ved utvidelse",
+        "lenket liste bruker ekstra minne til pekere"
+      ]
+    },
+    {
+      "id": "ad_ds_e3",
+      "category": "datastrukturer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 6.2",
+      "prompt": "Forklar de tre hovedmåtene å traversere et binærtre på: preorden, inorden og postorden.",
+      "modelAnswer": "I preorden besøkes roten først, deretter venstre subtre, så høyre subtre (nyttig for kopiering/serialisering). I inorden besøkes venstre subtre, så roten, så høyre subtre (gir sortert rekkefølge i et binært søketre). I postorden besøkes venstre subtre, så høyre subtre, og roten til slutt (nyttig ved sletting av tre eller evaluering av uttrykkstrær).",
+      "keyPoints": [
+        "preorden: rot -> venstre -> høyre",
+        "inorden: venstre -> rot -> høyre",
+        "postorden: venstre -> høyre -> rot",
+        "inorden gir sortert utskrift i binært søketre"
+      ]
+    },
+    {
+      "id": "ad_ds_e4",
+      "category": "datastrukturer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 7.1",
+      "prompt": "Hva er en binær min-heap, og hvilke to egenskaper må den oppfylle?",
+      "modelAnswer": "En binær min-heap er et binærtre som oppfyller to krav: (1) formegenskapen – det er et komplett binærtre der alle nivåer er fylt opp bortsett fra eventuelt nederste nivå som fylles fra venstre; og (2) heap-egenskapen – verdien i hver foreldrenode er mindre enn eller lik verdiene i dens barn, slik at det minste elementet alltid ligger i roten.",
+      "keyPoints": [
+        "komplett binærtre (fylt nivå for nivå fra venstre)",
+        "heap-ordning: forelder <= barn for alle noder",
+        "minste element ligger alltid i roten",
+        "kan lagres kompakt i en vanlig tabell uten pekere"
+      ]
+    },
+    {
+      "id": "ad_ds_e5",
+      "category": "datastrukturer",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2023 & 2025, oppg. 2a/2c",
+      "prompt": "En binær heap brukes som prioritetskø med n elementer. Hva blir kjøretidene for å (1) sette inn et element, (2) ta ut topp-elementet, og (3) endre prioritet på et kjent element?",
+      "modelAnswer": "Alle tre operasjonene tar O(log n) tid. Ved innsetting legges elementet nederst og bobles oppover (maks trehøyden log2(n)). Ved uttak flyttes siste element til roten og synker nedover med fiks_heap i O(log n). Ved prioritetsendring justeres verdien og elementet flyttes enten opp eller ned langs en gren i O(log n).",
+      "keyPoints": [
+        "sette inn: O(log n) (boble opp)",
+        "ta ut topp/minste: O(log n) (bytt med siste + fiks_heap)",
+        "endre prioritet: O(log n) (flytt opp eller ned)",
+        "skyldes at et komplett binærtre har høyde Theta(log n)"
+      ]
+    },
+    {
+      "id": "ad_ds_e6",
+      "category": "datastrukturer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 6.3",
+      "prompt": "Hva er et binært søketre (BST), og hva er kjøretiden for søking i beste/balansert tilfelle og verste tilfelle?",
+      "modelAnswer": "I et binært søketre er alle nøkler i venstre subtre mindre enn nodens nøkkel, og alle i høyre subtre større (eller større/lik). I et balansert tre halveres søkerommet for hvert steg, som gir O(log n). I verste tilfelle (f.eks. hvis elementer settes inn i sortert rekkefølge) degenererer treet til en lenket liste med høyde n, og søking tar O(n).",
+      "keyPoints": [
+        "venstre subtre < node < høyre subtre",
+        "balansert tre gir O(log n) søketid",
+        "verste tilfelle (skjevt/degenerert tre) gir O(n)",
+        "oppstår f.eks. ved innsetting i sortert rekkefølge"
+      ]
+    },
+    {
+      "id": "ad_ds_m1",
+      "category": "datastrukturer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2025, oppg. 2a",
+      "prompt": "Sett tallene 5, 3, 2, 6, 1, 4 inn i en min-heap ett om gangen. Beskriv den endelige heapen (f.eks. som tabell eller nivå for nivå) og forklar hva som skjer når 1 settes inn.",
+      "modelAnswer": "Etter 5, 3, 2, 6 er heapen [2, 5, 3, 6]. Når 1 settes inn som neste blad (høyre barn av 5 på indeks 4), bobler den først forbi forelderen 5, og deretter forbi roten 2, så 1 blir ny rot: [1, 2, 3, 6, 5]. Til slutt settes 4 inn som venstre barn av 3 (4 >= 3, blir liggende). Endelig min-heap (tabell): [1, 2, 3, 6, 5, 4] (rot 1; barn 2 og 3; barna til 2 er 6 og 5; venstre barn til 3 er 4).",
+      "keyPoints": [
+        "1 settes først nederst og bobler opp forbi 5 og 2 til roten",
+        "4 legges til som barn av 3 og blir liggende",
+        "endelig rot er 1 med barn 2 og 3",
+        "riktig slutt-tabell [1, 2, 3, 6, 5, 4]"
+      ]
+    },
+    {
+      "id": "ad_ds_m2",
+      "category": "datastrukturer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2022, oppg. 2b",
+      "prompt": "Sett tallene 5, 7, 1, 0, 8, 6, 2 inn i et binært søketre i den rekkefølgen de står. Beskriv strukturen til treet og oppgi inorden-utskriften.",
+      "modelAnswer": "Roten er 5. Venstre barn av 5 er 1 (med venstre barn 0 og høyre barn 2). Høyre barn av 5 er 7 (med venstre barn 6 og høyre barn 8). Treet blir perfekt balansert med høyde 2. Inorden-utskriften blir sortert: 0, 1, 2, 5, 6, 7, 8.",
+      "keyPoints": [
+        "rot er 5",
+        "venstre subtre: 1 med barn 0 (venstre) og 2 (høyre)",
+        "høyre subtre: 7 med barn 6 (venstre) og 8 (høyre)",
+        "inorden-utskrift er 0, 1, 2, 5, 6, 7, 8"
+      ]
+    },
+    {
+      "id": "ad_ds_m3",
+      "category": "datastrukturer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2025, oppg. 2c–d",
+      "prompt": "Sammenlign en prioritetskø implementert med (1) binær heap og (2) usortert tabell for operasjonene innsetting, fjerne minste og prioritetsendring. Nevn også to bruksområder for prioritetskøer.",
+      "modelAnswer": "Med binær heap tar innsetting, fjerne minste og prioritetsendring alle O(log n). Med en usortert tabell tar innsetting O(1) (legg bakerst), prioritetsendring på kjent indeks O(1), mens fjerne minste krever gjennomgang av hele tabellen og tar O(n). Prioritetskøer brukes bl.a. i Dijkstras og Prims algoritme, Huffman-koding, hendelsesdrevne simuleringer og prosessplanlegging i operativsystemer.",
+      "keyPoints": [
+        "heap: O(log n) for innsetting, fjern-min og endre prioritet",
+        "usortert tabell: O(1) innsetting og prioritetsendring, O(n) fjern-min",
+        "bruksområder: Dijkstra, Prim, Huffman-koding, prosessplanlegging/simulering",
+        "tydelig sammenligning av avveiningen"
+      ]
+    },
+    {
+      "id": "ad_ds_m4",
+      "category": "datastrukturer",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 6.3.3",
+      "prompt": "Forklar hvordan sletting av en node fungerer i et binært søketre i de tre mulige tilfellene (0, 1 eller 2 barn).",
+      "modelAnswer": "(1) 0 barn (løvnode): fjern noden direkte ved å oppdatere forelderens peker til null. (2) 1 barn: koble forelderen direkte forbi noden til dens ene barn. (3) 2 barn: finn enten minste node i høyre subtre (inorden-etterfølger) eller største node i venstre subtre (inorden-forgjenger), kopier verdien dens inn i noden som skal slettes, og slett erstatningsnoden (som har maks 1 barn).",
+      "keyPoints": [
+        "0 barn: fjern løvnoden direkte",
+        "1 barn: la forelder peke direkte til barnet",
+        "2 barn: erstatt med inorden-etterfølger (minst i høyre) eller forgjenger (størst i venstre)",
+        "erstatningsnoden har høyst 1 barn og slettes enkelt"
+      ]
+    },
+    {
+      "id": "ad_ds_m5",
+      "category": "datastrukturer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2021, oppg. 5c",
+      "prompt": "Hvordan må et binærtre med fire noder se ut for at postorden- og inorden-traversering skal gi nøyaktig samme rekkefølge? Forklar hvorfor.",
+      "modelAnswer": "Ingen node kan ha et høyre barn – treet må være en ren venstrekjede av 4 noder (f.eks. A -> venstre B -> venstre C -> venstre D). I inorden besøkes (venstre, rot, høyre) og i postorden besøkes (venstre, høyre, rot). Så lenge høyre subtre alltid er tomt, blir begge traverseringene (venstre, rot), som gir identisk rekkefølge D, C, B, A.",
+      "keyPoints": [
+        "ingen node kan ha høyre barn (kun venstrebarn)",
+        "ren venstrelenket kjede på 4 noder",
+        "inorden (V, R, H) og postorden (V, H, R) sammenfaller når H er tom",
+        "gir rekkefølgen fra nederste blad og opp til roten"
+      ]
+    },
+    {
+      "id": "ad_ds_m6",
+      "category": "datastrukturer",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 7.2",
+      "prompt": "Hvordan lagres en binær heap i en vanlig 0-indeksert tabell, og hva er indeksformlene for venstre barn, høyre barn og forelder til node i?",
+      "modelAnswer": "Nodene lagres nivå for nivå fra venstre mot høyre i en tabell uten behov for pekere, fordi treet er komplett. For node på indeks i (0-indeksert) ligger venstre barn på 2i + 1, høyre barn på 2i + 2, og forelderen på floor((i - 1) / 2) (for i > 0). Dette sparer mye minne og gir god cache-ytelse.",
+      "keyPoints": [
+        "lagres nivå for nivå i tabell uten pekere pga. komplett tre",
+        "venstre barn: 2i + 1 (0-indeksert) eller 2i (1-indeksert)",
+        "høyre barn: 2i + 2 (0-indeksert) eller 2i + 1 (1-indeksert)",
+        "forelder: (i - 1) // 2 (0-indeksert) eller i // 2 (1-indeksert)"
+      ]
+    },
+    {
+      "id": "ad_ds_h1",
+      "category": "datastrukturer",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 7.2.2",
+      "prompt": "Forklar hvorfor metoden lag_heap (bygge en heap nedenfra og opp med fiks_heap) tar lineær tid Θ(n), selv om hvert enkelt kall til fiks_heap kan ta O(log n).",
+      "modelAnswer": "I lag_heap kalles fiks_heap bare for noder fra indeks n/2 - 1 og ned til 0, fordi den nederste halvdelen av nodene er løvnoder som allerede er gyldige heaper (høyde 0). De aller fleste nodene ligger langt nede i treet med svært liten høyde: n/4 noder kan flyttes maks 1 steg, n/8 maks 2 steg osv. Summen av maksimalt arbeid over alle høyder h er n * sum(h / 2^(h+1)) <= n, som konvergerer til Θ(n).",
+      "keyPoints": [
+        "starter fra midten (n/2) ned til roten – hopper over løvnodene",
+        "de fleste nodene har lav høyde og trenger svært få bytter",
+        "bare noen få noder nær roten kan synke O(log n) nivåer",
+        "summen sum(h / 2^(h+1)) konvergerer mot en konstant, som gir Theta(n)"
+      ]
+    },
+    {
+      "id": "ad_ds_h2",
+      "category": "datastrukturer",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 6.5",
+      "prompt": "Hva er et B-tre, hvordan skiller det seg fra et binært søketre, og hvorfor brukes B-trær i databaser og filsystemer?",
+      "modelAnswer": "Et B-tre er et selvbalanserende søketre der hver node har svært mange nøkler og barn (høy forgreiningsfaktor m) og alle løvnoder ligger på nøyaktig samme dybde. Dermed blir trehøyden ekstremt lav (log_m(n)), ofte bare 3–4 nivåer for millioner av poster. I databaser og filsystemer tilpasses nodestørrelsen én diskblokk (page), slik at et oppslag kun krever 3–4 trege disklesinger i stedet for 25–30 som i et binært tre.",
+      "keyPoints": [
+        "balansert flerveis søketre med mange nøkler/barn per node",
+        "alle løvnoder har lik dybde",
+        "svært lav høyde log_m(n) gir ekstremt få disklesinger",
+        "nodestørrelse tilpasses diskblokk/side i databaser og filsystemer"
+      ]
+    },
+    {
+      "id": "ad_ds_h3",
+      "category": "datastrukturer",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 5.1",
+      "prompt": "Hvordan implementerer man en effektiv kø i en fast tabell (sirkulær kø / ringbuffer) med O(1) for både innsetting og uttak, og hvordan skiller man full kø fra tom kø?",
+      "modelAnswer": "Man holder pekere/indekser for `start` (front) og `slutt` (bak), og lar indeksene rulle rundt med modulo tabellstørrelsen: `slutt = (slutt + 1) % kapasitet` ved innsetting og tilsvarende for `start` ved uttak. Begge operasjoner tar O(1) uten å flytte elementer. For å skille full fra tom kø (begge har `start == slutt`) holder man enten en egen `antall`-teller, eller lar alltid én plass i tabellen være ubrukt.",
+      "keyPoints": [
+        "sirkulær buffer med start- og slutt-indeks",
+        "bruker modulo (%) for å rulle rundt i tabellen i O(1)",
+        "unngår O(n) forskyvning av elementer",
+        "skiller full og tom med en antall-teller eller én ledig bufferplass"
+      ]
+    },
+    {
+      "id": "ad_ds_h4",
+      "category": "datastrukturer",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 6.2.3",
+      "prompt": "Hvordan kan et generelt tre (der noder kan ha vilkårlig mange barn) representeres som et binærtre (første-barn / neste-søsken), og hva er fordelen?",
+      "modelAnswer": "Hver node lagrer bare to pekere: venstrepekeren peker til nodens første barn, og høyrepekeren peker til nodens neste søsken på samme nivå. Slik kan ethvert generelt tre representeres med fast nodestørrelse (kun to pekere per node) uten å måtte allokere dynamiske barnelister for hver node, og man kan gjenbruke standard binærtre-traverseringer.",
+      "keyPoints": [
+        "venstre peker = første barn",
+        "høyre peker = neste søsken",
+        "fast, kompakt nodestørrelse uansett antall barn",
+        "slipper dynamiske tabeller/lister av barnepekere i hver node"
+      ]
+    },
+    {
+      "id": "ad_ds_h5",
+      "category": "datastrukturer",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 4.2–4.3",
+      "prompt": "Når en dynamisk tabell (som ArrayList/vector) blir full, dobles kapasiteten og alle elementene kopieres. Forklar hvorfor innsetting bakerst likevel har O(1) amortisert kjøretid.",
+      "modelAnswer": "Selv om én enkelt innsetting ved dobling koster O(n) å kopiere, skjer doblingen først etter at det er gjort minst n/2 billige O(1)-innsettinger siden forrige dobling. Fordeler vi kopieringskostnaden (1 + 2 + 4 + ... + n < 2n) over de n innsettingene, blir gjennomsnittlig (amortisert) kostnad per innsetting under 3 operasjoner, altså Θ(1). Hadde man derimot bare økt størrelsen med en fast konstant (f.eks. +10), ville n innsettinger kostet Θ(n^2).",
+      "keyPoints": [
+        "enkeltdobling koster O(n), men skjer sjelden (eksponentielt sjeldnere)",
+        "total kopieringskostnad for n innsettinger er geometrisk rekke < 2n",
+        "amortisert kostnad per innsetting blir O(1)",
+        "kontrast: fast økning (+c) ville gitt O(n^2) totalt"
+      ]
+    },
+    {
+      "id": "ad_ds_h6",
+      "category": "datastrukturer",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 6.3–6.4",
+      "prompt": "Hvorfor er det viktig at søketrær holdes balanserte (f.eks. AVL- eller rød-svart tre), og hva er den viktigste avveiningen mellom et balansert søketre og en hashtabell?",
+      "modelAnswer": "Uten balansering kan et binært søketre degenerere til høyde O(n) ved uheldig innsettingsrekkefølge, mens selvbalanserende trær garanterer O(log n) for søk, innsetting og sletting. Sammenlignet med en hashtabell (O(1) i snitt) er et balansert søketre noe tregere på rene enkeltoppslag, men det holder dataene sortert (støtter intervallsøk, neste/forrige, min/maks i O(log n)) og har garantert O(log n) verste tilfelle uten rehash-pauser.",
+      "keyPoints": [
+        "balansering garanterer O(log n) og hindrer degenerering til O(n)",
+        "hashtabell gir O(1) i snitt på eksakte oppslag, men ingen sortering",
+        "søketre støtter sortert gjennomgang, intervallsøk og min/maks effektivt",
+        "balansert tre har garantert O(log n) verste tilfelle"
+      ]
+    },
+    {
+      "id": "ad_hash_e1",
+      "category": "hashing",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 8.1",
+      "prompt": "Hva er en hashtabell, hva menes med «lastfaktor», og hva skjer når lastfaktoren blir for høy?",
+      "modelAnswer": "En hashtabell lagrer nøkkel-verdi-par i en tabell der en hashfunksjon regner ut indeks fra nøkkelen for å gi O(1) oppslag i gjennomsnitt. Lastfaktoren α = n / m er forholdet mellom antall elementer (n) og tabellstørrelsen (m). Når lastfaktoren blir for høy (særlig over 0,7–0,8 ved åpen adressering), øker antall kollisjoner dramatisk og oppslagstiden degraderer mot O(n).",
+      "keyPoints": [
+        "hashfunksjon beregner tabellindeks for O(1) snittid",
+        "lastfaktor alpha = n / m (antall elementer / tabellstørrelse)",
+        "høy lastfaktor gir mange kollisjoner og tregere oppslag",
+        "ved åpen adressering bør alpha holdes under ca. 0.7–0.75"
+      ]
+    },
+    {
+      "id": "ad_hash_e2",
+      "category": "hashing",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 8.3",
+      "prompt": "Forklar forskjellen mellom kollisjonshåndtering med (1) lenkede lister (separat kjeding) og (2) åpen adressering.",
+      "modelAnswer": "Ved lenkede lister peker hver plass i hashtabellen til en lenket liste som lagrer alle elementene som hasher til den indeksen; tabellen kan dermed ha lastfaktor over 1 og sletting er enkel. Ved åpen adressering lagres alle elementene direkte inne i selve tabellen: ved kollisjon prøver man nye indekser etter en bestemt regel (lineær prøving eller dobbel hashing) til man finner en ledig plass, og lastfaktoren kan aldri overstige 1.",
+      "keyPoints": [
+        "lenkede lister: hvert indeksfelt har en liste av kolliderende elementer",
+        "åpen adressering: alle elementer lagres direkte i tabellen",
+        "åpen adressering søker etter neste ledige plass (probing) og krever alpha < 1",
+        "lenkede lister tåler høyere lastfaktor og har enklere sletting"
+      ]
+    },
+    {
+      "id": "ad_hash_e3",
+      "category": "hashing",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2020, oppg. 5c",
+      "prompt": "Kåre vil lagre postnumre i en hashtabell med størrelse m = 100. Mange postnumre slutter på 0. Er restdivisjon (k mod 100) en god hashfunksjon her? Begrunn svaret.",
+      "modelAnswer": "Nei, det er en dårlig løsning. Restdivisjon med 100 tar bare vare på de to siste sifrene i postnummeret. Siden mange postnumre slutter på 0, vil svært mange nøkler havne på indekser som ender på 0 (0, 10, 20, ..., 90) og gi massive kollisjoner mens resten av tabellen står nesten ubrukt. Man bør velge et primtall som tabellstørrelse ved restdivisjon.",
+      "keyPoints": [
+        "nei, dårlig valg",
+        "k mod 100 bruker bare de to siste sifrene",
+        "nøkler som slutter på 0 hoper seg opp på 0, 10, 20, ..., 90 (felles faktor 10)",
+        "bør velge et primtall som tabellstørrelse (eller multiplikativ hashing)"
+      ]
+    },
+    {
+      "id": "ad_hash_e4",
+      "category": "hashing",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 8.2",
+      "prompt": "Hvilke egenskaper kjennetegner en god hashfunksjon?",
+      "modelAnswer": "En god hashfunksjon må være deterministisk (samme nøkkel gir alltid samme hash), rask å beregne (O(1)), bruke hele nøkkelen slik at små endringer i nøkkelen gir helt ulike verdier, og fordele nøklene så jevnt som mulig over hele tabellen for å minimere kollisjoner.",
+      "keyPoints": [
+        "deterministisk (samme input gir alltid samme indeks)",
+        "rask å beregne",
+        "sprer nøklene jevnt over hele tabellen (få kollisjoner)",
+        "tar hensyn til hele nøkkelen (ikke bare enkelte sifre/bokstaver)"
+      ]
+    },
+    {
+      "id": "ad_hash_e5",
+      "category": "hashing",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 8.3.2",
+      "prompt": "Hva er «primær opphoping» (primary clustering) i en hashtabell, og hvilken kollisjonshåndtering forårsaker det?",
+      "modelAnswer": "Primær opphoping oppstår ved lineær prøving (å sjekke indeks h, h+1, h+2, ... ved kollisjon). Når elementer kolliderer, danner de lange sammenhengende blokker av opptatte plasser. Jo lengre en blokk blir, desto større sannsynlighet er det for at nye nøkler treffer blokken og gjør den enda lengre, noe som gjør både innsetting og oppslag trege.",
+      "keyPoints": [
+        "oppstår ved lineær prøving i åpen adressering",
+        "opptatte plasser klumper seg sammen i lange sammenhengende blokker",
+        "store blokker vokser raskere (selvforsterkende effekt)",
+        "løses ved dobbel hashing eller lenkede lister"
+      ]
+    },
+    {
+      "id": "ad_hash_e6",
+      "category": "hashing",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 8.2.2",
+      "prompt": "Hvordan fungerer multiplikativ hashing, og hvilken tabellstørrelse velger man vanligvis sammen med denne metoden?",
+      "modelAnswer": "Ved multiplikativ hashing ganger man nøkkelen k med en konstant A mellom 0 og 1 (ofte knyttet til det gylne snitt, A ≈ 0,618), tar brøkdelen (k*A mod 1), og ganger med tabellstørrelsen m (eller bruker bit-skifting på heltall). En stor fordel er at tabellstørrelsen m kan være en toerpotens (2^p), som gjør beregningen ekstremt rask med bitoperasjoner uten å være følsom for mønstre i nøklene.",
+      "keyPoints": [
+        "multipliserer nøkkel med konstant A (ofte det gylne snitt ca. 0.618)",
+        "tar brøkdelen og skalerer med m (eller heltalls-bitshift)",
+        "passer perfekt med toerpotens som tabellstørrelse (2^p)",
+        "rask med bitoperasjoner og robust mot mønstre i data"
+      ]
+    },
+    {
+      "id": "ad_hash_m1",
+      "category": "hashing",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2019, oppg. 7",
+      "prompt": "Det er 968 postnumre i Nord-Norge som skal lagres i en hashtabell med dobbel hashing. Foreslå tabellstørrelse og hashfunksjoner, og begrunn valgene dine.",
+      "modelAnswer": "For god ytelse med dobbel hashing bør lastfaktoren ligge rundt 0,65–0,75, så tabellstørrelsen m bør være ca. 1300–1400. Med restdivisjon velger vi et primtall, f.eks. m = 1361 (gir α ≈ 0,71). Første hashfunksjon: h1(k) = k mod m. Andre hashfunksjon (steglengde): h2(k) = (k mod (m - 1)) + 1 (eller 1 + (k mod q) med primtall q < m). At m er primtall og 1 <= h2(k) <= m - 1 sikrer at h2 aldri er 0 og alltid er innbyrdes primisk med m, så hele tabellen kan gjennomsøkes.",
+      "keyPoints": [
+        "tabellstørrelse ca. 1300–1500 for lastfaktor rundt 0.65–0.75",
+        "velger primtall m ved restdivisjon (f.eks. 1301 eller 1361)",
+        "h1(k) = k mod m",
+        "h2(k) = (k mod (m-1)) + 1: må aldri bli 0 og være innbyrdes primisk med m"
+      ]
+    },
+    {
+      "id": "ad_hash_m2",
+      "category": "hashing",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2024, oppg. 2a",
+      "prompt": "Hvordan bør man konvertere personnavn (tekststrenger) til heltall før hashing i et folkeregister, og hvorfor holder det ikke bare å summere ASCII-verdiene til tegnene?",
+      "modelAnswer": "Hvis man bare summerer ASCII-verdiene vil korte navn bare gi små tall (dårlig spredning) og anagrammer som «Ola» og «Alo» eller «Per Hans» og «Hans Per» får nøyaktig samme hashverdi. I stedet bør man vekte hvert tegn etter posisjonen med polynomhashing: h = (h * B + tegn[i]) (f.eks. B = 7 eller 31, gjerne modulo et stort tall eller med naturlig overflow i heltall), slik at rekkefølgen på tegnene teller og alle biter spres godt.",
+      "keyPoints": [
+        "ren sum av tegnverdier gir lik hash for anagrammer og smalt verdiområde",
+        "bruk posisjonsvekting / polynomhashing: h = h * B + c",
+        "velg passende grunntall/primtall (f.eks. 7, 31)",
+        "tar hensyn til både tegn og rekkefølge for god spredning"
+      ]
+    },
+    {
+      "id": "ad_hash_m3",
+      "category": "hashing",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2021, oppg. 4e",
+      "prompt": "Pristilsynet skal lagre 10 000 dagligvarer i en hashtabell for å slå opp «alle varer som koster X kr». Mange priser slutter på 0 eller 9. Foreslå kollisjonshåndtering, tabellstørrelse og hashfunksjon.",
+      "modelAnswer": "Siden mange ulike varer har nøyaktig samme pris (mange duplikatnøkler som skal finnes samlet), er lenkede lister (separat kjeding) ideelt – eller at hver priskategori har en liste over varer. Tabellstørrelsen m kan velges rundt 10 000–13 000 (eller antall unike priser), og må være et primtall p dersom man bruker restdivisjon h(k) = k mod p, nettopp for å unngå opphoping fra priser som slutter på 0 eller 9. Alternativt fungerer multiplikativ hashing med toerpotens (f.eks. 16384).",
+      "keyPoints": [
+        "lenkede lister / kjeding passer spesielt godt når mange varer deler samme pris",
+        "primtall p ved restdivisjon for å unngå mønstre i priser som slutter på 0 og 9",
+        "rimelig tabellstørrelse (f.eks. primtall rundt 10000–13000 eller toerpotens ved multiplikasjon)",
+        "forklarer hvordan man finner alle varer med en gitt pris"
+      ]
+    },
+    {
+      "id": "ad_hash_m4",
+      "category": "hashing",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 8.3.2",
+      "prompt": "Hvilke to krav må den andre hashfunksjonen h2(k) oppfylle ved dobbel hashing, og hvordan oppnår vi dem enkelt hvis tabellstørrelsen m er (a) et primtall eller (b) en toerpotens?",
+      "modelAnswer": "h2(k) må (1) aldri returnere 0 (ellers står man stille på samme indeks i uendelig løkke), og (2) være innbyrdes primisk med tabellstørrelsen m (sfd(h2(k), m) = 1), slik at probing-sekvensen besøker alle m plassene før den gjentar seg. Hvis m er et primtall, holder h2(k) = (k mod (m - 1)) + 1. Hvis m er en toerpotens (2^p), holder det å sikre at h2(k) alltid er et oddetall (f.eks. (2 * k + 1) mod m eller h2(k) | 1).",
+      "keyPoints": [
+        "h2(k) må aldri være 0",
+        "h2(k) må være innbyrdes primisk med m (sfd = 1)",
+        "primtall m: h2(k) = (k mod (m-1)) + 1",
+        "toerpotens m: ethvert oddetall er innbyrdes primisk med 2^p"
+      ]
+    },
+    {
+      "id": "ad_hash_m5",
+      "category": "hashing",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2024, oppg. 2b",
+      "prompt": "Du skal lagre opptil 6 millioner personer fra folkeregisteret i en hashtabell med dobbel hashing. Foreslå tabellstørrelse og hashfunksjoner, og begrunn valgene.",
+      "modelAnswer": "For å holde lastfaktoren rundt 0,70–0,75 ved 6 millioner personer trenger vi en tabellstørrelse på ca. 8 millioner. Alternativ 1 (restdivisjon): velg m = neste primtall over 8 000 000, med h1(k) = k mod m og h2(k) = (k mod (m - 1)) + 1. Alternativ 2 (multiplikasjon): velg m = 2^23 = 8 388 608 (gir α ≈ 0,72), h1 med multiplikativ hashing, og h2 som et oddetall (f.eks. (2*k + 1) mod m).",
+      "keyPoints": [
+        "dimensjonerer for 6 mill. med lastfaktor ca. 0.7 -> m rundt 8–8.4 millioner",
+        "primtallsløsning med restdivisjon og h2 = (k mod (m-1)) + 1",
+        "eller toerpotens 2^23 (8 388 608) med multiplikativ h1 og oddetall h2",
+        "begrunner hvorfor valget unngår kollisjoner og dekker hele tabellen"
+      ]
+    },
+    {
+      "id": "ad_hash_m6",
+      "category": "hashing",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 8.3.2",
+      "prompt": "Hvorfor er det vanskeligere å slette et element fra en hashtabell med åpen adressering enn fra en hashtabell med lenkede lister, og hvordan løses det?",
+      "modelAnswer": "Ved åpen adressering stopper et søk først når det treffer en helt tom celle. Hvis man bare tømmer cellen til et slettet element, kan man bryte søkekjeden til andre elementer som tidligere kolliderte og ble plassert lenger ute, slik at de ikke lenger blir funnet! Løsningen er å sette en spesiell «slettet»-markør (tombstone): søk hopper over den, mens ny innsetting kan gjenbruke plassen.",
+      "keyPoints": [
+        "å bare sette plassen tom bryter probekjeden til senere elementer",
+        "søk stopper ved tom plass og vil feilaktig ikke finne eksisterende nøkler",
+        "løsning: markere plassen som «slettet» (tombstone)",
+        "søk går videre forbi slettet-markør, innsetting kan skrive over den"
+      ]
+    },
+    {
+      "id": "ad_hash_h1",
+      "category": "hashing",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 8.1 & 8.3",
+      "prompt": "Hva skjer med gjennomsnittlig antall oppslag ved (1) vellykket søk og (2) mislykket søk i en hashtabell med åpen adressering når lastfaktoren α nærmer seg 1, og hvordan håndteres vekst (rehashing)?",
+      "modelAnswer": "Ved uniform dobbel hashing er forventet antall prøver for mislykket søk omtrent 1 / (1 - α) og for vellykket søk omtrent (1/α) * ln(1 / (1 - α)). Når α går mot 1 (f.eks. 0,95 -> 20 prøver, 0,99 -> 100 prøver), eksploderer søketiden mot O(n). Derfor overvåker man lastfaktoren og utfører rehashing når α passerer en terskel (f.eks. 0,7): man allokerer en omtrent dobbelt så stor tabell (nytt primtall eller neste toerpotens) og hasher alle aktive elementer inn på nytt (og fjerner samtidig slettet-markører).",
+      "keyPoints": [
+        "mislykket søk skalerer som ca. 1/(1 - alpha) ved dobbel hashing",
+        "tiden eksploderer raskt når alpha nærmer seg 1",
+        "rehashing: opprett ca. dobbelt så stor tabell når alpha passerer f.eks. 0.7",
+        "alle aktive nøkler må beregnes på nytt med ny tabellstørrelse (fjerner også tombstones)"
+      ]
+    },
+    {
+      "id": "ad_hash_h2",
+      "category": "hashing",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 8",
+      "prompt": "Hva er sikkerhetsrisikoen ved forutsigbare hashfunksjoner (HashDoS-angrep), og hvordan kan et system beskytte seg mot det?",
+      "modelAnswer": "Hvis en angriper kjenner den deterministiske hashfunksjonen (f.eks. enkel restdivisjon eller kjent polynomhash), kan de sende tusenvis av nøkler som med vilje hasher til nøyaktig samme indeks. Da degenererer hashtabellen til én gigantisk lenket liste (eller full opphoping), slik at n innsettinger tar Θ(n^2) tid og lammer serveren (DoS). Beskyttelse inkluderer universell/tilfeldig seeded hashing (hemmelig tilfeldig nøkkel per oppstart, som SipHash) eller å bytte lange kollisjonskjeder til balanserte søketrær (slik Java HashMap gjør).",
+      "keyPoints": [
+        "angriper lager mange nøkler som bevisst kolliderer på samme indeks",
+        "degenererer oppslag til O(n) og n innsettinger til O(n^2) (tjenestenekt)",
+        "beskyttelse: hemmelig tilfeldig seed / universell hashing (f.eks. SipHash)",
+        "ekstra tiltak: konvertere lange kollisjonslister til balanserte trær O(log n)"
+      ]
+    },
+    {
+      "id": "ad_hash_h3",
+      "category": "hashing",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 8.3",
+      "prompt": "Sammenlign lenkede lister, lineær prøving og dobbel hashing med tanke på (1) cache-ytelse, (2) minnebruk, og (3) følsomhet for høy lastfaktor.",
+      "modelAnswer": "Lineær prøving har best cache-ytelse fordi naboceller ligger rett ved siden av hverandre i minnet, og bruker ikke pekerminne, men tåler høy lastfaktor dårligst pga. primær opphoping. Dobbel hashing har også lavt minnebruk (ingen pekere) og unngår opphoping (tåler α opp mot ~0,75 godt), men har svakere cache-lokalitet fordi hoppene spres over tabellen. Lenkede lister bruker ekstra minne til pekere og har dårligere cache-lokalitet (pekerhopping), men tåler svært høy lastfaktor (også α > 1) uten kollaps.",
+      "keyPoints": [
+        "lineær prøving: best cache-lokalitet, lavt minne, men svært sårbar for primær opphoping",
+        "dobbel hashing: unngår opphoping og ingen pekere, men dårligere cache-lokalitet",
+        "lenkede lister: tåler høy lastfaktor (også > 1) og enkel sletting, men ekstra pekerminne",
+        "tydelig sammenligning på alle tre kriteriene"
+      ]
+    },
+    {
+      "id": "ad_hash_h4",
+      "category": "hashing",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 8.2",
+      "prompt": "Hvorfor er det ofte dårlig å bruke tabellstørrelsen m = 2^p sammen med enkel restdivisjon (k mod m), mens m = 2^p er helt fint med multiplikativ hashing?",
+      "modelAnswer": "k mod 2^p henter kun ut de p laveste bitene i nøkkelen og kaster bort alle høyere biter. Dersom nøklene har mønstre i de laveste bitene (f.eks. alle adresser er delelige på 4 eller 8, eller like endelser), kolliderer svært mange nøkler. Ved multiplikativ hashing ganges hele nøkkelen med et irrasjonalt-lignende tall A (stort oddetall i heltallsaritmetikk), slik at alle biter i nøkkelen blandes inn i de høyeste bitene som så skiftes ned til p biter – dermed spiller ikke mønstre i lavere biter noen rolle.",
+      "keyPoints": [
+        "k mod 2^p bruker kun de p laveste bitene og ignorerer resten",
+        "mønstre i laveste biter (f.eks. partall/minneadresser) gir massive kollisjoner",
+        "multiplikativ hashing blander alle biter via multiplikasjon med A",
+        "henter ut de mest signifikante bitene etter multiplikasjon, så 2^p fungerer utmerket"
+      ]
+    },
+    {
+      "id": "ad_hash_h5",
+      "category": "hashing",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 8",
+      "prompt": "I hvilke situasjoner bør du IKKE bruke en hashtabell, selv om den gir O(1) gjennomsnittlig oppslagstid? Nevn minst tre konkrete begrensninger.",
+      "modelAnswer": "Hashtabeller passer dårlig når du trenger: (1) sortert rekkefølge, min/maks eller intervallsøk (f.eks. alle varer mellom 100 og 200 kr), siden nøklene spres tilfeldig; (2) streng sanntidsgaranti der en enkelt O(n) rehash-pause eller verste-tilfelle-kollisjon ikke er akseptabel; (3) svært lite minne eller små faste tabeller der et enkelt søk eller sortert tabell er mer kompakt og raskere.",
+      "keyPoints": [
+        "støtter ikke sortert rekkefølge eller intervallsøk",
+        "støtter ikke effektiv min/maks eller nabo-oppslag",
+        "verste tilfelle er O(n) (og rehashing gir pauser)",
+        "bruker ekstra uutnyttet tabellplass for å holde lastfaktoren lav"
+      ]
+    },
+    {
+      "id": "ad_hash_h6",
+      "category": "hashing",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 8.3.2",
+      "prompt": "Hva er «sekundær opphoping» (secondary clustering), hvilken metode lider av det (kvadratisk prøving), og hvordan løser dobbel hashing problemet?",
+      "modelAnswer": "Sekundær opphoping oppstår når to ulike nøkler som tilfeldigvis får samme startindeks h1(k) følger nøyaktig samme søkesekvens videre (som ved kvadratisk prøving: h1 + c1*i + c2*i^2). Selv om dette er bedre enn lineær prøving, skaper nøkler med lik h1 fortsatt kollisjonskøer langs samme sti. Dobbel hashing løser dette ved at steglengden h2(k) også beregnes fra selve nøkkelen k, slik at to nøkler med lik h1 får helt ulike steglengder og skiller lag umiddelbart.",
+      "keyPoints": [
+        "sekundær opphoping: ulike nøkler med samme h1 følger identisk probesti",
+        "forekommer ved kvadratisk prøving",
+        "dobbel hashing lar steglengden h2(k) avhenge av selve nøkkelen",
+        "nøkler med lik h1 får ulik h2 og sprer seg på forskjellige plasser"
+      ]
+    },
+    {
+      "id": "ad_graf_e1",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 9.2",
+      "prompt": "Sammenlign naboliste og nabomatrise for å representere en graf med N noder og K kanter.",
+      "modelAnswer": "En nabomatrise bruker alltid Θ(N^2) minne og gir O(1) sjekk på om en kant (u, v) finnes, men å gå gjennom alle naboene til en node tar Θ(N). En naboliste bruker Θ(N + K) minne og går gjennom naboene til en node i tid proporsjonal med graden dens, men å sjekke én spesifikk kant tar O(grad(u)). For de fleste realistiske (tynne) grafer som veinett er naboliste langt bedre.",
+      "keyPoints": [
+        "nabomatrise: Theta(N^2) minne, O(1) kantsjekk, Theta(N) for å finne naboer",
+        "naboliste: Theta(N + K) minne, rask nabogjennomgang",
+        "naboliste er best for tynne grafer (K << N^2)",
+        "nabomatrise kan lønne seg for tette grafer"
+      ]
+    },
+    {
+      "id": "ad_graf_e2",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 9.3–9.4",
+      "prompt": "Forklar hovedforskjellen mellom bredde-først-søk (BFS) og dybde-først-søk (DFS), hvilke datastrukturer de bruker, og hva kjøretiden er med naboliste.",
+      "modelAnswer": "BFS utforsker grafen lag for lag ut fra startnoden ved hjelp av en kø (FIFO), og finner automatisk korteste vei (færrest kanter) i en uvektet graf. DFS går så dypt som mulig langs én gren før den går tilbake, ved hjelp av en stakk (LIFO) eller rekursjon, og brukes bl.a. til topologisk sortering og å finne sykler/sterkt sammenhengende komponenter. Begge har kjøretid Θ(N + K) med naboliste.",
+      "keyPoints": [
+        "BFS bruker kø (FIFO), går lag for lag, finner korteste vei i uvektet graf",
+        "DFS bruker stakk (LIFO) eller rekursjon, går dypt før backtracking",
+        "begge har kjøretid Theta(N + K) med naboliste",
+        "ulike bruksområder (f.eks. topologisk sortering med DFS)"
+      ]
+    },
+    {
+      "id": "ad_graf_e3",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2020, oppg. 3b",
+      "prompt": "Forklar hvorfor Dijkstras algoritme ikke fungerer korrekt på grafer som har kanter med negative vekter.",
+      "modelAnswer": "Dijkstras algoritme er grådig og antar at så snart den ubehandlede noden med lavest avstand tas ut av prioritetskøen, er den endelige korteste veien til den funnet (låses fast). Med negative kantvekter kan en lengre omvei via en node som ennå ikke er tatt ut senere redusere avstanden og gi en kortere sti til en allerede ferdigbehandlet node – noe Dijkstra ikke retter opp.",
+      "keyPoints": [
+        "Dijkstra er grådig og låser avstanden til noden som tas ut av prioritetskøen",
+        "antar at avstander bare kan øke (eller forbli like) når man følger flere kanter",
+        "negative kanter kan gjøre en senere omvei kortere enn en allerede låst node",
+        "et enkelt moteksempel eller klar forklaring av bruddet på invarianten"
+      ]
+    },
+    {
+      "id": "ad_graf_e4",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 9.5",
+      "prompt": "Hva er topologisk sortering av en graf, og hvilken betingelse må grafen oppfylle for at en topologisk sortering skal finnes?",
+      "modelAnswer": "Topologisk sortering ordner nodene i en rettet graf i en lineær rekkefølge slik at for enhver rettet kant u -> v kommer u før v i rekkefølgen (f.eks. avhengigheter mellom fag eller byggeoppgaver). Det finnes en topologisk sortering hvis og bare hvis grafen er rettet og asyklisk (en DAG – har ingen rettede rundturer/sykler).",
+      "keyPoints": [
+        "lineær ordning der u kommer før v for alle rettede kanter u -> v",
+        "krever rettet asyklisk graf (DAG / ingen rettede sykler)",
+        "hvis grafen har en syklus finnes ingen topologisk sortering",
+        "praktisk bruk: oppgaveplanlegging, forkunnskapskrav, byggesystemer"
+      ]
+    },
+    {
+      "id": "ad_graf_e5",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 9.9",
+      "prompt": "Hva er et minimalt spenntre (MST) for en vektet, urettet, sammenhengende graf? Nevn to kjente algoritmer som finner det.",
+      "modelAnswer": "Et spenntre er en sammenhengende delgraf uten sykler som inneholder alle N nodene i grafen (og dermed nøyaktig N - 1 kanter). Et minimalt spenntre (MST) er et spenntre der summen av kantvektene er så liten som mulig. De to klassiske grådige algoritmene er Prims algoritme og Kruskals algoritme.",
+      "keyPoints": [
+        "knytter sammen alle N noder uten sykler (N - 1 kanter)",
+        "minimerer summen av kantvektene",
+        "gjelder for sammenhengende, urettede, vektede grafer",
+        "nevner Prims og Kruskals algoritme"
+      ]
+    },
+    {
+      "id": "ad_graf_e6",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 9.6",
+      "prompt": "Hva menes med en «sterkt sammenhengende komponent» i en rettet graf?",
+      "modelAnswer": "En sterkt sammenhengende komponent (SSK) er en maksimal delmengde av noder i en rettet graf der det finnes en rettet vei fra enhver node til enhver annen node innen komponenten (alle kan nå alle i begge retninger). Enhver node som ikke inngår i en syklus med andre utgjør en komponent alene av størrelse 1.",
+      "keyPoints": [
+        "maksimal mengde noder i en rettet graf",
+        "det finnes rettet vei begge veier mellom alle par av noder i komponenten",
+        "deler nodene i disjunkte komponenter",
+        "enkeltnoder uten syklus danner egne komponenter av størrelse 1"
+      ]
+    },
+    {
+      "id": "ad_graf_m1",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2021, oppg. 3d",
+      "prompt": "Dijkstras algoritme og Bellman-Ford-algoritmen løser begge korteste-vei-problemet fra én startnode. Gjør rede for når vi bruker den ene og når vi bruker den andre (inkl. kjøretider).",
+      "modelAnswer": "Dijkstras algoritme er mye raskere – O((N + K) log N) med heap (eller O(K log N) for sammenhengende graf) – og velges alltid når alle kantvekter er ikke-negative (>= 0). Bellman-Ford har kjøretid Θ(N * K), men tåler negative kantvekter og kan i tillegg oppdage negative sykler (ved å sjekke om noen kant fortsatt kan forkortes i runde N). Bruk altså Dijkstra ved positive/0-vekter, og Bellman-Ford når negative kanter kan forekomme.",
+      "keyPoints": [
+        "Dijkstra: mye raskere O((N+K) log N), men krever ikke-negative kanter",
+        "Bellman-Ford: tregere Theta(N*K), men håndterer negative kanter",
+        "Bellman-Ford kan avsløre negative sykler",
+        "tydelig anbefaling om når hver algoritme brukes"
+      ]
+    },
+    {
+      "id": "ad_graf_m2",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2023, oppg. 2b",
+      "prompt": "I Dijkstras algoritme kan prioritetskøen implementeres med enten en binær heap eller en usortert tabell. Vil ett av valgene alltid være best, eller avhenger det av grafen? Bruk kjøretider i N og K.",
+      "modelAnswer": "Det avhenger av hvor tett grafen er! Med binær heap blir kjøretiden O((N + K) log N) (N uttak og opptil K prioritetsendringer, hver O(log N)). Med usortert tabell tar hvert av de N uttakene O(N), mens hver av de K prioritetsendringene bare tar O(1), som gir O(N^2 + K) = O(N^2). For tynne grafer (K << N^2, f.eks. veinett) er heap mye raskere; for svært tette grafer (K ≈ N^2) er usortert tabell faktisk bedre (O(N^2) vs. O(N^2 log N)).",
+      "keyPoints": [
+        "heap gir O((N + K) log N)",
+        "usortert tabell gir O(N^2) (N uttak a O(N) + K oppdateringer a O(1))",
+        "heap vinner klart på tynne grafer (få kanter per node)",
+        "usortert tabell vinner på tette grafer der K nærmer seg N^2"
+      ]
+    },
+    {
+      "id": "ad_graf_m3",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2023, oppg. 3b",
+      "prompt": "A*-algoritmen er en videreutvikling av Dijkstras algoritme. Forklar hva A* gjør annerledes, og hvilket krav som stilles til estimatet (heuristikken) for at A* skal finne korteste vei.",
+      "modelAnswer": "Mens Dijkstra prioriterer noder utelukkende etter kjent avstand fra start g(v), prioriterer A* etter f(v) = g(v) + h(v), der h(v) er en heuristikk som estimerer gjenstående avstand fra v til målet (f.eks. luftlinje i et veikart). Dermed styres søket målrettet mot målet og besøker langt færre noder. For å garantere korteste vei må heuristikken være tillatelig (admissible): den må aldri overestimere den faktiske gjenværende avstanden (h(v) <= ekte avstand).",
+      "keyPoints": [
+        "prioriterer etter f(v) = g(v) + h(v) (avstand hittil + estimat til mål)",
+        "styrer søket mot målnoden og undersøker langt færre noder enn Dijkstra",
+        "eksempel på heuristikk: luftlinje / euklidsk avstand",
+        "krav for optimalitet: heuristikken må ikke overestimere (admissible / tillatelig)"
+      ]
+    },
+    {
+      "id": "ad_graf_m4",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2022, oppg. 5a",
+      "prompt": "En rettet graf G har 8 noder og lar seg sortere topologisk. Hvor mange sterkt sammenhengende komponenter har grafen G? Begrunn svaret.",
+      "modelAnswer": "Grafen har nøyaktig 8 sterkt sammenhengende komponenter – én for hver node. At grafen kan sorteres topologisk betyr at den ikke har noen rettede sykler (rundturer). Uten rundturer kan ingen par av ulike noder nå hverandre begge veier, så ingen sterkt sammenhengende komponent kan inneholde mer enn én node.",
+      "keyPoints": [
+        "svaret er 8 sterkt sammenhengende komponenter",
+        "topologisk sortering eksisterer kun hvis grafen ikke har sykler (DAG)",
+        "uten sykler kan ingen to noder nå hverandre gjensidig",
+        "hver enkelt node utgjør derfor sin egen komponent"
+      ]
+    },
+    {
+      "id": "ad_graf_m5",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2021, oppg. 5b",
+      "prompt": "Forklar hva fenomenet «flytkansellering» (eller bakoverkanter i restnettverket) går ut på når vi finner maksimal flyt med Ford-Fulkerson / Edmonds-Karp.",
+      "modelAnswer": "Når man sender flyt langs én flytøkende vei, kan det vise seg at et tidligere valg blokkerer en bedre samlet flyt. I restnettverket legges det derfor til bakoverkanter med kapasitet lik den flyten som allerede er sendt. Hvis en senere flytøkende vei går motstrøms langs en slik bakoverkant, reduseres (kanselleres) flyten som gikk den opprinnelige veien, slik at kapasiteten omdirigeres og algoritmen likevel finner garantert maksimal flyt.",
+      "keyPoints": [
+        "sender flyt tilbake langs bakoverkant i restnettverket",
+        "kansellerer/reduserer tidligere sendt flyt på en kant for å omdirigere den",
+        "gjør det mulig å angre på suboptimale tidlige valg av flytøkende veier",
+        "nødvendig for å garantere at algoritmen finner global maksimal flyt"
+      ]
+    },
+    {
+      "id": "ad_graf_m6",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2021, oppg. 3e",
+      "prompt": "I analysen av Prims algoritme med binær heap står det ofte at kjøretiden O((N + K) log N) kan forenkles til O(K log N). Forklar hvorfor dette stemmer.",
+      "modelAnswer": "Prims algoritme kjøres på en sammenhengende graf (ellers finnes det ikke et spenntre). I enhver sammenhengende graf med N noder må det finnes minst N - 1 kanter, altså K >= N - 1. Dermed er N <= K + 1 = O(K), så leddet N domineres av K, og O((N + K) log N) forenkles direkte til O(K log N).",
+      "keyPoints": [
+        "Prims algoritme forutsetter en sammenhengende graf",
+        "en sammenhengende graf med N noder har minst N - 1 kanter (K >= N - 1)",
+        "dermed er N = O(K)",
+        "N + K blir O(K), slik at total kjøretid forenkles til O(K log N)"
+      ]
+    },
+    {
+      "id": "ad_graf_h1",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamen 2024, oppg. 3a",
+      "prompt": "ALT-algoritmen (A*, Landmarks, Triangle inequality) er en videreutvikling av A* og Dijkstra. Gjør grundig rede for hvordan ALT virker, både forprosessering og selve søket.",
+      "modelAnswer": "ALT forbedrer A* ved å lage mye skarpere heuristikker enn ren luftlinje (spesielt i veinett med fjorder, fjell eller motorveier). I en forprosessering velger man et lite antall landemerker L (ofte i ytterkantene av kartet) og forhåndsberegner eksakte korteste avstander mellom hvert landemerke og alle noder i grafen med Dijkstra. Under et A*-søk fra start til mål M beregnes estimatet h(v) ved hjelp av trekantulikheten for hvert landemerke L (f.eks. max(|d(L, M) - d(L, v)|, |d(v, L) - d(M, L)|)), og man velger den største (strammeste) gyldige nedre grensen. Dette gir en tillatelig heuristikk som beskjærer søket kraftig.",
+      "keyPoints": [
+        "står for A*, Landmarks og Triangle inequality",
+        "forprosessering: velg landemerker og beregn korteste avstander til/fra alle noder",
+        "bruker trekantulikheten |d(L,M) - d(L,v)| til å få en lovlig nedre grense h(v)",
+        "tar maksimum over landemerkene for strammest mulig heuristikk i A*"
+      ]
+    },
+    {
+      "id": "ad_graf_h2",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 9.6",
+      "prompt": "Forklar hvordan man finner alle sterkt sammenhengende komponenter i en rettet graf i lineær tid Θ(N + K) (Kosarajus algoritme).",
+      "modelAnswer": "Steg 1: Kjør fullt dybde-først-søk (DFS) på grafen G og noter ferdigtidene til alle noder (legg dem i en liste/stakk etter hvert som de blir ferdige). Steg 2: Lag den omvendte grafen G^T ved å snu retningen på alle kanter (tar Θ(N + K)). Steg 3: Kjør nytt DFS på G^T der man alltid starter i ubesøkte noder i synkende rekkefølge etter ferdigtid fra steg 1. Hvert DFS-tre man finner i steg 3 utgjør én sterkt sammenhengende komponent. Total kjøretid er Θ(N + K).",
+      "keyPoints": [
+        "steg 1: DFS på G for å finne ferdigtider",
+        "steg 2: snu alle kanter (transponert graf G^T)",
+        "steg 3: kjør DFS på G^T i synkende rekkefølge av ferdigtid",
+        "hvert resulterende DFS-tre er én sterkt sammenhengende komponent; total tid Theta(N + K)"
+      ]
+    },
+    {
+      "id": "ad_graf_h3",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 9.10",
+      "prompt": "Forklar forskjellen mellom den generelle Ford-Fulkerson-metoden og Edmonds-Karp-algoritmen for maksimal flyt, og hvorfor Edmonds-Karp har bedre garantert kjøretid.",
+      "modelAnswer": "Ford-Fulkerson finner vilkårlige flytøkende veier (ofte med DFS) i restnettverket til ingen flere finnes. Ved uheldige valg av stier med store heltallskapasiteter kan den bruke opptil O(K * |f*|) tid (der |f*| er maksimal flyt, som kan være enorm). Edmonds-Karp er spesialiseringen der man alltid velger den flytøkende veien med færrest kanter ved hjelp av bredde-først-søk (BFS). Da kan det bevises at antall utvidelser aldri overstiger O(N * K), som gir polynomisk kjøretid O(N * K^2) uavhengig av størrelsen på kapasitetene.",
+      "keyPoints": [
+        "Ford-Fulkerson velger vilkårlig flytøkende vei (ofte DFS), kjøretid avhenger av maks flyt O(K*|f*|)",
+        "Edmonds-Karp bruker BFS for alltid å velge korteste flytøkende vei (færrest kanter)",
+        "Edmonds-Karp garanterer polynomisk kjøretid O(N * K^2)",
+        "uavhengig av hvor store kantkapasitetene er"
+      ]
+    },
+    {
+      "id": "ad_graf_h4",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamen 2021–2023, oppg. 3c/4d",
+      "prompt": "Når har en vektet, sammenhengende, urettet graf mer enn ett mulig minimalt spenntre (MST), og når er det minimale spenntreet garantert unikt?",
+      "modelAnswer": "Dersom alle kantvekter i grafen er unike (forskjellige), er det minimale spenntreet garantert unikt. Det kan bare finnes flere ulike minimale spenntrær dersom grafen har minst to kanter med lik vekt – og mer presist dersom en syklus i grafen har flere kanter som deler samme maksimale vekt, eller man kan bytte ut en kant i MST med en annen kant utenfor MST av nøyaktig samme vekt som skaper en syklus med den.",
+      "keyPoints": [
+        "hvis alle kantvekter er ulike er MST garantert unikt",
+        "flere MST krever minst to kanter med lik vekt",
+        "ikke nok alene med like vekter – de må kunne byttes ut i en syklus uten å øke totalvekten",
+        "samme totalvekt for alle gyldige MST-er"
+      ]
+    },
+    {
+      "id": "ad_graf_h5",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 9.9",
+      "prompt": "Sammenlign Prims og Kruskals algoritme for minimalt spenntre: hvordan bygger de treet ulikt, hvilke hjelpedatastrukturer bruker de, og hva er kjøretidene?",
+      "modelAnswer": "Prims algoritme vokser ett sammenhengende tre ut fra én startnode ved å alltid legge til den billigste kanten fra treet til en ny node, ved hjelp av en prioritetskø (heap), med kjøretid O(K log N). Kruskals algoritme sorterer først alle kanter etter stigende vekt og legger til den billigste kanten globalt så lenge den ikke danner en syklus (bygger en skog som vokser sammen), ved hjelp av en Union-Find (disjoint set)-struktur, med kjøretid O(K log K) = O(K log N).",
+      "keyPoints": [
+        "Prim: vokser ett tre fra startnode, bruker prioritetskø (heap)",
+        "Kruskal: sorterer alle kanter og slår sammen komponenter uten sykler, bruker Union-Find",
+        "begge har kjøretid O(K log N)",
+        "Prim kan være gunstig på tette grafer (med tabell O(N^2)), Kruskal på tynne grafer eller ferdig sorterte kanter"
+      ]
+    },
+    {
+      "id": "ad_graf_h6",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamen 2019, oppg. 3",
+      "prompt": "Forklar forskjellen mellom en Eulersti/Eulerkrets og en Hamiltonkrets i en urettet graf, og oppgi betingelsen for når en Eulerkrets finnes.",
+      "modelAnswer": "En Eulersti/Eulerkrets besøker hver kant i grafen nøyaktig én gang (en krets starter og slutter i samme node). En Hamiltonkrets besøker hver node nøyaktig én gang og returnerer til startnoden. En sammenhengende urettet graf har en Eulerkrets hvis og bare hvis alle noder har partalls grad (og en åpen Eulersti hvis nøyaktig to noder har oddetalls grad). For Hamiltonkrets finnes ingen enkel nødvendig-og-tilstrekkelig sjekk – å avgjøre om den finnes er NP-komplett.",
+      "keyPoints": [
+        "Euler: hver kant nøyaktig én gang",
+        "Hamilton: hver node nøyaktig én gang",
+        "Eulerkrets finnes iff grafen er sammenhengende og alle noder har partalls grad",
+        "Hamiltonkrets er NP-komplett (ingen enkel grad-sjekk)"
+      ]
+    },
+    {
+      "id": "ad_kt_e1",
+      "category": "kompresjon_teori",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2020, oppg. 5a",
+      "prompt": "Forklar hva det vil si at et problem er i kompleksitetsklassen P, og gi et eksempel på et slikt problem.",
+      "modelAnswer": "Kompleksitetsklassen P består av alle beslutningsproblemer som kan løses av en deterministisk algoritme i polynomisk tid O(n^k) for en eller annen konstant k (regnes som effektivt løsbare problemer). Eksempler er sortering, å finne korteste vei (Dijkstra/Bellman-Ford), minimalt spenntre, eller avgjøre om en graf er sammenhengende.",
+      "keyPoints": [
+        "problemer som kan løses i polynomisk tid O(n^k)",
+        "regnes som praktisk/effektivt løsbare",
+        "konkret eksempel (f.eks. korteste vei, sortering, MST, sammenhengende graf)",
+        "alle problemer i P er også i NP"
+      ]
+    },
+    {
+      "id": "ad_kt_e2",
+      "category": "kompresjon_teori",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2020 & 2021, oppg. 5b/4d",
+      "prompt": "Forklar hva det vil si at et problem er i kompleksitetsklassen NP, og gi et eksempel på et problem i NP.",
+      "modelAnswer": "Et problem er i NP (nondeterministisk polynomisk tid) dersom et gitt løsningsforslag (sertifikat) kan kontrolleres/verifiseres som riktig i polynomisk tid. Det stilles ikke krav om at selve løsningen kan finnes i polynomisk tid. Eksempler er handelsreisende-problemet (TSP), ryggsekkproblemet, Sudoku, delsumproblemet eller Hamiltonkrets.",
+      "keyPoints": [
+        "et løsningsforslag kan verifiseres/sjekkes i polynomisk tid",
+        "krever ikke at løsningen kan finnes i polynomisk tid",
+        "tydelig eksempel fra pensum (TSP, ryggsekk, delsum, Hamiltonkrets)",
+        "forklarer kort hva eksempelproblemet går ut på"
+      ]
+    },
+    {
+      "id": "ad_kt_e3",
+      "category": "kompresjon_teori",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2022 & 2025, oppg. 3a/3b",
+      "prompt": "Hva oppnår Burrows-Wheeler-transformasjonen (BWT), og hvorfor er den nyttig ved datakompresjon?",
+      "modelAnswer": "Burrows-Wheeler-transformasjonen er en reversibel omstokking av tegnene i en tekst – den komprimerer ikke dataene i seg selv. Nytten er at når inndata inneholder gjentatte ord eller mønstre, samler BWT like tegn inntil hverandre i lange sekvenser (runs). Slike repeterte tegn er svært enkle å komprimere kraftig med enkle metoder som run-length encoding (RLE), move-to-front eller Huffman-koding (brukes i bzip2).",
+      "keyPoints": [
+        "komprimerer ikke selv, men er en reversibel omstokking",
+        "samler like tegn etter hverandre når teksten har gjentatte mønstre/ord",
+        "gjør teksten lett å komprimere med run-length encoding (RLE) eller Huffman",
+        "kan reverseres nøyaktig tilbake til originalteksten"
+      ]
+    },
+    {
+      "id": "ad_kt_e4",
+      "category": "kompresjon_teori",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 10.3.1",
+      "prompt": "Forklar hovedideen bak Huffman-koding, og hvorfor koden må være en prefikskode.",
+      "modelAnswer": "Huffman-koding er en grådig tapsfri kompresjonsalgoritme som teller frekvensen til hvert tegn og gir de hyppigste tegnene kortest bitkode, mens sjeldne tegn får lengre koder, ved å bygge et binærtre nedenfra ved gjentatt å slå sammen de to nodene med lavest frekvens. Koden er en prefikskode (ingen kodeord er starten på et annet kodeord, siden tegn bare ligger i løvnodene), slik at bitstrømmen kan dekodes entydig uten skilletegn.",
+      "keyPoints": [
+        "hyppige tegn får korte bitsekvenser, sjeldne får lange",
+        "bygger binærtre grådig ved å slå sammen de to minst hyppige nodene",
+        "prefikskode: ingen kode er prefiks til en annen (tegn kun i løvnoder)",
+        "sikrer entydig dekoding uten mellomrom/skilletegn"
+      ]
+    },
+    {
+      "id": "ad_kt_e5",
+      "category": "kompresjon_teori",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 10.2–10.3",
+      "prompt": "Hva er forskjellen mellom en grådig algoritme og dynamisk programmering?",
+      "modelAnswer": "En grådig algoritme tar alltid det valget som ser lokalt best ut i øyeblikket uten å angre eller se på alle kombinasjoner; det er raskt, men gir bare global optimal løsning for spesielle problemer (som Dijkstra, Prim, Huffman). Dynamisk programmering løser og lagrer svarene på overlappende delproblemer og vurderer alle relevante valg for å garantere global optimal løsning (f.eks. 0/1-ryggsekkproblemet).",
+      "keyPoints": [
+        "grådig: velger lokalt optimalt steg for steg uten å angre",
+        "DP: løser og mellomlagrer overlappende delproblemer for global optimalitet",
+        "grådig er raskere men feiler på problemer uten grådig-valg-egenskapen",
+        "konkret eksempel (f.eks. Huffman/Prim vs. 0/1-ryggsekk)"
+      ]
+    },
+    {
+      "id": "ad_kt_e6",
+      "category": "kompresjon_teori",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamen 2023, oppg. 3a",
+      "prompt": "Velg enten Lempel-Ziv (LZ77) eller Lempel-Ziv-Welch (LZW), og forklar kort hvordan algoritmen komprimerer data.",
+      "modelAnswer": "LZ77 bruker et glidende vindu over nylig sett tekst og erstatter gjentatte delstrenger med en kort bakoverreferanse (avstand tilbake, lengde på treffet). LZW bygger derimot opp en ordbok dynamisk mens den leser data: lengste kjente streng kodes med sin ordbokindeks, samtidig som strengen + neste tegn legges til som en ny oppføring i ordboken (og dekoderen gjenoppbygger nøyaktig samme ordbok uten at den må lagres i filen).",
+      "keyPoints": [
+        "LZ77: erstatter repetisjoner med bakoverreferanse (avstand, lengde) i glidende vindu",
+        "eller LZW: bygger ordbok fortløpende og sender indekser for lengste treff",
+        "tapsfri kompresjon som utnytter gjentatte mønstre/ord",
+        "dekoderen kan rekonstruere nøyaktig originaltekst (for LZW uten å lagre ordboken)"
+      ]
+    },
+    {
+      "id": "ad_kt_m1",
+      "category": "kompresjon_teori",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2022, oppg. 5d",
+      "prompt": "Hva vil det si at et problem er NP-komplett? Gi et eksempel på et NP-komplett problem og forklar hva det går ut på.",
+      "modelAnswer": "Et problem er NP-komplett dersom det (1) ligger i NP (løsning kan verifiseres i polynomisk tid) og (2) er NP-hardt, det vil si at ethvert problem i NP kan reduseres (transformeres) til det i polynomisk tid. Hvis man finner én polynomisk algoritme for ett NP-komplett problem, vil alle problemer i NP kunne løses i polynomisk tid (P = NP). Eksempel: Handelsreisende-problemet (TSP – beslutningsversjon): finnes det en rundtur innom alle byer med total lengde <= K?",
+      "keyPoints": [
+        "problemet ligger i NP (verifiserbart i polynomisk tid)",
+        "alle problemer i NP kan reduseres til det i polynomisk tid (NP-hardt)",
+        "en polynomisk løsning for ett NPC-problem ville løst alle i NP (P=NP)",
+        "konkret eksempel med forklaring (TSP, ryggsekk, delsum, SAT, klikk)"
+      ]
+    },
+    {
+      "id": "ad_kt_m2",
+      "category": "kompresjon_teori",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2022, oppg. 5c",
+      "prompt": "Lag frekvenstabell og en gyldig Huffman-kode for ordet «settekasse», og regn ut hvor mange bits den komprimerte strengen trenger (uten slutt-tegn).",
+      "modelAnswer": "Frekvenstabell for «settekasse» (10 tegn): s:3, e:3, t:2, k:1, a:1. Ved å slå sammen k(1)+a(1)=2, deretter (ka)(2)+t(2)=4, s(3)+e(3)=6, og til slutt 4+6=10 får s, e og t 2-bits koder (f.eks. s=00, e=01, t=10), mens k og a får 3-bits koder (f.eks. k=110, a=111). Totalt antall bits: 3*2 + 3*2 + 2*2 + 1*3 + 1*3 = 6 + 6 + 4 + 3 + 3 = 22 bits.",
+      "keyPoints": [
+        "riktig frekvenstabell: s:3, e:3, t:2, k:1, a:1",
+        "s, e og t får 2 bits; k og a får 3 bits",
+        "gyldig prefikskode (ingen kode er starten på en annen)",
+        "riktig total lengde: 22 bits"
+      ]
+    },
+    {
+      "id": "ad_kt_m3",
+      "category": "kompresjon_teori",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2025, oppg. 3a",
+      "prompt": "Demonstrer Burrows-Wheeler-transformasjonen på ordet «ratata» (med slutt-tegn * som sorteres etter bokstavene, eller før – oppgi valget ditt). Vis rotasjonene og resultatet.",
+      "modelAnswer": "Med slutt-tegn * som sorteres etter a–z har vi strengen «ratata*» og de 7 rotasjonene: ratata*, atata*r, tata*ra, ata*rat, ta*rata, a*ratat, *ratata. Sortert alfabetisk: (1) a*ratat, (2) ata*rat, (3) atata*r, (4) ratata*, (5) ta*rata, (6) tata*ra, (7) *ratata. Siste kolonne gir BWT-resultatet: «ttr*aaa» (merk at alle tre a-ene og to t-er havner samlet!). (Med * sortert først blir resultatet «attr*aa».)",
+      "keyPoints": [
+        "lager alle 7 sykliske rotasjoner av «ratata*»",
+        "sorterer rotasjonene leksikografisk",
+        "henter ut siste kolonne av den sorterte matrisen",
+        "riktig resultat: «ttr*aaa» (* sist) eller «attr*aa» (* først)"
+      ]
+    },
+    {
+      "id": "ad_kt_m4",
+      "category": "kompresjon_teori",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2019 & 2025, oppg. 5b/3c",
+      "prompt": "Beskriv stopp-problemet (halting-problemet), og forklar hvorfor det ikke er løsbart av noen algoritme.",
+      "modelAnswer": "Stopp-problemet spør om det finnes et program H(P, I) som for ethvert program P og enhver inndata I alltid avgjør om P vil stoppe eller gå i evig løkke. Bevis ved selvmotsigelse: Anta at H finnes. Lag et nytt program D(P) som kjører H(P, P): hvis H sier at P stopper, går D inn i en uendelig løkke; hvis H sier at P ikke stopper, stopper D umiddelbart. Kjører vi nå D(D), får vi en selvmotsigelse: hvis D(D) stopper må den gå i evig løkke, og hvis den går i evig løkke må den stoppe. Altså kan ikke H eksistere.",
+      "keyPoints": [
+        "avgjøre generelt om et vilkårlig program P stopper på input I",
+        "bevis ved selvmotsigelse: anta en løser H(P, I) finnes",
+        "konstruer motsetningsprogram D(P) som gjør det motsatte av svaret til H(P, P)",
+        "kjøring av D(D) gir selvmotsigelse -> H kan ikke eksistere"
+      ]
+    },
+    {
+      "id": "ad_kt_m5",
+      "category": "kompresjon_teori",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 10.2",
+      "prompt": "Hvilke to egenskaper må et problem ha for at dynamisk programmering skal fungere godt, og hva er forskjellen på memoization (top-down) og tabellutfylling (bottom-up)?",
+      "modelAnswer": "Dynamisk programmering krever (1) optimal delstruktur (optimal løsning kan bygges fra optimale løsninger på delproblemer) og (2) overlappende delproblemer (samme delproblem dukker opp mange ganger). Ved top-down (memoization) skriver man vanlig rekursjon men mellomlagrer utregnede svar i en tabell så de bare beregnes én gang. Ved bottom-up fyller man tabellen iterativt fra de minste delproblemene opp til hovedproblemet uten rekursjonsoverhead.",
+      "keyPoints": [
+        "optimal delstruktur",
+        "overlappende delproblemer",
+        "memoization (top-down): rekursjon med caching av delresultater",
+        "bottom-up: iterativ utfylling av tabell fra minste til største delproblem"
+      ]
+    },
+    {
+      "id": "ad_kt_m6",
+      "category": "kompresjon_teori",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 10.2",
+      "prompt": "Forklar hvorfor naiv rekursiv beregning av Fibonacci-tall F(n) = F(n-1) + F(n-2) tar eksponentiell tid, og hvordan dynamisk programmering reduserer tiden til Θ(n).",
+      "modelAnswer": "Naiv rekursjon regner ut de samme mindre Fibonacci-tallene om og om igjen (f.eks. regnes F(n-3) ut mange ganger), slik at antall kall vokser eksponentielt (~Θ(1,618^n)). Med dynamisk programmering lagrer man hvert F(k) én gang i en tabell (eller beholder bare de to siste verdiene i en løkke), slik at hvert delproblem kun beregnes én gang i Θ(n) tid og eventuelt Θ(1) minne.",
+      "keyPoints": [
+        "naiv rekursjon beregner de samme delproblemene ekstremt mange ganger",
+        "eksponentiell kjøretid (ca. 1.618^n / O(2^n))",
+        "DP mellomlagrer hver verdi F(k) så den beregnes bare én gang",
+        "gir Theta(n) tid (og O(1) plass hvis man kun lagrer de to forrige verdiene)"
+      ]
+    },
+    {
+      "id": "ad_kt_h1",
+      "category": "kompresjon_teori",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamen 2022, oppg. 3b",
+      "prompt": "En streng ble transformert med Burrows-Wheeler og gav «*OHHO» (der «*» er slutt-tegnet og sorteres etter bokstavene). Finn det opprinnelige ordet og forklar fremgangsmåten.",
+      "modelAnswer": "Vi vet siste kolonne L = (*, O, H, H, O). Første kolonne F er bare L sortert: (H, H, O, O, *). Ved å koble forekomst nr. k av hvert tegn i L til forekomst nr. k i F (LF-egenskapen: første H i L er samme H som første H i F), kan vi følge kjeden bakover (eller gjentatt legge til L foran og sortere). Starter på * (rad 0 i L, som er rad 4 i F): før * står O_2 (rad 4 i L -> rad 3 i F) -> H_2 (rad 3 i L -> rad 1 i F) -> O_1 (rad 1 i L -> rad 2 i F) -> H_1 (rad 2 i L -> rad 0 i F) -> *. Lest forlengs blir det opprinnelige ordet «HOHO*».",
+      "keyPoints": [
+        "opprinnelig ord er «HOHO*»",
+        "finner første kolonne F ved å sortere L -> H, H, O, O, *",
+        "bruker LF-mapping (rekkefølge av like tegn bevares) eller gjentatt prefiks+sortering",
+        "viser tydelig hvordan stegene rekonstruerer «HOHO*»"
+      ]
+    },
+    {
+      "id": "ad_kt_h2",
+      "category": "kompresjon_teori",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 10.2 & 10.3",
+      "prompt": "Sammenlign det brøkdelte ryggsekkproblemet (kan dele opp gjenstander) med 0/1-ryggsekkproblemet (må ta hele gjenstanden eller la være). Hvilken løses grådig, og hvorfor feiler grådig på 0/1?",
+      "modelAnswer": "Det brøkdelte ryggsekkproblemet løses optimalt av en grådig algoritme: sorter gjenstandene etter høyest verdi per vekt (v/w) og fyll sekken fra toppen (ta en brøkdel av siste gjenstand). På 0/1-ryggsekk feiler dette fordi man kan bli sittende igjen med ubrukt restkapasitet – f.eks. kapasitet 10 med gjenstand A (vekt 6, verdi 60 -> 10/kg) og B, C (vekt 5, verdi 45 hver -> 9/kg): grådig tar A (verdi 60), mens optimalt er B+C (verdi 90). 0/1-ryggsekk løses i stedet med dynamisk programmering i O(n * W) pseudopolynomisk tid.",
+      "keyPoints": [
+        "brøkdelt ryggsekk løses grådig etter høyest verdi/vekt-forhold",
+        "0/1-ryggsekk kan ikke løses grådig pga. uutnyttet plass / kombinasjonseffekter",
+        "konkret moteksempel der grådig gir dårligere resultat enn optimalt",
+        "0/1-ryggsekk løses med dynamisk programmering i O(n*W) (NP-komplett)"
+      ]
+    },
+    {
+      "id": "ad_kt_h3",
+      "category": "kompresjon_teori",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 10",
+      "prompt": "Hva betyr det at 0/1-ryggsekkproblemet har en DP-løsning med kjøretid O(n * W), men likevel er NP-komplett (pseudopolynomisk tid)?",
+      "modelAnswer": "I kompleksitetsteori måles kjøretiden som funksjon av størrelsen på inndata i antall bits, ikke den numeriske verdien av tallene. Kapasiteten W kan skrives med b = log2(W) bits, så W = 2^b. Dermed er O(n * W) = O(n * 2^b), som er eksponentielt i antall bits som trengs for å representere W! En slik algoritme kalles pseudopolynomisk: den er rask når W er et lite heltall, men eksponentielt treg når W er stor.",
+      "keyPoints": [
+        "inndatastørrelsen måles i antall bits, ikke tallverdien til W",
+        "W krever b = log2(W) bits, så W = 2^b",
+        "O(n*W) er derfor eksponentiell i bitlengden av input (pseudopolynomisk)",
+        "motstrider ikke at problemet er NP-komplett"
+      ]
+    },
+    {
+      "id": "ad_kt_h4",
+      "category": "kompresjon_teori",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 10",
+      "prompt": "Hva gjør man i praksis når man i et reelt program møter et NP-komplett problem (som ruting av lastebiler / TSP eller timeplanlegging)? Nevn og forklar minst tre tilnærminger.",
+      "modelAnswer": "Siden eksakte algoritmer er for trege for store instanser, bruker man i praksis: (1) Approksimasjonsalgoritmer som kjører i polynomisk tid og garanterer en løsning innenfor en viss faktor av optimum (f.eks. 2-approksimasjon av metrisk TSP via MST); (2) Heuristikker og metaheuristikker (f.eks. genetiske/evolusjonære algoritmer, lokal søk, simulated annealing) som gir svært gode løsninger raskt uten garanti; (3) Eksakte metoder med sterk beskjæring (branch-and-bound / ILP-løsere) eller spesialtilfeller hvis n er moderat.",
+      "keyPoints": [
+        "approksimasjonsalgoritmer med garantert kvalitet i polynomisk tid",
+        "heuristikker / evolusjonære (genetiske) algoritmer / lokalt søk",
+        "eksakt løsning med beskjæring (branch-and-bound) for mindre instanser",
+        "utnytte spesialtilfeller eller restriksjoner i problemet"
+      ]
+    },
+    {
+      "id": "ad_kt_h5",
+      "category": "kompresjon_teori",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 10.3–10.4",
+      "prompt": "Forklar hvordan en komplett datakompresjonskjede som bzip2 kombinerer Burrows-Wheeler-transformasjonen (BWT) med oppfølgingssteg (f.eks. MTF/RLE og Huffman), og hvorfor kombinasjonen komprimerer bedre enn Huffman alene.",
+      "modelAnswer": "Ren Huffman-koding ser bare på global tegnfrekvens og utnytter ikke rekkefølgen eller konteksten mellom tegn. I en BWT-kjede flytter først BWT tegn med lik kontekst sammen slik at det oppstår lange sekvenser av like tegn. Deretter gjør Move-To-Front (MTF) og/eller Run-Length Encoding (RLE) om repeterte tegn til mange små tall (særlig 0-ere), før Huffman-koding (eller aritmetisk koding) til slutt gir de ekstremt hyppige symbolene svært korte bitkoder. Dermed fanger kjeden både lokal kontekst og global frekvens.",
+      "keyPoints": [
+        "Huffman alene ser bare global tegnfrekvens og ignorerer kontekst",
+        "BWT samler tegn med lik kontekst i blokker/runs",
+        "RLE og/eller Move-To-Front utnytter repetisjonene til lav entropi",
+        "Huffman til slutt koder de svært skjeve frekvensene med minimalt antall bits"
+      ]
+    },
+    {
+      "id": "ad_kt_h6",
+      "category": "kompresjon_teori",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamen 2019, oppg. 2e",
+      "prompt": "Hvorfor kan ikke en endelig automat (DFA/regulært uttrykk) gjenkjenne det kontekstfrie språket M = { a^n b^n | n >= 1 } (like mange a-er etterfulgt av like mange b-er)?",
+      "modelAnswer": "En endelig automat har bare et fast, endelig antall tilstander k, og ingen ekstra hukommelse/stakk. For å kontrollere at antall b-er er nøyaktig lik antall a-er må automaten telle og huske vilkårlig store verdier av n. Ved skuffeprinsippet (pumping-lemmaet) vil to ulike lengder av a-er (i != j) måtte havne i samme tilstand; hvis automaten da leser i stykk b-er vil den ikke kunne skille mellom a^i b^i (gyldig) og a^j b^i (ugyldig). Slike språk krever minst en stakkautomat (kontekstfri grammatikk).",
+      "keyPoints": [
+        "endelig automat har kun et endelig antall tilstander (fast, begrenset minne)",
+        "kan ikke telle ubegrenset antall a-er for å matche antall b-er",
+        "skuffeprinsippet / pumping-lemmaet: to ulike prefikser havner i samme tilstand",
+        "krever stakkautomat / kontekstfri grammatikk"
+      ]
+    }
+  ]
+}

@@ -32,10 +32,10 @@ QUIZ_ROOM_CODES = [
 
 KNOWN_SUBJECT_META: Dict[str, Dict[str, str]] = {
     "ALGDAT": {
-        "code": "TDT4120",
+        "code": "IDATT2101",
         "name": "AlgDat",
-        "fullName": "Algoritmer og datastrukturer",
-        "description": "Kommer snart – legg til oppgaver i Info/ALGDAT.",
+        "fullName": "Algoritmer og datastrukturer (IDATT2101)",
+        "description": "Kompleksitet, sortering, trær & heaper, hashtabeller, grafer, kompresjon og NP-teori.",
     },
     "EXPHIL": {
         "code": "EXPH0600",
@@ -53,24 +53,55 @@ _last_cleanup_ts: float = 0.0
 
 def load_subject(subject_id: str) -> Optional[Dict[str, Any]]:
     sid = (subject_id or "EXPHIL").strip().upper()
-    q_path = os.path.join(INFO_DIR, sid, "questions.json")
-    if not os.path.isfile(q_path) and os.path.isdir(INFO_DIR):
+    subj_dir = os.path.join(INFO_DIR, sid)
+    if not os.path.isdir(subj_dir) and os.path.isdir(INFO_DIR):
         for entry in os.listdir(INFO_DIR):
-            if entry.upper() == sid:
-                cand = os.path.join(INFO_DIR, entry, "questions.json")
-                if os.path.isfile(cand):
-                    q_path = cand
-                    break
-    if not os.path.isfile(q_path):
+            if entry.upper() == sid and os.path.isdir(os.path.join(INFO_DIR, entry)):
+                subj_dir = os.path.join(INFO_DIR, entry)
+                break
+    if not os.path.isdir(subj_dir):
         return None
 
-    mtime = os.path.getmtime(q_path)
+    essay_path = os.path.join(subj_dir, "essay_questions.json")
+    q_path = os.path.join(subj_dir, "questions.json")
+
+    source_path = None
+    if os.path.isfile(essay_path):
+        source_path = essay_path
+    elif os.path.isfile(q_path):
+        source_path = q_path
+    if not source_path:
+        return None
+
+    mtime = os.path.getmtime(source_path)
+    if os.path.isfile(q_path):
+        mtime = max(mtime, os.path.getmtime(q_path))
+
     cached = _subject_cache.get(sid)
     if cached and cached.get("_mtime") == mtime:
         return cached
 
-    with open(q_path, "r", encoding="utf-8") as f:
-        data = json.load(f)
+    data: Dict[str, Any] = {}
+    if os.path.isfile(q_path):
+        with open(q_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+    if os.path.isfile(essay_path):
+        with open(essay_path, "r", encoding="utf-8") as f:
+            edata = json.load(f)
+        for key in ("id", "code", "name", "fullName", "description", "categories"):
+            if edata.get(key) and not data.get(key):
+                data[key] = edata[key]
+        if not data.get("questions") and edata.get("questions"):
+            data["questions"] = edata["questions"]
+
+    meta = KNOWN_SUBJECT_META.get(sid, {})
+    data.setdefault("id", sid)
+    data.setdefault("code", meta.get("code", sid))
+    data.setdefault("name", meta.get("name", sid))
+    data.setdefault("fullName", meta.get("fullName", sid))
+    data.setdefault("description", meta.get("description", ""))
+    data.setdefault("categories", [])
     data["_mtime"] = mtime
     _subject_cache[sid] = data
     return data

@@ -18,7 +18,7 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1280px;
   min-height: 100vh;
   margin: 0 auto;
   padding: 1.25rem 1.75rem 2.5rem;
@@ -112,28 +112,148 @@
   border-color: rgba(148, 163, 184, 0.45);
 }
 
-/* --- Scoreboard Strip (Multiplayer) --- */
-.qz-scoreboard-bar {
+/* --- Game Layout + Sticky Margin Leaderboard --- */
+.qz-game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 265px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.qz-game-main {
+  min-width: 0;
+}
+
+.qz-leaderboard-aside {
+  position: sticky;
+  top: 1.25rem;
+  padding: 1.1rem 1.15rem;
   display: flex;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
-.qz-score-chip {
-  display: inline-flex;
-  align-items: center;
+.qz-lb-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.42rem 0.85rem;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  font-size: 0.88rem;
-  font-weight: 700;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
 }
 
-.qz-score-chip.is-me {
+.qz-lb-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #cbd5e1;
+}
+
+.qz-lb-round {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.qz-lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.qz-lb-row {
+  padding: 0.62rem 0.72rem;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.qz-lb-row.is-leader {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.qz-lb-row.is-me {
   border-color: rgba(56, 189, 248, 0.45);
+}
+
+.qz-lb-row.is-leader.is-me {
+  border-color: rgba(251, 191, 36, 0.6);
+}
+
+.qz-lb-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.qz-lb-player {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-width: 0;
+}
+
+.qz-lb-rank {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #94a3b8;
+  min-width: 1.15rem;
+}
+
+.qz-lb-row.is-leader .qz-lb-rank {
+  color: #fcd34d;
+}
+
+.qz-lb-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qz-lb-score {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.qz-lb-row.is-leader .qz-lb-score {
+  color: #fcd34d;
+}
+
+.qz-lb-row-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-left: 1.55rem;
+}
+
+.qz-lb-status {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.qz-lb-status.is-done {
+  color: #6ee7b7;
+}
+
+.qz-lb-delta {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
 }
 
 .qz-score-dot {
@@ -141,15 +261,6 @@
   height: 10px;
   border-radius: 50%;
   flex-shrink: 0;
-}
-
-.qz-score-name {
-  color: #e2e8f0;
-}
-
-.qz-score-val {
-  color: #7dd3fc;
-  font-variant-numeric: tabular-nums;
 }
 
 /* --- Toast --- */
@@ -1005,6 +1116,22 @@
 }
 
 /* --- Responsive --- */
+@media (max-width: 960px) {
+  .qz-game-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .qz-leaderboard-aside {
+    position: static;
+    order: -1;
+  }
+
+  .qz-lb-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .qz-shell {
     padding: 0.85rem;
