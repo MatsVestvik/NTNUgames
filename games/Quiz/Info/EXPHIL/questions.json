@@ -1,0 +1,1860 @@
+{
+  "id": "EXPHIL",
+  "code": "EXPH0600",
+  "name": "Exphil",
+  "fullName": "Examen Philosophicum (NTNU)",
+  "description": "Komplett eksamensquiz fra Tenk! (kap. 1–22) og kompendium: argumentasjon, etikk, natur/teknologi, vitenskapsfilosofi, politisk filosofi og ingeniøretikk.",
+  "icon": "🏛️",
+  "categories": [
+    {
+      "id": "argumentasjon",
+      "name": "Argumentasjon",
+      "shortName": "Argumentasjon",
+      "module": "Modul 1 (Kap. 1–3)",
+      "color": "#38bdf8",
+      "icon": "⚖️"
+    },
+    {
+      "id": "etikk",
+      "name": "Etikk",
+      "shortName": "Etikk",
+      "module": "Modul 2 (Kap. 14–18)",
+      "color": "#f59e0b",
+      "icon": "🧭"
+    },
+    {
+      "id": "natur_teknologi",
+      "name": "Natur, Menneske & Teknologi",
+      "shortName": "Natur & Tek.",
+      "module": "Modul 3 (Kap. 11–13 + Bøhn)",
+      "color": "#10b981",
+      "icon": "🤖"
+    },
+    {
+      "id": "vitenskap",
+      "name": "Vitenskapsfilosofi",
+      "shortName": "Vitenskap",
+      "module": "Modul 4 (Kap. 4–10)",
+      "color": "#a855f7",
+      "icon": "🔬"
+    },
+    {
+      "id": "politikk",
+      "name": "Politisk filosofi",
+      "shortName": "Politikk",
+      "module": "Modul 5 (Kap. 19–22)",
+      "color": "#ef4444",
+      "icon": "🏛️"
+    },
+    {
+      "id": "kompendium",
+      "name": "Ingeniøretikk & Bærekraft",
+      "shortName": "Ingeniør/Bær.",
+      "module": "Kompendium (Modul 2 & 4)",
+      "color": "#06b6d4",
+      "icon": "🌍"
+    }
+  ],
+  "questions": [
+    {
+      "id": "arg_1_1",
+      "category": "argumentasjon",
+      "tier": 1,
+      "source": "Tenk! Kap. 1",
+      "question": "Hvilket av følgende er IKKE en av de tre generelle debattnormene som læreboka Tenk! fremhever for en saklig offentlig debatt?",
+      "options": [
+        "Vær forberedt på å gi grunner for oppfatningene dine",
+        "Forsøk å bidra med riktig informasjon",
+        "Forsøk å bidra med relevant informasjon",
+        "Forsøk alltid å oppnå full enighet med motparten"
+      ],
+      "correct": 3,
+      "explanation": "De tre generelle debattnormene i Tenk! kap. 1.3 er å gi grunner for oppfatninger, bidra med riktig informasjon og bidra med relevant informasjon. Målet er kunnskap og opplysning, ikke nødvendigvis full enighet."
+    },
+    {
+      "id": "arg_1_2",
+      "category": "argumentasjon",
+      "tier": 1,
+      "source": "Tenk! Kap. 1",
+      "question": "Hva kjennetegner et personargument (ad hominem) i en debatt?",
+      "options": [
+        "Å vise at motpartens premisser er empirisk usanne",
+        "Å redusere troverdigheten til en person eller gruppe ved negative karakteristikker i stedet for å møte saken",
+        "Å stille kritiske spørsmål ved en kildes forskningsmetode",
+        "Å oppsummere motpartens hovedstandpunkt før man svarer"
+      ],
+      "correct": 1,
+      "explanation": "Et personargument angriper avsenderens person, karakter eller gruppetilhørighet for å svekke troverdigheten, i stedet for å vurdere selve argumentet. Det er et typisk brudd på normen om relevans."
+    },
+    {
+      "id": "arg_1_3",
+      "category": "argumentasjon",
+      "tier": 1,
+      "source": "Tenk! Kap. 1",
+      "question": "Hva er forskjellen mellom et arguments logiske funksjon og dets retoriske funksjon?",
+      "options": [
+        "Logisk funksjon gjelder skriftlige tekster, mens retorisk funksjon kun gjelder muntlige taler",
+        "Logisk funksjon handler om å gi rasjonelle grunner for en påstand, mens retorisk funksjon handler om å overtale eller påvirke tilhørerne",
+        "Retorisk funksjon krever sanne premisser, mens logisk funksjon bare handler om følelser",
+        "Det er ingen forskjell; begrepene betyr det samme i argumentasjonsteori"
+      ],
+      "correct": 1,
+      "explanation": "Et arguments logiske funksjon er å gi rasjonell støtte til (eller mot) et standpunkt. Den retoriske funksjonen handler om evnen til å faktisk overbevise eller påvirke et publikum — noe også usaklige argumenter kan ha."
+    },
+    {
+      "id": "arg_1_4",
+      "category": "argumentasjon",
+      "tier": 1,
+      "source": "Tenk! Kap. 2",
+      "question": "Hva kalles hovedpåstanden som en avsender argumenterer for i en tekst eller debatt?",
+      "options": [
+        "Et standpunkt",
+        "En tilleggshypotese",
+        "Et skråplan",
+        "En analogi"
+      ],
+      "correct": 0,
+      "explanation": "Standpunktet er hovedpåstanden avsenderen ønsker å forsvare eller argumentere for. Andre påstander fungerer som pro- eller kontraargumenter knyttet til standpunktet."
+    },
+    {
+      "id": "arg_2_1",
+      "category": "argumentasjon",
+      "tier": 2,
+      "source": "Tenk! Kap. 1",
+      "question": "Hva er et stråmannsargument?",
+      "options": [
+        "Et argument som bygger på foreldede forskningsdata",
+        "Et argument rettet mot en karikert, fordreid eller mindre rimelig versjon av motpartens synspunkt",
+        "Et argument som trekker en ubegrunnet parallell mellom to ulike situasjoner",
+        "Et argument som bruker for mange faguttrykk uten å forklare dem"
+      ],
+      "correct": 1,
+      "explanation": "En stråmann oppstår når man fremstiller motpartens posisjon som mer ekstrem eller urimelig enn den faktisk er, slik at den blir lettere å angripe."
+    },
+    {
+      "id": "arg_2_2",
+      "category": "argumentasjon",
+      "tier": 2,
+      "source": "Tenk! Kap. 2",
+      "question": "Hvilket utsagn er et eksempel på en NORMATIV påstand (i motsetning til en deskriptiv påstand)?",
+      "options": [
+        "I 2023 var over 40 000 studenter immatrikulert ved NTNU",
+        "CO2-utslipp fra fossile brensler bidrar til global oppvarming",
+        "Universitetet bør prioritere flere studieplasser innen fornybar energi",
+        "De fleste studenter i Norge tar ex.phil. i første studieår"
+      ],
+      "correct": 2,
+      "explanation": "Normative påstander er vurderende utsagn om hva som bør, skal eller er rett/godt å gjøre. Deskriptive påstander beskriver hvordan virkeligheten faktisk er."
+    },
+    {
+      "id": "arg_2_3",
+      "category": "argumentasjon",
+      "tier": 2,
+      "source": "Tenk! Kap. 1",
+      "question": "Hva menes med et skråplansargument (slippery slope)?",
+      "options": [
+        "Å hevde at fordi en liten endring er tillatt, vil den uunngåelig utløse en kjede av hendelser som ender i en uakseptabel konsekvens",
+        "Å hevde at noe er godt utelukkende fordi det forekommer i naturen",
+        "Å endre tema i en debatt når man får vanskelige spørsmål",
+        "Å anta det man skal bevise i selve premissene"
+      ],
+      "correct": 0,
+      "explanation": "Et skråplansargument hevder at en mindre hendelse vil føre til en kjede av hendelser som ender i et svært negativt utfall (f.eks. at sortering for alvorlig sykdom vil føre til sortering for øyenfarge)."
+    },
+    {
+      "id": "arg_2_4",
+      "category": "argumentasjon",
+      "tier": 2,
+      "source": "Tenk! Kap. 1",
+      "question": "Hva er forskjellen mellom et arguments RIKTIGHET og dets RELEVANS?",
+      "options": [
+        "Riktighet gjelder om påstanden i argumentet er sann/holdbar; relevans gjelder om den faktisk støtter eller svekker standpunktet",
+        "Riktighet handler om grammatikk; relevans handler om lengden på argumentet",
+        "Relevans betyr at påstanden er sann; riktighet betyr at den er moralsk god",
+        "Riktighet brukes bare om induktive argumenter; relevans brukes bare om deduktive"
+      ],
+      "correct": 0,
+      "explanation": "Et argument kan være helt riktig (sant) uten å være relevant for standpunktet, og det kan være relevant (ville støttet standpunktet hvis det var sant) selv om det faktisk er usant."
+    },
+    {
+      "id": "arg_3_1",
+      "category": "argumentasjon",
+      "tier": 3,
+      "source": "Tenk! Kap. 2",
+      "question": "Hva kjennetegner et SAMMENSATT argument (i motsetning til to uavhengige argumenter)?",
+      "options": [
+        "At argumentet inneholder både et pro-argument og et kontra-argument",
+        "At flere påstander må virke sammen for å gi støtte til standpunktet – alene gir de ikke samme støtte",
+        "At argumentet har minst tre ulike kilder fra vitenskapelige tidsskrifter",
+        "At standpunktet er skrevet som en sammensatt setning med flere ledd"
+      ],
+      "correct": 1,
+      "explanation": "I et sammensatt argument er delpåstandene avhengige av hverandre (f.eks. «Alle pattedyr puster luft» + «Hvaler er pattedyr» → «Hvaler puster luft»). Hvis én del faller bort, svekkes støtten."
+    },
+    {
+      "id": "arg_3_2",
+      "category": "argumentasjon",
+      "tier": 3,
+      "source": "Tenk! Kap. 3",
+      "question": "Hva er hovedforskjellen mellom deduktiv og induktiv argumentasjon?",
+      "options": [
+        "Deduktive argumenter prøver å sannsynliggjøre standpunktet, mens induktive gir 100 % garanti",
+        "I et deduktivt argument er standpunktet ment å være en logisk nødvendig følge av premissene, mens induktive argumenter skal sannsynliggjøre standpunktet",
+        "Deduksjon brukes bare i naturvitenskap, mens induksjon bare brukes i matematikk",
+        "Induktive argumenter har alltid implisitte premisser, mens deduktive aldri har det"
+      ],
+      "correct": 1,
+      "explanation": "Ved deduksjon skal standpunktet følge med logisk nødvendighet (hvis premissene er sanne, kan ikke konklusjonen være usann). Ved induksjon gjør premissene konklusjonen mer sannsynlig, men uten absolutt garanti."
+    },
+    {
+      "id": "arg_3_3",
+      "category": "argumentasjon",
+      "tier": 3,
+      "source": "Tenk! Kap. 2",
+      "question": "Hva innebærer det at et argument inneholder en IMPLISITT påstand?",
+      "options": [
+        "En påstand som avsenderen eksplisitt gjentar flere ganger i teksten",
+        "En uuttalt forutsetning som ikke står rett ut i teksten, men som må legges til grunn for at argumentet skal støtte standpunktet",
+        "En påstand som bevisst er løgnaktig",
+        "En fotnote eller kildehenvisning i slutten av teksten"
+      ],
+      "correct": 1,
+      "explanation": "I daglig argumentasjon utelater vi ofte selvsagte eller underforståtte premisser. Å avdekke implisitte påstander er avgjørende for å vurdere om argumentet faktisk holder."
+    },
+    {
+      "id": "arg_3_4",
+      "category": "argumentasjon",
+      "tier": 3,
+      "source": "Tenk! Kap. 2",
+      "question": "Hva menes med begrepet «argumentasjonsstruktur» i Tenk!?",
+      "options": [
+        "Rekkefølgen ordene står i inne i en enkelt setning",
+        "Sammenhengen mellom standpunktet og de ulike direkte og indirekte argumentene som støtter eller svekker hverandre",
+        "Antall avsnitt i en akademisk artikkel",
+        "Hvorvidt teksten bruker formelt eller uformelt språk"
+      ],
+      "correct": 1,
+      "explanation": "Argumentasjonsstruktur viser hvordan argumentene henger sammen i et hierarki — hvilke påstander som er standpunkt, hvilke som er standpunktargumenter, og hvilke som er indirekte argumenter for/mot andre argumenter."
+    },
+    {
+      "id": "arg_4_1",
+      "category": "argumentasjon",
+      "tier": 4,
+      "source": "Tenk! Kap. 1",
+      "question": "Hva er en «appell til det naturlige»?",
+      "options": [
+        "Å bruke naturvitenskapelige studier som bevis i politiske debatter",
+        "Å hevde at noe er bra bare fordi det er naturlig, eller dårlig bare fordi det er unaturlig",
+        "Å hevde at mennesker har naturlige rettigheter fra fødselen av",
+        "Å argumentere for naturvern basert på økologiske systemer"
+      ],
+      "correct": 1,
+      "explanation": "Appell til det naturlige er et retorisk knep/feilslutning der man slutter direkte fra «naturlig» til «godt» (eller «unaturlig» til «dårlig»), selv om mye naturlig (f.eks. sykdom) er skadelig og mye unaturlig (f.eks. vaksiner) er godt."
+    },
+    {
+      "id": "arg_4_2",
+      "category": "argumentasjon",
+      "tier": 4,
+      "source": "Tenk! Kap. 2",
+      "question": "Hvorfor er det spesielt viktig i en argumentasjonsanalyse å skille mellom deskriptiv og normativ argumentasjon?",
+      "options": [
+        "Fordi deskriptive påstander aldri kan brukes som argumenter for normative standpunkter",
+        "Fordi et normativt standpunkt krever minst én normativ premiss i tillegg til fakta, og ulike påstandstyper vurderes på ulik måte",
+        "Fordi normative påstander alltid er brudd på debattnormene",
+        "Fordi kun deskriptive påstander kan inngå i deduktive argumenter"
+      ],
+      "correct": 1,
+      "explanation": "Skillet hjelper oss å se om uenighet skyldes uenighet om fakta (deskriptivt) eller om verdier/normer (normativt), samt å avdekke skjulte normative premisser bak et standpunkt."
+    },
+    {
+      "id": "arg_4_3",
+      "category": "argumentasjon",
+      "tier": 4,
+      "source": "Tenk! Kap. 2",
+      "question": "Hva er et INDIREKTE argument i en argumentasjonsanalyse?",
+      "options": [
+        "Et argument som uttrykkes med ironi eller metaforer",
+        "Et argument som ikke støtter eller svekker hovedstandpunktet direkte, men i stedet støtter eller svekker et annet argument",
+        "Et argument fremsatt av en anonym forfatter",
+        "Et argument som mangler kildehenvisning"
+      ],
+      "correct": 1,
+      "explanation": "Et direkte argument (standpunktargument) peker rett på hovedstandpunktet, mens et indirekte argument (f.eks. et pro-argument for et pro-argument, eller en innvending mot et argument) virker via et annet argument."
+    },
+    {
+      "id": "arg_4_4",
+      "category": "argumentasjon",
+      "tier": 4,
+      "source": "Tenk! Kap. 2",
+      "question": "Hva er forskjellen mellom en innvending mot et arguments RIKTIGHET og en innvending mot dets RELEVANS?",
+      "options": [
+        "En innvending mot riktighet hevder at påstanden er usann; en innvending mot relevans hevder at selv om påstanden skulle være sann, støtter den ikke standpunktet",
+        "En innvending mot relevans angriper avsenderen; en innvending mot riktighet angriper språket",
+        "En innvending mot riktighet gjelder kun tall og statistikk; relevans gjelder kun etikk",
+        "De er to ulike navn på stråmannsargumentasjon"
+      ],
+      "correct": 0,
+      "explanation": "Å innvende mot riktighet benekter premissens sannhet. Å innvende mot relevans sier «selv om det du sier stemmer, følger ikke konklusjonen din av det»."
+    },
+    {
+      "id": "arg_5_1",
+      "category": "argumentasjon",
+      "tier": 5,
+      "source": "Tenk! Kap. 2 (Studiespørsmål)",
+      "question": "Se på argumentet: «Utbygging av kjernekraft i Norge er et dårlig klimatiltak. For kjernekraft tar minst ti år å bygge ut.» Hvilken IMPLISITT påstand må legges til for at argumentet skal være relevant?",
+      "options": [
+        "Kjernekraft er den dyreste energiformen i Europa",
+        "Gode klimatiltak for Norge må gi raskere effekt enn ti år",
+        "Norge har allerede nok vannkraft til all fremtidig industri",
+        "Alle nordmenn er motstandere av kjernekraft"
+      ],
+      "correct": 1,
+      "explanation": "For at «tar minst ti år» skal støtte standpunktet «er et dårlig klimatiltak», ligger det en implisitt normativ/tidsmessig premiss til grunn: at et godt klimatiltak må virke innen kortere tid enn ti år."
+    },
+    {
+      "id": "arg_5_2",
+      "category": "argumentasjon",
+      "tier": 5,
+      "source": "Tenk! Kap. 3",
+      "question": "Et deduktivt argument kan være LOGISK GYLDIG selv om konklusjonen er usann. Når skjer dette?",
+      "options": [
+        "Når minst én av premissene er usann, selv om konklusjonen følger logisk av dem",
+        "Når argumentet mangler empiriske data fra mer enn én studie",
+        "Det kan aldri skje; gyldige argumenter har alltid sann konklusjon",
+        "Når avsenderen bruker emosjonelt ladede ord i konklusjonen"
+      ],
+      "correct": 0,
+      "explanation": "Logisk gyldighet handler kun om sammenhengen (relevansen): HVIS premissene var sanne, MÅTTE konklusjonen vært sann. Har argumentet en usann premiss, kan det være gyldig men likevel uholdbart (og ha usann konklusjon)."
+    },
+    {
+      "id": "arg_5_3",
+      "category": "argumentasjon",
+      "tier": 5,
+      "source": "Tenk! Kap. 3",
+      "question": "Hvilke hovedtyper av INDUKTIVE argumenter er typiske når vi skal sannsynliggjøre en påstand i argumentasjonsvurdering?",
+      "options": [
+        "Modus ponens, modus tollens og disjunktiv syllogisme",
+        "Induktiv generalisering, analogiargumenter og årsaks-/beste-forklaring-argumenter (abduksjon)",
+        "Kun matematiske bevis og definisjoner",
+        "Stråmannsargumenter, personargumenter og skråplansargumenter"
+      ],
+      "correct": 1,
+      "explanation": "Sentrale induktive argumenttyper inkluderer generalisering (fra utvalg til helhet), analogislutning (fra likhet på noen punkter til likhet på et annet) og slutning til beste forklaring / årsaksargumenter."
+    },
+    {
+      "id": "arg_5_4",
+      "category": "argumentasjon",
+      "tier": 5,
+      "source": "Tenk! Kap. 1",
+      "question": "Hvilke hovedformål har offentlig debatt i demokratiske samfunn ifølge Tenk! kapittel 1?",
+      "options": [
+        "Kun å underholde velgerne før valg og øke medienes lesertall",
+        "Å fremme kunnskap/sannhet (epistemisk formål), sikre demokratisk legitimitet og medbestemmelse, samt gi konfliktløsning uten maktbruk",
+        "Å sørge for at ekspertene får gjennomslag uten innblanding fra lekfolk",
+        "Å eliminere politisk uenighet slik at alle borgere deler samme verdisyn"
+      ],
+      "correct": 1,
+      "explanation": "Tenk! fremhever at offentlig debatt fremmer kunnskap (jf. Mill), muliggjør opplyste demokratiske valg og legitimitet, og fungerer som en fredelig arena for å håndtere uenighet."
+    },
+    {
+      "id": "eti_1_1",
+      "category": "etikk",
+      "tier": 1,
+      "source": "Tenk! Kap. 16",
+      "question": "Hva sier utilitarismens grunnprinsipp (nytteprinsippet)?",
+      "options": [
+        "Vi bør alltid handle i samsvar med absolutte plikter, uavhengig av konsekvensene",
+        "Vi bør alltid velge det handlingsalternativet som gir den største samlede summen av gode konsekvenser for alle berørte",
+        "Vi bør alltid handle slik at vi selv oppnår størst mulig økonomisk gevinst",
+        "Vi bør alltid følge lovene og skikkene i vår egen kultur"
+      ],
+      "correct": 1,
+      "explanation": "Utilitarismen er en konsekvensetisk teori som sier at en handlings moralske verdi avgjøres av konsekvensene: den rette handlingen maksimerer samlet nytte/lykke/gode konsekvenser for alle som berøres."
+    },
+    {
+      "id": "eti_1_2",
+      "category": "etikk",
+      "tier": 1,
+      "source": "Tenk! Kap. 17",
+      "question": "Hvilken filosof er den fremste representanten for moderne pliktetikk og det kategoriske imperativ?",
+      "options": [
+        "Jeremy Bentham",
+        "Immanuel Kant",
+        "David Hume",
+        "Thomas Kuhn"
+      ],
+      "correct": 1,
+      "explanation": "Immanuel Kant (1724–1804) utformet den mest innflytelsesrike pliktetiske teorien, basert på fornuft, autonomi og det kategoriske imperativ."
+    },
+    {
+      "id": "eti_1_3",
+      "category": "etikk",
+      "tier": 1,
+      "source": "Tenk! Kap. 18",
+      "question": "Hva betyr det gammelgreske begrepet «eudaimonia» i Aristoteles' dydsetikk?",
+      "options": [
+        "Kortvarig fysisk nytelse og fravær av smerte",
+        "Det gode liv / lykke forstått som menneskelig blomstring gjennom å leve dydig",
+        "Ubetinget lydighet mot statens lover",
+        "En logisk feilslutning fra fakta til verdier"
+      ],
+      "correct": 1,
+      "explanation": "Eudaimonia oversettes ofte med «lykke», men betyr dypere sett et godt og meningsfylt liv (blomstring) som oppnås ved å utvikle og utøve dyder i fellesskap med andre."
+    },
+    {
+      "id": "eti_1_4",
+      "category": "etikk",
+      "tier": 1,
+      "source": "Tenk! Kap. 18",
+      "question": "Hva er en «dyd» i dydsetikken?",
+      "options": [
+        "En skriftlig lovregel som gjelder i alle samfunn",
+        "Et positivt og varig karaktertrekk som disponerer oss til å handle, føle og tenke godt i konkrete situasjoner",
+        "En kalkyle for å regne ut forventet nytteverdi",
+        "En medfødt egenskap som ikke kan trenes opp eller endres"
+      ],
+      "correct": 1,
+      "explanation": "Dyder (som mot, rettferdighet, ærlighet og besinnelse) er karaktertrekk man tilegner seg gjennom øvelse og erfaring, og som disponerer oss til å handle rett på rett måte til rett tid."
+    },
+    {
+      "id": "eti_2_1",
+      "category": "etikk",
+      "tier": 2,
+      "source": "Tenk! Kap. 14",
+      "question": "Hva går «Humes giljotin» (er/bør-problemet) ut på?",
+      "options": [
+        "At vi ikke kan slutte logisk fra hvordan verden ER (deskriptive fakta) alene til hvordan verden BØR være (normative utsagn)",
+        "At vi må skille skarpt mellom politikk og vitenskap i demokratier",
+        "At enklere forklaringer alltid bør foretrekkes fremfor kompliserte",
+        "At moralske handlinger kun bør vurderes ut fra intensjonen bak dem"
+      ],
+      "correct": 0,
+      "explanation": "David Hume pekte på at man ikke uten videre kan utlede et «bør» (normativ konklusjon) utelukkende fra et «er» (deskriptive premisser) — man trenger minst én normativ premiss."
+    },
+    {
+      "id": "eti_2_2",
+      "category": "etikk",
+      "tier": 2,
+      "source": "Tenk! Kap. 14",
+      "question": "Hvordan skiller METAETIKK seg fra NORMATIV ETIKK?",
+      "options": [
+        "Metaetikk handler om hva som er rett å gjøre i praksis; normativ etikk handler om lovverk",
+        "Normativ etikk søker prinsipper for hvordan vi bør handle og leve, mens metaetikk undersøker moralens natur, mening og om det finnes objektive moralske fakta",
+        "Metaetikk gjelder bare for ingeniører, mens normativ etikk gjelder alle borgere",
+        "Normativ etikk avviser at moral finnes, mens metaetikk forsvarer utilitarisme"
+      ],
+      "correct": 1,
+      "explanation": "Der normativ etikk spør «Hva bør vi gjøre?» (utilitarisme, pliktetikk, dydsetikk), tar metaetikken et steg tilbake og spør «Hva betyr moralske utsagn, og finnes det moralske sannheter?»"
+    },
+    {
+      "id": "eti_2_3",
+      "category": "etikk",
+      "tier": 2,
+      "source": "Tenk! Kap. 17",
+      "question": "Hva er forskjellen mellom et HYPOTETISK imperativ og et KATEGORISK imperativ hos Kant?",
+      "options": [
+        "Hypotetiske imperativer gjelder bare hvis du ønsker et bestemt mål («hvis X, gjør Y»); kategoriske imperativer gjelder ubetinget for alle fornuftsvesener",
+        "Kategoriske imperativer gjelder kun i nødsituasjoner, mens hypotetiske gjelder til hverdags",
+        "Hypotetiske imperativer handler om moral, mens kategoriske handler om teknikk",
+        "Kategoriske imperativer er avhengige av hva samfunnet synes er lønnsomt"
+      ],
+      "correct": 0,
+      "explanation": "«Hvis du vil bestå ex.phil., må du lese pensum» er et hypotetisk imperativ. Moralske plikter er ifølge Kant kategoriske imperativer: de forplikter oss uansett hvilke ønsker eller mål vi ellers har."
+    },
+    {
+      "id": "eti_2_4",
+      "category": "etikk",
+      "tier": 2,
+      "source": "Tenk! Kap. 16",
+      "question": "Hva menes med at et vesen har «moralsk status»?",
+      "options": [
+        "At vesenet har stemmerett og full juridisk myndighet i samfunnet",
+        "At vi kan ha direkte moralske plikter overfor vesenet, slik at dets interesser teller i seg selv",
+        "At vesenet selv kan skille mellom rett og galt",
+        "At vesenet har høy sosial anseelse i lokalsamfunnet"
+      ],
+      "correct": 1,
+      "explanation": "Moralsk status innebærer at man teller direkte i moralske vurderinger. Utilitarister knytter gjerne moralsk status til evnen til å føle smerte og lykke (noe som inkluderer mange dyr), mens Kant knytter det til rasjonalitet og autonomi."
+    },
+    {
+      "id": "eti_3_1",
+      "category": "etikk",
+      "tier": 3,
+      "source": "Tenk! Kap. 17",
+      "question": "Hva sier HUMANITETSFORMULERINGEN av Kants kategoriske imperativ?",
+      "options": [
+        "Handle alltid slik at flest mulig mennesker opplever størst mulig lykke",
+        "Handle alltid slik at du behandler menneskeheten – både i din egen og i enhver annens person – samtidig som et mål i seg selv og aldri bare som et middel",
+        "Handle alltid ut fra medfølelse og empati med dem som står deg nærmest",
+        "Handle kun etter lover som er vedtatt av et demokratisk flertall"
+      ],
+      "correct": 1,
+      "explanation": "Humanitetsformuleringen forbyr å utnytte eller manipulere personer rent instrumentelt («bare som et middel»). Det er lov å bruke en bussjåfør som middel til å komme fram, så lenge det skjer med respekt og samtykke (også som mål i seg selv)."
+    },
+    {
+      "id": "eti_3_2",
+      "category": "etikk",
+      "tier": 3,
+      "source": "Tenk! Kap. 17",
+      "question": "Hvordan brukes UNIVERSALITETSFORMULERINGEN av det kategoriske imperativ i praksis?",
+      "options": [
+        "Man spør om flertallet i samfunnet liker handlingen",
+        "Man formulerer handlingsregelen (maksimen) bak handlingen og tester om man uten selvmotsigelse kan ville at den skal bli en allmenn lov for alle",
+        "Man beregner sannsynligheten for å bli tatt dersom man bryter en regel",
+        "Man undersøker om handlingen er vanlig i de fleste kulturer"
+      ],
+      "correct": 1,
+      "explanation": "Hvis du vil gi et falskt løfte for å låne penger, og gjør dette til allmenn lov, ville hele institusjonen «løfte» bryte sammen fordi ingen ville tro på løfter lenger — altså oppstår en motsigelse."
+    },
+    {
+      "id": "eti_3_3",
+      "category": "etikk",
+      "tier": 3,
+      "source": "Tenk! Kap. 14",
+      "question": "Hva er forskjellen mellom METAETISK kulturrelativisme og NORMATIV kulturrelativisme?",
+      "options": [
+        "Metaetisk kulturrelativisme hevder at det ikke finnes noen kulturuavhengig standard for rett og galt; normativ kulturrelativisme hevder at vi bør være tolerante overfor andre kulturers normer",
+        "Metaetisk kulturrelativisme gjelder religion, mens normativ kulturrelativisme gjelder språk",
+        "Normativ kulturrelativisme benekter at moral eksisterer, mens metaetisk forsvarer menneskerettigheter",
+        "De betyr nøyaktig det samme og brukes om hverandre i Tenk!"
+      ],
+      "correct": 0,
+      "explanation": "Metaetisk kulturrelativisme gjør en påstand om moralens grunnlag (sannhet er relativ til kultur). Normativ kulturrelativisme gir et påbud om toleranse — noe som faktisk kan bli selvmotsigende hvis man hevder toleranse gjelder universelt!"
+    },
+    {
+      "id": "eti_3_4",
+      "category": "etikk",
+      "tier": 3,
+      "source": "Tenk! Kap. 18",
+      "question": "Hva betegner det greske begrepet «fronesis» i dydsetikken?",
+      "options": [
+        "Den gylne middelvei mellom feighet og dumdristighet",
+        "Praktisk visdom – evnen til å utvise godt skjønn og se hva situasjonen konkret krever",
+        "Regelbundet pliktetisk resonnering",
+        "Emosjonell reaksjon uten fornuft"
+      ],
+      "correct": 1,
+      "explanation": "Fronesis (praktisk visdom/skjønn) er helt sentral i dydsetikken fordi dydige handlinger ikke kan reduseres til mekaniske regler; man må kunne bedømme den konkrete situasjonen klokt."
+    },
+    {
+      "id": "eti_4_1",
+      "category": "etikk",
+      "tier": 4,
+      "source": "Tenk! Kap. 15–16",
+      "question": "Hva er forskjellen mellom en BESLUTNINGSSITUASJON og en VURDERINGSSITUASJON, og hvorfor er skillet viktig for utilitarister?",
+      "options": [
+        "I beslutningssituasjoner ser vi fremover for å velge hva vi bør gjøre (forventede konsekvenser); i vurderingssituasjoner ser vi bakover for å avgjøre om noen bør roses eller klandres",
+        "Beslutningssituasjoner gjelder bare politikere, mens vurderingssituasjoner gjelder domstoler",
+        "I vurderingssituasjoner teller intensjoner ingenting, mens i beslutningssituasjoner teller kun plikter",
+        "Utilitarister avviser skillet fordi bare faktiske utfall noensinne teller"
+      ],
+      "correct": 0,
+      "explanation": "En handling med uventet dårlig utfall kan objektivt sett ha gitt dårlige konsekvenser, men i en vurderingssituasjon bør vi bare klandre aktøren dersom det å klandre har gode konsekvenser / var uaktsomt ut fra hva aktøren kunne forutse."
+    },
+    {
+      "id": "eti_4_2",
+      "category": "etikk",
+      "tier": 4,
+      "source": "Tenk! Kap. 17",
+      "question": "Hva mener Kant med «uperfekte plikter» (i motsetning til perfekte plikter)?",
+      "options": [
+        "Plikter som ikke er moralsk viktige og som vi fritt kan ignorere",
+        "Plikter som sier at vi må fremme bestemte mål (som å hjelpe andre eller utvikle egne talenter), men som gir oss handlingsrom i hvordan og når vi oppfyller dem",
+        "Plikter som bare gjelder for barn og dyr",
+        "Plikter som alltid fører til selvmotsigelse når de universaliseres"
+      ],
+      "correct": 1,
+      "explanation": "Perfekte plikter (som forbud mot løgn og tyveri) krever spesifikke handlinger/unnlatelser uten unntak. Uperfekte plikter (som velgjørenhet) krever at vi hjelper andre, men lar oss selv vurdere når, hvem og hvordan."
+    },
+    {
+      "id": "eti_4_3",
+      "category": "etikk",
+      "tier": 4,
+      "source": "Tenk! Kap. 18",
+      "question": "På hvilken grunnleggende måte skiller dydsetikken seg fra både utilitarisme og pliktetikk?",
+      "options": [
+        "Dydsetikken er aktørorientert (fokuserer på hva slags person man bør være), mens utilitarisme og pliktetikk er handlingsorienterte (fokuserer på generelle handlingsprinsipper)",
+        "Dydsetikken avviser at konsekvenser noen gang betyr noe",
+        "Dydsetikken hevder at moralske regler er relative til hver kultur",
+        "Dydsetikken mener at kun følelser, aldri fornuft, bør styre oss"
+      ],
+      "correct": 0,
+      "explanation": "Utilitarisme og pliktetikk gir generelle prinsipper for riktige handlinger (handlingsorienterte teorier), mens dydsetikken setter aktørens karakter, dyder og det gode liv i sentrum (aktørorientert)."
+    },
+    {
+      "id": "eti_4_4",
+      "category": "etikk",
+      "tier": 4,
+      "source": "Tenk! Kap. 14",
+      "question": "Hva siktet filosofen G. E. Moore til med begrepet «den naturalistiske feilslutning»?",
+      "options": [
+        "Å bruke eksempler fra dyreriket i naturfag",
+        "Å forsøke å definere «godt» (normativ egenskap) som identisk med en naturlig/deskriptiv egenskap, som nytelse eller det mennesker faktisk begjærer",
+        "Å hevde at naturen styres av mekaniske lover uten formål",
+        "Å tro at vitenskapen kan bevise at Gud eksisterer"
+      ],
+      "correct": 1,
+      "explanation": "Moore hevdet (med sitt «åpent spørsmål»-argument) at man alltid meningsfullt kan spørre «X er nytelsesfullt, men er det godt?» — derfor kan ikke «godt» reduseres til en naturlig egenskap."
+    },
+    {
+      "id": "eti_5_1",
+      "category": "etikk",
+      "tier": 5,
+      "source": "Tenk! Kap. 16",
+      "question": "Hvilken følge får utilitarismen typisk for fordeling av økonomiske goder i samfunnet (gitt avtakende grensenytte)?",
+      "options": [
+        "Den støtter ekstrem ulikhet fordi rike kan investere mer",
+        "Den taler ofte for en relativt jevn fordeling, fordi en ekstra krone vanligvis gir langt større lykke/nytte for en fattig enn for en rik",
+        "Den krever alltid helt lik lønn for alle uansett effekt på samlet produksjon",
+        "Den har ingen implikasjoner for fordeling fordi penger ikke påvirker lykke"
+      ],
+      "correct": 1,
+      "explanation": "På grunn av avtakende grensenytte øker en ekstra ressurs velferden mye mer hos en som mangler det mest nødvendige enn hos en rik — men utilitaristen vil også ta hensyn til om omfordeling svekker insentiver og total verdiskaping."
+    },
+    {
+      "id": "eti_5_2",
+      "category": "etikk",
+      "tier": 5,
+      "source": "Tenk! Kap. 14",
+      "question": "Innen moralsk nihilisme skilles det mellom «feilteori» og «ekspressivisme». Hva går FEILTEORI ut på?",
+      "options": [
+        "At moralske utsagn bare uttrykker følelser og holdninger, uten å være sanne eller falske",
+        "At moralske utsagn faktisk prøver å beskrive objektive moralske fakta, men at ALLE slike utsagn er usanne fordi slike fakta ikke finnes",
+        "At mennesker ofte tar feil i moralske beregninger, men at det finnes én sann moral",
+        "At moralske utsagn kun er sanne innenfor en bestemt kultur"
+      ],
+      "correct": 1,
+      "explanation": "Ifølge feilteori (J.L. Mackie) forutsetter moralske påstander at det finnes objektive moralske egenskaper i verden — og siden slike ikke eksisterer, er alle positive moralutsagn usanne. Ekspressivisme sier derimot at de uttrykker holdninger («Hurra!» / «Buh!»)."
+    },
+    {
+      "id": "eti_5_3",
+      "category": "etikk",
+      "tier": 5,
+      "source": "Tenk! Kap. 16",
+      "question": "Hva skiller hedonistisk utilitarisme fra preferanseutilitarisme?",
+      "options": [
+        "Hedonistisk utilitarisme vurderer kun intensjoner, mens preferanseutilitarisme vurderer regler",
+        "Hedonistisk utilitarisme måler verdi i opplevd nytelse og fravær av smerte, mens preferanseutilitarisme måler verdi i oppfyllelse av individers ønsker/preferanser",
+        "Preferanseutilitarisme gjelder kun for mennesker, mens hedonistisk kun gjelder for dyr",
+        "Hedonistisk utilitarisme tillater ikke veldedighet"
+      ],
+      "correct": 1,
+      "explanation": "Ulike varianter av utilitarisme er uenige om HVA som har egenverdi (verditeori): hedonisme vektlegger lyst/smerte (Bentham, Mill), mens preferanseutilitarisme vektlegger at individers preferanser innfris."
+    },
+    {
+      "id": "eti_5_4",
+      "category": "etikk",
+      "tier": 5,
+      "source": "Tenk! Kap. 17",
+      "question": "Hva er en klassisk innvending mot Kants pliktetikk, illustrert gjennom eksemplet med «morderen på døra»?",
+      "options": [
+        "At pliktetikken gjør det umulig å respektere menneskeverdet",
+        "At absolutte forbud (som totalt forbud mot å lyve) kan føre til katastrofale konsekvenser og gjøre det vanskelig å løse pliktkonflikter",
+        "At Kants etikk krever umulige nyttekalkyler før hver handling",
+        "At Kant mener moralske plikter varierer fra kultur til kultur"
+      ],
+      "correct": 1,
+      "explanation": "Kants rigide absolutte plikter (f.eks. aldri lyve, selv til en morder som spør hvor vennen din gjemmer seg) kritiseres for å gi urimelige utfall når plikter kolliderer eller konsekvensene blir ekstreme."
+    },
+    {
+      "id": "nat_1_1",
+      "category": "natur_teknologi",
+      "tier": 1,
+      "source": "Tenk! Kap. 11",
+      "question": "Hvordan forklarer det TELEOLOGISKE natursynet (knyttet til Aristoteles) prosesser i naturen?",
+      "options": [
+        "Som tilfeldige kollisjoner mellom døde atomer uten hensikt",
+        "Ved å vise til et iboende formål eller mål (telos) som ting og prosesser streber mot å realisere",
+        "Utelukkende ved matematiske bevegelseslover",
+        "Som illusjoner skapt av menneskets språk"
+      ],
+      "correct": 1,
+      "explanation": "Teleologi forklarer naturprosesser ut fra deres mål eller formål (f.eks. at et eikenøtt utvikler seg for å bli et eiketre, eller at en stein faller for å nå sitt naturlige sted)."
+    },
+    {
+      "id": "nat_1_2",
+      "category": "natur_teknologi",
+      "tier": 1,
+      "source": "Tenk! Kap. 12",
+      "question": "Hva hevder René Descartes' SUBSTANSDUALISME om forholdet mellom kropp og sinn?",
+      "options": [
+        "At sinnet er identisk med elektriske signaler i hjernen",
+        "At kropp (utstrakt fysisk substans) og sinn (tenkende ikke-fysisk substans) er to fundamentalt ulike typer ting",
+        "At bare bevisstheten eksisterer, mens kroppen er en drøm",
+        "At tanker skapes i samarbeid mellom hjerne og digitale verktøy"
+      ],
+      "correct": 1,
+      "explanation": "Descartes mente det finnes to atskilte substanser: res extensa (fysisk materie i rommet) og res cogitans (det ikke-fysiske, tenkende sinnet)."
+    },
+    {
+      "id": "nat_1_3",
+      "category": "natur_teknologi",
+      "tier": 1,
+      "source": "Tenk! Kap. 12",
+      "question": "Hva går Alan Turings berømte «Turingtest» (imitasjonsspillet) ut på?",
+      "options": [
+        "Å måle hvor raskt en datamaskin kan løse differensialligninger",
+        "Å undersøke om en datamaskin kan føre en skriftlig samtale så overbevisende at en menneskelig dommer ikke kan skille den fra et menneske",
+        "Å skanne hjernen til mennesker for å kopiere nevronene inn i en robot",
+        "Å teste om en robot kan gjenkjenne følelser i menneskeansikter"
+      ],
+      "correct": 1,
+      "explanation": "I Turingtesten kommuniserer en testperson skriftlig med både et menneske og en maskin. Hvis dommeren ikke klarer å skille dem, bestås testen."
+    },
+    {
+      "id": "nat_1_4",
+      "category": "natur_teknologi",
+      "tier": 1,
+      "source": "Tenk! Kap. 13",
+      "question": "Hva kjennetegner TEKNOLOGISK INSTRUMENTALISME?",
+      "options": [
+        "Synet på at teknologien selv styrer samfunnsutviklingen utenfor vår kontroll",
+        "Synet på at teknologi er et verdinøytralt verktøy, og at gode eller dårlige konsekvenser kun avhenger av hvordan mennesker velger å bruke det",
+        "Synet på at all moderne teknologi ødelegger menneskelige verdier",
+        "Synet på at kun musikkinstrumenter regnes som ekte teknologi"
+      ],
+      "correct": 1,
+      "explanation": "Instrumentalister ser på teknologi som nøytrale redskaper («kniver dreper ikke, mennesker dreper») som vi fullt ut kan styre med politikk, lover og etikk."
+    },
+    {
+      "id": "nat_2_1",
+      "category": "natur_teknologi",
+      "tier": 2,
+      "source": "Tenk! Kap. 11",
+      "question": "Hvordan skiller det MEKANISTISKE natursynet (fra den vitenskapelige revolusjon) seg fra det teleologiske?",
+      "options": [
+        "Det forklarer naturen som et stort urverk styrt av forutgående årsaker og matematiske naturlover, uten iboende formål",
+        "Det hevder at både levende og døde ting har en sjel",
+        "Det avviser bruk av eksperimenter og målinger",
+        "Det mener at naturlover endrer seg etter hva mennesker ønsker"
+      ],
+      "correct": 0,
+      "explanation": "Det mekanistiske natursynet (Galilei, Descartes, Newton) erstattet formålsforklaringer med årsaksforklaringer og kvantitative naturlover, der naturen forstås som en maskin av materie i bevegelse."
+    },
+    {
+      "id": "nat_2_2",
+      "category": "natur_teknologi",
+      "tier": 2,
+      "source": "Tenk! Kap. 12",
+      "question": "Hva hevder IDENTITETSTEORIEN innen bevissthetsfilosofi?",
+      "options": [
+        "At en persons identitet bestemmes av kultur og språk",
+        "At mentale tilstander og prosesser er identiske med nevrale tilstander og prosesser i hjernen",
+        "At mentale tilstander defineres av sin funksjon og derfor like gjerne kan finnes i datamaskiner",
+        "At kropp og sinn er to separate substanser som samhandler i konglekjertelen"
+      ],
+      "correct": 1,
+      "explanation": "Identitetsteorien er en form for fysikalisme som sier at en mental tilstand (f.eks. smerte) rett og slett ER en bestemt hjerneprosess (f.eks. avfyring av C-fibre), på samme måte som vann er H2O."
+    },
+    {
+      "id": "nat_2_3",
+      "category": "natur_teknologi",
+      "tier": 2,
+      "source": "Tenk! Kap. 12",
+      "question": "Hva sier FUNKSJONALISMEN om hva mentale tilstander (som smerte eller tro) er?",
+      "options": [
+        "De er uavhengige sjeler som lever videre etter døden",
+        "De bestemmes ut fra den kausale funksjonen de har i et system (input, relasjon til andre tilstander og output/atferd), uavhengig av hva systemet er laget av",
+        "De kan bare eksistere i biologiske hjerner av karbon",
+        "De er illusjoner som bør elimineres fra språket"
+      ],
+      "correct": 1,
+      "explanation": "Funksjonalismen åpner for «multippel realiserbarhet»: det som gjør smerte til smerte er dens rolle/funksjon i systemet, ikke om den kjører på biologiske nevroner eller silisiumbrikker."
+    },
+    {
+      "id": "nat_2_4",
+      "category": "natur_teknologi",
+      "tier": 2,
+      "source": "Tenk! Kap. 13",
+      "question": "Hva menes med et SOSIOTEKNISK NETTVERK (f.eks. rundt bilen)?",
+      "options": [
+        "Et sosialt medium som kun brukes av ingeniører",
+        "Det store samspillet av infrastruktur, lover, selskaper, brukere, skatter og sosiale praksiser som omgir og gjør en teknologi mulig",
+        "Et datanettverk som fungerer uten strøm",
+        "En gruppe teknologiske determinister som møtes i offentlige debatter"
+      ],
+      "correct": 1,
+      "explanation": "Teknologi eksisterer aldri i et vakuum: en bil krever et sosioteknisk nettverk av veier, verksteder, trafikkregler, forsikring, olje-/ladestasjoner og kjøreskoler."
+    },
+    {
+      "id": "nat_3_1",
+      "category": "natur_teknologi",
+      "tier": 3,
+      "source": "Tenk! Kap. 12",
+      "question": "Hva gikk prinsesse Elisabeth von Böhmens berømte kritikk av Descartes' substansdualisme ut på?",
+      "options": [
+        "At Descartes overså kvinners bidrag til vitenskapen",
+        "Interaksjonsproblemet: Hvordan kan et ikke-fysisk sinn (uten utstrekning) overhodet påvirke en fysisk kropp kausalt, og omvendt?",
+        "At dyr faktisk har språk og derfor må ha sjel",
+        "At hjernen ikke er involvert i menneskelig tenkning"
+      ],
+      "correct": 1,
+      "explanation": "I brevvekslingen med Descartes påpekte Elisabeth von Böhmen at fysisk bevegelse krever berøring og utstrekning — derfor blir det uforklarlig hvordan en immateriell sjel kan dytte på fysisk materie."
+    },
+    {
+      "id": "nat_3_2",
+      "category": "natur_teknologi",
+      "tier": 3,
+      "source": "Tenk! Kap. 12 & Bøhn",
+      "question": "Hva ønsker John Searle å vise med tankeeksperimentet «Det kinesiske rommet»?",
+      "options": [
+        "At datamaskiner lærer kinesisk raskere enn mennesker",
+        "At ren regelstyrt symbolmanipulasjon (syntaks) ikke er nok til ekte forståelse og bevissthet (semantikk), noe som taler mot sterk kunstig intelligens",
+        "At Turingtesten er den beste metoden for å bevise bevissthet",
+        "At menneskehjernen er en ren digital datamaskin"
+      ],
+      "correct": 1,
+      "explanation": "Personen i rommet følger en regelbok for kinesiske tegn og gir perfekte svar ut (består Turingtesten), men forstår fortsatt ikke ett ord kinesisk. Searle skiller derfor mellom svak KI (simulering) og sterk KI (faktisk tenkning/forståelse)."
+    },
+    {
+      "id": "nat_3_3",
+      "category": "natur_teknologi",
+      "tier": 3,
+      "source": "Tenk! Kap. 12",
+      "question": "Hva går tesen om «det utvidede sinnet» (extended mind) ut på?",
+      "options": [
+        "At menneskehjernen vokser i fysisk størrelse når vi studerer filosofi",
+        "At kognitive prosesser ikke bare foregår inne i skallen, men kan strekke seg ut i omgivelsene og verktøy vi bruker aktivt (som notatblokker og mobiler)",
+        "At alle mennesker deler én felles telepatisk bevissthet",
+        "At bevisstheten fortsetter å eksistere etter kroppens død"
+      ],
+      "correct": 1,
+      "explanation": "Ut fra funksjonalismen (Clark & Chalmers): hvis en notatbok eller smarttelefon spiller nøyaktig samme kognitive rolle som biologisk hukommelse, kan den regnes som en del av selve sinnet."
+    },
+    {
+      "id": "nat_3_4",
+      "category": "natur_teknologi",
+      "tier": 3,
+      "source": "Tenk! Kap. 13",
+      "question": "Hva var kjernepunktet i Platons kritikk av skrivekunsten i dialogen Faidros?",
+      "options": [
+        "At papyrus var for dyrt og skadet miljøet",
+        "At skrift svekker hukommelsen og gir en illusjon av visdom, fordi tekst ikke kan svare på oppfølgingsspørsmål slik en levende dialog gjør",
+        "At skrivekunsten gjorde borgerne for kritiske til kongemakten",
+        "At skrift bare egnet seg for matematikk og ikke poesi"
+      ],
+      "correct": 1,
+      "explanation": "Platon fryktet at eksternalisering av kunnskap til skrift ville gjøre mennesker glemsomme og skape overfladisk skinnkunnskap — en kritikk som ligner dagens debatt om søkemotorer og KI."
+    },
+    {
+      "id": "nat_4_1",
+      "category": "natur_teknologi",
+      "tier": 4,
+      "source": "Tenk! Kap. 12",
+      "question": "Hva er poenget med Frank Jacksons «kunnskapsargument» (tankeeksperimentet om nevroforskeren Mary i det svart-hvite rommet)?",
+      "options": [
+        "At man ikke kan bli en god forsker uten fargesyn",
+        "At Mary kan kjenne ALL fysisk fakta om farger, men likevel lærer noe nytt (hvordan rødt oppleves – qualia) når hun ser fargen for første gang; ergo er ikke fysikalismen komplett",
+        "At fysikalismen beviser at farger ikke finnes i naturen",
+        "At kunstig intelligens kan oppleve farger bedre enn mennesker"
+      ],
+      "correct": 1,
+      "explanation": "Kunnskapsargumentet utfordrer fysikalismen ved å vise til den subjektive opplevelsesdimensjonen (qualia / det vanskelige bevissthetsproblemet): å vite alt fysisk om rødt gir ikke kunnskapen om hvordan det FØLES å se rødt."
+    },
+    {
+      "id": "nat_4_2",
+      "category": "natur_teknologi",
+      "tier": 4,
+      "source": "Tenk! Kap. 13",
+      "question": "Hvorfor hevder det RELASJONELLE teknologisynet at teknologi IKKE er verdinøytral?",
+      "options": [
+        "Fordi teknologer bevisst bygger politisk propaganda inn i alle maskiner",
+        "Fordi teknologi former menneske-verden-relasjonen ved å muliggjøre visse handlinger og oppfatninger mens andre trenges i bakgrunnen, og dermed har innebygde verdimessige konsekvenser",
+        "Fordi teknologien automatisk tvinger frem et diktatur uansett hva vi gjør",
+        "Fordi all teknologi har en pris i kroner og øre"
+      ],
+      "correct": 1,
+      "explanation": "I motsetning til instrumentalisme (verdinøytral) og determinisme (teknologi styrer alt), ser det relasjonelle synet samspillet: teknologi endrer hvordan vi erfarer verden og hva som fremstår som naturlig eller viktig."
+    },
+    {
+      "id": "nat_4_3",
+      "category": "natur_teknologi",
+      "tier": 4,
+      "source": "Tenk! Kap. 13",
+      "question": "Hva innebærer Martin Heideggers kritikk av moderne teknologi og «teknologisk logikk»?",
+      "options": [
+        "At moderne teknologi bruker for mye elektrisitet",
+        "At moderne teknologi skaper en tenkemåte der både natur og mennesker reduseres til rene ressurser (bestand) som bare har verdi for effektiv utnyttelse",
+        "At vi bør forby alle maskiner bygget etter 1850",
+        "At teknologi kun er et nøytralt redskap i menneskers hender"
+      ],
+      "correct": 1,
+      "explanation": "Heidegger advarte mot at den teknologiske logikken (Gestell) får oss til å se hele tilværelsen — skoger, elver og til slutt mennesker — utelukkende som optimaliserbare ressurser."
+    },
+    {
+      "id": "nat_4_4",
+      "category": "natur_teknologi",
+      "tier": 4,
+      "source": "Tenk! Kap. 12",
+      "question": "Hvilken rolle spiller KROPPSLIGGJØRING (embodiment) og ENAKTIVISME i nyere bevissthetsfilosofi?",
+      "options": [
+        "De hevder at kroppen bare er en utskiftbar beholder for hjernen",
+        "De hevder at sinn og bevissthet formes grunnleggende av at vi er levende, sansende og handlende kropper i aktivt samspill med omverdenen",
+        "De beviser at Descartes' substansdualisme er riktig",
+        "De reduserer all tenkning til skriftlige algoritmer"
+      ],
+      "correct": 1,
+      "explanation": "Teorier om kroppsliggjøring og enaktivisme utfordrer både dualisme og «hjerne-i-en-tank»-funksjonalisme ved å vise at kropp, sansing og handling er konstitutive for hvordan vi tenker og opplever."
+    },
+    {
+      "id": "nat_5_1",
+      "category": "natur_teknologi",
+      "tier": 5,
+      "source": "Tenk! Kap. 11",
+      "question": "Hvilke grunnforestillinger i det klassiske MEKANISTISKE natursynet ble utfordret av relativitetsteorien og kvantemekanikken på 1900-tallet?",
+      "options": [
+        "Troen på at jorda er flat og at sola går rundt jorda",
+        "Forestillingene om absolutt rom og tid (utfordret av relativitetsteorien) samt streng determinisme og skarp adskillelse mellom observatør og observert (utfordret av kvantemekanikken)",
+        "Forestillingen om at matematikk kan brukes i fysikk",
+        "Ideen om at atomer eksisterer"
+      ],
+      "correct": 1,
+      "explanation": "Relativitetsteorien viste at rom og tid er relative (romtid), mens kvantemekanikken innførte fundamental sannsynlighet (indeterminisme) og viste at måling påvirker kvantesystemer."
+    },
+    {
+      "id": "nat_5_2",
+      "category": "natur_teknologi",
+      "tier": 5,
+      "source": "Kompendium: Bøhn (Modul 3)",
+      "question": "Hva handler «berammingsproblemet» (the frame problem) innen kunstig intelligens om?",
+      "options": [
+        "Problemet med å lage fysiske rammer som beskytter roboter mot vann",
+        "Vanskeligheten med å få en datamaskin til raskt og intuitivt å skille hva som er RELEVANT og hva som forblir uendret i en kompleks situasjon, uten å sjekke uendelig mange regler",
+        "Problemet med at algoritmer mangler tilgang til internett",
+        "Hvordan man rammer inn etiske retningslinjer for robotikk i lovverket"
+      ],
+      "correct": 1,
+      "explanation": "Mennesker forstår umiddelbart bakgrunnskontekst og hva som er relevant når noe endres i verden. For en regelstyrt maskin er det ekstremt vanskelig å avgrense hvilke fakta som er relevante (berammingsproblemet)."
+    },
+    {
+      "id": "nat_5_3",
+      "category": "natur_teknologi",
+      "tier": 5,
+      "source": "Kompendium: Bøhn / Wittgenstein",
+      "question": "Hvordan knytter Wittgenstein og Bøhn menneskelig tenkning til evnen til å følge regler?",
+      "options": [
+        "Å følge en regel er identisk med at en maskin kjører en binær kode",
+        "Regelfølging er ikke bare mekanisk å oppføre seg i tråd med en regel, men en sosial og normativ praksis der man forstår mening og kan gjøre feil med vilje eller rette seg selv",
+        "Mennesker følger aldri regler når de tenker kreativt",
+        "Regler må alltid være skriftlig nedfelt for å kunne følges"
+      ],
+      "correct": 1,
+      "explanation": "En kalkulator opptrer i samsvar med regneregler, men følger ikke regler i menneskelig/normativ forstand — ifølge Wittgenstein krever ekte regelfølging deltakelse i en felles livsform og sosial praksis."
+    },
+    {
+      "id": "nat_5_4",
+      "category": "natur_teknologi",
+      "tier": 5,
+      "source": "Tenk! Kap. 12–13",
+      "question": "Hvordan henger feministiske tilnærminger til sinnet sammen med teorier om kroppsliggjøring (embodiment)?",
+      "options": [
+        "De hevder at sinnet er helt uavhengig av kjønn og kropp",
+        "De kritiserer tradisjonelle filosofiske idealer om et «kroppsløst, nøytralt intellekt» (som historisk ble knyttet til menn) og fremhever hvordan kroppslige og sosiale erfaringer former kunnskap og subjektivitet",
+        "De argumenterer for at substansdualisme er den beste teorien for likestilling",
+        "De avviser at biologi spiller noen rolle for persepsjon"
+      ],
+      "correct": 1,
+      "explanation": "Historisk ble fornuft/sinn ofte assosiert med menn og kropp/følelser med kvinner. Feministisk kroppsliggjøringsteori avviser dette hierarkiet og viser at all menneskelig kognisjon er kroppslig og situert."
+    },
+    {
+      "id": "vit_1_1",
+      "category": "vitenskap",
+      "tier": 1,
+      "source": "Tenk! Kap. 4",
+      "question": "Hva handler EPISTEMOLOGI (erkjennelsesteori) om?",
+      "options": [
+        "Studiet av moralske plikter og rettigheter",
+        "Studiet av kunnskap: hva kunnskap er, hva vi kan vite, og hva som gjør oppfatninger berettigede",
+        "Studiet av hvordan politiske institusjoner bør organiseres",
+        "Studiet av språkets grammatiske oppbygning"
+      ],
+      "correct": 1,
+      "explanation": "Epistemologi er læren om kunnskap. I vitenskapsfilosofien spør vi hvordan vitenskapelige metoder gir oss pålitelig og berettiget kunnskap om virkeligheten."
+    },
+    {
+      "id": "vit_1_2",
+      "category": "vitenskap",
+      "tier": 1,
+      "source": "Tenk! Kap. 5",
+      "question": "Hva er hovedrekkefølgen i den HYPOTETISK-DEDUKTIVE METODEN (HD-metoden)?",
+      "options": [
+        "Samle tilfeldige data → publiser resultater → formuler en hypotese til slutt",
+        "Formuler en hypotese → utled (deduser) testbare konsekvenser/prediksjoner → sjekk mot observasjoner/eksperimenter → vurder om hypotesen styrkes eller svekkes",
+        "Bevis hypotesen 100 % deduktivt → dropp observasjoner",
+        "Spør et flertall av forskere om hypotesen virker rimelig"
+      ],
+      "correct": 1,
+      "explanation": "I HD-metoden tar man en hypotese (H), utleder en observasjonskonsekvens (O) ved hjelp av hjelpehypoteser, og tester om O faktisk inntreffer."
+    },
+    {
+      "id": "vit_1_3",
+      "category": "vitenskap",
+      "tier": 1,
+      "source": "Tenk! Kap. 6",
+      "question": "Hva er Karl Poppers demarkasjonskriterium for å skille vitenskap fra pseudovitenskap?",
+      "options": [
+        "Bekreftbarhet: At man kan finne mange eksempler som passer med teorien",
+        "Falsifiserbarhet: At en teori må gjøre konkrete prediksjoner som i prinsippet kan motbevises av observasjoner",
+        "Konsensus: At minst 90 % av verdens forskere støtter teorien",
+        "Nytteverdi: At teorien kan brukes til å lage kommersielle produkter"
+      ],
+      "correct": 1,
+      "explanation": "Popper mente at vitenskapelige teorier tar risiko ved å forby visse utfall, slik at de kan falsifiseres. Pseudovitenskap (som astrologi) er så vag at den kan bortforklare ethvert utfall."
+    },
+    {
+      "id": "vit_1_4",
+      "category": "vitenskap",
+      "tier": 1,
+      "source": "Tenk! Kap. 9",
+      "question": "Hvilken vitenskapsfilosof introduserte begrepene «paradigme», «normalvitenskap» og «vitenskapelige revolusjoner»?",
+      "options": [
+        "Karl Popper",
+        "Thomas Kuhn",
+        "Robert Merton",
+        "David Hume"
+      ],
+      "correct": 1,
+      "explanation": "Thomas Kuhn (The Structure of Scientific Revolutions, 1962) beskrev vitenskapens utvikling som perioder med normalvitenskap innen et paradigme, avbrutt av kriser og paradigmeskifter (revolusjoner)."
+    },
+    {
+      "id": "vit_2_1",
+      "category": "vitenskap",
+      "tier": 2,
+      "source": "Tenk! Kap. 8",
+      "question": "Hva står bokstavene i Robert Mertons KUDOS-normer for på norsk (slik de presenteres i Tenk!)?",
+      "options": [
+        "Kunnskap, Utvikling, Data, Objektivitet og Sannhet",
+        "Kommunisme (felles eie), Universalisme, Desinteresse og Organisert Skeptisisme",
+        "Kritikk, Uavhengighet, Demokrati, Originalitet og Samarbeid",
+        "Kvalitet, Undersøkelse, Dokumentasjon, Orden og Systematikk"
+      ],
+      "correct": 1,
+      "explanation": "Mertons sosiale normer for vitenskap er: Kommunisme (resultater er felles eie), Universalisme (vurder etter upersonlige kriterier), Desinteresse (ikke styrt av egeninteresse) og Organisert Skeptisisme (kritisk etterprøving)."
+    },
+    {
+      "id": "vit_2_2",
+      "category": "vitenskap",
+      "tier": 2,
+      "source": "Tenk! Kap. 9",
+      "question": "Hva kjennetegner «normalvitenskap» hos Thomas Kuhn?",
+      "options": [
+        "En fase der forskerne forkaster alle eksisterende teorier hver uke",
+        "Dagligdags «puslespill-løsning» der forskere jobber innenfor et felles, akseptert paradigme uten å stille spørsmål ved selve grunnrammeverket",
+        "Vitenskap som utføres uten bruk av avansert teknologi",
+        "Forskning som kun handler om gjennomsnittlige fenomener i naturen"
+      ],
+      "correct": 1,
+      "explanation": "I normalvitenskapen er forskerne enige om grunnleggende teorier, metoder og mønstereksempler, og bruker kreftene på å løse detaljerte gåter (puzzles) innenfor paradigmet."
+    },
+    {
+      "id": "vit_2_3",
+      "category": "vitenskap",
+      "tier": 2,
+      "source": "Tenk! Kap. 5–6",
+      "question": "Hva er en «0-hypotese» (nullhypotese) i vitenskapelige undersøkelser?",
+      "options": [
+        "En hypotese som har null sannsynlighet for å være sann",
+        "Hypotesen om at den effekten eller sammenhengen man undersøker, IKKE eksisterer",
+        "Den første hypotesen som ble formulert i et fagfelt",
+        "En hypotese som ikke kan testes med statistikk"
+      ],
+      "correct": 1,
+      "explanation": "Ofte er målet med en studie å forsøke å falsifisere (forkaste) 0-hypotesen — for eksempel hypotesen om at en ny medisin ikke har bedre effekt enn placebo."
+    },
+    {
+      "id": "vit_2_4",
+      "category": "vitenskap",
+      "tier": 2,
+      "source": "Tenk! Kap. 4",
+      "question": "Hva er «bekreftelsestendens» (confirmation bias), og hvorfor trenger vitenskapen metoder mot den?",
+      "options": [
+        "At forskere alltid prøver å motbevise sine egne teorier",
+        "Den ubevisste tendensen til å legge merke til informasjon som støtter det vi allerede tror, og overse eller bagatellisere motstridende evidens",
+        "Kravet om at to uavhengige laboratorier må bekrefte samme funn",
+        "En statistisk feil som kun oppstår ved for store utvalg"
+      ],
+      "correct": 1,
+      "explanation": "Mennesker har kognitive biaser som bekreftelsestendens. Vitenskapelige metoder (f.eks. dobbeltblinde studier, kontrollgrupper, fagfellevurdering) er laget for å motvirke slike feilkilder."
+    },
+    {
+      "id": "vit_3_1",
+      "category": "vitenskap",
+      "tier": 3,
+      "source": "Tenk! Kap. 6",
+      "question": "Hva er en «ad hoc-hypotese» i vitenskapsfilosofien?",
+      "options": [
+        "En dristig ny hypotese som gjør mange nye og uventede prediksjoner",
+        "En tilleggshypotese som innføres utelukkende for å redde en teori fra falsifisering, uten uavhengig støtte eller nye testbare konsekvenser",
+        "En midlertidig metode for å kalibrere et måleinstrument",
+        "En hypotese som allerede er bevist deduktivt"
+      ],
+      "correct": 1,
+      "explanation": "Popper advarte mot ad hoc-hypoteser (f.eks. å si «telepati virker bare når ingen skeptikere ser på») fordi de immuniserer en teori mot kritikk og gjør den ufalsifiserbar."
+    },
+    {
+      "id": "vit_3_2",
+      "category": "vitenskap",
+      "tier": 3,
+      "source": "Tenk! Kap. 9",
+      "question": "Hva betyr Kuhns begrep «inkommensurabilitet» mellom to ulike paradigmer?",
+      "options": [
+        "At to paradigmer bruker nøyaktig de samme definisjonene, bare på ulike språk",
+        "At det ikke finnes noen fullstendig nøytral målestokk eller felles sammenligningsgrunnlag for å vurdere dem opp mot hverandre, fordi begreper, metoder og standarder endrer mening",
+        "At begge paradigmene er like sanne på samme tid",
+        "At det nyeste paradigmet alltid kan reduseres matematisk til det gamle"
+      ],
+      "correct": 1,
+      "explanation": "Når et paradigme skifter (f.eks. fra Newton til Einstein), endres selv grunnleggende begreper som «masse» og «romtid», og det finnes ingen helt paradigmenøytral målestokk."
+    },
+    {
+      "id": "vit_3_3",
+      "category": "vitenskap",
+      "tier": 3,
+      "source": "Tenk! Kap. 9",
+      "question": "Hva menes med at observasjoner er «teoriavhengige»?",
+      "options": [
+        "At forskere finner opp observasjoner uten å se på virkeligheten",
+        "At hva vi legger merke til, hvordan vi tolker målinger og hvilke begreper vi bruker for å beskrive observasjoner, avhenger av bakgrunnsteoriene våre",
+        "At observasjoner kun kan gjøres inne i et laboratorium",
+        "At teori alltid kommer etter observasjon i vitenskapelig arbeid"
+      ],
+      "correct": 1,
+      "explanation": "En fysiker og en lekperson som ser på et røntgenbilde eller et boblekammer «ser» ulike ting fordi bakgrunnsteori styrer tolkning og fokus. Dette utfordrer ideen om helt rene, nøytrale rådata."
+    },
+    {
+      "id": "vit_3_4",
+      "category": "vitenskap",
+      "tier": 3,
+      "source": "Tenk! Kap. 9",
+      "question": "Hvordan utfolder en vitenskapelig revolusjon seg ifølge Thomas Kuhn?",
+      "options": [
+        "Jevnt og gradvis ved at én og én liten observasjon legges til gammel kunnskap",
+        "Normalvitenskap møter gjenstridige anomalier → paradigmet havner i krise → et konkurrerende paradigme vokser frem og erstatter det gamle i et paradigmeskifte",
+        "Ved at myndighetene vedtar nye teorier ved lov",
+        "Hver gang én enkelt hypotese blir falsifisert i et eksperiment"
+      ],
+      "correct": 1,
+      "explanation": "I motsetning til Popper mener Kuhn at forskere ikke forkaster et paradigme ved første moteksempel; først når uløste anomalier hoper seg opp til en krise og et alternativ finnes, skjer en revolusjon."
+    },
+    {
+      "id": "vit_4_1",
+      "category": "vitenskap",
+      "tier": 4,
+      "source": "Tenk! Kap. 6",
+      "question": "Hva går QUINE-DUHEM-TESEN ut på, og hvorfor er den en utfordring for Poppers falsifikasjonisme?",
+      "options": [
+        "At ingen vitenskapelige instrumenter kan måle nøyaktig nok",
+        "At en hypotese aldri testes helt isolert, men alltid sammen med tilleggs-/hjelpehypoteser — ved et negativt testresultat vet vi derfor ikke sikkert om feilen ligger i hovedhypotesen eller i en hjelpehypotese",
+        "At induksjon er mer pålitelig enn deduksjon i alle fag",
+        "At alle vitenskapelige teorier egentlig er sosiale konstruksjoner"
+      ],
+      "correct": 1,
+      "explanation": "Hvis prediksjonen feiler, kan det skyldes hovedhypotesen ELLER et defekt instrument / feil bakgrunnsantakelse (som da avvik i Uranus' bane skyldtes en ukjent planet, Neptun, ikke feil i Newtons teori!)."
+    },
+    {
+      "id": "vit_4_2",
+      "category": "vitenskap",
+      "tier": 4,
+      "source": "Tenk! Kap. 7",
+      "question": "Hva sier «overraskelsesprinsippet» om hvor sterkt en observasjon bekrefter en hypotese H?",
+      "options": [
+        "Jo mer sjokkerende resultatet er i mediene, desto sikrere er hypotesen",
+        "En observasjon O bekrefter H sterkt hvis O er sannsynlig gitt H, SAMTIDIG som O ville vært svært overraskende (usannsynlig) dersom H var usann",
+        "Hypoteser bekreftes bare når resultatet er helt som forventet uansett hvilken teori som stemmer",
+        "Observasjoner kan aldri bekrefte hypoteser i noen grad"
+      ],
+      "correct": 1,
+      "explanation": "Hvis en prediksjon er noe vi ville forventet uansett (selv om H er gal), gir den svak bekreftelse. Hvis den derimot er høyst uventet uten H (og forventet med H), gir den sterk bekreftelse."
+    },
+    {
+      "id": "vit_4_3",
+      "category": "vitenskap",
+      "tier": 4,
+      "source": "Tenk! Kap. 8",
+      "question": "Hva hevder STANDPUNKTEPISTEMOLOGI om forholdet mellom sosial posisjon og kunnskap?",
+      "options": [
+        "At alle meninger er like sanne uansett hvem som fremsetter dem",
+        "At kunnskap er situert: ens sosiale posisjon påvirker hvilke aspekter av virkeligheten man ser, og særlig marginaliserte grupper kan ha epistemiske fordeler på visse områder",
+        "At forskere må forlate samfunnet helt for å oppnå kunnskap",
+        "At kun eliten i samfunnet har tilgang til objektiv sannhet"
+      ],
+      "correct": 1,
+      "explanation": "Standpunktepistemologi (f.eks. Sandra Harding) viser at mangfold blant forskere styrker objektiviteten ved å avdekke blinde flekker som en homogen forskergruppe ofte overser."
+    },
+    {
+      "id": "vit_4_4",
+      "category": "vitenskap",
+      "tier": 4,
+      "source": "Tenk! Kap. 5 & 8",
+      "question": "Hva er forskjellen mellom OPPDAGELSESKONTEKST og BEGRUNNELSESKONTEKST i vitenskapen?",
+      "options": [
+        "Oppdagelseskontekst er hvordan forskeren kommer på en idé/hypotese (der verdier og kreativitet spiller inn); begrunnelseskontekst er hvordan hypotesen systematisk testes og vurderes mot evidens",
+        "Oppdagelseskontekst skjer bare i naturvitenskap; begrunnelseskontekst skjer bare i humaniora",
+        "Begrunnelseskontekst handler om søknader om forskningsmidler",
+        "Oppdagelseskontekst krever strengere metodiske regler enn begrunnelseskontekst"
+      ],
+      "correct": 0,
+      "explanation": "En forsker kan få en idé i en drøm eller av politisk motivasjon (oppdagelseskontekst), men om hypotesen holder vann, avgjøres i begrunnelseskonteksten gjennom testing og etterprøving."
+    },
+    {
+      "id": "vit_5_1",
+      "category": "vitenskap",
+      "tier": 5,
+      "source": "Tenk! Kap. 7",
+      "question": "Hvorfor er «base rate» (utgangssannsynlighet) avgjørende når vi tolker resultatet av en vitenskapelig test?",
+      "options": [
+        "Fordi selv en svært nøyaktig test kan gi flest falske positiver dersom hypotesen eller tilstanden er ekstremt sjelden i utgangspunktet",
+        "Fordi base rate alltid bestemmer hvor dyrt eksperimentet blir",
+        "Fordi en hypotese med lav base rate aldri kan falsifiseres",
+        "Fordi base rate gjør observasjoner uavhengige av bakgrunnsteori"
+      ],
+      "correct": 0,
+      "explanation": "Hvis en sykdom rammer 1 av 10 000, vil en test med 1 % falske positiver gi ~100 falske alarmer per 1 faktisk syk! Derfor teller både evidensens styrke og hypotesens utgangssannsynlighet (base rate)."
+    },
+    {
+      "id": "vit_5_2",
+      "category": "vitenskap",
+      "tier": 5,
+      "source": "Tenk! Kap. 6",
+      "question": "Hva menes med den logiske ASYMMETRIEN mellom bekreftelse og avkreftelse (falsifikasjon), som motiverte Popper?",
+      "options": [
+        "Det er lettere å bekrefte en allmennpåstand endelig enn å avkrefte den",
+        "Ingen mengde positive observasjoner (f.eks. hvite svaner) kan endelig bevise en generell påstand («alle svaner er hvite»), mens én enkelt motobservasjon (én svart svane) logisk kan avkrefte den",
+        "Avkreftelse bruker induksjon, mens bekreftelse bruker deduksjon",
+        "Asymmetrien gjelder bare i samfunnsvitenskap, ikke i fysikk"
+      ],
+      "correct": 1,
+      "explanation": "Avkreftelse følger deduktivt (modus tollens: hvis H → O, og ikke-O, så ikke-H), mens bekreftelse («hvis H → O, og O, så H») er induktivt og aldri gir absolutt garanti. (Quine-Duhem nyanserer dog dette i praksis!)"
+    },
+    {
+      "id": "vit_5_3",
+      "category": "vitenskap",
+      "tier": 5,
+      "source": "Tenk! Kap. 8–9",
+      "question": "Hvorfor er en standpunktepistemolog som Sandra Harding sterkt KRITISK til kunnskapsrelativisme?",
+      "options": [
+        "Fordi hun mener vitenskapen er helt verdifri og aldri påvirkes av samfunnet",
+        "Fordi hvis alle synspunkter er «like sanne», mister man grunnlaget for å vise at diskriminerende, fordreide eller maktstyrte fremstillinger faktisk er dårligere/mindre objektive enn andre",
+        "Fordi hun støtter Thomas Kuhns mest radikale tolkning av inkommensurabilitet",
+        "Fordi hun mener bare naturvitenskap produserer ekte kunnskap"
+      ],
+      "correct": 1,
+      "explanation": "Standpunktepistemologer ønsker «sterk objektivitet», ikke relativisme: poenget er nettopp at visse perspektiver avdekker reelle forhold i verden bedre enn andre."
+    },
+    {
+      "id": "vit_5_4",
+      "category": "vitenskap",
+      "tier": 5,
+      "source": "Tenk! Kap. 10",
+      "question": "Hva betyr «underdeterminering av teorier» i vitenskapsfilosofien?",
+      "options": [
+        "At forskere har for lite finansiering til å fullføre studiene sine",
+        "At flere ulike teorier kan forklare og forutsi de samme empiriske dataene like godt, slik at data alene ikke er nok til å avgjøre hvilken teori som er sann",
+        "At vitenskapelige teorier alltid bestemmer samfunnsutviklingen",
+        "At komplekse teorier alltid må reduseres til fysikk"
+      ],
+      "correct": 1,
+      "explanation": "Underdeterminering innebærer at tilgjengelig evidens kan være forenlig med flere konkurrerende teorier — derfor bruker forskere også teoretiske dyder som enkelhet (Ockhams barberkniv) og forklaringskraft."
+    },
+    {
+      "id": "pol_1_1",
+      "category": "politikk",
+      "tier": 1,
+      "source": "Tenk! Kap. 19",
+      "question": "Hva sier John Stuart Mills SKADEPRINSIPP?",
+      "options": [
+        "Staten bør forby alle handlinger som kan skade individet selv",
+        "Den eneste legitime grunnen til å begrense et voksent menneskes handlingsfrihet mot dets vilje, er å forhindre skade på ANDRE",
+        "Alle som påfører samfunnet økonomiske kostnader bør miste stemmeretten",
+        "Ytringsfrihet gjelder bare så lenge ingen blir støtt eller fornærmet"
+      ],
+      "correct": 1,
+      "explanation": "Mills skadeprinsipp (On Liberty, 1859) forsvarer individets frihet mot paternalisme og flertallstyranni: kun vern mot skade på andre rettferdiggjør tvang."
+    },
+    {
+      "id": "pol_1_2",
+      "category": "politikk",
+      "tier": 1,
+      "source": "Tenk! Kap. 19",
+      "question": "Hva menes med PATERNALISME i politisk filosofi?",
+      "options": [
+        "At kun menn har rett til å delta i politiske valg",
+        "Å begrense en persons handlingsfrihet ut fra hensynet til det man mener er personens eget beste (ikke andres)",
+        "Å fordele statsmakten på tre uavhengige organer",
+        "Å overlate politiske beslutninger til vitenskapelige eksperter"
+      ],
+      "correct": 1,
+      "explanation": "Paternalisme (f.eks. påbud om sykkelhjelm eller forbud mot usunne vaner for individets egen skyld) er nettopp det Mills skadeprinsipp som hovedregel avviser overfor voksne, samtykkekompetente personer."
+    },
+    {
+      "id": "pol_1_3",
+      "category": "politikk",
+      "tier": 1,
+      "source": "Tenk! Kap. 22",
+      "question": "Hva går MAKTFÖRDELINGSPRINSIPPET (bl.a. Montesquieu) ut på?",
+      "options": [
+        "At alle politiske partier skal få like mange seter i parlamentet",
+        "At statens myndighetsfunksjoner (lovgivende, utøvende og dømmende makt) skal fordeles på atskilte, uavhengige organer som kontrollerer hverandre",
+        "At politisk makt skal deles likt mellom staten og private selskaper",
+        "At eksperter lager lovene mens folket kun velger dommere"
+      ],
+      "correct": 1,
+      "explanation": "Maktfordeling hindrer maktmisbruk og tyranni ved å skille lovgivning, forvaltning/utøvelse og uavhengige domstoler, slik at makten balanserer seg selv."
+    },
+    {
+      "id": "pol_1_4",
+      "category": "politikk",
+      "tier": 1,
+      "source": "Tenk! Kap. 22",
+      "question": "Hva betyr begrepet EPISTOKRATI?",
+      "options": [
+        "Folkestyre der alle voksne borgere har én lik stemme",
+        "Ekspertstyre – et styresett der politisk makt gis til (eller vektes etter) dem som har kunnskap og ekspertise",
+        "Et samfunn helt uten statlige lover og myndigheter",
+        "Styre basert på arvelig monarki og adelskap"
+      ],
+      "correct": 1,
+      "explanation": "Epistokrati (fra gresk episteme = kunnskap) betyr «de kunnskapsrikes styre», foreslått helt fra Platons filosofkonger til moderne forslag om kunnskapstester for velgere."
+    },
+    {
+      "id": "pol_2_1",
+      "category": "politikk",
+      "tier": 2,
+      "source": "Tenk! Kap. 19",
+      "question": "Hva er John Stuart Mills viktigste begrunnelse for vidtrekkende YTRINGSFRIHET?",
+      "options": [
+        "At ytringsfrihet er en gudgitt naturrett uavhengig av konsekvenser",
+        "En instrumentell/kunnskapsmessig begrunnelse: fri brytning av meninger fremmer sannhetssøken, avdekker feil og hindrer at sanne oppfatninger blir «døde dogmer»",
+        "At ytringer aldri kan ha noen effekt på samfunnet",
+        "At bare eksperter vil delta i offentlige debatter dersom ytringer er frie"
+      ],
+      "correct": 1,
+      "explanation": "Mill (som utilitarist) begrunner ytringsfrihet med dens gode virkninger for sannhet og menneskelig utvikling: selv usanne meninger er nyttige fordi de tvinger oss til å begrunne og forstå sannheten levende."
+    },
+    {
+      "id": "pol_2_2",
+      "category": "politikk",
+      "tier": 2,
+      "source": "Tenk! Kap. 20",
+      "question": "Hva skiller LIKHETSFEMINISME fra FORSKJELLSFEMINISME?",
+      "options": [
+        "Likhetsfeminisme ønsker lik lønn; forskjellsfeminisme ønsker ikke stemmerett",
+        "Likhetsfeminisme vektlegger at det ikke finnes grunnleggende moralsk/rasjonelle forskjeller mellom kjønnene og krever like rettigheter og muligheter; forskjellsfeminisme vektlegger at kjønnene er ulike og at kvinnelige verdier/erfaringer må anerkjennes på egne premisser",
+        "Forskjellsfeminisme hevder at menn og kvinner har identiske biologiske kropper",
+        "Likhetsfeminisme avviser demokratiske valg"
+      ],
+      "correct": 1,
+      "explanation": "Mary Wollstonecraft regnes typisk som en tidlig likhetsfeminist: hun mente kvinner og menn har samme fornuftsevne, og at synlige forskjeller i hennes samtid skyldtes ulik utdanning og undertrykkelse."
+    },
+    {
+      "id": "pol_2_3",
+      "category": "politikk",
+      "tier": 2,
+      "source": "Tenk! Kap. 19–20",
+      "question": "Hva er forskjellen mellom «frihet som ikke-innblanding» (Mill) og «frihet som ikke-dominans» (Kant og Wollstonecraft)?",
+      "options": [
+        "Ikke-innblanding betyr fravær av faktisk ytre hindring, mens ikke-dominans krever at man ikke er underlagt en annens vilkårlige makt – selv om makthaveren for øyeblikket er «snill»",
+        "Ikke-dominans betyr at staten aldri kan kreve inn skatt",
+        "Ikke-innblanding krever økonomisk omfordeling, mens ikke-dominans forbyr det",
+        "Begrepene betyr nøyaktig det samme"
+      ],
+      "correct": 0,
+      "explanation": "En slave med en snill herre opplever kanskje lite faktisk innblanding, men er likevel ufri i Kants og Wollstonecrafts forstand (dominans), fordi herren når som helst KAN gripe inn vilkårlig."
+    },
+    {
+      "id": "pol_2_4",
+      "category": "politikk",
+      "tier": 2,
+      "source": "Tenk! Kap. 21",
+      "question": "Hvilken filosof har utviklet «kapabilitetstilnærmingen» (sammen med Amartya Sen) som en måte å vurdere livskvalitet og rettferdighet på?",
+      "options": [
+        "Charles Taylor",
+        "Martha Nussbaum",
+        "Mary Wollstonecraft",
+        "Sandra Harding"
+      ],
+      "correct": 1,
+      "explanation": "Martha Nussbaum utviklet en liste over ti sentrale menneskelige kapabiliteter (faktiske muligheter til å utøve sentrale menneskelige funksjoner) som målestokk for verdig livskvalitet."
+    },
+    {
+      "id": "pol_3_1",
+      "category": "politikk",
+      "tier": 3,
+      "source": "Tenk! Kap. 20",
+      "question": "Hva er forskjellen mellom en INTERESSEBASERT (instrumentell) og en STATUSBASERT (naturrettslig) begrunnelse for rettigheter?",
+      "options": [
+        "Interessebaserte teorier ser rettigheter som midler for å fremme velferd/interesser (som hos Mill); statusbaserte teorier begrunner rettigheter med at vi har dem i kraft av vår iboende verdighet/evner som krever respekt (som hos Kant)",
+        "Statusbaserte teorier gir bare rettigheter til folk med høy inntekt",
+        "Interessebaserte teorier gjelder bare eiendomsrett",
+        "Statusbaserte teorier avviser ytringsfrihet"
+      ],
+      "correct": 0,
+      "explanation": "En interessebasert teori forsvarer ytringsfrihet fordi den fører til gode konsekvenser. En statusbasert teori sier at sensur krenker respekten for borgerne som autonome, rasjonelle personer uansett utfall."
+    },
+    {
+      "id": "pol_3_2",
+      "category": "politikk",
+      "tier": 3,
+      "source": "Tenk! Kap. 21",
+      "question": "Hva mener Charles Taylor med «politisk atomisme», som han retter skarp kritikk mot?",
+      "options": [
+        "At samfunnet bør bygges på kjernekraft som hovedenergikilde",
+        "Synet på individer som selvtilstrekkelige «øyer» med ferdige evner og rettigheter uavhengig av samfunnet, som bare inngår i fellesskap av egeninteresse",
+        "Ideen om at alle fysiske ting består av atomer",
+        "En teori om at staten må oppløses i små kommuner"
+      ],
+      "correct": 1,
+      "explanation": "Taylor hevder i tråd med Aristoteles («mennesket er et politisk dyr») at selve vår identitet, vårt språk og vår evne til frihet og autonomi kun kan utvikles og opprettholdes i et sosialt og kulturelt fellesskap."
+    },
+    {
+      "id": "pol_3_3",
+      "category": "politikk",
+      "tier": 3,
+      "source": "Tenk! Kap. 21",
+      "question": "Hva innebærer en «kapabilitet» i Martha Nussbaums teori?",
+      "options": [
+        "Hvor høy inntekt (BNP per innbygger) et land har i snitt",
+        "Et individs faktiske, reelle frihet og mulighet til å velge og utøve sentrale menneskelige funksjoner (som helse, utdanning, politisk deltakelse)",
+        "Hvor mange timer en person arbeider per uke",
+        "En plikt alle borgere har til å velge samme livsstil"
+      ],
+      "correct": 1,
+      "explanation": "Nussbaum skiller mellom funksjon (hva man faktisk gjør) og kapabilitet (om man har reell mulighet til det). En som faster av egen vilje og en som sulter mangler samme funksjon, men bare førstnevnte har kapabiliteten."
+    },
+    {
+      "id": "pol_3_4",
+      "category": "politikk",
+      "tier": 3,
+      "source": "Tenk! Kap. 20",
+      "question": "Hvordan henger Kant og Wollstonecrafts begrep om frihet som IKKE-DOMINANS sammen med økonomisk omfordeling?",
+      "options": [
+        "De mener all omfordeling er et inngrep i friheten og må forbys",
+        "Hvis noen er totalt økonomisk avhengige av andre for å overleve, blir de sårbare for vilkårlig dominans; derfor krever ekte frihet en viss økonomisk selvstendighet og omfordeling",
+        "De mener staten bør eie alle bedrifter og forby privat eiendom",
+        "De ser ingen sammenheng mellom økonomi og frihet"
+      ],
+      "correct": 1,
+      "explanation": "Både Wollstonecraft (særlig om kvinners økonomiske avhengighet av ektemenn) og Kant så at ekstrem fattigdom og avhengighet undergraver borgernes selvstendighet og likeverd."
+    },
+    {
+      "id": "pol_4_1",
+      "category": "politikk",
+      "tier": 4,
+      "source": "Tenk! Kap. 21",
+      "question": "Hva skiller Charles Taylors «forskjellspolitikk» fra «likhetspolitikk»?",
+      "options": [
+        "Likhetspolitikk gir alle nøyaktig samme universelle rettigheter uavhengig av identitet («blind for forskjeller»); forskjellspolitikk krever aktiv anerkjennelse og særskilt beskyttelse av kulturelle minoriteters egenart",
+        "Forskjellspolitikk ønsker større økonomiske klasseforskjeller i samfunnet",
+        "Likhetspolitikk forbyr religiøs tro i det offentlige rom",
+        "Forskjellspolitikk gjelder bare i diktaturer"
+      ],
+      "correct": 0,
+      "explanation": "Taylor peker på at en «fargeblind» likhetspolitikk i praksis ofte favoriserer majoritetskulturen, og forsvarer derfor særordninger (f.eks. språkvern i Quebec) for å bevare minoritetskulturer."
+    },
+    {
+      "id": "pol_4_2",
+      "category": "politikk",
+      "tier": 4,
+      "source": "Tenk! Kap. 20",
+      "question": "Hva er forskjellen mellom KLASSISK liberalfeminisme og EGALITÆR liberalfeminisme?",
+      "options": [
+        "Klassisk liberalfeminisme vektlegger formelle rettigheter og fravær av statlige hindringer (negativ frihet), mens egalitær liberalfeminisme også krever aktive velferds- og omfordelingstiltak for å gi reell likeverd i praksis",
+        "Egalitær liberalfeminisme er motstander av lik stemmerett",
+        "Klassisk liberalfeminisme krever statlig kjønnskvotering i alle yrker",
+        "Det finnes ingen forskjell i synet på statens rolle"
+      ],
+      "correct": 0,
+      "explanation": "Klassisk liberalfeminisme fokuserer på juridisk likestilling og minst mulig statlig inngripen, mens egalitær liberalfeminisme mener velferdsordninger (som barnehage og foreldrepermisjon) trengs for reell frihet."
+    },
+    {
+      "id": "pol_4_3",
+      "category": "politikk",
+      "tier": 4,
+      "source": "Tenk! Kap. 21",
+      "question": "Hvorfor kritiserer Martha Nussbaum utilitaristiske målinger av livskvalitet (som subjektiv tilfredshet eller gjennomsnittlig nytte)?",
+      "options": [
+        "Fordi utilitarister aldri bryr seg om menneskers følelser",
+        "Både fordi gjennomsnitt skjuler hvem som har det verst, og på grunn av «tilpassede preferanser» – undertrykte mennesker kan senke forventningene sine og rapportere tilfredshet tross dårlige kår",
+        "Fordi lykke ikke kan uttrykkes på engelsk",
+        "Fordi hun mener BNP per innbygger er det eneste objektive målet"
+      ],
+      "correct": 1,
+      "explanation": "Nussbaum fremhever problemet med tilpassede preferanser (adaptive preferences) og at enkeltindividers grunnleggende kapabiliteter ikke bør ofres for å øke en samlet sum."
+    },
+    {
+      "id": "pol_4_4",
+      "category": "politikk",
+      "tier": 4,
+      "source": "Tenk! Kap. 22",
+      "question": "Hva er en sentral innvending mot EPISTOKRATI (ekspertstyre)?",
+      "options": [
+        "At eksperter aldri har nyttig fagkunnskap om samfunnsproblemer",
+        "Både at politikk handler om verdiprioriteringer (ikke bare fakta), at det er umulig å velge «ekspertene» nøytralt uten maktmisbruk, og at grupper som utestenges får sine interesser oversett",
+        "At ekspertstyre tar for lang tid sammenlignet med direkte folkeavstemninger",
+        "At epistokrati bryter med prinsippet om skriftlige lover"
+      ],
+      "correct": 1,
+      "explanation": "Selv om eksperter vet mye om midler og fakta, finnes det ingen ren «ekspertise» på hvilke verdier et samfunn bør prioritere, og et utvalg av utdannede eliter er ofte demografisk skjevt."
+    },
+    {
+      "id": "pol_5_1",
+      "category": "politikk",
+      "tier": 5,
+      "source": "Tenk! Kap. 19",
+      "question": "Hvorfor kan Mills skadeprinsipp være vanskelig å anvende i praksis?",
+      "options": [
+        "Fordi det er dypt omstridt hva som faktisk teller som «skade» (f.eks. indirekte skade, psykisk skade, eller belastning på felles helsevesen ved risikoatferd)",
+        "Fordi Mill selv trakk tilbake skadeprinsippet før sin død",
+        "Fordi skadeprinsippet forbyr alle lover mot tyveri og vold",
+        "Fordi prinsippet bare gjelder for ytringer, ikke for handlinger"
+      ],
+      "correct": 0,
+      "explanation": "Grensen mellom handlinger som bare angår en selv og handlinger som skader andre er uklar — nesten all atferd (f.eks. røyking eller risikosport) kan ha indirekte virkninger på familie eller velferdsstat."
+    },
+    {
+      "id": "pol_5_2",
+      "category": "politikk",
+      "tier": 5,
+      "source": "Tenk! Kap. 21",
+      "question": "Hva er to sentrale problemer med Charles Taylors «forskjellspolitikk» som diskuteres i Tenk!?",
+      "options": [
+        "At den er for billig og fører til lav valgdeltakelse",
+        "At den kan kollidere med individuelle grunnrettigheter (f.eks. undertrykke interne minoriteter i en kultur) og låse/essensialisere gruppeidentiteter i faste båser",
+        "At den avskaffer maktfordelingsprinsippet og domstolene",
+        "At den gjør det umulig å undervise i fremmedspråk"
+      ],
+      "correct": 1,
+      "explanation": "Særrettigheter for å bevare en kultur kan komme i konflikt med enkeltpersoners frihet (f.eks. kvinner eller dissidenter i gruppen) og anta at kulturer er statiske, ensartede enheter."
+    },
+    {
+      "id": "pol_5_3",
+      "category": "politikk",
+      "tier": 5,
+      "source": "Tenk! Kap. 21",
+      "question": "Hva innebærer Martha Nussbaums kapabilitetstilnærming for STATENS plikter overfor borgerne?",
+      "options": [
+        "At staten kun skal beskytte mot tyveri og ytre fiender (nattvekterstat)",
+        "At staten har en aktiv plikt til å sikre alle borgere over en viss terskelverdi på samtlige grunnleggende kapabiliteter – men uten å tvinge dem til å bruke mulighetene på én bestemt måte",
+        "At staten skal tvinge alle borgere til å leve nøyaktig like liv",
+        "At staten kun har plikter overfor borgere som bidrar økonomisk"
+      ],
+      "correct": 1,
+      "explanation": "Nussbaum mener en rettferdig stat aktivt må legge materielt og institusjonelt til rette for at alle når terskelen for de sentrale kapabilitetene, samtidig som individet beholder friheten til å velge livsform."
+    },
+    {
+      "id": "pol_5_4",
+      "category": "politikk",
+      "tier": 5,
+      "source": "Tenk! Kap. 22",
+      "question": "Hvordan kan maktfordeling (som begrenser flertallets makt via domstoler/grunnlov) la seg forene med demokrati?",
+      "options": [
+        "Det kan ikke forenes; alle demokratier har avskaffet uavhengige domstoler",
+        "Ved at grunnlov og domstoler nettopp beskytter selve forutsetningene for demokratiet (ytringsfrihet, mindretallsvern, rettssikkerhet) mot kortsiktig flertallstyranni",
+        "Ved at dommerne velges av ekspertråd som ikke kan kritiseres",
+        "Ved at maktfordeling bare gjelder i økonomisk politikk"
+      ],
+      "correct": 1,
+      "explanation": "Et velfungerende konstitusjonelt demokrati trenger uavhengige institusjoner som sikrer spillereglene og grunnleggende rettigheter, slik at et midlertidig flertall ikke kan avskaffe demokratiet for fremtidige flertall."
+    },
+    {
+      "id": "kom_1_1",
+      "category": "kompendium",
+      "tier": 1,
+      "source": "van de Poel & Royakkers",
+      "question": "Hva er hovedforskjellen mellom PASSIVT og AKTIVT ansvar hos van de Poel & Royakkers?",
+      "options": [
+        "Passivt ansvar er tilbakeskuende (stå til regnskap/klandres etter at noe har skjedd); aktivt ansvar er fremoverskuende (forebygge skade og bidra til gode utfall før noe skjer)",
+        "Aktivt ansvar gjelder ledere, mens passivt ansvar gjelder ingeniører",
+        "Passivt ansvar handler om å ikke gjøre noe på jobb, mens aktivt ansvar handler om overtid",
+        "Aktivt ansvar er kun juridisk, mens passivt ansvar er kun moralsk"
+      ],
+      "correct": 0,
+      "explanation": "Passivt ansvar (accountability, blameworthiness, liability) ser bakover på hva som gikk galt. Aktivt ansvar ser fremover og handler om å ta ansvar for å realisere gode verdier og hindre ulykker."
+    },
+    {
+      "id": "kom_1_2",
+      "category": "kompendium",
+      "tier": 1,
+      "source": "Carson & Skauge",
+      "question": "Hvilke tre dimensjoner inngår i John Elkingtons «triple bunnlinje» (Triple Bottom Line)?",
+      "options": [
+        "Lønn, skatt og utbytte",
+        "Økonomi (Profit), Sosiale forhold (People) og Miljø (Planet)",
+        "Teknologi, vitenskap og politikk",
+        "Kvalitet, hastighet og sikkerhet"
+      ],
+      "correct": 1,
+      "explanation": "Elkingtons triple bunnlinje (fra boken Cannibals with Forks) sier at virksomheter må styres etter både økonomiske, sosiale og miljømessige resultater — ikke bare profitt."
+    },
+    {
+      "id": "kom_1_3",
+      "category": "kompendium",
+      "tier": 1,
+      "source": "Carson & Skauge",
+      "question": "Hva går FØRE-VAR-PRINSIPPET (fra Rio-erklæringen) ut på?",
+      "options": [
+        "At man alltid skal vente på 100 % vitenskapelig sikkerhet før man innfører miljøtiltak",
+        "At når en handling kan gi alvorlig eller irreversibel skade og vitenskapelig sikkerhet mangler, ligger bevisbyrden på dem som vil gjennomføre handlingen – ikke på dem som vil hindre den",
+        "At man bør unngå all teknologisk innovasjon i fattige land",
+        "At forsikringsselskaper skal betale for all miljøskade"
+      ],
+      "correct": 1,
+      "explanation": "Føre-var-prinsippet snur bevisbyrden ved fare for alvorlig eller uopprettelig skade: mangel på full vitenskapelig konsensus er ikke en unnskyldning for å la være å beskytte miljøet."
+    },
+    {
+      "id": "kom_1_4",
+      "category": "kompendium",
+      "tier": 1,
+      "source": "Martin & Schinzinger",
+      "question": "Hva beskriver Garrett Hardins begrep «allmenningens tragedie» (the tragedy of the commons)?",
+      "options": [
+        "At statlig regulering alltid fører til økonomisk krise",
+        "At når mange aktører fritt utnytter en felles, begrenset ressurs ut fra kortsiktig egeninteresse, ender ressursen med å bli overutnyttet og ødelagt til skade for alle",
+        "At private bedrifter automatisk løser klimakrisen gjennom konkurranse",
+        "At historiske skuespill ofte har tragiske slutter"
+      ],
+      "correct": 1,
+      "explanation": "I allmenningens tragedie (som overbeiting på felles beitemark, overfiske eller CO2-utslipp i atmosfæren) får hver enkelt hele gevinsten av ekstra bruk, mens kostnaden deles av alle."
+    },
+    {
+      "id": "kom_2_1",
+      "category": "kompendium",
+      "tier": 2,
+      "source": "Carson & Skauge",
+      "question": "Hva er forskjellen mellom SVAK og STERK bærekraft hos Carson & Skauge?",
+      "options": [
+        "Svak bærekraft tillater at miljøkapital erstattes med økonomisk/sosial kapital så lenge totalen øker; sterk bærekraft krever at livsviktig naturkapital ikke kan byttes bort mot økonomisk gevinst",
+        "Sterk bærekraft gjelder bare for rike land, mens svak gjelder for utviklingsland",
+        "Svak bærekraft handler om kortsiktige lover, mens sterk handler om frivillige avtaler",
+        "Sterk bærekraft tillater ubegrenset økonomisk vekst uten miljøkrav"
+      ],
+      "correct": 0,
+      "explanation": "Ved svak bærekraft kan f.eks. nedhugging av regnskog forsvares hvis det gir nok arbeidsplasser og verdiskaping. Sterk bærekraft sier at kritiske økologiske funksjoner (som klimaregulering) er uerstattelige."
+    },
+    {
+      "id": "kom_2_2",
+      "category": "kompendium",
+      "tier": 2,
+      "source": "Martin & Schinzinger",
+      "question": "Hvordan skiller ØKOSENTRISK miljøetikk seg fra ANTROPOSENTRISK miljøetikk?",
+      "options": [
+        "Antroposentrisk etikk setter mennesket i sentrum (naturen har primært instrumentell verdi for mennesker); økosentrisk etikk tilskriver hele økosystemer egenverdi",
+        "Økosentrisk etikk setter økonomisk lønnsomhet i sentrum",
+        "Antroposentrisk etikk gir egenverdi til alle levende planter og bakterier",
+        "Økosentrisk etikk bryr seg kun om pattedyr som kan føle smerte"
+      ],
+      "correct": 0,
+      "explanation": "Martin & Schinzinger skiller mellom menneskesentrert (antroposentrisk) og tre ikke-menneskesentrerte rammeverk: følelsessentrert (sentient-centered), biosentrisk (alt liv) og økosentrisk (helhetlige økosystemer, Aldo Leopold)."
+    },
+    {
+      "id": "kom_2_3",
+      "category": "kompendium",
+      "tier": 2,
+      "source": "Fjelland",
+      "question": "Hva gikk «Den grønne revolusjonen» ut på, slik Ragnar Fjelland beskriver den?",
+      "options": [
+        "Innføringen av elbiler og vindkraft i Europa på 2000-tallet",
+        "Et forsøk (fra 1940–50-tallet) på å bekjempe sult i fattige land gjennom vitenskapelig foredlede høyytelseskornsorter, kunstgjødsel, sprøytemidler og kunstig vanning – som også ga utilsiktede sosiale og økologiske problemer",
+        "En politisk revolusjon ledet av miljøbevegelsen i 1972",
+        "Overgangen fra kjemisk til økologisk jordbruk i Norge"
+      ],
+      "correct": 1,
+      "explanation": "Fjelland bruker Den grønne revolusjonen som eksempel på at vitenskapelig-teknologisk optimisme kan ha bivirkninger: de nye kornsortene krevde kapital, vanning og kjemikalier, noe som ofte økte ulikheten og skadet miljøet."
+    },
+    {
+      "id": "kom_2_4",
+      "category": "kompendium",
+      "tier": 2,
+      "source": "van de Poel & Royakkers",
+      "question": "Hva er «varsling» (whistle-blowing) ifølge van de Poel & Royakkers?",
+      "options": [
+        "Å melde fra til kollegaer om at arbeidstiden er over",
+        "Når en ansatt offentliggjør kritikkverdige, ulovlige eller farlige forhold i organisasjonen til utenforstående (f.eks. myndigheter eller media) for å beskytte allmennheten",
+        "Å gi konstruktiv tilbakemelding i en medarbeidersamtale",
+        "Å lekke forretningshemmeligheter til en konkurrent for personlig vinning"
+      ],
+      "correct": 1,
+      "explanation": "Varsling oppstår ofte når ingeniørens profesjonelle ansvar for sikkerhet og samfunnsvelferd kolliderer med lojalitetsplikten som ansatt, og interne kanaler ikke har fungert."
+    },
+    {
+      "id": "kom_3_1",
+      "category": "kompendium",
+      "tier": 3,
+      "source": "van de Poel & Royakkers",
+      "question": "Hvilke FIRE betingelser må normalt være oppfylt for at en person skal være KLANDERVERDIG (blameworthy) ifølge van de Poel & Royakkers?",
+      "options": [
+        "Lønn, utdanning, erfaring og lederansvar",
+        "Normbrudd (wrong-doing), kausalt bidrag (causal contribution), forutsigbarhet (foreseeability) og handlefrihet (freedom)",
+        "Lovbrudd, økonomisk tap, politianmeldelse og medieomtale",
+        "Kommunisme, universalisme, desinteresse og skepsis"
+      ],
+      "correct": 1,
+      "explanation": "De fire betingelsene for klanderverdighet (illustrert med Challenger-katastrofen) er: wrong-doing, causal contribution (inkl. unnlatelse), foreseeability og freedom (fravær av tvang)."
+    },
+    {
+      "id": "kom_3_2",
+      "category": "kompendium",
+      "tier": 3,
+      "source": "van de Poel & Royakkers",
+      "question": "Hva går SEPARATISME og den «trefoldige modellen» (tripartite model) ut på?",
+      "options": [
+        "At ingeniører bør styre staten alene uten politikere",
+        "Synet på at politikere/ledere setter mål og verdier, brukere bruker produktene, mens ingeniører KUN har ansvar for teknisk design/utførelse – ikke for videre sosiale konsekvenser",
+        "At ethvert ingeniørprosjekt må ha minst tre uavhengige sikkerhetsbarrierer",
+        "At økonomi, samfunn og miljø utgjør tre likestilte bunnlinjer"
+      ],
+      "correct": 1,
+      "explanation": "Separatisme i den trefoldige modellen (politikere/ledere – ingeniører – brukere) kritiseres fordi tekniske designvalg i realiteten innebærer verdiladede beslutninger om risiko, sikkerhet og samfunnspåvirkning."
+    },
+    {
+      "id": "kom_3_3",
+      "category": "kompendium",
+      "tier": 3,
+      "source": "Martin & Schinzinger",
+      "question": "Hvordan skiller FØLELSESSENTRERT (sentient-centered) miljøetikk seg fra BIOSENTRISK miljøetikk?",
+      "options": [
+        "Følelsessentrert etikk (f.eks. Peter Singer) gir egenverdi til vesener som kan føle smerte og lyst; biosentrisk etikk (f.eks. Albert Schweitzer) gir egenverdi til ALLE levende organismer, også planter og trær",
+        "Biosentrisk etikk gjelder kun mennesker og kjæledyr",
+        "Følelsessentrert etikk handler om hele økosystemer, mens biosentrisk handler om klima",
+        "De er to ulike navn på antroposentrisk etikk"
+      ],
+      "correct": 0,
+      "explanation": "Peter Singer utvider utilitarismen til alle sansende/følende dyr (sentient-centered), mens Albert Schweitzers «ærefrykt for livet» (biocentric) omfatter alt som lever."
+    },
+    {
+      "id": "kom_3_4",
+      "category": "kompendium",
+      "tier": 3,
+      "source": "Martin & Schinzinger",
+      "question": "Hva er motsetningen mellom Adam Smiths «usynlige hånd» og «allmenningens tragedie» i miljøspørsmål?",
+      "options": [
+        "Den usynlige hånd antar at egeninteresse i et fritt marked fremmer felles beste, mens allmenningens tragedie viser at uregulert egeninteresse nettopp ødelegger felles miljøressurser (eksternaliteter)",
+        "Begge metaforene viser at miljøreguleringer alltid skader økonomien",
+        "Den usynlige hånd gjelder kun for landbruk, mens allmenningens tragedie kun gjelder industri",
+        "Allmenningens tragedie sier at samarbeid alltid oppstår automatisk i markedet"
+      ],
+      "correct": 0,
+      "explanation": "Markedets «usynlige hånd» svikter når miljøkostnader (forurensning, utslipp) skyves over på fellesskapet uten å prises inn — da slår allmenningens tragedie inn."
+    },
+    {
+      "id": "kom_4_1",
+      "category": "kompendium",
+      "tier": 4,
+      "source": "Carson & Skauge",
+      "question": "Hva er en sentral innvending fra ØKOLOGISK ØKONOMI mot den tradisjonelle «triple bunnlinjen»?",
+      "options": [
+        "At den triple bunnlinjen legger for mye vekt på miljø og for lite på profitt",
+        "At den triple bunnlinjen fremstiller økonomi, samfunn og miljø som tre likeverdige, uavhengige søyler, mens økologisk økonomi viser at økonomien er et undersystem av samfunnet, som igjen er helt avhengig av biosfærens tåleevne",
+        "At FN har forbudt bruken av den triple bunnlinjen",
+        "At sosiale forhold ikke påvirkes av økonomisk aktivitet"
+      ],
+      "correct": 1,
+      "explanation": "I den konsentriske modellen (bryllupskakemodellen / økologisk økonomi) utgjør biosfæren selve grunnlaget; uten fungerende økosystemer finnes det verken samfunn eller økonomi."
+    },
+    {
+      "id": "kom_4_2",
+      "category": "kompendium",
+      "tier": 4,
+      "source": "van de Poel & Royakkers",
+      "question": "Hvilke tre profesjonelle idealer for ingeniører drøfter van de Poel & Royakkers i kapittel 1?",
+      "options": [
+        "Profitt, lojalitet og hemmelighold",
+        "Teknologisk entusiasme, effektivitet (effectiveness & efficiency) og menneskelig velferd (human welfare)",
+        "Frihet, likhet og brorskap",
+        "Falsifisering, objektivitet og verifisering"
+      ],
+      "correct": 1,
+      "explanation": "De tre ingeniøridealene er technological enthusiasm (glede ved teknisk innovasjon), effectiveness & efficiency (gjøre ting godt og ressursbesparende) og human welfare (sikkerhet, helse og samfunnsnytte)."
+    },
+    {
+      "id": "kom_4_3",
+      "category": "kompendium",
+      "tier": 4,
+      "source": "Fjelland",
+      "question": "Hva mener Ragnar Fjelland (med henvisning til Marx og Lewis Mumford) med «teknologiens disiplinerende effekt»?",
+      "options": [
+        "At skoleelever oppfører seg bedre når de bruker nettbrett",
+        "At maskinell produksjon og teknologi ikke bare er nøytrale hjelpemidler, men tvinger mennesker til å underordne seg maskinenes rytme, tidsskjema, overvåkning og arbeidsdeling",
+        "At teknologer er flinkere til å følge lover enn andre yrkesgrupper",
+        "At vitenskapelige disipliner blir slått sammen til én enhetsvitenskap"
+      ],
+      "correct": 1,
+      "explanation": "Fra manufakturen og mekaniske klokker til samlebånd og moderne IT disiplinerer teknologien arbeiderne og hverdagen ved å diktere tempo, struktur og kontroll."
+    },
+    {
+      "id": "kom_4_4",
+      "category": "kompendium",
+      "tier": 4,
+      "source": "van de Poel & Royakkers",
+      "question": "Hva er en viktig innvending mot TEKNOKRATI (ekspertstyre ved ingeniører/teknologer) hos van de Poel & Royakkers?",
+      "options": [
+        "At ingeniører mangler kunnskap om matematikk og fysikk",
+        "At teknologiske beslutninger involverer verdivalg og risikofordeling som bør avgjøres demokratisk, og at teknokrati kan bli udemokratisk og paternalistisk",
+        "At teknokrati forbyr all bruk av vitenskapelige data",
+        "At teknokrati kun fungerer i små land"
+      ],
+      "correct": 1,
+      "explanation": "Teknokrati er det motsatte ytterpunktet av separatisme: mens separatisme fraskriver ingeniører verdivurderinger, overlater teknokrati også politiske og etiske samfunnsvalg til ekspertene."
+    },
+    {
+      "id": "kom_5_1",
+      "category": "kompendium",
+      "tier": 5,
+      "source": "Fjelland",
+      "question": "Hvorfor hevder Fjelland at NÅVERDIPRINSIPPET (diskontering i nytte-kostnadsanalyser) kan være uforenelig med bærekraftig utvikling?",
+      "options": [
+        "Fordi nåverdiprinsippet ikke tillater bruk av penger i miljøprosjekter",
+        "Fordi diskontering nedskriver verdien av fremtidige kostnader og skader år for år, slik at katastrofale miljøskader for fremtidige generasjoner (f.eks. om 100 år) får nesten null vekt i dagens regnestykke",
+        "Fordi nåverdiprinsippet overvurderer fremtidige generasjoners behov sammenlignet med vår generasjon",
+        "Fordi det kun kan brukes til å regne ut kortsiktige skattesatser"
+      ],
+      "correct": 1,
+      "explanation": "Med f.eks. 5–7 % årlig diskonteringsrente krymper en gigantisk miljøkostnad om 80–100 år til nesten ingenting i nåverdi — noe som står i direkte konflikt med Brundtland-definisjonen av ansvar overfor fremtidige generasjoner."
+    },
+    {
+      "id": "kom_5_2",
+      "category": "kompendium",
+      "tier": 5,
+      "source": "Fjelland",
+      "question": "Hva beskriver den franske teknologifilosofen Jacques Ellul med begrepet «det teknologiske system»?",
+      "options": [
+        "En enkel samling av enkeltstående verktøy som lett kan skrus av hver for seg",
+        "At moderne teknologier er så tett sammenvevd og gjensidig avhengige (jf. år 2000-problemet) at vi blir låst inn i systemet og har begrenset individuell kontroll over utviklingen",
+        "Et dataprogram som styrer strømnettet i Frankrike",
+        "At vitenskap og teknologi er helt uavhengige av hverandre"
+      ],
+      "correct": 1,
+      "explanation": "Elluls «teknologiske system» peker på kompleks avhengighet og stiavhengighet (som samsvarer delvis med «sosioteknisk nettverk» i Tenk! kap. 13, men Ellul er mer deterministisk og pessimistisk om vår kontroll)."
+    },
+    {
+      "id": "kom_5_3",
+      "category": "kompendium",
+      "tier": 5,
+      "source": "van de Poel & Royakkers",
+      "question": "Hvordan illustrerer Challenger-ulykken (1986) begrepet «snudd bevisbyrde» i van de Poel & Royakkers' analyse av klanderverdighet?",
+      "options": [
+        "Ingeniørene fikk for mye makt over NASA-ledelsen",
+        "I strid med sikkerhetsnormen om å bevise at oppskytningen var TRYGG, krevde ledelsen at ingeniørene (som Roger Boisjoly) måtte bevise utover enhver tvil at den var UTRYGG for å stanse den",
+        "Media nektet å skrive om O-ringene før oppskytningen",
+        "Brukere av romfergen ble holdt ansvarlige i stedet for produsenten"
+      ],
+      "correct": 1,
+      "explanation": "NASA og Morton Thiokol-ledelsen brøt normen (wrong-doing) ved å snu bevisbyrden under press, til tross for kjente advarsler om at O-ringene sviktet i kulde (foreseeability)."
+    },
+    {
+      "id": "kom_5_4",
+      "category": "kompendium",
+      "tier": 5,
+      "source": "Carson & Skauge",
+      "question": "Hvilket bærekraftsdilemma illustrerer Carson & Skauge med møtet mellom Al Gore og Mohammad Yunus i Oslo (2007)?",
+      "options": [
+        "Konflikten mellom atomkraft og vannkraft i Norge",
+        "Spenningen mellom sosial utvikling/fattigdomsbekjempelse (Yunus: krever økonomisk vekst og entreprenørskap for de fattige) og klimakrisen (Gore/IPCC: krever kraftig brems i global utslippsdrivende vekst)",
+        "Uenigheten om hvorvidt FN burde ha 17 eller 20 bærekraftsmål",
+        "Striden mellom privat og offentlig eierskap i telekombransjen"
+      ],
+      "correct": 1,
+      "explanation": "Gore vs. Yunus viser at også sosiale og økologiske mål i bærekraft kan komme i konflikt med hverandre — ikke bare «hard økonomi» mot «myke verdier»."
+    }
+  ]
+}

@@ -26,6 +26,7 @@ from games.wavelength import WavelengthAPI
 from games.turbosladd import TurbosladdAPI
 from games.kuleregn import KuleregnAPI
 from games.verdenskart import VerdenskartAPI
+from games.Quiz import QuizAPI
 
 PORT = int(os.environ.get("PORT", "3000"))
 HOST = os.environ.get("HOST", "0.0.0.0")
@@ -158,7 +159,13 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
                 if res:
                     return self._send_json(res[1], status=res[0])
 
-            # 12. Static files
+            # 12. Check Quiz API
+            if path.startswith("/api/quiz/"):
+                res = QuizAPI.handle_get(path, query)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
+            # 13. Static files
             self.serve_static(path, head_only=head_only, query=query)
 
         except Exception as exc:
@@ -251,6 +258,12 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
                 if res:
                     return self._send_json(res[1], status=res[0])
 
+            # 12. Check Quiz API
+            if path.startswith("/api/quiz/"):
+                res = QuizAPI.handle_post(path, body)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
             self._send_json({"error": "Endepunkt finnes ikke."}, status=404)
 
         except Exception as exc:
@@ -293,17 +306,20 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
         full_path: Optional[str] = None
 
         for game in game_names:
-            game_slug = game.replace("_", "-")
+            game_lower = game.lower()
+            game_slug = game_lower.replace("_", "-")
             clean_rel = safe_rel.rstrip("/\\")
-            matches_route = (clean_rel == game or clean_rel == game_slug)
+            clean_rel_lower = clean_rel.lower()
+            safe_rel_lower = safe_rel.lower()
+            matches_route = (clean_rel_lower == game_lower or clean_rel_lower == game_slug)
             starts_route = (
-                safe_rel.startswith(game + "/")
-                or safe_rel.startswith(game_slug + "/")
-                or safe_rel.startswith(game + "\\")
-                or safe_rel.startswith(game_slug + "\\")
+                safe_rel_lower.startswith(game_lower + "/")
+                or safe_rel_lower.startswith(game_slug + "/")
+                or safe_rel_lower.startswith(game_lower + "\\")
+                or safe_rel_lower.startswith(game_slug + "\\")
             )
 
-            is_party_game = (game in PARTY_GAMES or game_slug in PARTY_GAMES)
+            is_party_game = (game_lower in PARTY_GAMES or game_slug in PARTY_GAMES)
             query_lower = {k.lower(): v for k, v in query.items()} if query else {}
             has_room = bool(
                 query_lower.get("room") or query_lower.get("code") or query_lower.get("roomcode")
@@ -334,7 +350,7 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
                 break
 
             if starts_route:
-                prefix_len = len(game if safe_rel.startswith(game) else game_slug) + 1
+                prefix_len = len(game_lower if safe_rel_lower.startswith(game_lower) else game_slug) + 1
                 sub_rel = safe_rel[prefix_len:]
 
                 # Direct request to index.html for party lounge without room
@@ -474,6 +490,7 @@ def main() -> None:
     print(f"   • Turbosladd:   http://{HOST}:{PORT}/turbosladd/ (1-16 spillere)")
     print(f"   • Kuleregn:     http://{HOST}:{PORT}/kuleregn/ (1-16 spillere)")
     print(f"   • Verdenskart:  http://{HOST}:{PORT}/verdenskart/ (1-16 spillere)")
+    print(f"   • Fagquiz:      http://{HOST}:{PORT}/quiz/ (Exphil – Jeopardy & Bezzerwizzer)")
     print(f"   • NTNU guesser: http://{HOST}:{PORT}/geoguesser/ (under utvikling)\n")
 
     try:

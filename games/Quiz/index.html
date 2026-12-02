@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="no" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fagquiz – Exphil (Jeopardy &amp; Bezzerwizzer) | NTNU Games</title>
+  <meta name="description" content="Øv til eksamen i Exphil (EXPH0600) med Jeopardy og Bezzerwizzer! Spill alene, lokalt med venner eller sammen i Party Lounge." />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/quiz.svg" />
+  <link rel="stylesheet" href="/hub.css?v=2.2" />
+  <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
+  <link rel="stylesheet" href="/character/character-creator.css" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=1.0" />
+</head>
+
+<body class="qz-body">
+  <!-- Parallax Backdrop -->
+  <div class="dynamic-parallax-bg" id="dynamicParallaxBg" aria-hidden="true">
+    <div class="parallax-layer layer-1-sky" id="plSky" data-depth="0.04"></div>
+    <div class="parallax-layer layer-2-fjord" id="plFjord" data-depth="0.10"></div>
+    <div class="parallax-layer layer-3-campus" id="plCampus" data-depth="0.22"></div>
+    <div class="parallax-layer layer-4-lawn" id="plLawn" data-depth="0.50"></div>
+    <canvas class="ambient-sparkles-canvas" id="ambientSparklesCanvas"></canvas>
+    <div class="parallax-vignette-overlay"></div>
+  </div>
+
+  <div class="qz-shell">
+    <!-- Sticky Header -->
+    <header class="qz-header">
+      <div class="qz-header-left">
+        <a href="/" class="qz-back-btn" id="btnHeaderBack" title="Tilbake">
+          <span aria-hidden="true">←</span> <span id="backBtnText">Hub</span>
+        </a>
+        <div class="qz-brand">
+          <img src="/assets/icons/quiz.svg" alt="Fagquiz" class="qz-brand-icon" />
+          <div>
+            <h1 class="qz-title">FAGQUIZ</h1>
+            <span class="qz-subtitle" id="headerSubtitle">Exphil • Jeopardy &amp; Bezzerwizzer</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="qz-header-center hidden" id="headerLiveMeta">
+        <span class="qz-pill qz-pill-subject" id="pillSubject">EXPH0600</span>
+        <span class="qz-pill qz-pill-mode" id="pillMode">Jeopardy</span>
+        <span class="qz-pill qz-pill-room hidden" id="pillRoomCode">ROM: ----</span>
+      </div>
+
+      <div class="qz-header-right">
+        <button type="button" class="qz-hdr-btn hidden" id="btnBackToSetup" title="Endre innstillinger / Nytt spill">
+          ⚙ Innstillinger
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Scoreboard Strip (visible during gameplay) -->
+    <section class="qz-scoreboard-bar hidden" id="scoreboardBar" aria-label="Poengtavle">
+      <!-- Populated live -->
+    </section>
+
+    <!-- Event / Status Toast Banner -->
+    <div class="qz-toast hidden" id="qzToast" role="status" aria-live="polite"></div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: SETUP & SETTINGS (Chosen once game is launched!)  -->
+    <!-- ========================================================= -->
+    <main class="qz-view" id="viewSetup">
+      <div class="qz-setup-card">
+        <div class="qz-setup-hero">
+          <div class="qz-setup-badges">
+            <span class="qz-badge qz-badge-blue" id="setupContextBadge">Solo &amp; Lokal Flerspiller</span>
+            <span class="qz-badge qz-badge-gold hidden" id="setupPartyBadge">Party Lounge • Synkronisert</span>
+          </div>
+          <h2 class="qz-setup-heading">Velg fag, spillmodus &amp; innstillinger</h2>
+          <p class="qz-setup-desc" id="setupSubtitle">
+            Alle spørsmål er hentet direkte fra EXPH0600-pensum (<em>Tenk!</em> kap. 1–22 og kompendium).
+          </p>
+        </div>
+
+        <!-- Party Players Strip (only shown in Party Lounge mode) -->
+        <div class="qz-party-roster hidden" id="setupPartyRoster">
+          <div class="qz-section-label">Tilkoblede spillere i rommet (<span id="setupPlayerCount">1</span>)</div>
+          <div class="qz-roster-chips" id="setupRosterChips"></div>
+          <p class="qz-guest-wait-note hidden" id="setupGuestNote">
+            Verten konfigurerer fag og spillmodus. Spillet starter automatisk så snart verten trykker Start!
+          </p>
+        </div>
+
+        <!-- Step 1: Subject Selection -->
+        <div class="qz-setup-section">
+          <div class="qz-section-label">1. Velg emne / fag</div>
+          <div class="qz-subject-grid" id="subjectGrid">
+            <!-- Populated from /api/quiz/subjects -->
+          </div>
+        </div>
+
+        <!-- Step 2: Gamemode Selection -->
+        <div class="qz-setup-section">
+          <div class="qz-section-label">2. Velg spillmodus</div>
+          <div class="qz-mode-grid" id="gamemodeGrid">
+            <button type="button" class="qz-mode-card active" data-gamemode="jeopardy" id="modeCardJeopardy">
+              <div class="qz-mode-icon">🎯</div>
+              <div class="qz-mode-body">
+                <div class="qz-mode-title">Jeopardy</div>
+                <p class="qz-mode-desc">
+                  Strategisk kategoribrett (100–500 poeng). Velg vanskelighetsgrad, sats stort på <strong>Dobbel sjanse</strong> og avgjør alt i <strong>Finalen</strong>!
+                </p>
+              </div>
+              <span class="qz-mode-check">✓</span>
+            </button>
+
+            <button type="button" class="qz-mode-card" data-gamemode="bezzerwizzer" id="modeCardBezzerwizzer">
+              <div class="qz-mode-icon">⚡</div>
+              <div class="qz-mode-body">
+                <div class="qz-mode-title">Bezzerwizzer</div>
+                <p class="qz-mode-desc">
+                  Få 4 kategorier hver runde og ranger dem fra <strong>1 til 4 poeng</strong>. Bruk <strong>ZWAP</strong> til å bytte kategorier og <strong>B-brikke</strong> til å stjele poeng!
+                </p>
+              </div>
+              <span class="qz-mode-check">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Local Play Type (Hidden in Party Lounge mode) -->
+        <div class="qz-setup-section" id="localPlaySection">
+          <div class="qz-section-label">3. Spilltype</div>
+          <div class="qz-playtype-row">
+            <button type="button" class="qz-seg-btn active" id="btnTypeSolo" data-playtype="solo">
+              🎓 Solo (Øvingsmodus)
+            </button>
+            <button type="button" class="qz-seg-btn" id="btnTypeLocal" data-playtype="local">
+              👥 Lokal flerspiller (2–6 på én skjerm)
+            </button>
+          </div>
+
+          <!-- Local Player Names Editor -->
+          <div class="qz-local-players hidden" id="localPlayersEditor">
+            <div class="qz-local-players-header">
+              <span>Spillere / lag (Pass &amp; Play):</span>
+              <div class="qz-count-controls">
+                <button type="button" class="qz-mini-btn" id="btnRemoveLocalPlayer" title="Fjern spiller">−</button>
+                <span id="localPlayerCountLabel">2</span>
+                <button type="button" class="qz-mini-btn" id="btnAddLocalPlayer" title="Legg til spiller">+</button>
+              </div>
+            </div>
+            <div class="qz-local-inputs" id="localPlayerInputs"></div>
+          </div>
+        </div>
+
+        <!-- Step 4: Categories / Modules Filter -->
+        <div class="qz-setup-section">
+          <div class="qz-section-label-row">
+            <span class="qz-section-label">Pensumkategorier / Moduler</span>
+            <button type="button" class="qz-link-btn" id="btnToggleAllCats">Velg alle</button>
+          </div>
+          <div class="qz-cat-chips" id="categoryChips">
+            <!-- Populated from subject categories -->
+          </div>
+        </div>
+
+        <!-- Step 5: Mode-Specific Rules -->
+        <div class="qz-setup-section">
+          <div class="qz-section-label">Regler &amp; tilpasning</div>
+
+          <!-- Jeopardy Settings -->
+          <div class="qz-settings-grid" id="jeopardySettingsGroup">
+            <label class="qz-setting-item">
+              <span>Brettstørrelse</span>
+              <select id="setJpBoardSize" class="qz-select">
+                <option value="5" selected>Fullt brett (5×5 – 100 til 500p)</option>
+                <option value="4">Raskt brett (4×4 – 100 til 400p)</option>
+              </select>
+            </label>
+
+            <label class="qz-setting-item">
+              <span>Svartid per spørsmål</span>
+              <select id="setJpTimer" class="qz-select">
+                <option value="15">15 sekunder (Lynrask)</option>
+                <option value="25" selected>25 sekunder (Standard)</option>
+                <option value="40">40 sekunder (Rolig)</option>
+                <option value="0">Ubegrenset tid (Øving)</option>
+              </select>
+            </label>
+
+            <label class="qz-setting-item" id="jpAnswerModeWrap">
+              <span>Svarmodus (flerspiller)</span>
+              <select id="setJpAnswerMode" class="qz-select">
+                <option value="all" selected>Alle svarer samtidig (raskest)</option>
+                <option value="turn">Turbasert + stjel ved feil</option>
+              </select>
+            </label>
+
+            <label class="qz-setting-toggle">
+              <input type="checkbox" id="setJpNegative" />
+              <div>
+                <strong>Minuspoeng ved feil svar</strong>
+                <small>Klassisk Jeopardy-straff</small>
+              </div>
+            </label>
+
+            <label class="qz-setting-toggle">
+              <input type="checkbox" id="setJpDailyDouble" checked />
+              <div>
+                <strong>Dobbel sjanse (Daily Double)</strong>
+                <small>Skjulte innsatsruter på brettet</small>
+              </div>
+            </label>
+
+            <label class="qz-setting-toggle">
+              <input type="checkbox" id="setJpFinal" checked />
+              <div>
+                <strong>Finalespørsmål</strong>
+                <small>Avslutt med hemmelig innsats</small>
+              </div>
+            </label>
+          </div>
+
+          <!-- Bezzerwizzer Settings -->
+          <div class="qz-settings-grid hidden" id="bezzerwizzerSettingsGroup">
+            <label class="qz-setting-item">
+              <span>Antall runder (4 spørsmål per runde)</span>
+              <select id="setBwRounds" class="qz-select">
+                <option value="2">2 runder (rask – 8 spm/spiller)</option>
+                <option value="3" selected>3 runder (standard – 12 spm/spiller)</option>
+                <option value="4">4 runder (maraton – 16 spm/spiller)</option>
+              </select>
+            </label>
+
+            <label class="qz-setting-item">
+              <span>Svartid per spørsmål</span>
+              <select id="setBwTimer" class="qz-select">
+                <option value="20">20 sekunder</option>
+                <option value="30" selected>30 sekunder (Standard)</option>
+                <option value="45">45 sekunder (Rolig)</option>
+                <option value="0">Ubegrenset tid (Øving)</option>
+              </select>
+            </label>
+
+            <label class="qz-setting-toggle">
+              <input type="checkbox" id="setBwChips" checked />
+              <div>
+                <strong>Taktiske brikker (ZWAP &amp; B-brikke)</strong>
+                <small>Bytt kategorier og stjel poeng (2× brikke i Solo)</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Start Action Footer -->
+        <div class="qz-setup-footer">
+          <button type="button" class="qz-start-btn" id="btnStartQuiz">
+            Start Fagquiz →
+          </button>
+          <p class="qz-party-hint" id="setupHubPartyHint">
+            Vil dere spille på hver sin mobil? Opprett et rom i <a href="/#partySection">Party Lounge</a> og velg <strong>Fagquiz</strong>!
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: ACTIVE GAMEPLAY STAGE (Jeopardy or Bezzerwizzer)  -->
+    <!-- ========================================================= -->
+    <main class="qz-view hidden" id="viewGame">
+      <div id="gamemodeMount" class="qz-gamemode-mount">
+        <!-- Rendered by JeopardyMode or BezzerwizzerMode -->
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: RESULTS, PODIUM & EXPHIL STUDY FASIT REVIEW       -->
+    <!-- ========================================================= -->
+    <main class="qz-view hidden" id="viewResults">
+      <div class="qz-results-card">
+        <div class="qz-results-hero">
+          <span class="qz-badge qz-badge-gold">Quiz fullført!</span>
+          <h2 class="qz-results-title" id="resultsHeadline">Resultater</h2>
+          <p class="qz-results-sub" id="resultsSubline"></p>
+        </div>
+
+        <div class="qz-podium" id="resultsPodium"></div>
+
+        <div class="qz-results-actions">
+          <button type="button" class="qz-start-btn" id="btnPlayAgain">Spill igjen / Endre innstillinger</button>
+          <a href="/" class="qz-outline-btn" id="btnResultsExit">Tilbake til Hub</a>
+        </div>
+
+        <!-- Study Fasit Review -->
+        <div class="qz-review-section" id="reviewSection">
+          <div class="qz-review-header">
+            <h3>📚 Eksamensfasit &amp; gjennomgang</h3>
+            <label class="qz-review-filter">
+              <input type="checkbox" id="chkOnlyWrong" />
+              <span>Vis kun spørsmål jeg bommet på</span>
+            </label>
+          </div>
+          <div class="qz-review-list" id="reviewList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/character/character-creator.js?v=2.2"></script>
+  <script src="/game-lobby.js"></script>
+  <script src="/quiz/Gamemode/Jeopardy/jeopardy.js?v=1.0"></script>
+  <script src="/quiz/Gamemode/Bezzerwizzer/bezzerwizzer.js?v=1.0"></script>
+  <script src="/quiz/app.js?v=1.0"></script>
+  <script src="/parallax-bg.js?v=2.2"></script>
+</body>
+
+</html>
