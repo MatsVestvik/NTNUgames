@@ -1775,6 +1775,295 @@
   box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.55), 0 10px 22px rgba(2, 6, 23, 0.65);
 }
 
+/* =========================================================================
+   FRITEKST (KI-BEDØMT EKSAMENSDUELL)
+   ========================================================================= */
+.ft-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ft-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ft-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.ft-diff-pill.is-easy {
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+.ft-diff-pill.is-medium {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+.ft-diff-pill.is-hard {
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #fcd34d;
+}
+
+.ft-prompt-box {
+  padding: 1.25rem 1.4rem;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.68);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.ft-prompt-source {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7dd3fc;
+  margin-bottom: 0.4rem;
+}
+
+.ft-prompt-text {
+  margin: 0;
+  font-size: clamp(1.18rem, 1.8vw, 1.48rem);
+  font-weight: 750;
+  line-height: 1.42;
+  color: #f8fafc;
+}
+
+.ft-editor-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ft-textarea {
+  width: 100%;
+  min-height: 240px;
+  padding: 1.15rem 1.25rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  resize: vertical;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ft-textarea:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+}
+
+.ft-textarea:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.ft-editor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ft-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.ft-locked-note {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: #a7f3d0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.ft-grading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 320px;
+}
+
+.ft-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3.5px solid rgba(148, 163, 184, 0.22);
+  border-top-color: #38bdf8;
+  animation: ftSpin 0.85s linear infinite;
+}
+
+@keyframes ftSpin {
+  to { transform: rotate(360deg); }
+}
+
+.ft-results-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 0.95rem;
+}
+
+.ft-result-card {
+  padding: 1.15rem 1.25rem;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ft-result-card.is-me {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(30, 41, 59, 0.88);
+}
+
+.ft-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ft-result-player {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.02rem;
+  color: #f8fafc;
+}
+
+.ft-result-rank {
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.ft-score-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ft-score-num {
+  font-size: 1.55rem;
+  font-weight: 900;
+}
+
+.ft-score-max {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.ft-score-badge.is-high .ft-score-num { color: #6ee7b7; }
+.ft-score-badge.is-mid .ft-score-num { color: #7dd3fc; }
+.ft-score-badge.is-low .ft-score-num { color: #fcd34d; }
+.ft-score-badge.is-very-low .ft-score-num { color: #fca5a5; }
+
+.ft-score-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  overflow: hidden;
+}
+
+.ft-score-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.ft-score-bar-fill.is-high { background: #10b981; }
+.ft-score-bar-fill.is-mid { background: #38bdf8; }
+.ft-score-bar-fill.is-low { background: #f59e0b; }
+.ft-score-bar-fill.is-very-low { background: #ef4444; }
+
+.ft-feedback-text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+.ft-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ft-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.22rem 0.55rem;
+  border-radius: 7px;
+}
+
+.ft-tag.is-pos {
+  background: rgba(16, 185, 129, 0.14);
+  color: #a7f3d0;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.ft-tag.is-miss {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.ft-answer-details {
+  margin-top: 0.2rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding-top: 0.55rem;
+}
+
+.ft-answer-details summary {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.ft-answer-body {
+  margin-top: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.ft-kp-list {
+  margin: 0.65rem 0 0;
+  padding-left: 1.2rem;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
 /* --- Responsive --- */
 @media (max-width: 900px) {
   .qz-row-group,

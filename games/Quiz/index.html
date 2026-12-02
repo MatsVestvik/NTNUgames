@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/icons/quiz.svg" />
   <link rel="stylesheet" href="/hub.css?v=2.2" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=3.3" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=3.4" />
 </head>
 
 <body class="qz-body">
@@ -71,15 +71,21 @@
               <div class="qz-pill-group">
                 <button type="button" class="qz-choice-pill active" data-gamemode="jeopardy" id="modeCardJeopardy">Jeopardy</button>
                 <button type="button" class="qz-choice-pill" data-gamemode="bezzerwizzer" id="modeCardBezzerwizzer">Bezzerwizzer</button>
+                <button type="button" class="qz-choice-pill" data-gamemode="fritekst" id="modeCardFritekst">Fritekst (KI)</button>
               </div>
             </div>
 
-            <div class="qz-field-block">
+            <div class="qz-field-block" id="screenTypeBlock">
               <div class="qz-label">Skjerm</div>
               <div class="qz-pill-group">
                 <button type="button" class="qz-choice-pill active" id="btnTypeHost" data-playtype="host">Storskjerm + Mobil</button>
                 <button type="button" class="qz-choice-pill" id="btnTypeSolo" data-playtype="solo">Solo</button>
               </div>
+            </div>
+
+            <div class="qz-field-block hidden" id="hostNameBlock">
+              <div class="qz-label">Ditt navn (PC-rom)</div>
+              <input type="text" id="inputHostPlayerName" class="qz-name-input" maxlength="18" placeholder="Ditt navn" />
             </div>
           </div>
 
@@ -156,6 +162,39 @@
             </label>
           </div>
 
+          <!-- Fritekst (KI) Settings (Compact) -->
+          <div class="qz-compact-settings hidden" id="fritekstSettingsGroup">
+            <label class="qz-inline-select">
+              <span>Runder</span>
+              <select id="setFtRounds" class="qz-select">
+                <option value="1">1</option>
+                <option value="3" selected>3</option>
+                <option value="5">5</option>
+                <option value="8">8</option>
+              </select>
+            </label>
+
+            <label class="qz-inline-select">
+              <span>Vanskelighet</span>
+              <select id="setFtDifficulty" class="qz-select">
+                <option value="easy">Lett</option>
+                <option value="medium" selected>Middels</option>
+                <option value="hard">Vanskelig</option>
+                <option value="mixed">Blandet</option>
+              </select>
+            </label>
+
+            <label class="qz-inline-select">
+              <span>Skrivetid</span>
+              <select id="setFtTimer" class="qz-select">
+                <option value="60">1 min</option>
+                <option value="120" selected>2 min</option>
+                <option value="180">3 min</option>
+                <option value="300">5 min</option>
+              </select>
+            </label>
+          </div>
+
           <div class="qz-actions-end">
             <button type="button" class="qz-primary-btn" id="btnStartQuiz">Opprett rom</button>
           </div>
@@ -208,6 +247,7 @@
           <div class="qz-qr-box" id="hostQrContainer"></div>
           <div class="qz-room-code-big" id="hostLobbyCode">----</div>
           <div class="qz-join-url-hint" id="hostJoinUrlText"></div>
+          <button type="button" class="qz-ghost-btn" id="btnCopyJoinLink" style="margin-top:0.7rem; padding:0.45rem 0.9rem; font-size:0.86rem;">Kopier lenke</button>
         </div>
 
         <div class="qz-card qz-host-players-panel">
@@ -279,9 +319,10 @@
     </main>
   </div>
 
-  <script src="/quiz/Gamemode/Jeopardy/jeopardy.js?v=3.3"></script>
-  <script src="/quiz/Gamemode/Bezzerwizzer/bezzerwizzer.js?v=3.3"></script>
-  <script src="/quiz/app.js?v=3.3"></script>
+  <script src="/quiz/Gamemode/Jeopardy/jeopardy.js?v=3.4"></script>
+  <script src="/quiz/Gamemode/Bezzerwizzer/bezzerwizzer.js?v=3.4"></script>
+  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=3.4"></script>
+  <script src="/quiz/app.js?v=3.4"></script>
   <script src="/parallax-bg.js?v=2.2"></script>
 </body>
 

@@ -50,6 +50,7 @@
     hostQrContainer: document.getElementById("hostQrContainer"),
     hostLobbyCode: document.getElementById("hostLobbyCode"),
     hostJoinUrlText: document.getElementById("hostJoinUrlText"),
+    btnCopyJoinLink: document.getElementById("btnCopyJoinLink"),
     hostLobbyTitle: document.getElementById("hostLobbyTitle"),
     hostPlayerCount: document.getElementById("hostPlayerCount"),
     hostPlayersGrid: document.getElementById("hostPlayersGrid"),
@@ -67,6 +68,10 @@
     subjectGrid: document.getElementById("subjectGrid"),
     modeCardJeopardy: document.getElementById("modeCardJeopardy"),
     modeCardBezzerwizzer: document.getElementById("modeCardBezzerwizzer"),
+    modeCardFritekst: document.getElementById("modeCardFritekst"),
+    screenTypeBlock: document.getElementById("screenTypeBlock"),
+    hostNameBlock: document.getElementById("hostNameBlock"),
+    inputHostPlayerName: document.getElementById("inputHostPlayerName"),
     btnTypeHost: document.getElementById("btnTypeHost"),
     btnTypeSolo: document.getElementById("btnTypeSolo"),
     btnToggleAllCats: document.getElementById("btnToggleAllCats"),
@@ -74,6 +79,7 @@
 
     jeopardySettingsGroup: document.getElementById("jeopardySettingsGroup"),
     bezzerwizzerSettingsGroup: document.getElementById("bezzerwizzerSettingsGroup"),
+    fritekstSettingsGroup: document.getElementById("fritekstSettingsGroup"),
     jpAnswerModeWrap: document.getElementById("jpAnswerModeWrap"),
 
     setJpBoardSize: document.getElementById("setJpBoardSize"),
@@ -84,6 +90,10 @@
     setBwTarget: document.getElementById("setBwTarget"),
     setBwTimer: document.getElementById("setBwTimer"),
     setBwChips: document.getElementById("setBwChips"),
+
+    setFtRounds: document.getElementById("setFtRounds"),
+    setFtDifficulty: document.getElementById("setFtDifficulty"),
+    setFtTimer: document.getElementById("setFtTimer"),
     btnStartQuiz: document.getElementById("btnStartQuiz"),
 
     // Results
@@ -112,12 +122,15 @@
       timer: 25,
       jpTimer: 25,
       bwTimer: 30,
+      ftTimer: 120,
       negativePoints: false,
       dailyDoubles: true,
       finalJeopardy: true,
       answerMode: "all",
       targetScore: 20,
       useChips: true,
+      essayRounds: 3,
+      difficulty: "medium",
     },
     roomState: null,
     pollTimer: null,
@@ -141,12 +154,17 @@
     el.viewGame.classList.toggle("hidden", viewName !== "game");
     el.viewResults.classList.toggle("hidden", viewName !== "results");
 
-    const isBwGame = (app.roomState?.settings?.gamemode === "bezzerwizzer") || (app.settings.gamemode === "bezzerwizzer");
-    const showBoardBar = (viewName === "game" && (app.role === "host" || app.role === "solo") && !isBwGame);
-    document.body.classList.toggle("is-phone-mode", app.role === "player" && (viewName === "game" || viewName === "phone_wait"));
+    const activeGm = app.roomState?.settings?.gamemode || app.settings.gamemode;
+    const isBwGame = activeGm === "bezzerwizzer";
+    const isFtGame = activeGm === "fritekst";
+    const isHostRole = (app.role === "host" || app.role === "host_player" || app.role === "solo");
+    const isPhoneView = (app.role === "player" && !isFtGame && (viewName === "game" || viewName === "phone_wait"));
+
+    const showBoardBar = (viewName === "game" && !isBwGame && (isHostRole || isFtGame));
+    document.body.classList.toggle("is-phone-mode", isPhoneView);
     el.scoreboardBar.classList.toggle("hidden", !showBoardBar);
-    el.headerLiveMeta.classList.toggle("hidden", viewName === "setup" || viewName === "phone_join" || app.role === "player");
-    el.btnBackToSetup.classList.toggle("hidden", !(app.role === "host" || app.role === "solo") || viewName === "setup" || viewName === "phone_join");
+    el.headerLiveMeta.classList.toggle("hidden", viewName === "setup" || viewName === "phone_join" || isPhoneView);
+    el.btnBackToSetup.classList.toggle("hidden", !isHostRole || viewName === "setup" || viewName === "phone_join");
   }
 
   function getSelectedSubjectObj() {
@@ -213,13 +231,25 @@
   }
 
   function syncSettingsUI() {
-    const isJp = app.settings.gamemode === "jeopardy";
+    const gm = app.settings.gamemode;
+    const isJp = gm === "jeopardy";
+    const isBw = gm === "bezzerwizzer";
+    const isFt = gm === "fritekst";
     const isHostType = app.playType === "host";
 
     el.modeCardJeopardy.classList.toggle("active", isJp);
-    el.modeCardBezzerwizzer.classList.toggle("active", !isJp);
+    el.modeCardBezzerwizzer.classList.toggle("active", isBw);
+    el.modeCardFritekst?.classList.toggle("active", isFt);
+
     el.jeopardySettingsGroup.classList.toggle("hidden", !isJp);
-    el.bezzerwizzerSettingsGroup.classList.toggle("hidden", isJp);
+    el.bezzerwizzerSettingsGroup.classList.toggle("hidden", !isBw);
+    el.fritekstSettingsGroup?.classList.toggle("hidden", !isFt);
+
+    el.screenTypeBlock?.classList.toggle("hidden", isFt);
+    el.hostNameBlock?.classList.toggle("hidden", !isFt);
+    if (isFt && el.inputHostPlayerName && !el.inputHostPlayerName.value) {
+      el.inputHostPlayerName.value = localStorage.getItem("spillhjornet_player_name") || "";
+    }
 
     el.btnTypeHost.classList.toggle("active", isHostType);
     el.btnTypeSolo.classList.toggle("active", !isHostType);
@@ -236,10 +266,24 @@
     el.setBwTimer.value = String(app.settings.bwTimer ?? 30);
     el.setBwChips.checked = Boolean(app.settings.useChips);
 
+    if (el.setFtRounds) el.setFtRounds.value = String(app.settings.essayRounds || 3);
+    if (el.setFtDifficulty) el.setFtDifficulty.value = app.settings.difficulty || "medium";
+    if (el.setFtTimer) el.setFtTimer.value = String(app.settings.ftTimer ?? 120);
+
     el.btnStartQuiz.disabled = false;
-    el.btnStartQuiz.textContent = isHostType
-      ? (app.roomCode && app.role === "host" ? "Lagre og tilbake" : "Opprett rom")
-      : "Start";
+    if (isFt) {
+      el.btnStartQuiz.textContent = (app.roomCode && app.hostToken) ? "Lagre og tilbake" : "Opprett PC-rom";
+    } else {
+      el.btnStartQuiz.textContent = isHostType
+        ? (app.roomCode && app.role === "host" ? "Lagre og tilbake" : "Opprett rom")
+        : "Start";
+    }
+  }
+
+  function modeDisplayName(gm) {
+    if (gm === "bezzerwizzer") return "Bezzerwizzer";
+    if (gm === "fritekst") return "Fritekst (KI)";
+    return "Jeopardy";
   }
 
   // -------------------------------------------------------------------------
@@ -247,7 +291,7 @@
   // -------------------------------------------------------------------------
   function renderHostLobby(state) {
     const subj = state.subjectInfo;
-    const gmName = state.settings.gamemode === "bezzerwizzer" ? "Bezzerwizzer" : "Jeopardy";
+    const gmName = modeDisplayName(state.settings.gamemode);
     el.hostLobbyCode.textContent = state.roomCode || "----";
     el.hostLobbyTitle.textContent = `${subj ? subj.name : state.settings.subject} – ${gmName}`;
     el.hostJoinUrlText.textContent = app.joinUrl || `${window.location.origin}/quiz/?join=${state.roomCode}`;
@@ -264,13 +308,16 @@
       el.btnHostStartGame.disabled = true;
       el.btnHostStartGame.textContent = "Start";
     } else {
-      el.hostPlayersGrid.innerHTML = players.map((p) => `
-        <span class="qz-lobby-player-pill">
-          <span class="qz-score-dot" style="background: ${esc(p.color || "#38bdf8")};"></span>
-          <span>${esc(p.name)}</span>
-          <button type="button" class="qz-kick-btn" data-kick-pid="${esc(p.id)}" title="Fjern">&times;</button>
-        </span>
-      `).join("");
+      el.hostPlayersGrid.innerHTML = players.map((p) => {
+        const isMe = app.playerId && p.id === app.playerId;
+        return `
+          <span class="qz-lobby-player-pill">
+            <span class="qz-score-dot" style="background: ${esc(p.color || "#38bdf8")};"></span>
+            <span>${esc(p.name)}${isMe ? " (Deg)" : ""}</span>
+            ${!isMe ? `<button type="button" class="qz-kick-btn" data-kick-pid="${esc(p.id)}" title="Fjern">&times;</button>` : ""}
+          </span>
+        `;
+      }).join("");
 
       el.hostPlayersGrid.querySelectorAll("[data-kick-pid]").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -278,7 +325,12 @@
             const resp = await fetch("/api/quiz/kick", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken, targetPlayerId: btn.dataset.kickPid }),
+              body: JSON.stringify({
+                roomCode: app.roomCode,
+                hostToken: app.hostToken,
+                playerId: app.playerId || "",
+                targetPlayerId: btn.dataset.kickPid,
+              }),
             });
             const data = await resp.json();
             if (data.ok && data.state) applyRoomState(data.state);
@@ -294,7 +346,7 @@
   function renderPhoneWait(state) {
     const me = state.me || (state.players || []).find((p) => p.id === app.playerId);
     const subj = state.subjectInfo;
-    const gmName = state.settings.gamemode === "bezzerwizzer" ? "Bezzerwizzer" : "Jeopardy";
+    const gmName = modeDisplayName(state.settings.gamemode);
 
     el.phoneWaitRoomBadge.textContent = state.roomCode;
     if (me) {
@@ -345,7 +397,7 @@
     if (!state) return;
     const subj = state.subjectInfo;
     el.pillSubject.textContent = subj ? subj.name : state.settings.subject;
-    el.pillMode.textContent = state.settings.gamemode === "bezzerwizzer" ? "Bezzerwizzer" : "Jeopardy";
+    el.pillMode.textContent = modeDisplayName(state.settings.gamemode);
     if (!state.isLocal && state.roomCode) {
       el.pillRoomCode.textContent = state.roomCode;
       el.pillRoomCode.classList.remove("hidden");
@@ -379,7 +431,7 @@
       </div>
     `).join("");
 
-    el.btnPlayAgain.classList.toggle("hidden", app.role === "player");
+    el.btnPlayAgain.classList.toggle("hidden", !state.isHost);
     renderReviewList(state);
   }
 
@@ -444,7 +496,8 @@
     if (state.status === "lobby") {
       if (window.JeopardyMode) window.JeopardyMode.reset();
       if (window.BezzerwizzerMode) window.BezzerwizzerMode.reset();
-      if (app.role === "host") {
+      if (window.FritekstMode) window.FritekstMode.reset();
+      if (app.role === "host" || app.role === "host_player") {
         renderHostLobby(state);
         showView("host_lobby");
       } else {
@@ -456,10 +509,14 @@
 
     if (state.status === "playing") {
       showView("game");
-      if (app.role === "host" || app.role === "solo") renderScoreboard(state);
       const gm = state.game && state.game.gamemode;
+      if (app.role === "host" || app.role === "host_player" || app.role === "solo" || gm === "fritekst") {
+        renderScoreboard(state);
+      }
       const ctx = { state, myPlayerId: app.playerId, sendAction };
-      if (gm === "bezzerwizzer" && window.BezzerwizzerMode) {
+      if (gm === "fritekst" && window.FritekstMode) {
+        window.FritekstMode.render(el.gamemodeMount, ctx);
+      } else if (gm === "bezzerwizzer" && window.BezzerwizzerMode) {
         window.BezzerwizzerMode.render(el.gamemodeMount, ctx);
       } else if (window.JeopardyMode) {
         window.JeopardyMode.render(el.gamemodeMount, ctx);
@@ -613,11 +670,13 @@
       syncSettingsUI();
     });
 
-    [el.modeCardJeopardy, el.modeCardBezzerwizzer].forEach((card) => {
+    [el.modeCardJeopardy, el.modeCardBezzerwizzer, el.modeCardFritekst].forEach((card) => {
       card?.addEventListener("click", () => {
         const gm = card.dataset.gamemode;
         app.settings.gamemode = gm;
-        app.settings.timer = gm === "bezzerwizzer" ? app.settings.bwTimer : app.settings.jpTimer;
+        if (gm === "fritekst") app.settings.timer = app.settings.ftTimer;
+        else if (gm === "bezzerwizzer") app.settings.timer = app.settings.bwTimer;
+        else app.settings.timer = app.settings.jpTimer;
         syncSettingsUI();
       });
     });
@@ -647,23 +706,65 @@
       app.settings.timer = app.settings.bwTimer;
     });
     el.setBwChips?.addEventListener("change", () => { app.settings.useChips = el.setBwChips.checked; });
+    el.setFtRounds?.addEventListener("change", () => { app.settings.essayRounds = parseInt(el.setFtRounds.value, 10) || 3; });
+    el.setFtDifficulty?.addEventListener("change", () => { app.settings.difficulty = el.setFtDifficulty.value || "medium"; });
+    el.setFtTimer?.addEventListener("change", () => {
+      const v = parseInt(el.setFtTimer.value, 10);
+      app.settings.ftTimer = Number.isFinite(v) ? v : 120;
+      app.settings.timer = app.settings.ftTimer;
+    });
+
+    el.btnCopyJoinLink?.addEventListener("click", async () => {
+      const url = el.hostJoinUrlText?.textContent?.trim();
+      if (!url) return;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Lenke kopiert");
+      } catch (_) {
+        showToast(url);
+      }
+    });
 
     el.btnStartQuiz?.addEventListener("click", async () => {
-      const rawTimer = app.settings.gamemode === "bezzerwizzer"
-        ? parseInt(el.setBwTimer.value, 10)
-        : parseInt(el.setJpTimer.value, 10);
-      app.settings.timer = Number.isFinite(rawTimer) ? rawTimer : (app.settings.gamemode === "bezzerwizzer" ? 30 : 25);
+      const gm = app.settings.gamemode;
+      if (gm === "fritekst") {
+        const v = parseInt(el.setFtTimer?.value || "120", 10);
+        app.settings.timer = Number.isFinite(v) ? v : 120;
+      } else if (gm === "bezzerwizzer") {
+        const v = parseInt(el.setBwTimer?.value || "30", 10);
+        app.settings.timer = Number.isFinite(v) ? v : 30;
+      } else {
+        const v = parseInt(el.setJpTimer?.value || "25", 10);
+        app.settings.timer = Number.isFinite(v) ? v : 25;
+      }
+
+      const isFt = gm === "fritekst";
+      let hostPlayerName = "";
+      if (isFt) {
+        hostPlayerName = (el.inputHostPlayerName?.value || "").trim();
+        if (!hostPlayerName) {
+          showToast("Skriv inn navnet ditt først.");
+          el.inputHostPlayerName?.focus();
+          return;
+        }
+        try { localStorage.setItem("spillhjornet_player_name", hostPlayerName); } catch (_) {}
+      }
 
       el.btnStartQuiz.disabled = true;
       el.btnStartQuiz.textContent = "Starter...";
 
       try {
-        if (app.playType === "host") {
-          if (app.roomCode && app.hostToken && app.role === "host") {
+        if (isFt || app.playType === "host") {
+          if (app.roomCode && app.hostToken && (app.role === "host" || app.role === "host_player")) {
             const resp = await fetch("/api/quiz/update-settings", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken, settings: app.settings }),
+              body: JSON.stringify({
+                roomCode: app.roomCode,
+                hostToken: app.hostToken,
+                playerId: app.playerId || "",
+                settings: app.settings,
+              }),
             });
             const data = await resp.json();
             if (!data.ok) { showToast(data.error || "Feil."); syncSettingsUI(); return; }
@@ -675,14 +776,19 @@
           const resp = await fetch("/api/quiz/create-host", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ settings: app.settings, origin: window.location.origin }),
+            body: JSON.stringify({
+              settings: app.settings,
+              origin: window.location.origin,
+              joinAsPlayer: isFt,
+              playerName: hostPlayerName,
+            }),
           });
           const data = await resp.json();
           if (!data.ok) { showToast(data.error || "Kunne ikke opprette rom."); syncSettingsUI(); return; }
           app.roomCode = data.roomCode;
           app.hostToken = data.hostToken;
-          app.playerId = null;
-          app.role = "host";
+          app.playerId = data.playerId || null;
+          app.role = data.playerId ? "host_player" : "host";
           app.qrSvg = data.qrSvg || "";
           app.joinUrl = data.joinUrl || "";
           applyRoomState(data.state);
@@ -702,6 +808,7 @@
           app.role = "solo";
           if (window.JeopardyMode) window.JeopardyMode.reset();
           if (window.BezzerwizzerMode) window.BezzerwizzerMode.reset();
+          if (window.FritekstMode) window.FritekstMode.reset();
           applyRoomState(data.state);
           startPolling();
         }
@@ -724,12 +831,13 @@
         const resp = await fetch("/api/quiz/start", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken }),
+          body: JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken, playerId: app.playerId || "" }),
         });
         const data = await resp.json();
         if (!data.ok) { showToast(data.error || "Feil."); el.btnHostStartGame.disabled = false; return; }
         if (window.JeopardyMode) window.JeopardyMode.reset();
         if (window.BezzerwizzerMode) window.BezzerwizzerMode.reset();
+        if (window.FritekstMode) window.FritekstMode.reset();
         applyRoomState(data.state);
       } catch (_) {
         el.btnHostStartGame.disabled = false;
@@ -753,11 +861,11 @@
     });
 
     el.btnBackToSetup?.addEventListener("click", () => {
-      if (app.role === "host" && app.roomCode && app.roomState?.status === "playing") {
+      if ((app.role === "host" || app.role === "host_player") && app.roomCode && app.roomState?.status === "playing") {
         sendAction("play_again", {});
       } else {
         stopPolling();
-        if (app.role !== "host") clearSession();
+        if (app.role !== "host" && app.role !== "host_player") clearSession();
         showView("setup");
         syncSettingsUI();
       }

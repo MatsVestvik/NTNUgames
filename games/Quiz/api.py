@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from games.Quiz.Gamemode.Jeopardy.engine import JeopardyEngine
 from games.Quiz.Gamemode.Bezzerwizzer.engine import BezzerwizzerEngine
+from games.Quiz.Gamemode.Fritekst.engine import FritekstEngine
 from games.Quiz.qr import generate_qr_svg
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -135,6 +136,9 @@ def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
         # Bezzerwizzer settings
         "targetScore": 20,
         "useChips": True,
+        # Fritekst (AI-graded essay) settings
+        "essayRounds": 3,
+        "difficulty": "medium",
     }
 
 
@@ -246,7 +250,7 @@ class QuizRoom:
                 self.settings["subject"] = subj_id
                 self.settings["categories"] = [c["id"] for c in subj.get("categories", [])]
 
-            if "gamemode" in new_settings and new_settings["gamemode"] in ("jeopardy", "bezzerwizzer"):
+            if "gamemode" in new_settings and new_settings["gamemode"] in ("jeopardy", "bezzerwizzer", "fritekst"):
                 self.settings["gamemode"] = new_settings["gamemode"]
 
             if "categories" in new_settings and isinstance(new_settings["categories"], list):
@@ -266,7 +270,7 @@ class QuizRoom:
             if new_settings.get("timer") is not None:
                 try:
                     t = int(new_settings["timer"])
-                    if t in (0, 15, 20, 25, 30, 40, 45, 60):
+                    if t in (0, 15, 20, 25, 30, 40, 45, 60, 90, 120, 180, 300):
                         self.settings["timer"] = t
                 except (TypeError, ValueError):
                     pass
@@ -285,8 +289,24 @@ class QuizRoom:
                 except (TypeError, ValueError):
                     pass
 
+            if new_settings.get("essayRounds") is not None:
+                try:
+                    er = int(new_settings["essayRounds"])
+                    self.settings["essayRounds"] = max(1, min(10, er))
+                except (TypeError, ValueError):
+                    pass
+
+            if new_settings.get("difficulty") in ("easy", "medium", "hard", "mixed"):
+                self.settings["difficulty"] = new_settings["difficulty"]
+
             self.bump()
             return {"ok": True, "settings": self.settings}
+
+    def _on_engine_async_update(self) -> None:
+        with self.lock:
+            if self.engine and getattr(self.engine, "phase", "") == "finished":
+                self.status = "finished"
+            self.bump()
 
     def start_game(self, override_settings: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         with self.lock:
@@ -296,7 +316,7 @@ class QuizRoom:
                     return res
 
             if not self.player_order:
-                return {"ok": False, "error": "Minst én spiller må koble til fra telefonen før spillet starter."}
+                return {"ok": False, "error": "Minst én spiller må koble til før spillet starter."}
 
             subj = load_subject(self.settings["subject"])
             if not subj:
@@ -310,6 +330,14 @@ class QuizRoom:
             gm = self.settings.get("gamemode", "jeopardy")
             if gm == "bezzerwizzer":
                 self.engine = BezzerwizzerEngine(subj, self.players, self.player_order, self.settings)
+            elif gm == "fritekst":
+                self.engine = FritekstEngine(
+                    subj,
+                    self.players,
+                    self.player_order,
+                    self.settings,
+                    on_async_update=self._on_engine_async_update,
+                )
             else:
                 self.engine = JeopardyEngine(subj, self.players, self.player_order, self.settings)
 
@@ -350,7 +378,8 @@ class QuizRoom:
             if res.get("ok"):
                 if getattr(self.engine, "phase", "") == "finished":
                     self.status = "finished"
-                self.bump()
+                if not res.get("silent"):
+                    self.bump()
             return res
 
     def get_public_state(self, viewer_id: Optional[str] = None, host_token: Optional[str] = None) -> Dict[str, Any]:
@@ -364,7 +393,14 @@ class QuizRoom:
                     self.bump()
 
             is_host = self.is_local or (bool(host_token) and host_token == self.host_token)
-            role = "solo" if self.is_local else ("host" if is_host else "player")
+            if self.is_local:
+                role = "solo"
+            elif is_host and viewer_id and viewer_id in self.players:
+                role = "host_player"
+            elif is_host:
+                role = "host"
+            else:
+                role = "player"
 
             players_list = [
                 self.players[pid] for pid in self.player_order if pid in self.players
@@ -429,6 +465,11 @@ class QuizAPI:
                         "name": "Bezzerwizzer",
                         "tagline": "Prioriter 4 kategorier fra 1-4 poeng, stjel med B-brikke og bytt med ZWAP",
                     },
+                    {
+                        "id": "fritekst",
+                        "name": "Fritekst",
+                        "tagline": "Skriv på PC i 2 minutter og bli vurdert fra 0 til 1000 av KI-agent",
+                    },
                 ],
             }
 
@@ -457,13 +498,18 @@ class QuizAPI:
         if path == "/api/quiz/create-host":
             settings = body.get("settings") or {}
             origin = str(body.get("origin") or "").strip().rstrip("/")
+            join_as_player = bool(body.get("joinAsPlayer")) or (settings.get("gamemode") == "fritekst")
+            host_player_name = (body.get("playerName") or "").strip()
             with _rooms_lock:
                 code = _generate_room_code()
-                room = QuizRoom(code=code, is_host_screen=True, is_local=False)
+                room = QuizRoom(code=code, is_host_screen=not join_as_player, is_local=False)
                 if settings:
                     res = room.update_settings(settings)
                     if not res.get("ok"):
                         return 400, res
+                host_pdata = None
+                if join_as_player:
+                    host_pdata = room.add_player(name=host_player_name or "Vert")
                 _rooms[code] = room
 
             join_origin = origin
@@ -482,13 +528,15 @@ class QuizAPI:
 
             join_url = f"{join_origin}/quiz/?join={code}" if join_origin else f"/quiz/?join={code}"
             qr_svg = generate_qr_svg(join_url) if len(join_url) <= 106 else ""
+            host_pid = host_pdata["id"] if host_pdata else None
             return 200, {
                 "ok": True,
                 "roomCode": code,
                 "hostToken": room.host_token,
+                "playerId": host_pid,
                 "joinUrl": join_url,
                 "qrSvg": qr_svg,
-                "state": room.get_public_state(host_token=room.host_token),
+                "state": room.get_public_state(viewer_id=host_pid, host_token=room.host_token),
             }
 
         if path == "/api/quiz/join":
@@ -516,6 +564,7 @@ class QuizAPI:
         if path == "/api/quiz/kick":
             code = (body.get("roomCode") or "").strip().upper()
             htoken = (body.get("hostToken") or "").strip()
+            pid = (body.get("playerId") or "").strip() or None
             target_pid = (body.get("targetPlayerId") or "").strip()
             with _rooms_lock:
                 room = _rooms.get(code)
@@ -524,7 +573,7 @@ class QuizAPI:
             if htoken != room.host_token:
                 return 403, {"ok": False, "error": "Kun verten kan fjerne spillere."}
             room.remove_player(target_pid)
-            return 200, {"ok": True, "state": room.get_public_state(host_token=htoken)}
+            return 200, {"ok": True, "state": room.get_public_state(viewer_id=pid, host_token=htoken)}
 
         if path == "/api/quiz/create-local":
             name = (body.get("playerName") or "Deg").strip() or "Deg"
@@ -548,6 +597,7 @@ class QuizAPI:
         if path == "/api/quiz/update-settings":
             code = (body.get("roomCode") or "").strip().upper()
             htoken = (body.get("hostToken") or "").strip()
+            pid = (body.get("playerId") or "").strip() or None
             settings = body.get("settings") or {}
             with _rooms_lock:
                 room = _rooms.get(code)
@@ -558,11 +608,12 @@ class QuizAPI:
             res = room.update_settings(settings)
             if not res.get("ok"):
                 return 400, res
-            return 200, {"ok": True, "state": room.get_public_state(host_token=htoken)}
+            return 200, {"ok": True, "state": room.get_public_state(viewer_id=pid, host_token=htoken)}
 
         if path == "/api/quiz/start":
             code = (body.get("roomCode") or "").strip().upper()
             htoken = (body.get("hostToken") or "").strip()
+            pid = (body.get("playerId") or "").strip() or None
             settings = body.get("settings")
             with _rooms_lock:
                 room = _rooms.get(code)
@@ -573,7 +624,7 @@ class QuizAPI:
             res = room.start_game(settings)
             if not res.get("ok"):
                 return 400, res
-            return 200, {"ok": True, "state": room.get_public_state(host_token=htoken)}
+            return 200, {"ok": True, "state": room.get_public_state(viewer_id=pid, host_token=htoken)}
 
         if path == "/api/quiz/action":
             code = (body.get("roomCode") or "").strip().upper()
