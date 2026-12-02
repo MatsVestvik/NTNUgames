@@ -157,7 +157,28 @@ class BezzerwizzerEngine:
             elif self.phase == "steal_window":
                 self._finalize_turn()
                 return True
+            elif self.phase == "reveal":
+                self._advance_after_reveal()
+                return True
+            elif self.phase == "round_summary":
+                self._start_next_round()
+                return True
         return False
+
+    def _advance_after_reveal(self) -> None:
+        self.turn_player_index += 1
+        if self.turn_player_index >= len(self.player_order):
+            self.turn_player_index = 0
+            self.turn_slot_index += 1
+        if self.turn_slot_index >= 4:
+            if self.current_round >= self.total_rounds:
+                self.phase = "finished"
+                self.phase_deadline = None
+            else:
+                self.phase = "round_summary"
+                self.phase_deadline = time.time() + 6.0
+            return
+        self._start_question_turn()
 
     def handle_action(self, player_id: str, is_host: bool, action: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         self.tick()
@@ -302,18 +323,7 @@ class BezzerwizzerEngine:
 
         if action == "next_step":
             if self.phase == "reveal":
-                # Advance to next player for current slot, or next slot, or round summary
-                self.turn_player_index += 1
-                if self.turn_player_index >= len(self.player_order):
-                    self.turn_player_index = 0
-                    self.turn_slot_index += 1
-                if self.turn_slot_index >= 4:
-                    if self.current_round >= self.total_rounds:
-                        self.phase = "finished"
-                    else:
-                        self.phase = "round_summary"
-                    return {"ok": True}
-                self._start_question_turn()
+                self._advance_after_reveal()
                 return {"ok": True}
             elif self.phase == "round_summary":
                 self._start_next_round()
@@ -404,7 +414,7 @@ class BezzerwizzerEngine:
         })
 
         self.phase = "reveal"
-        self.phase_deadline = None
+        self.phase_deadline = time.time() + 6.0
 
     def get_public_state(self, viewer_id: Optional[str] = None) -> Dict[str, Any]:
         self.tick()

@@ -156,10 +156,31 @@ class JeopardyEngine:
             elif self.phase == "steal":
                 self._finalize_steal()
                 return True
+            elif self.phase == "reveal":
+                self._advance_after_reveal()
+                return True
             elif self.phase == "final_question":
                 self._finalize_final_jeopardy()
                 return True
+            elif self.phase == "final_reveal":
+                self.phase = "finished"
+                self.phase_deadline = None
+                return True
         return False
+
+    def _advance_after_reveal(self) -> None:
+        if self._remaining_tiles() <= 0:
+            if self.use_final_jeopardy and self._setup_final_jeopardy():
+                return
+            self.phase = "finished"
+            self.phase_deadline = None
+            return
+        self.phase = "board"
+        self.active_tile = None
+        self.active_question = None
+        self.answers = {}
+        self.steal_answers = {}
+        self.phase_deadline = None
 
     def handle_action(self, player_id: str, is_host: bool, action: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         self.tick()
@@ -280,20 +301,11 @@ class JeopardyEngine:
 
         if action == "next_step":
             if self.phase == "reveal":
-                if self._remaining_tiles() <= 0:
-                    if self.use_final_jeopardy and self._setup_final_jeopardy():
-                        return {"ok": True}
-                    self.phase = "finished"
-                    return {"ok": True}
-                self.phase = "board"
-                self.active_tile = None
-                self.active_question = None
-                self.answers = {}
-                self.steal_answers = {}
-                self.phase_deadline = None
+                self._advance_after_reveal()
                 return {"ok": True}
             elif self.phase == "final_reveal":
                 self.phase = "finished"
+                self.phase_deadline = None
                 return {"ok": True}
             return {"ok": False, "error": "Kan ikke gå videre fra denne fasen."}
 
@@ -385,7 +397,7 @@ class JeopardyEngine:
 
         self._record_history(self.answers)
         self.phase = "reveal"
-        self.phase_deadline = None
+        self.phase_deadline = time.time() + 6.0
 
     def _finalize_steal(self) -> None:
         if not self.active_tile or not self.active_question:
@@ -420,7 +432,7 @@ class JeopardyEngine:
 
         self._record_history(self.answers)
         self.phase = "reveal"
-        self.phase_deadline = None
+        self.phase_deadline = time.time() + 6.0
 
     def _setup_final_jeopardy(self) -> bool:
         all_questions = self.subject_data.get("questions", [])
@@ -475,7 +487,7 @@ class JeopardyEngine:
             "results": {pid: bool(a.get("correct")) for pid, a in self.final_answers.items()},
         })
         self.phase = "final_reveal"
-        self.phase_deadline = None
+        self.phase_deadline = time.time() + 7.0
 
     def _record_history(self, answers: Dict[str, Dict[str, Any]]) -> None:
         if not self.active_question or not self.active_tile:

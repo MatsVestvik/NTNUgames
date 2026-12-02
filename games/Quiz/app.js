@@ -142,8 +142,9 @@
     el.viewResults.classList.toggle("hidden", viewName !== "results");
 
     const showBoardBar = (viewName === "game" && (app.role === "host" || app.role === "solo"));
+    document.body.classList.toggle("is-phone-mode", app.role === "player" && (viewName === "game" || viewName === "phone_wait"));
     el.scoreboardBar.classList.toggle("hidden", !showBoardBar);
-    el.headerLiveMeta.classList.toggle("hidden", viewName === "setup" || viewName === "phone_join");
+    el.headerLiveMeta.classList.toggle("hidden", viewName === "setup" || viewName === "phone_join" || app.role === "player");
     el.btnBackToSetup.classList.toggle("hidden", !(app.role === "host" || app.role === "solo") || viewName === "setup" || viewName === "phone_join");
   }
 
