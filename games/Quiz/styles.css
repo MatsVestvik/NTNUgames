@@ -1,5 +1,5 @@
 /* =========================================================================
-   NTNU Games – Fagquiz (Clean & Calm Stylesheet)
+   NTNU Games – Fagquiz (Clean, Calm & Full-Screen Proportions)
    ========================================================================= */
 
 .qz-body {
@@ -13,9 +13,25 @@
 .qz-shell {
   position: relative;
   z-index: 2;
-  max-width: 1120px;
+  max-width: 1480px;
+  min-height: 100vh;
+  box-sizing: border-box;
   margin: 0 auto;
-  padding: 0.9rem 1rem 2.5rem;
+  padding: 1rem 1.5rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.qz-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+#gamemodeMount {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .hidden {
@@ -24,7 +40,7 @@
 
 .qz-muted {
   color: #94a3b8;
-  font-size: 0.88rem;
+  font-size: 0.96rem;
   margin: 0;
 }
 
@@ -33,8 +49,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.65rem 1rem;
+  gap: 1rem;
+  padding: 0.8rem 1.25rem;
   margin-bottom: 1rem;
   background: rgba(15, 23, 42, 0.84);
   border: 1px solid rgba(148, 163, 184, 0.14);
@@ -45,20 +61,20 @@
 .qz-header-left {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.9rem;
 }
 
 .qz-back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.38rem 0.72rem;
-  border-radius: 9px;
-  background: rgba(30, 41, 59, 0.75);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  gap: 0.35rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.2);
   color: #cbd5e1;
   text-decoration: none;
-  font-size: 0.84rem;
+  font-size: 0.92rem;
   font-weight: 600;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
@@ -70,7 +86,7 @@
 
 .qz-title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.2rem;
   font-weight: 800;
   color: #f8fafc;
   letter-spacing: 0.02em;
@@ -79,14 +95,14 @@
 .qz-header-center {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
 }
 
 .qz-pill {
-  padding: 0.24rem 0.6rem;
-  border-radius: 8px;
-  font-size: 0.76rem;
+  padding: 0.32rem 0.78rem;
+  border-radius: 9px;
+  font-size: 0.86rem;
   font-weight: 700;
   background: rgba(30, 41, 59, 0.85);
   border: 1px solid rgba(148, 163, 184, 0.18);
@@ -95,16 +111,16 @@
 
 .qz-pill-code {
   color: #f8fafc;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
 
 .qz-hdr-btn {
-  padding: 0.38rem 0.75rem;
-  border-radius: 9px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 0.48rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
   background: transparent;
   color: #94a3b8;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -118,13 +134,13 @@
 .qz-card {
   background: rgba(15, 23, 42, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.15);
-  border-radius: 16px;
+  border-radius: 18px;
   backdrop-filter: blur(14px);
 }
 
 .qz-card-title {
-  margin: 0 0 1rem;
-  font-size: 1.25rem;
+  margin: 0 0 1.15rem;
+  font-size: 1.5rem;
   font-weight: 800;
   color: #f8fafc;
 }
@@ -132,46 +148,46 @@
 /* --- Scoreboard Strip --- */
 .qz-scoreboard-bar {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.65rem;
   overflow-x: auto;
-  padding-bottom: 0.75rem;
+  padding-bottom: 0.85rem;
   margin-bottom: 0.25rem;
 }
 
 .qz-score-chip {
-  flex: 1 0 130px;
-  max-width: 220px;
+  flex: 1 0 165px;
+  max-width: 280px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.48rem 0.72rem;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.82);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  gap: 0.65rem;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.15);
 }
 
 .qz-score-chip.is-active {
   border-color: #38bdf8;
-  background: rgba(56, 189, 248, 0.1);
+  background: rgba(56, 189, 248, 0.12);
 }
 
 .qz-score-left {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.55rem;
   min-width: 0;
 }
 
 .qz-score-dot {
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .qz-score-name {
-  font-size: 0.85rem;
+  font-size: 0.98rem;
   font-weight: 700;
   color: #f1f5f9;
   white-space: nowrap;
@@ -180,13 +196,13 @@
 }
 
 .qz-score-sub {
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   color: #94a3b8;
   display: block;
 }
 
 .qz-score-val {
-  font-size: 1rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: #f8fafc;
   font-variant-numeric: tabular-nums;
@@ -194,26 +210,27 @@
 
 /* --- Toast --- */
 .qz-toast {
-  max-width: 680px;
-  margin: 0 auto 0.8rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 10px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto 0.85rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 12px;
   background: rgba(30, 41, 59, 0.94);
   border: 1px solid rgba(56, 189, 248, 0.35);
   color: #e2e8f0;
   font-weight: 600;
-  font-size: 0.86rem;
+  font-size: 0.95rem;
   text-align: center;
 }
 
 /* --- Buttons --- */
 .qz-primary-btn {
-  padding: 0.7rem 1.55rem;
-  border-radius: 10px;
+  padding: 0.9rem 2.1rem;
+  border-radius: 12px;
   border: none;
   background: #38bdf8;
   color: #082f49;
-  font-size: 0.92rem;
+  font-size: 1.05rem;
   font-weight: 800;
   cursor: pointer;
   transition: filter 0.15s ease;
@@ -232,12 +249,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.62rem 1.2rem;
-  border-radius: 10px;
+  padding: 0.75rem 1.45rem;
+  border-radius: 12px;
   border: 1px solid rgba(148, 163, 184, 0.25);
   background: rgba(30, 41, 59, 0.6);
   color: #cbd5e1;
-  font-size: 0.86rem;
+  font-size: 0.96rem;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
@@ -252,7 +269,7 @@
   background: none;
   border: none;
   color: #94a3b8;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   padding: 0;
@@ -263,11 +280,12 @@
 }
 
 /* =========================================================================
-   SETUP CARD (CLEAN 2-TAB LAYOUT)
+   SETUP CARD (GENEROUS FULL-SCREEN SCALE)
    ========================================================================= */
 .qz-setup-card {
-  max-width: 720px;
-  margin: 0.5rem auto 0;
+  width: 100%;
+  max-width: 1040px;
+  margin: auto;
   overflow: hidden;
 }
 
@@ -278,11 +296,11 @@
 }
 
 .qz-tab {
-  padding: 0.9rem 1rem;
+  padding: 1.15rem 1.25rem;
   border: none;
   background: transparent;
   color: #94a3b8;
-  font-size: 0.92rem;
+  font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;
   border-bottom: 2px solid transparent;
@@ -296,23 +314,23 @@
 }
 
 .qz-setup-body {
-  padding: 1.35rem 1.5rem 1.5rem;
+  padding: 2rem 2.25rem 2.2rem;
 }
 
 .qz-row-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.1rem 1.6rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
 }
 
 .qz-field-block {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.6rem;
 }
 
 .qz-label {
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -328,19 +346,21 @@
 .qz-pill-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.55rem;
 }
 
 .qz-choice-pill {
-  padding: 0.5rem 0.9rem;
-  border-radius: 9px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  flex: 1 0 auto;
+  padding: 0.75rem 1.15rem;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
   background: rgba(30, 41, 59, 0.55);
   color: #94a3b8;
-  font-size: 0.86rem;
+  font-size: 0.98rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.14s ease;
+  text-align: center;
 }
 
 .qz-choice-pill:hover:not(:disabled) {
@@ -362,30 +382,31 @@
 .qz-divider {
   height: 1px;
   background: rgba(148, 163, 184, 0.12);
-  margin: 1.1rem 0;
+  margin: 1.5rem 0;
 }
 
 .qz-cat-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
 }
 
 .qz-cat-chip {
-  padding: 0.42rem 0.75rem;
-  border-radius: 8px;
+  padding: 0.72rem 1rem;
+  border-radius: 10px;
   border: 1px solid rgba(148, 163, 184, 0.18);
   background: rgba(30, 41, 59, 0.45);
   color: #64748b;
-  font-size: 0.82rem;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.14s ease;
+  text-align: center;
 }
 
 .qz-cat-chip.selected {
-  background: rgba(30, 41, 59, 0.9);
-  border-color: rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.92);
+  border-color: rgba(148, 163, 184, 0.48);
   color: #f1f5f9;
 }
 
@@ -393,46 +414,46 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.25rem;
+  gap: 1rem 1.75rem;
 }
 
 .qz-inline-select {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.82rem;
+  gap: 0.6rem;
+  font-size: 0.94rem;
   font-weight: 600;
   color: #94a3b8;
 }
 
 .qz-select {
-  padding: 0.38rem 0.55rem;
-  border-radius: 8px;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
   border: 1px solid rgba(148, 163, 184, 0.24);
   background: #0f172a;
   color: #f1f5f9;
-  font-size: 0.84rem;
+  font-size: 0.95rem;
   font-weight: 600;
 }
 
 .qz-inline-check {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.84rem;
+  gap: 0.55rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: #cbd5e1;
   cursor: pointer;
 }
 
 .qz-inline-check input {
-  width: 16px;
-  height: 16px;
+  width: 19px;
+  height: 19px;
   accent-color: #38bdf8;
 }
 
 .qz-actions-end {
-  margin-top: 1.35rem;
+  margin-top: 1.75rem;
   display: flex;
   justify-content: flex-end;
 }
@@ -441,17 +462,17 @@
 .qz-join-form {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  max-width: 340px;
-  margin: 0 auto;
+  gap: 1.1rem;
+  max-width: 420px;
+  margin: 0.5rem auto;
   text-align: left;
 }
 
 .qz-field {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.78rem;
+  gap: 0.4rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: #94a3b8;
 }
@@ -460,47 +481,48 @@
 .qz-name-input {
   width: 100%;
   box-sizing: border-box;
-  border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.26);
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
   background: rgba(15, 23, 42, 0.9);
   color: #f8fafc;
 }
 
 .qz-code-lg {
-  font-size: 1.5rem;
+  font-size: 1.9rem;
   font-weight: 900;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
   text-align: center;
-  padding: 0.65rem;
+  padding: 0.85rem;
 }
 
 .qz-name-lg {
-  font-size: 1rem;
+  font-size: 1.12rem;
   font-weight: 600;
-  padding: 0.68rem 0.85rem;
+  padding: 0.85rem 1rem;
 }
 
 /* =========================================================================
-   PHONE CARD & HOST LOBBY
+   PHONE CARD & HOST STORSKJERM LOBBY
    ========================================================================= */
 .qz-phone-card {
-  max-width: 400px;
-  margin: 1rem auto;
-  padding: 1.5rem;
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+  padding: 2rem 1.75rem;
   text-align: center;
 }
 
 .qz-phone-identity {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.85rem;
-  padding: 0.42rem 0.9rem;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding: 0.55rem 1.15rem;
   border-radius: 999px;
   background: rgba(30, 41, 59, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  font-size: 0.98rem;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font-size: 1.15rem;
   font-weight: 800;
 }
 
@@ -508,30 +530,32 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .qz-host-lobby {
+  flex: 1;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: 1rem;
+  grid-template-columns: 420px minmax(0, 1fr);
+  gap: 1.4rem;
   align-items: stretch;
 }
 
 .qz-host-qr-panel {
-  padding: 1.35rem;
+  padding: 2rem 1.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  gap: 0.85rem;
+  gap: 1.2rem;
 }
 
 .qz-qr-box {
-  width: 220px;
-  height: 220px;
-  padding: 0.45rem;
-  border-radius: 14px;
+  width: 310px;
+  height: 310px;
+  padding: 0.65rem;
+  border-radius: 18px;
   background: #ffffff;
   display: flex;
   align-items: center;
@@ -545,22 +569,22 @@
 }
 
 .qz-room-code-big {
-  font-size: 2.4rem;
+  font-size: 3.5rem;
   font-weight: 900;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.22em;
   color: #f8fafc;
-  padding-left: 0.2em;
+  padding-left: 0.22em;
   line-height: 1;
 }
 
 .qz-join-url-hint {
-  font-size: 0.78rem;
+  font-size: 0.92rem;
   color: #94a3b8;
   word-break: break-all;
 }
 
 .qz-host-players-panel {
-  padding: 1.35rem 1.5rem;
+  padding: 2rem 2.2rem;
   display: flex;
   flex-direction: column;
 }
@@ -569,39 +593,39 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .qz-lobby-players-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.7rem;
   flex: 1;
   align-content: flex-start;
-  padding: 0.85rem;
-  border-radius: 12px;
+  padding: 1.25rem;
+  border-radius: 14px;
   background: rgba(30, 41, 59, 0.35);
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  min-height: 140px;
-  margin-top: 0.45rem;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  min-height: 220px;
+  margin-top: 0.55rem;
 }
 
 .qz-empty-players {
   margin: auto;
   color: #64748b;
-  font-size: 0.88rem;
+  font-size: 1.05rem;
 }
 
 .qz-lobby-player-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.78rem;
-  border-radius: 10px;
-  background: rgba(30, 41, 59, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  font-size: 0.9rem;
+  gap: 0.6rem;
+  padding: 0.65rem 1.05rem;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 1.1rem;
   font-weight: 700;
 }
 
@@ -609,9 +633,9 @@
   background: none;
   border: none;
   color: #64748b;
-  font-size: 1rem;
+  font-size: 1.2rem;
   cursor: pointer;
-  padding: 0 0.1rem;
+  padding: 0 0.15rem;
   line-height: 1;
 }
 
@@ -620,30 +644,32 @@
 }
 
 /* =========================================================================
-   QUESTION, OPTIONS & FASIT (CALM DESIGN)
+   QUESTION, OPTIONS & FASIT (LARGE STORSKJERM SCALE)
    ========================================================================= */
 .qz-stage-card {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 1.4rem 1.55rem;
-  border-radius: 16px;
+  width: 100%;
+  max-width: 1280px;
+  margin: auto;
+  padding: 2rem 2.3rem;
+  border-radius: 18px;
   background: rgba(15, 23, 42, 0.9);
   border: 1px solid rgba(148, 163, 184, 0.15);
   backdrop-filter: blur(14px);
+  box-sizing: border-box;
 }
 
 .qz-stage-card.is-phone {
-  max-width: 500px;
-  padding: 1.1rem 1rem;
+  max-width: 560px;
+  padding: 1.3rem 1.15rem;
 }
 
 .qz-q-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.85rem;
-  font-size: 0.8rem;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.94rem;
   font-weight: 700;
   color: #94a3b8;
 }
@@ -651,7 +677,7 @@
 .qz-q-badges {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.6rem;
 }
 
 .qz-q-cat {
@@ -660,27 +686,27 @@
 
 .qz-q-value {
   color: #f8fafc;
-  padding: 0.18rem 0.55rem;
-  border-radius: 6px;
+  padding: 0.25rem 0.7rem;
+  border-radius: 8px;
   background: rgba(30, 41, 59, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(148, 163, 184, 0.22);
 }
 
 .qz-timer-wrap {
-  margin-bottom: 0.95rem;
+  margin-bottom: 1.2rem;
 }
 
 .qz-timer-row {
   display: flex;
   justify-content: flex-end;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: #94a3b8;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.3rem;
 }
 
 .qz-timer-track {
-  height: 5px;
+  height: 7px;
   border-radius: 999px;
   background: rgba(51, 65, 85, 0.7);
   overflow: hidden;
@@ -698,44 +724,51 @@
 }
 
 .qz-q-text {
-  margin: 0 0 1.2rem;
-  font-size: 1.35rem;
-  line-height: 1.42;
+  margin: 0 0 1.6rem;
+  font-size: clamp(1.45rem, 2.3vw, 2.1rem);
+  line-height: 1.38;
   font-weight: 800;
   color: #f8fafc;
 }
 
 .qz-stage-card.is-phone .qz-q-text {
-  font-size: 1.02rem;
-  margin-bottom: 0.9rem;
+  font-size: 1.15rem;
+  margin-bottom: 1.1rem;
 }
 
 .qz-options-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
+  gap: 0.95rem;
 }
 
 .qz-option-btn {
   display: flex;
   align-items: flex-start;
-  gap: 0.68rem;
+  gap: 0.9rem;
   text-align: left;
-  padding: 0.9rem 0.95rem;
-  border-radius: 12px;
-  border: 1.5px solid rgba(148, 163, 184, 0.18);
-  background: rgba(30, 41, 59, 0.68);
+  min-height: 90px;
+  padding: 1.2rem 1.3rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(148, 163, 184, 0.2);
+  background: rgba(30, 41, 59, 0.72);
   color: #f1f5f9;
-  font-size: 0.94rem;
-  line-height: 1.4;
+  font-size: clamp(1rem, 1.3vw, 1.22rem);
+  line-height: 1.42;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.14s ease, background 0.14s ease;
 }
 
+.qz-stage-card.is-phone .qz-option-btn {
+  min-height: 68px;
+  padding: 1rem;
+  font-size: 1rem;
+}
+
 .qz-option-btn:hover:not(:disabled) {
   border-color: #38bdf8;
-  background: rgba(56, 189, 248, 0.12);
+  background: rgba(56, 189, 248, 0.13);
 }
 
 .qz-option-btn:disabled {
@@ -743,14 +776,14 @@
 }
 
 .qz-option-letter {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
   background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.24);
+  border: 1px solid rgba(148, 163, 184, 0.26);
   color: #cbd5e1;
   font-weight: 800;
-  font-size: 0.8rem;
+  font-size: 0.96rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -800,27 +833,27 @@
 }
 
 .qz-host-status-bar {
-  margin-top: 1rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  margin-top: 1.35rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem;
   flex-wrap: wrap;
 }
 
 .qz-host-counter {
-  font-size: 0.95rem;
+  font-size: 1.18rem;
   font-weight: 800;
   color: #cbd5e1;
 }
 
 .qz-phone-feedback {
-  padding: 1rem;
-  border-radius: 12px;
+  padding: 1.25rem;
+  border-radius: 14px;
   text-align: center;
-  margin-bottom: 0.9rem;
+  margin-bottom: 1rem;
 }
 
 .qz-phone-feedback.is-right {
@@ -839,48 +872,48 @@
 }
 
 .qz-phone-fb-title {
-  font-size: 1.2rem;
+  font-size: 1.35rem;
   font-weight: 800;
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.25rem;
 }
 
 .qz-fasit-box {
-  margin-top: 1rem;
-  padding: 0.9rem 1rem;
-  border-radius: 12px;
+  margin-top: 1.35rem;
+  padding: 1.15rem 1.35rem;
+  border-radius: 14px;
   background: rgba(30, 41, 59, 0.65);
-  border-left: 3px solid #10b981;
+  border-left: 4px solid #10b981;
 }
 
 .qz-fasit-title {
-  font-size: 0.74rem;
+  font-size: 0.86rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #6ee7b7;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.4rem;
 }
 
 .qz-fasit-text {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.48;
+  font-size: 1.05rem;
+  line-height: 1.5;
   color: #cbd5e1;
 }
 
 .qz-results-strip {
-  margin-top: 0.75rem;
+  margin-top: 0.95rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.55rem;
 }
 
 .qz-delta-pill {
-  padding: 0.28rem 0.65rem;
-  border-radius: 8px;
-  font-size: 0.8rem;
+  padding: 0.38rem 0.85rem;
+  border-radius: 9px;
+  font-size: 0.92rem;
   font-weight: 700;
-  background: rgba(30, 41, 59, 0.8);
+  background: rgba(30, 41, 59, 0.82);
   border: 1px solid rgba(148, 163, 184, 0.18);
   color: #cbd5e1;
 }
@@ -896,78 +929,80 @@
 }
 
 .qz-stage-footer {
-  margin-top: 1.15rem;
+  margin-top: 1.4rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem;
   flex-wrap: wrap;
 }
 
 /* =========================================================================
-   JEOPARDY BOARD (CLEAN FLAT DESIGN)
+   JEOPARDY BOARD (FULL-SCREEN GRID)
    ========================================================================= */
 .jp-turn-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.65rem 0.95rem;
-  margin-bottom: 0.75rem;
+  gap: 1rem;
+  padding: 0.8rem 1.2rem;
+  margin-bottom: 0.85rem;
   border-radius: 12px;
   background: rgba(15, 23, 42, 0.84);
   border: 1px solid rgba(148, 163, 184, 0.15);
 }
 
 .jp-turn-text {
-  font-size: 0.92rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: #f8fafc;
 }
 
 .jp-remaining-tag {
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   color: #64748b;
   font-weight: 600;
 }
 
 .jp-board {
+  flex: 1;
   display: grid;
-  gap: 0.48rem;
-  padding: 0.65rem;
-  border-radius: 16px;
+  grid-auto-rows: minmax(92px, 1fr);
+  gap: 0.65rem;
+  padding: 0.9rem;
+  border-radius: 18px;
   background: rgba(15, 23, 42, 0.9);
   border: 1px solid rgba(148, 163, 184, 0.16);
+  min-height: calc(100vh - 230px);
+  box-sizing: border-box;
 }
 
 .jp-cat-head {
-  padding: 0.7rem 0.45rem;
-  border-radius: 9px;
-  background: rgba(30, 41, 59, 0.9);
-  border-bottom: 2px solid rgba(56, 189, 248, 0.35);
+  padding: 0.9rem 0.65rem;
+  border-radius: 11px;
+  background: rgba(30, 41, 59, 0.92);
+  border-bottom: 2px solid rgba(56, 189, 248, 0.38);
   text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 54px;
 }
 
 .jp-cat-name {
-  font-size: 0.8rem;
+  font-size: clamp(0.85rem, 1.15vw, 1.08rem);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   color: #e2e8f0;
   line-height: 1.25;
 }
 
 .jp-tile {
-  min-height: 66px;
-  border-radius: 9px;
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  background: rgba(30, 58, 138, 0.55);
+  border-radius: 11px;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  background: rgba(30, 58, 138, 0.56);
   color: #f8fafc;
-  font-size: 1.32rem;
+  font-size: clamp(1.5rem, 2.5vw, 2.3rem);
   font-weight: 800;
   cursor: pointer;
   transition: background 0.14s ease, border-color 0.14s ease;
@@ -975,7 +1010,7 @@
 
 .jp-tile:hover:not(:disabled) {
   border-color: #38bdf8;
-  background: rgba(37, 99, 235, 0.72);
+  background: rgba(37, 99, 235, 0.75);
 }
 
 .jp-tile:disabled {
@@ -986,37 +1021,37 @@
   background: rgba(15, 23, 42, 0.45);
   border-color: rgba(148, 163, 184, 0.08);
   color: rgba(148, 163, 184, 0.2);
-  font-size: 0.85rem;
+  font-size: 1rem;
 }
 
 .jp-phone-cat-block {
-  margin-bottom: 0.7rem;
-  padding: 0.7rem;
-  border-radius: 11px;
-  background: rgba(30, 41, 59, 0.6);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  margin-bottom: 0.85rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.16);
 }
 
 .jp-phone-cat-title {
-  font-size: 0.84rem;
+  font-size: 0.96rem;
   font-weight: 700;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.55rem;
   color: #e2e8f0;
 }
 
 .jp-phone-row-btns {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .jp-phone-val-btn {
   flex: 1;
-  padding: 0.52rem 0.3rem;
-  border-radius: 8px;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 0.72rem 0.35rem;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.32);
   background: rgba(30, 58, 138, 0.65);
   color: #f8fafc;
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 800;
   cursor: pointer;
 }
@@ -1028,79 +1063,80 @@
 
 .jp-wager-card {
   text-align: center;
-  padding: 1.75rem 1.4rem;
+  padding: 2.5rem 2rem;
 }
 
 .jp-dd-banner {
   display: inline-block;
-  padding: 0.28rem 0.8rem;
-  border-radius: 8px;
+  padding: 0.35rem 0.95rem;
+  border-radius: 9px;
   background: rgba(56, 189, 248, 0.16);
   border: 1px solid rgba(56, 189, 248, 0.4);
   color: #7dd3fc;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  font-size: 0.76rem;
-  margin-bottom: 0.65rem;
+  letter-spacing: 0.08em;
+  font-size: 0.88rem;
+  margin-bottom: 0.8rem;
 }
 
 .jp-wager-range {
   width: 100%;
-  max-width: 340px;
+  max-width: 440px;
   accent-color: #38bdf8;
-  margin: 0.6rem 0;
+  margin: 0.8rem 0;
 }
 
 .jp-wager-amount {
-  font-size: 2rem;
+  font-size: 2.8rem;
   font-weight: 900;
   color: #f8fafc;
-  margin: 0.25rem 0 0.85rem;
+  margin: 0.4rem 0 1rem;
 }
 
 /* =========================================================================
-   BEZZERWIZZER STAGE (CLEAN)
+   BEZZERWIZZER STAGE (LARGE PROPORTIONS)
    ========================================================================= */
 .bw-header-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem;
   flex-wrap: wrap;
-  padding: 0.65rem 0.95rem;
-  margin-bottom: 0.75rem;
+  padding: 0.8rem 1.2rem;
+  margin-bottom: 0.95rem;
   border-radius: 12px;
   background: rgba(15, 23, 42, 0.84);
   border: 1px solid rgba(148, 163, 184, 0.15);
 }
 
 .bw-round-title {
-  font-size: 0.94rem;
+  font-size: 1.12rem;
   font-weight: 800;
   color: #f8fafc;
 }
 
 .bw-chips-tray {
   display: flex;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .bw-plan-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.65rem;
-  margin: 0.85rem 0 1.1rem;
+  gap: 0.95rem;
+  margin: 1rem 0 1.4rem;
 }
 
 .bw-slot-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.85rem;
-  border-radius: 12px;
-  background: rgba(30, 41, 59, 0.7);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  gap: 0.9rem;
+  min-height: 180px;
+  padding: 1.2rem;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
 }
 
 .bw-slot-card.is-doubled {
@@ -1108,30 +1144,30 @@
 }
 
 .bw-slot-points {
-  font-size: 0.78rem;
+  font-size: 0.96rem;
   font-weight: 800;
   color: #7dd3fc;
 }
 
 .bw-slot-cat {
-  font-size: 0.94rem;
+  font-size: 1.15rem;
   font-weight: 700;
   color: #f8fafc;
 }
 
 .bw-slot-actions {
   display: flex;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 
 .bw-move-btn {
   flex: 1;
-  padding: 0.36rem;
-  border-radius: 7px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(15, 23, 42, 0.8);
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.82);
   color: #cbd5e1;
-  font-size: 0.74rem;
+  font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1142,19 +1178,19 @@
 }
 
 .bw-move-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.28;
   cursor: default;
 }
 
 .bw-double-btn {
   width: 100%;
-  margin-top: 0.3rem;
-  padding: 0.36rem;
-  border-radius: 7px;
-  border: 1px solid rgba(148, 163, 184, 0.26);
+  margin-top: 0.4rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
   background: transparent;
   color: #cbd5e1;
-  font-size: 0.75rem;
+  font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1167,58 +1203,59 @@
 
 .bw-host-status-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 0.65rem;
-  margin: 0.85rem 0;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0;
 }
 
 .bw-host-player-card {
-  padding: 0.8rem 0.9rem;
-  border-radius: 12px;
-  background: rgba(30, 41, 59, 0.6);
+  padding: 1.15rem 1.25rem;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.62);
   border: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 1rem;
 }
 
 .bw-host-player-card.is-ready {
-  border-color: rgba(16, 185, 129, 0.45);
+  border-color: rgba(16, 185, 129, 0.5);
 }
 
 .bw-zwap-panel {
-  margin-top: 0.85rem;
-  padding: 0.9rem;
-  border-radius: 12px;
-  background: rgba(30, 41, 59, 0.75);
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  margin-top: 1rem;
+  padding: 1.15rem;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.32);
 }
 
 .bw-opponents-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 0.55rem;
-  margin-top: 0.55rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.7rem;
+  margin-top: 0.7rem;
 }
 
 .bw-opp-card {
-  padding: 0.65rem 0.75rem;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.75);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  padding: 0.85rem 1rem;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.18);
 }
 
 .bw-opp-slots {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
-  margin-top: 0.4rem;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
 }
 
 .bw-opp-tile-btn {
-  padding: 0.32rem 0.55rem;
-  border-radius: 7px;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  background: rgba(30, 41, 59, 0.8);
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(30, 41, 59, 0.82);
   color: #e2e8f0;
-  font-size: 0.75rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1228,15 +1265,15 @@
 }
 
 .bw-challenge-box {
-  margin-top: 0.9rem;
-  padding: 0.85rem 1rem;
-  border-radius: 12px;
-  background: rgba(30, 41, 59, 0.72);
-  border: 1px solid rgba(56, 189, 248, 0.32);
+  margin-top: 1.1rem;
+  padding: 1rem 1.2rem;
+  border-radius: 13px;
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.34);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.85rem;
   flex-wrap: wrap;
 }
 
@@ -1244,59 +1281,62 @@
    RESULTS & FASIT
    ========================================================================= */
 .qz-results-card {
-  max-width: 820px;
-  margin: 0 auto;
-  padding: 1.5rem;
+  width: 100%;
+  max-width: 1040px;
+  margin: auto;
+  padding: 2rem 2.2rem;
+  box-sizing: border-box;
 }
 
 .qz-results-hero {
   text-align: center;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
 }
 
 .qz-results-title {
-  margin: 0 0 0.25rem;
-  font-size: 1.65rem;
+  margin: 0 0 0.3rem;
+  font-size: 2.1rem;
   font-weight: 900;
 }
 
 .qz-podium {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  max-width: 500px;
-  margin: 0 auto 1.25rem;
+  gap: 0.6rem;
+  max-width: 620px;
+  margin: 0 auto 1.6rem;
 }
 
 .qz-podium-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.7rem 0.95rem;
-  border-radius: 11px;
-  background: rgba(30, 41, 59, 0.65);
+  padding: 0.9rem 1.25rem;
+  border-radius: 13px;
+  background: rgba(30, 41, 59, 0.68);
   border: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 1.08rem;
 }
 
 .qz-podium-row.rank-1 {
-  border-color: rgba(56, 189, 248, 0.5);
-  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.12);
 }
 
 .qz-podium-left {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.7rem;
 }
 
 .qz-podium-rank {
   font-weight: 800;
   color: #94a3b8;
-  width: 24px;
+  width: 28px;
 }
 
 .qz-podium-score {
-  font-size: 1.1rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: #f8fafc;
 }
@@ -1304,37 +1344,37 @@
 .qz-results-actions {
   display: flex;
   justify-content: center;
-  gap: 0.65rem;
-  margin-bottom: 1.5rem;
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
 }
 
 .qz-review-section {
   border-top: 1px solid rgba(148, 163, 184, 0.14);
-  padding-top: 1.15rem;
+  padding-top: 1.35rem;
 }
 
 .qz-review-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.8rem;
+  margin-bottom: 1rem;
 }
 
 .qz-review-header h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.15rem;
   font-weight: 800;
 }
 
 .qz-review-list {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.75rem;
 }
 
 .qz-review-item {
-  padding: 0.85rem 0.95rem;
-  border-radius: 11px;
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
   background: rgba(30, 41, 59, 0.55);
   border-left: 3px solid #64748b;
 }
@@ -1344,50 +1384,67 @@
 
 .qz-review-q {
   font-weight: 700;
-  font-size: 0.92rem;
-  margin: 0.25rem 0 0.35rem;
+  font-size: 1.02rem;
+  margin: 0.3rem 0 0.4rem;
 }
 
 .qz-review-ans {
-  font-size: 0.84rem;
+  font-size: 0.94rem;
   color: #6ee7b7;
   font-weight: 700;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.3rem;
 }
 
 .qz-review-exp {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.92rem;
   color: #94a3b8;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 /* --- Responsive --- */
-@media (max-width: 780px) {
+@media (max-width: 900px) {
+  .qz-row-group,
   .qz-host-lobby,
   .qz-options-grid {
     grid-template-columns: 1fr;
   }
 
+  .qz-cat-chips,
   .bw-plan-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .qz-qr-box {
+    width: 240px;
+    height: 240px;
+  }
+
+  .qz-room-code-big {
+    font-size: 2.6rem;
+  }
+
+  .jp-board {
+    min-height: 420px;
+    grid-auto-rows: minmax(60px, 1fr);
+    gap: 0.4rem;
+    padding: 0.5rem;
+  }
+
   .jp-tile {
-    min-height: 50px;
-    font-size: 0.98rem;
+    font-size: 1.1rem;
   }
 
   .jp-cat-name {
-    font-size: 0.65rem;
+    font-size: 0.7rem;
+  }
+
+  .qz-shell {
+    padding: 0.75rem;
   }
 
   .qz-setup-body,
   .qz-stage-card {
-    padding: 1rem;
-  }
-
-  .qz-q-text {
-    font-size: 1.08rem;
+    padding: 1.15rem;
   }
 }
