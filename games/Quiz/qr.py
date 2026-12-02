@@ -315,3 +315,4 @@ def generate_qr_svg(text: str, module_size: int = 6, quiet: int = 3) -> str:
         f'<g fill="#0f172a">{"".join(rects)}</g>'
         f'</svg>'
     )
+

@@ -255,15 +255,21 @@ class QuizRoom:
                 if filtered:
                     self.settings["categories"] = filtered
 
-            if "boardSize" in new_settings:
-                bs = int(new_settings["boardSize"])
-                if bs in (4, 5):
-                    self.settings["boardSize"] = bs
+            if new_settings.get("boardSize") is not None:
+                try:
+                    bs = int(new_settings["boardSize"])
+                    if bs in (4, 5):
+                        self.settings["boardSize"] = bs
+                except (TypeError, ValueError):
+                    pass
 
-            if "timer" in new_settings:
-                t = int(new_settings["timer"])
-                if t in (0, 15, 20, 25, 30, 40, 45, 60):
-                    self.settings["timer"] = t
+            if new_settings.get("timer") is not None:
+                try:
+                    t = int(new_settings["timer"])
+                    if t in (0, 15, 20, 25, 30, 40, 45, 60):
+                        self.settings["timer"] = t
+                except (TypeError, ValueError):
+                    pass
 
             for bool_key in ("negativePoints", "dailyDoubles", "finalJeopardy", "useChips"):
                 if bool_key in new_settings:
@@ -272,9 +278,12 @@ class QuizRoom:
             if "answerMode" in new_settings and new_settings["answerMode"] in ("all", "turn"):
                 self.settings["answerMode"] = new_settings["answerMode"]
 
-            if "rounds" in new_settings:
-                r = int(new_settings["rounds"])
-                self.settings["rounds"] = max(1, min(5, r))
+            if new_settings.get("rounds") is not None:
+                try:
+                    r = int(new_settings["rounds"])
+                    self.settings["rounds"] = max(1, min(5, r))
+                except (TypeError, ValueError):
+                    pass
 
             self.bump()
             return {"ok": True, "settings": self.settings}
@@ -457,7 +466,21 @@ class QuizAPI:
                         return 400, res
                 _rooms[code] = room
 
-            join_url = f"{origin}/quiz/?join={code}" if origin else f"/quiz/?join={code}"
+            join_origin = origin
+            if join_origin and ("localhost" in join_origin or "127.0.0.1" in join_origin):
+                try:
+                    import socket
+                    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                    s.settimeout(0.2)
+                    s.connect(("8.8.8.8", 80))
+                    lan_ip = s.getsockname()[0]
+                    s.close()
+                    if lan_ip and not lan_ip.startswith("127."):
+                        join_origin = join_origin.replace("localhost", lan_ip).replace("127.0.0.1", lan_ip)
+                except Exception:
+                    pass
+
+            join_url = f"{join_origin}/quiz/?join={code}" if join_origin else f"/quiz/?join={code}"
             qr_svg = generate_qr_svg(join_url) if len(join_url) <= 106 else ""
             return 200, {
                 "ok": True,

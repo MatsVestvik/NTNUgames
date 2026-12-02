@@ -112,6 +112,8 @@
       categories: [],
       boardSize: 5,
       timer: 25,
+      jpTimer: 25,
+      bwTimer: 30,
       negativePoints: false,
       dailyDoubles: true,
       finalJeopardy: true,
@@ -239,14 +241,14 @@
     }
 
     el.setJpBoardSize.value = String(app.settings.boardSize || 5);
-    el.setJpTimer.value = String(app.settings.timer ?? 25);
+    el.setJpTimer.value = String(app.settings.jpTimer ?? 25);
     el.setJpAnswerMode.value = app.settings.answerMode || "all";
     el.setJpNegative.checked = Boolean(app.settings.negativePoints);
     el.setJpDailyDouble.checked = Boolean(app.settings.dailyDoubles);
     el.setJpFinal.checked = Boolean(app.settings.finalJeopardy);
 
     el.setBwRounds.value = String(app.settings.rounds || 3);
-    el.setBwTimer.value = String(app.settings.timer ?? 30);
+    el.setBwTimer.value = String(app.settings.bwTimer ?? 30);
     el.setBwChips.checked = Boolean(app.settings.useChips);
 
     el.btnStartQuiz.disabled = false;
@@ -650,7 +652,7 @@
       card?.addEventListener("click", () => {
         const gm = card.dataset.gamemode;
         app.settings.gamemode = gm;
-        app.settings.timer = gm === "bezzerwizzer" ? parseInt(el.setBwTimer.value, 10) : parseInt(el.setJpTimer.value, 10);
+        app.settings.timer = gm === "bezzerwizzer" ? app.settings.bwTimer : app.settings.jpTimer;
         syncSettingsUI();
       });
     });
@@ -673,21 +675,30 @@
     });
 
     // Settings controls
-    el.setJpBoardSize?.addEventListener("change", () => { app.settings.boardSize = parseInt(el.setJpBoardSize.value, 10); });
-    el.setJpTimer?.addEventListener("change", () => { app.settings.timer = parseInt(el.setJpTimer.value, 10); });
+    el.setJpBoardSize?.addEventListener("change", () => { app.settings.boardSize = parseInt(el.setJpBoardSize.value, 10) || 5; });
+    el.setJpTimer?.addEventListener("change", () => {
+      const v = parseInt(el.setJpTimer.value, 10);
+      app.settings.jpTimer = Number.isFinite(v) ? v : 25;
+      app.settings.timer = app.settings.jpTimer;
+    });
     el.setJpAnswerMode?.addEventListener("change", () => { app.settings.answerMode = el.setJpAnswerMode.value; });
     el.setJpNegative?.addEventListener("change", () => { app.settings.negativePoints = el.setJpNegative.checked; });
     el.setJpDailyDouble?.addEventListener("change", () => { app.settings.dailyDoubles = el.setJpDailyDouble.checked; });
     el.setJpFinal?.addEventListener("change", () => { app.settings.finalJeopardy = el.setJpFinal.checked; });
-    el.setBwRounds?.addEventListener("change", () => { app.settings.rounds = parseInt(el.setBwRounds.value, 10); });
-    el.setBwTimer?.addEventListener("change", () => { app.settings.timer = parseInt(el.setBwTimer.value, 10); });
+    el.setBwRounds?.addEventListener("change", () => { app.settings.rounds = parseInt(el.setBwRounds.value, 10) || 3; });
+    el.setBwTimer?.addEventListener("change", () => {
+      const v = parseInt(el.setBwTimer.value, 10);
+      app.settings.bwTimer = Number.isFinite(v) ? v : 30;
+      app.settings.timer = app.settings.bwTimer;
+    });
     el.setBwChips?.addEventListener("change", () => { app.settings.useChips = el.setBwChips.checked; });
 
     // Create Host Room OR Start Solo
     el.btnStartQuiz?.addEventListener("click", async () => {
-      app.settings.timer = app.settings.gamemode === "bezzerwizzer"
+      const rawTimer = app.settings.gamemode === "bezzerwizzer"
         ? parseInt(el.setBwTimer.value, 10)
         : parseInt(el.setJpTimer.value, 10);
+      app.settings.timer = Number.isFinite(rawTimer) ? rawTimer : (app.settings.gamemode === "bezzerwizzer" ? 30 : 25);
 
       el.btnStartQuiz.disabled = true;
       el.btnStartQuiz.textContent = "Starter...";
