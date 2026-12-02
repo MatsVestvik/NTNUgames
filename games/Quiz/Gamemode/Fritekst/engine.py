@@ -93,6 +93,7 @@ class FritekstEngine:
         self.active_question: Optional[Dict[str, Any]] = None
         self.submissions: Dict[str, str] = {}   # pid -> latest text
         self.locked_ids: set = set()            # pids who clicked "Send inn"
+        self.ready_next_ids: set = set()        # pids who clicked "Klar" on reveal
         self.round_grades: Dict[str, Dict[str, Any]] = {}
         self.grader_label: str = "Gemini KI" if is_gemini_configured() else "Lokal vurdering"
         self.grading_round_token: int = 0
@@ -144,6 +145,7 @@ class FritekstEngine:
         self.active_question = q
         self.submissions = {pid: "" for pid in self.player_order}
         self.locked_ids = set()
+        self.ready_next_ids = set()
         self.round_grades = {}
         self.phase = "writing"
         self.phase_started_at = time.time()
@@ -209,8 +211,9 @@ class FritekstEngine:
             })
 
             self.phase = "reveal"
+            self.ready_next_ids = set()
             self.phase_started_at = time.time()
-            self.phase_deadline = time.time() + REVEAL_SECONDS
+            self.phase_deadline = None
             self.last_event = f"Vurdering ferdig – {label}"
 
         if self.on_async_update:
@@ -224,9 +227,6 @@ class FritekstEngine:
         if self.phase_deadline and now >= self.phase_deadline:
             if self.phase == "writing":
                 self._start_grading()
-                return True
-            elif self.phase == "reveal":
-                self._start_next_round()
                 return True
         return False
 
@@ -263,6 +263,17 @@ class FritekstEngine:
                 return {"ok": False, "error": "Bare verten kan avslutte skrivingen tidlig."}
             if self.phase == "writing":
                 self._start_grading()
+            return {"ok": True}
+
+        if action == "ready_next":
+            if self.phase != "reveal" or player_id not in self.players:
+                return {"ok": False, "error": "Kan bare markere klar etter vurdering."}
+            if player_id in self.ready_next_ids:
+                self.ready_next_ids.discard(player_id)
+            else:
+                self.ready_next_ids.add(player_id)
+            if self.player_order and all(pid in self.ready_next_ids for pid in self.player_order):
+                self._start_next_round()
             return {"ok": True}
 
         if action == "next_step":
@@ -322,10 +333,12 @@ class FritekstEngine:
             "currentRound": self.current_round,
             "totalRounds": self.total_rounds,
             "difficulty": self.difficulty,
-            "timerTotal": REVEAL_SECONDS if self.phase == "reveal" else self.timer_sec,
+            "timerTotal": self.timer_sec if self.phase == "writing" else 0,
             "timeRemaining": remaining,
             "question": pub_question,
             "lockedIds": list(self.locked_ids),
+            "readyNextIds": list(self.ready_next_ids),
+            "myReadyNext": bool(viewer_id and viewer_id in self.ready_next_ids),
             "mySubmission": self.submissions.get(viewer_id, "") if viewer_id else "",
             "myLocked": bool(viewer_id and viewer_id in self.locked_ids),
             "roundResults": round_results,
@@ -334,3 +347,4 @@ class FritekstEngine:
             "lastEvent": self.last_event,
             "history": self.history if self.phase == "finished" else [],
         }
+

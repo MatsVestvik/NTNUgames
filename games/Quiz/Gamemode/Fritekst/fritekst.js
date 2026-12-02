@@ -95,6 +95,32 @@
     }
   }
 
+  function updateLiveRevealState(container, state) {
+    const g = state.game;
+    const players = state.players || [];
+    const readySet = new Set(g.readyNextIds || []);
+    const isLastRound = g.currentRound >= g.totalRounds;
+    const myReady = Boolean(g.myReadyNext);
+
+    container.querySelectorAll("[data-ft-ready-count]").forEach((el) => {
+      el.textContent = `${readySet.size} / ${players.length} klar`;
+    });
+
+    container.querySelectorAll("[data-ft-player-ready]").forEach((el) => {
+      const pid = el.dataset.ftPlayerReady;
+      el.classList.toggle("hidden", !readySet.has(pid));
+    });
+
+    container.querySelectorAll("[data-ft-ready-btn]").forEach((btn) => {
+      btn.classList.toggle("qz-primary-btn", !myReady);
+      btn.classList.toggle("qz-ghost-btn", myReady);
+      btn.classList.toggle("is-ready", myReady);
+      btn.textContent = myReady
+        ? "Klar (venter på andre)"
+        : (isLastRound ? "Klar til sluttresultat" : "Klar til neste spørsmål");
+    });
+  }
+
   function render(container, ctx) {
     const { state, myPlayerId, sendAction } = ctx;
     const g = state.game;
@@ -115,14 +141,19 @@
       }
     }
 
-    // Important: during writing, DO NOT include state.version in renderKey
-    // so other players submitting never resets the textarea or steals cursor focus!
-    const renderKey = g.phase === "writing"
-      ? `writing:${g.currentRound}:${g.myLocked}:${isHost}`
-      : `${g.phase}:${g.currentRound}:${state.version}:${isHost}`;
+    // Never tear down textarea in writing or open <details> in reveal when others click ready!
+    let renderKey;
+    if (g.phase === "writing") {
+      renderKey = `writing:${g.currentRound}:${g.myLocked}:${isHost}`;
+    } else if (g.phase === "reveal") {
+      renderKey = `reveal:${g.currentRound}:${isHost}`;
+    } else {
+      renderKey = `${g.phase}:${g.currentRound}:${state.version}:${isHost}`;
+    }
 
     if (renderKey === lastRenderedKey) {
-      updateLiveWritingState(container, state, sendAction);
+      if (g.phase === "writing") updateLiveWritingState(container, state, sendAction);
+      else if (g.phase === "reveal") updateLiveRevealState(container, state);
       return;
     }
     lastRenderedKey = renderKey;
@@ -243,16 +274,19 @@
     }
 
     // -----------------------------------------------------------------------
-    // PHASE 3: REVEAL (0–1000 scores + AI feedback + model answer)
+    // PHASE 3: REVEAL (0–1000 scores + AI feedback + model answer, all click Klar)
     // -----------------------------------------------------------------------
     if (g.phase === "reveal") {
       const results = g.roundResults || [];
       const isLastRound = g.currentRound >= g.totalRounds;
+      const readySet = new Set(g.readyNextIds || []);
+      const myReady = Boolean(g.myReadyNext);
 
       const cardsHtml = results.map((r, idx) => {
         const isMe = r.playerId === myPlayerId;
         const pct = Math.max(0, Math.min(100, Math.round((r.score / 1000) * 100)));
         const tierCls = scoreTierClass(r.score);
+        const isReady = readySet.has(r.playerId);
 
         const strengthsHtml = (r.strengths && r.strengths.length)
           ? `<div class="ft-tags-row">${r.strengths.map((s) => `<span class="ft-tag is-pos">+ ${esc(s)}</span>`).join("")}</div>`
@@ -268,6 +302,7 @@
                 <span class="ft-result-rank">${idx + 1}.</span>
                 <span class="qz-score-dot" style="background:${esc(r.color || "#38bdf8")};"></span>
                 <strong>${esc(r.name)}${isMe ? " (Deg)" : ""}</strong>
+                <span class="ft-ready-badge ${isReady ? "" : "hidden"}" data-ft-player-ready="${esc(r.playerId)}">Klar</span>
               </div>
               <div class="ft-score-badge ${tierCls}">
                 <span class="ft-score-num">${r.score}</span>
@@ -295,6 +330,11 @@
         ? `<ul class="ft-kp-list">${q.keyPoints.map((kp) => `<li>${esc(kp)}</li>`).join("")}</ul>`
         : "";
 
+      const readyBtnClass = myReady ? "qz-ghost-btn is-ready" : "qz-primary-btn";
+      const readyBtnLabel = myReady
+        ? "Klar (venter på andre)"
+        : (isLastRound ? "Klar til sluttresultat" : "Klar til neste spørsmål");
+
       container.innerHTML = `
         <div class="qz-stage-card ft-stage">
           <div class="ft-top-meta">
@@ -302,22 +342,34 @@
               <span class="qz-pill">Runde ${g.currentRound} / ${g.totalRounds}</span>
               <span class="qz-pill">${esc(g.graderLabel || "KI-vurdering")}</span>
             </div>
-            ${isHost ? `<button type="button" class="qz-primary-btn" id="btnFtNext" style="padding:0.55rem 1.15rem; font-size:0.9rem;">${isLastRound ? "Vis sluttresultat" : "Neste runde"}</button>` : ""}
+            <div class="ft-ready-controls">
+              <span class="qz-muted" data-ft-ready-count>${readySet.size} / ${players.length} klar</span>
+              <button type="button" class="${readyBtnClass}" data-ft-ready-btn>${readyBtnLabel}</button>
+            </div>
           </div>
-
-          ${renderTimerHtml(g.timeRemaining, g.timerTotal, isLastRound ? "Sluttresultat" : `Runde ${g.currentRound + 1}`)}
 
           <div class="ft-results-list">${cardsHtml}</div>
 
-          <div class="qz-fasit-box" style="margin-top: 1.2rem;">
+          <div class="qz-fasit-box" style="margin-top: 0.4rem;">
             <div class="qz-fasit-title">Mønstersvar • ${esc(q.source || "")}</div>
             <p class="qz-fasit-text">${esc(q.modelAnswer || "")}</p>
             ${kpHtml}
           </div>
+
+          <div class="ft-reveal-footer">
+            <span class="qz-muted" data-ft-ready-count>${readySet.size} / ${players.length} klar</span>
+            <div class="ft-ready-controls">
+              ${isHost && players.length > 1 ? `<button type="button" class="qz-ghost-btn" id="btnFtForceNext">Hopp over venting</button>` : ""}
+              <button type="button" class="${readyBtnClass}" data-ft-ready-btn>${readyBtnLabel}</button>
+            </div>
+          </div>
         </div>
       `;
 
-      container.querySelector("#btnFtNext")?.addEventListener("click", () => {
+      container.querySelectorAll("[data-ft-ready-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => sendAction("ready_next", {}));
+      });
+      container.querySelector("#btnFtForceNext")?.addEventListener("click", () => {
         sendAction("next_step", {});
       });
     }
@@ -337,3 +389,4 @@
 
   window.FritekstMode = { render, reset };
 })();
+

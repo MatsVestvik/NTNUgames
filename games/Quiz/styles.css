@@ -2064,6 +2064,39 @@
   line-height: 1.55;
 }
 
+.ft-ready-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ft-ready-badge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.16rem 0.48rem;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.ft-reveal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.qz-ghost-btn.is-ready {
+  border-color: rgba(16, 185, 129, 0.48);
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.12);
+}
+
 /* --- Responsive --- */
 @media (max-width: 900px) {
   .qz-row-group,
