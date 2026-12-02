@@ -529,6 +529,10 @@ body {
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 209, 102, 0.2);
 }
 
+.game-card.wide-card {
+  grid-column: 1 / -1;
+}
+
 .game-card.card-green {
   background: radial-gradient(circle at 85% 75%, rgba(6, 214, 160, 0.12) 0%, transparent 60%), rgba(19, 27, 46, 0.86);
 }
