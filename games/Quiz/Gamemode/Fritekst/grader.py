@@ -46,11 +46,17 @@ NO_STOPWORDS = {
 }
 
 
+_env_cache_mtime: Optional[float] = None
+_env_cache_vals: Dict[str, str] = {}
+
+
 def _read_env_file() -> Dict[str, str]:
-    vals: Dict[str, str] = {}
-    if not ENV_PATH.is_file():
-        return vals
+    global _env_cache_mtime, _env_cache_vals
     try:
+        st = ENV_PATH.stat()
+        if _env_cache_mtime == st.st_mtime:
+            return _env_cache_vals
+        vals: Dict[str, str] = {}
         for raw_line in ENV_PATH.read_text(encoding="utf-8").splitlines():
             line = raw_line.strip()
             if not line or line.startswith("#") or "=" not in line:
@@ -60,9 +66,13 @@ def _read_env_file() -> Dict[str, str]:
             v = v.strip().strip('"').strip("'")
             if k:
                 vals[k] = v
-    except Exception:
-        pass
-    return vals
+        _env_cache_mtime = st.st_mtime
+        _env_cache_vals = vals
+        return vals
+    except OSError:
+        _env_cache_mtime = None
+        _env_cache_vals = {}
+        return {}
 
 
 def get_gemini_config() -> Tuple[Optional[str], str]:

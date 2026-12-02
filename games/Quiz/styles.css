@@ -52,10 +52,9 @@
   gap: 1rem;
   padding: 0.8rem 1.25rem;
   margin-bottom: 1rem;
-  background: rgba(15, 23, 42, 0.84);
+  background: rgba(15, 23, 42, 0.92);
   border: 1px solid rgba(148, 163, 184, 0.14);
   border-radius: 14px;
-  backdrop-filter: blur(12px);
 }
 
 .qz-header-left {
@@ -132,10 +131,9 @@
 
 /* --- Base Card --- */
 .qz-card {
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(15, 23, 42, 0.93);
   border: 1px solid rgba(148, 163, 184, 0.15);
   border-radius: 18px;
-  backdrop-filter: blur(14px);
 }
 
 .qz-card-title {
@@ -652,9 +650,8 @@
   margin: auto;
   padding: 2rem 2.3rem;
   border-radius: 18px;
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.94);
   border: 1px solid rgba(148, 163, 184, 0.15);
-  backdrop-filter: blur(14px);
   box-sizing: border-box;
 }
 

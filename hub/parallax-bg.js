@@ -165,21 +165,33 @@
   }
 
   // --- Main Animation Loop ---
-  let isPageVisible = true;
-  document.addEventListener("visibilitychange", () => {
-    isPageVisible = !document.hidden;
-  });
-
+  let isPageVisible = !document.hidden;
+  let rafId = null;
   let lastTime = performance.now();
 
+  document.addEventListener("visibilitychange", () => {
+    isPageVisible = !document.hidden;
+    if (isPageVisible && rafId === null) {
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(render);
+    } else if (!isPageVisible && rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  });
+
   function render(time) {
+    rafId = null;
     if (!isPageVisible) {
-      lastTime = time;
-      requestAnimationFrame(render);
       return;
     }
 
     const delta = Math.min((time - lastTime) / 1000, 0.1);
+    // Cap to ~30fps to save GPU/battery while staying buttery smooth
+    if (delta < 0.03) {
+      rafId = requestAnimationFrame(render);
+      return;
+    }
     lastTime = time;
 
     if (!prefersReducedMotion) {
@@ -224,8 +236,10 @@
       updateAndDrawParticles(time);
     }
 
-    requestAnimationFrame(render);
+    rafId = requestAnimationFrame(render);
   }
 
-  requestAnimationFrame(render);
+  if (isPageVisible) {
+    rafId = requestAnimationFrame(render);
+  }
 })();

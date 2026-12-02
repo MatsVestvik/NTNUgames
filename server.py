@@ -7,6 +7,7 @@ Zero external dependencies, designed for Raspberry Pi & lightweight hosting.
 
 from __future__ import annotations
 
+import gzip
 import json
 import mimetypes
 import os
@@ -44,17 +45,35 @@ mimetypes.add_type("image/svg+xml", ".svg")
 
 class GameGatewayHandler(BaseHTTPRequestHandler):
     server_version = "SpillhjornetPi/1.0"
+    BLOCKED_EXTS = {
+        ".py", ".pyc", ".pyo", ".db", ".sqlite", ".sqlite3", ".pdf",
+        ".env", ".sh", ".service", ".yml", ".yaml", ".md", ".log", ".bak",
+    }
+    BLOCKED_FILENAMES = {"dockerfile", "docker-compose.yml", ".env", ".env.example", ".gitignore", "package.json", "package-lock.json"}
+
+    def address_string(self) -> str:
+        # Avoid slow reverse-DNS lookups on LAN/VPS
+        return self.client_address[0]
 
     def log_message(self, fmt: str, *args: Any) -> None:
         # Quiet normal static requests, log warnings & errors
         if len(args) >= 2 and str(args[1]).startswith(("4", "5")):
             super().log_message(fmt, *args)
 
+    def _accepts_gzip(self) -> bool:
+        return "gzip" in (self.headers.get("Accept-Encoding") or "").lower()
+
     def _send_json(self, data: Any, status: int = 200) -> None:
         try:
             body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+            use_gzip = len(body) >= 512 and self._accepts_gzip()
+            if use_gzip:
+                body = gzip.compress(body, compresslevel=5)
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
+            if use_gzip:
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Vary", "Accept-Encoding")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
@@ -270,6 +289,29 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
             traceback.print_exc()
             self._send_json({"error": str(exc)}, status=500)
 
+    @classmethod
+    def _is_blocked_path(cls, rel_path: str) -> bool:
+        norm = rel_path.replace("\\", "/").strip("/")
+        if not norm or norm == ".":
+            return False
+        parts = [p for p in norm.split("/") if p]
+        for part in parts:
+            if part.startswith(".") or part == "__pycache__":
+                return True
+        lower_parts = [p.lower() for p in parts]
+        # Block direct access to Quiz question banks, PDFs, and server data folders
+        if len(lower_parts) >= 2 and lower_parts[0] == "quiz" and lower_parts[1] == "info":
+            return True
+        if lower_parts[0] in ("data", "scratch"):
+            return True
+        fname = lower_parts[-1]
+        if fname in cls.BLOCKED_FILENAMES:
+            return True
+        _, ext = os.path.splitext(fname)
+        if ext in cls.BLOCKED_EXTS:
+            return True
+        return False
+
     def serve_static(
         self,
         req_path: str,
@@ -277,7 +319,7 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
         query: Optional[Dict[str, List[str]]] = None,
     ) -> None:
         safe_rel = os.path.normpath(req_path.lstrip("/"))
-        if safe_rel.startswith(".."):
+        if safe_rel.startswith("..") or self._is_blocked_path(safe_rel):
             self._send_json({"error": "Forbidden"}, status=403)
             return
 
@@ -425,8 +467,7 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
                     full_path = char_cand
                 else:
                     self._send_json({"error": "Fil ikke funnet"}, status=404)
-            elif os.path.isfile(os.path.join(BASE_DIR, safe_rel)):
-                full_path = os.path.join(BASE_DIR, safe_rel)
+                    return
             else:
                 # Fallback to hub index.html for root SPA navigation
                 hub_index = os.path.join(HUB_DIR, "index.html")
@@ -436,9 +477,19 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
                     self._send_json({"error": "Fil ikke funnet"}, status=404)
                     return
 
+        # Final safety guard on resolved file path
+        if self._is_blocked_path(os.path.relpath(full_path, BASE_DIR)):
+            self._send_json({"error": "Forbidden"}, status=403)
+            return
+
         ctype, _ = mimetypes.guess_type(full_path)
         if not ctype:
             ctype = "application/octet-stream"
+        is_text_asset = ctype.startswith("text/") or ctype in (
+            "application/javascript",
+            "application/json",
+            "image/svg+xml",
+        )
         if ctype.startswith("text/") or ctype in (
             "application/javascript",
             "application/json",
@@ -452,12 +503,21 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Kunne ikke lese fil"}, status=500)
             return
 
+        use_gzip = is_text_asset and len(content) >= 512 and self._accepts_gzip()
+        if use_gzip:
+            content = gzip.compress(content, compresslevel=5)
+
         self.send_response(200)
         self.send_header("Content-Type", ctype)
+        if use_gzip:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(content)))
         self.send_header("Access-Control-Allow-Origin", "*")
         if full_path.endswith((".js", ".css", ".html")):
             self.send_header("Cache-Control", "no-cache, must-revalidate")
+        elif full_path.endswith((".png", ".jpg", ".jpeg", ".webp", ".ico", ".svg", ".ttf", ".woff", ".woff2")):
+            self.send_header("Cache-Control", "public, max-age=86400")
         self.end_headers()
 
         if not head_only:
