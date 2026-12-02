@@ -5,13 +5,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fagquiz – Exphil (Jeopardy &amp; Bezzerwizzer) | NTNU Games</title>
-  <meta name="description" content="Øv til eksamen i Exphil (EXPH0600) med Jeopardy og Bezzerwizzer! Spill alene, lokalt med venner eller sammen i Party Lounge." />
+  <meta name="description" content="Spill Exphil-quiz fra telefonen med felles storskjerm og QR-kode, eller øv alene med Jeopardy og Bezzerwizzer." />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/svg+xml" href="/assets/icons/quiz.svg" />
   <link rel="stylesheet" href="/hub.css?v=2.2" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
-  <link rel="stylesheet" href="/character/character-creator.css" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=1.0" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=2.0" />
 </head>
 
 <body class="qz-body">
@@ -27,10 +26,10 @@
 
   <div class="qz-shell">
     <!-- Sticky Header -->
-    <header class="qz-header">
+    <header class="qz-header" id="qzHeader">
       <div class="qz-header-left">
-        <a href="/" class="qz-back-btn" id="btnHeaderBack" title="Tilbake">
-          <span aria-hidden="true">←</span> <span id="backBtnText">Hub</span>
+        <a href="/" class="qz-back-btn" id="btnHeaderBack" title="Tilbake til Hub">
+          <span aria-hidden="true">&lsaquo;</span> <span id="backBtnText">Hub</span>
         </a>
         <div class="qz-brand">
           <img src="/assets/icons/quiz.svg" alt="Fagquiz" class="qz-brand-icon" />
@@ -44,55 +43,55 @@
       <div class="qz-header-center hidden" id="headerLiveMeta">
         <span class="qz-pill qz-pill-subject" id="pillSubject">EXPH0600</span>
         <span class="qz-pill qz-pill-mode" id="pillMode">Jeopardy</span>
-        <span class="qz-pill qz-pill-room hidden" id="pillRoomCode">ROM: ----</span>
+        <span class="qz-pill qz-pill-room hidden" id="pillRoomCode">KODE: ----</span>
       </div>
 
       <div class="qz-header-right">
-        <button type="button" class="qz-hdr-btn hidden" id="btnBackToSetup" title="Endre innstillinger / Nytt spill">
-          ⚙ Innstillinger
+        <button type="button" class="qz-hdr-btn hidden" id="btnBackToSetup" title="Avslutt og gå til oppsett">
+          Innstillinger
         </button>
       </div>
     </header>
 
-    <!-- Live Scoreboard Strip (visible during gameplay) -->
-    <section class="qz-scoreboard-bar hidden" id="scoreboardBar" aria-label="Poengtavle">
-      <!-- Populated live -->
-    </section>
+    <!-- Live Scoreboard Strip (visible on host screen / solo during gameplay) -->
+    <section class="qz-scoreboard-bar hidden" id="scoreboardBar" aria-label="Poengtavle"></section>
 
     <!-- Event / Status Toast Banner -->
     <div class="qz-toast hidden" id="qzToast" role="status" aria-live="polite"></div>
 
     <!-- ========================================================= -->
-    <!-- VIEW 1: SETUP & SETTINGS (Chosen once game is launched!)  -->
+    <!-- VIEW 1: SETUP & QUICK JOIN                                -->
     <!-- ========================================================= -->
     <main class="qz-view" id="viewSetup">
+      <!-- Quick Phone Join Bar -->
+      <div class="qz-join-banner">
+        <div class="qz-join-banner-info">
+          <span class="qz-badge qz-badge-blue">Bli med fra telefon</span>
+          <p class="qz-join-banner-text">Har noen allerede startet et spill på storskjerm? Tast inn romkoden her.</p>
+        </div>
+        <form class="qz-join-inline-form" id="formQuickJoin">
+          <input type="text" id="inputQuickCode" class="qz-code-input" maxlength="4" placeholder="KODE" autocomplete="off" autocorrect="off" autocapitalize="characters" required />
+          <input type="text" id="inputQuickName" class="qz-name-input" maxlength="18" placeholder="Ditt navn" required />
+          <button type="submit" class="qz-cyan-btn" id="btnQuickJoin">Bli med</button>
+        </form>
+      </div>
+
+      <!-- Main Host / Solo Setup Card -->
       <div class="qz-setup-card">
         <div class="qz-setup-hero">
           <div class="qz-setup-badges">
-            <span class="qz-badge qz-badge-blue" id="setupContextBadge">Solo &amp; Lokal Flerspiller</span>
-            <span class="qz-badge qz-badge-gold hidden" id="setupPartyBadge">Party Lounge • Synkronisert</span>
+            <span class="qz-badge qz-badge-gold">Oppsett</span>
           </div>
-          <h2 class="qz-setup-heading">Velg fag, spillmodus &amp; innstillinger</h2>
-          <p class="qz-setup-desc" id="setupSubtitle">
-            Alle spørsmål er hentet direkte fra EXPH0600-pensum (<em>Tenk!</em> kap. 1–22 og kompendium).
-          </p>
-        </div>
-
-        <!-- Party Players Strip (only shown in Party Lounge mode) -->
-        <div class="qz-party-roster hidden" id="setupPartyRoster">
-          <div class="qz-section-label">Tilkoblede spillere i rommet (<span id="setupPlayerCount">1</span>)</div>
-          <div class="qz-roster-chips" id="setupRosterChips"></div>
-          <p class="qz-guest-wait-note hidden" id="setupGuestNote">
-            Verten konfigurerer fag og spillmodus. Spillet starter automatisk så snart verten trykker Start!
+          <h2 class="qz-setup-heading">Velg fag, spillmodus og innstillinger</h2>
+          <p class="qz-setup-desc">
+            Spill fra telefonene med felles brett på storskjerm og QR-kode, eller øv alene på EXPH0600-pensum (<em>Tenk!</em> og kompendium).
           </p>
         </div>
 
         <!-- Step 1: Subject Selection -->
         <div class="qz-setup-section">
           <div class="qz-section-label">1. Velg emne / fag</div>
-          <div class="qz-subject-grid" id="subjectGrid">
-            <!-- Populated from /api/quiz/subjects -->
-          </div>
+          <div class="qz-subject-grid" id="subjectGrid"></div>
         </div>
 
         <!-- Step 2: Gamemode Selection -->
@@ -100,94 +99,81 @@
           <div class="qz-section-label">2. Velg spillmodus</div>
           <div class="qz-mode-grid" id="gamemodeGrid">
             <button type="button" class="qz-mode-card active" data-gamemode="jeopardy" id="modeCardJeopardy">
-              <div class="qz-mode-icon">🎯</div>
+              <div class="qz-mode-tag">BRETT</div>
               <div class="qz-mode-body">
                 <div class="qz-mode-title">Jeopardy</div>
                 <p class="qz-mode-desc">
-                  Strategisk kategoribrett (100–500 poeng). Velg vanskelighetsgrad, sats stort på <strong>Dobbel sjanse</strong> og avgjør alt i <strong>Finalen</strong>!
+                  Strategisk kategoribrett (100–500 poeng) på storskjermen. Velg vanskelighetsgrad, sats stort på <strong>Dobbel sjanse</strong> og avgjør i <strong>Finalen</strong>.
                 </p>
               </div>
-              <span class="qz-mode-check">✓</span>
+              <span class="qz-mode-check">Valgt</span>
             </button>
 
             <button type="button" class="qz-mode-card" data-gamemode="bezzerwizzer" id="modeCardBezzerwizzer">
-              <div class="qz-mode-icon">⚡</div>
+              <div class="qz-mode-tag">TAKTIKK</div>
               <div class="qz-mode-body">
                 <div class="qz-mode-title">Bezzerwizzer</div>
                 <p class="qz-mode-desc">
-                  Få 4 kategorier hver runde og ranger dem fra <strong>1 til 4 poeng</strong>. Bruk <strong>ZWAP</strong> til å bytte kategorier og <strong>B-brikke</strong> til å stjele poeng!
+                  Få 4 kategorier på telefonen hver runde og ranger dem fra <strong>1 til 4 poeng</strong>. Bruk <strong>ZWAP</strong> til å bytte kategorier og <strong>B-brikke</strong> til å stjele poeng.
                 </p>
               </div>
-              <span class="qz-mode-check">✓</span>
+              <span class="qz-mode-check">Valgt</span>
             </button>
           </div>
         </div>
 
-        <!-- Step 3: Local Play Type (Hidden in Party Lounge mode) -->
-        <div class="qz-setup-section" id="localPlaySection">
-          <div class="qz-section-label">3. Spilltype</div>
+        <!-- Step 3: Screen Mode -->
+        <div class="qz-setup-section">
+          <div class="qz-section-label">3. Hvordan vil du spille?</div>
           <div class="qz-playtype-row">
-            <button type="button" class="qz-seg-btn active" id="btnTypeSolo" data-playtype="solo">
-              🎓 Solo (Øvingsmodus)
+            <button type="button" class="qz-seg-btn active" id="btnTypeHost" data-playtype="host">
+              <strong>Storskjerm + Telefoner</strong>
+              <small>Vis brettet her, spillere kobler til med QR-kode</small>
             </button>
-            <button type="button" class="qz-seg-btn" id="btnTypeLocal" data-playtype="local">
-              👥 Lokal flerspiller (2–6 på én skjerm)
+            <button type="button" class="qz-seg-btn" id="btnTypeSolo" data-playtype="solo">
+              <strong>Solo på denne skjermen</strong>
+              <small>Øv alene direkte uten telefon</small>
             </button>
-          </div>
-
-          <!-- Local Player Names Editor -->
-          <div class="qz-local-players hidden" id="localPlayersEditor">
-            <div class="qz-local-players-header">
-              <span>Spillere / lag (Pass &amp; Play):</span>
-              <div class="qz-count-controls">
-                <button type="button" class="qz-mini-btn" id="btnRemoveLocalPlayer" title="Fjern spiller">−</button>
-                <span id="localPlayerCountLabel">2</span>
-                <button type="button" class="qz-mini-btn" id="btnAddLocalPlayer" title="Legg til spiller">+</button>
-              </div>
-            </div>
-            <div class="qz-local-inputs" id="localPlayerInputs"></div>
           </div>
         </div>
 
         <!-- Step 4: Categories / Modules Filter -->
         <div class="qz-setup-section">
           <div class="qz-section-label-row">
-            <span class="qz-section-label">Pensumkategorier / Moduler</span>
+            <span class="qz-section-label">4. Pensumkategorier / Moduler</span>
             <button type="button" class="qz-link-btn" id="btnToggleAllCats">Velg alle</button>
           </div>
-          <div class="qz-cat-chips" id="categoryChips">
-            <!-- Populated from subject categories -->
-          </div>
+          <div class="qz-cat-chips" id="categoryChips"></div>
         </div>
 
         <!-- Step 5: Mode-Specific Rules -->
         <div class="qz-setup-section">
-          <div class="qz-section-label">Regler &amp; tilpasning</div>
+          <div class="qz-section-label">5. Regler og tilpasning</div>
 
           <!-- Jeopardy Settings -->
           <div class="qz-settings-grid" id="jeopardySettingsGroup">
             <label class="qz-setting-item">
               <span>Brettstørrelse</span>
               <select id="setJpBoardSize" class="qz-select">
-                <option value="5" selected>Fullt brett (5×5 – 100 til 500p)</option>
-                <option value="4">Raskt brett (4×4 – 100 til 400p)</option>
+                <option value="5" selected>Fullt brett (5x5 – 100 til 500p)</option>
+                <option value="4">Raskt brett (4x4 – 100 til 400p)</option>
               </select>
             </label>
 
             <label class="qz-setting-item">
               <span>Svartid per spørsmål</span>
               <select id="setJpTimer" class="qz-select">
-                <option value="15">15 sekunder (Lynrask)</option>
+                <option value="15">15 sekunder (Rask)</option>
                 <option value="25" selected>25 sekunder (Standard)</option>
                 <option value="40">40 sekunder (Rolig)</option>
-                <option value="0">Ubegrenset tid (Øving)</option>
+                <option value="0">Ubegrenset tid</option>
               </select>
             </label>
 
             <label class="qz-setting-item" id="jpAnswerModeWrap">
               <span>Svarmodus (flerspiller)</span>
               <select id="setJpAnswerMode" class="qz-select">
-                <option value="all" selected>Alle svarer samtidig (raskest)</option>
+                <option value="all" selected>Alle svarer samtidig (Kahoot-stil)</option>
                 <option value="turn">Turbasert + stjel ved feil</option>
               </select>
             </label>
@@ -222,9 +208,9 @@
             <label class="qz-setting-item">
               <span>Antall runder (4 spørsmål per runde)</span>
               <select id="setBwRounds" class="qz-select">
-                <option value="2">2 runder (rask – 8 spm/spiller)</option>
-                <option value="3" selected>3 runder (standard – 12 spm/spiller)</option>
-                <option value="4">4 runder (maraton – 16 spm/spiller)</option>
+                <option value="2">2 runder (8 spm/spiller)</option>
+                <option value="3" selected>3 runder (12 spm/spiller)</option>
+                <option value="4">4 runder (16 spm/spiller)</option>
               </select>
             </label>
 
@@ -234,48 +220,127 @@
                 <option value="20">20 sekunder</option>
                 <option value="30" selected>30 sekunder (Standard)</option>
                 <option value="45">45 sekunder (Rolig)</option>
-                <option value="0">Ubegrenset tid (Øving)</option>
+                <option value="0">Ubegrenset tid</option>
               </select>
             </label>
 
             <label class="qz-setting-toggle">
               <input type="checkbox" id="setBwChips" checked />
               <div>
-                <strong>Taktiske brikker (ZWAP &amp; B-brikke)</strong>
-                <small>Bytt kategorier og stjel poeng (2× brikke i Solo)</small>
+                <strong>Taktiske brikker (ZWAP og B-brikke)</strong>
+                <small>Bytt kategorier og stjel poeng (2x-brikke i Solo)</small>
               </div>
             </label>
           </div>
         </div>
 
-        <!-- Start Action Footer -->
         <div class="qz-setup-footer">
           <button type="button" class="qz-start-btn" id="btnStartQuiz">
-            Start Fagquiz →
+            Opprett spillrom med QR-kode
           </button>
-          <p class="qz-party-hint" id="setupHubPartyHint">
-            Vil dere spille på hver sin mobil? Opprett et rom i <a href="/#partySection">Party Lounge</a> og velg <strong>Fagquiz</strong>!
-          </p>
         </div>
       </div>
     </main>
 
     <!-- ========================================================= -->
-    <!-- VIEW 2: ACTIVE GAMEPLAY STAGE (Jeopardy or Bezzerwizzer)  -->
+    <!-- VIEW 2: DEDICATED PHONE QR JOIN VIEW (?join=CODE)         -->
     <!-- ========================================================= -->
-    <main class="qz-view hidden" id="viewGame">
-      <div id="gamemodeMount" class="qz-gamemode-mount">
-        <!-- Rendered by JeopardyMode or BezzerwizzerMode -->
+    <main class="qz-view hidden" id="viewPhoneJoin">
+      <div class="qz-phone-join-card">
+        <span class="qz-badge qz-badge-blue">Mobilkontroller</span>
+        <h2 class="qz-phone-join-title">Bli med i Fagquiz</h2>
+        <p class="qz-phone-join-sub">Skriv inn navnet ditt for å koble til storskjermen.</p>
+
+        <form id="formPhoneJoin" class="qz-phone-join-form">
+          <label class="qz-field">
+            <span>Romkode</span>
+            <input type="text" id="inputPhoneCode" class="qz-code-input qz-code-lg" maxlength="4" placeholder="KANT" autocomplete="off" autocorrect="off" autocapitalize="characters" required />
+          </label>
+          <label class="qz-field">
+            <span>Ditt navn</span>
+            <input type="text" id="inputPhoneName" class="qz-name-input qz-name-lg" maxlength="18" placeholder="F.eks. Mats" required />
+          </label>
+          <button type="submit" class="qz-start-btn" id="btnPhoneJoinSubmit" style="width:100%;">
+            Bli med i spillet
+          </button>
+        </form>
+
+        <button type="button" class="qz-link-btn" id="btnSwitchToSetup" style="margin-top: 1rem;">
+          Eller opprett eget spillrom
+        </button>
       </div>
     </main>
 
     <!-- ========================================================= -->
-    <!-- VIEW 3: RESULTS, PODIUM & EXPHIL STUDY FASIT REVIEW       -->
+    <!-- VIEW 3: HOST STORSKJERM LOBBY WITH QR CODE                -->
+    <!-- ========================================================= -->
+    <main class="qz-view hidden" id="viewHostLobby">
+      <div class="qz-host-lobby">
+        <div class="qz-host-qr-panel">
+          <span class="qz-badge qz-badge-gold">Skann med telefonen</span>
+          <div class="qz-qr-box" id="hostQrContainer"></div>
+          <div class="qz-room-code-block">
+            <span class="qz-room-code-label">ROMKODE</span>
+            <div class="qz-room-code-big" id="hostLobbyCode">----</div>
+          </div>
+          <div class="qz-join-url-hint" id="hostJoinUrlText"></div>
+        </div>
+
+        <div class="qz-host-players-panel">
+          <div class="qz-host-meta-bar">
+            <div>
+              <h2 class="qz-host-lobby-title" id="hostLobbyTitle">EXPH0600 Exphil – Jeopardy</h2>
+              <p class="qz-host-lobby-sub" id="hostLobbySub">Spillere kobler til fra mobilen. Start når alle er inne.</p>
+            </div>
+            <button type="button" class="qz-outline-btn" id="btnHostEditSettings" style="padding: 0.5rem 0.9rem; font-size: 0.82rem;">
+              Endre oppsett
+            </button>
+          </div>
+
+          <div class="qz-section-label">Tilkoblede spillere (<span id="hostPlayerCount">0</span>)</div>
+          <div class="qz-lobby-players-grid" id="hostPlayersGrid">
+            <p class="qz-empty-players">Venter på at spillere skanner QR-koden eller skriver inn koden på mobilen...</p>
+          </div>
+
+          <div class="qz-host-lobby-footer">
+            <button type="button" class="qz-start-btn" id="btnHostStartGame" disabled>
+              Start spill (venter på spillere)
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: PHONE WAITING ROOM                                -->
+    <!-- ========================================================= -->
+    <main class="qz-view hidden" id="viewPhoneWait">
+      <div class="qz-phone-wait-card">
+        <span class="qz-badge qz-badge-blue" id="phoneWaitRoomBadge">ROM: ----</span>
+        <div class="qz-phone-identity" id="phoneWaitIdentity"></div>
+        <h2 class="qz-phone-wait-title">Du er koblet til</h2>
+        <p class="qz-phone-wait-sub" id="phoneWaitInfo">Se på storskjermen. Spillet starter så snart verten trykker Start.</p>
+        <div class="qz-phone-wait-roster" id="phoneWaitRoster"></div>
+        <button type="button" class="qz-outline-btn" id="btnPhoneLeave" style="margin-top: 1.25rem;">
+          Forlat rommet
+        </button>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 5: ACTIVE GAMEPLAY STAGE                             -->
+    <!-- ========================================================= -->
+    <main class="qz-view hidden" id="viewGame">
+      <div id="gamemodeMount" class="qz-gamemode-mount"></div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 6: RESULTS, PODIUM & EXPHIL STUDY FASIT              -->
     <!-- ========================================================= -->
     <main class="qz-view hidden" id="viewResults">
       <div class="qz-results-card">
         <div class="qz-results-hero">
-          <span class="qz-badge qz-badge-gold">Quiz fullført!</span>
+          <span class="qz-badge qz-badge-gold">Quiz fullført</span>
           <h2 class="qz-results-title" id="resultsHeadline">Resultater</h2>
           <p class="qz-results-sub" id="resultsSubline"></p>
         </div>
@@ -283,17 +348,16 @@
         <div class="qz-podium" id="resultsPodium"></div>
 
         <div class="qz-results-actions">
-          <button type="button" class="qz-start-btn" id="btnPlayAgain">Spill igjen / Endre innstillinger</button>
+          <button type="button" class="qz-start-btn" id="btnPlayAgain">Spill igjen</button>
           <a href="/" class="qz-outline-btn" id="btnResultsExit">Tilbake til Hub</a>
         </div>
 
-        <!-- Study Fasit Review -->
         <div class="qz-review-section" id="reviewSection">
           <div class="qz-review-header">
-            <h3>📚 Eksamensfasit &amp; gjennomgang</h3>
+            <h3>Eksamensfasit og gjennomgang</h3>
             <label class="qz-review-filter">
               <input type="checkbox" id="chkOnlyWrong" />
-              <span>Vis kun spørsmål jeg bommet på</span>
+              <span>Vis kun spørsmål med feil</span>
             </label>
           </div>
           <div class="qz-review-list" id="reviewList"></div>
@@ -302,11 +366,9 @@
     </main>
   </div>
 
-  <script src="/character/character-creator.js?v=2.2"></script>
-  <script src="/game-lobby.js"></script>
-  <script src="/quiz/Gamemode/Jeopardy/jeopardy.js?v=1.0"></script>
-  <script src="/quiz/Gamemode/Bezzerwizzer/bezzerwizzer.js?v=1.0"></script>
-  <script src="/quiz/app.js?v=1.0"></script>
+  <script src="/quiz/Gamemode/Jeopardy/jeopardy.js?v=2.0"></script>
+  <script src="/quiz/Gamemode/Bezzerwizzer/bezzerwizzer.js?v=2.0"></script>
+  <script src="/quiz/app.js?v=2.0"></script>
   <script src="/parallax-bg.js?v=2.2"></script>
 </body>
 

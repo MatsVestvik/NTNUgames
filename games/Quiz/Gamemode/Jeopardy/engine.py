@@ -588,3 +588,4 @@ class JeopardyEngine:
             "lastEvent": self.last_event,
             "history": self.history if self.phase == "finished" else [],
         }
+

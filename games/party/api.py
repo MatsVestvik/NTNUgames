@@ -179,13 +179,6 @@ PARTY_REGISTRY: Dict[str, Dict[str, Any]] = {
         "max_players": 16,
         "is_internal": False,
     },
-    "quiz": {
-        "name": "Fagquiz (Exphil)",
-        "url_path": "/quiz/",
-        "min_players": 1,
-        "max_players": 16,
-        "is_internal": False,
-    },
 }
 
 
@@ -263,20 +256,6 @@ def cleanup_external_game_session(code: str, game_id: Optional[str], player_id: 
                         vk_room.version += 1
         except Exception as err:
             print("Cleanup verdenskart error:", err)
-
-    elif game_id == "quiz":
-        try:
-            from games.Quiz.api import _rooms as qz_rooms, _rooms_lock as qz_lock
-            with qz_lock:
-                qz_room = qz_rooms.get(code)
-                if qz_room:
-                    if player_id and player_id in qz_room.players:
-                        qz_room.remove_player(player_id)
-                    else:
-                        qz_room.status = "finished"
-                        qz_room.bump()
-        except Exception as err:
-            print("Cleanup quiz error:", err)
 
     elif game_id == "wavelength":
         try:
@@ -469,20 +448,6 @@ class PartyRoom:
                             self.bump()
                 except Exception as v_err:
                     print("Error checking verdenskart room state in party:", v_err)
-            elif self.current_game == "quiz":
-                effective_game_state = dict(self.game_state)
-                try:
-                    from games.Quiz.api import _rooms as qz_rooms, _rooms_lock as qz_lock
-                    with qz_lock:
-                        qz_room = qz_rooms.get(self.code)
-                    if qz_room:
-                        effective_game_state["status"] = qz_room.status
-                        if qz_room.status == "finished":
-                            self.current_game = None
-                            self.game_state = {}
-                            self.bump()
-                except Exception as q_err:
-                    print("Error checking quiz room state in party:", q_err)
             else:
                 effective_game_state = self.game_state
 
@@ -3083,15 +3048,6 @@ class PartyAPI:
                             vk_rooms[code] = vk_room
                     except Exception as err:
                         print("Error creating verdenskart party room bridge:", err)
-                    room.bump()
-                elif game_id == "quiz":
-                    room.current_game = "quiz"
-                    room.game_state = {"status": "setup"}
-                    try:
-                        from games.Quiz.api import create_party_quiz_room
-                        create_party_quiz_room(code, room.players, room.host_id)
-                    except Exception as err:
-                        print("Error creating quiz party room bridge:", err)
                     room.bump()
                 elif game_id is None:
                     # Return to lobby

@@ -4,7 +4,7 @@
   "name": "Exphil",
   "fullName": "Examen Philosophicum (NTNU)",
   "description": "Komplett eksamensquiz fra Tenk! (kap. 1–22) og kompendium: argumentasjon, etikk, natur/teknologi, vitenskapsfilosofi, politisk filosofi og ingeniøretikk.",
-  "icon": "🏛️",
+  "icon": "",
   "categories": [
     {
       "id": "argumentasjon",
@@ -12,7 +12,7 @@
       "shortName": "Argumentasjon",
       "module": "Modul 1 (Kap. 1–3)",
       "color": "#38bdf8",
-      "icon": "⚖️"
+      "icon": ""
     },
     {
       "id": "etikk",
@@ -20,7 +20,7 @@
       "shortName": "Etikk",
       "module": "Modul 2 (Kap. 14–18)",
       "color": "#f59e0b",
-      "icon": "🧭"
+      "icon": ""
     },
     {
       "id": "natur_teknologi",
@@ -28,7 +28,7 @@
       "shortName": "Natur & Tek.",
       "module": "Modul 3 (Kap. 11–13 + Bøhn)",
       "color": "#10b981",
-      "icon": "🤖"
+      "icon": ""
     },
     {
       "id": "vitenskap",
@@ -36,7 +36,7 @@
       "shortName": "Vitenskap",
       "module": "Modul 4 (Kap. 4–10)",
       "color": "#a855f7",
-      "icon": "🔬"
+      "icon": ""
     },
     {
       "id": "politikk",
@@ -44,7 +44,7 @@
       "shortName": "Politikk",
       "module": "Modul 5 (Kap. 19–22)",
       "color": "#ef4444",
-      "icon": "🏛️"
+      "icon": ""
     },
     {
       "id": "kompendium",
@@ -52,7 +52,7 @@
       "shortName": "Ingeniør/Bær.",
       "module": "Kompendium (Modul 2 & 4)",
       "color": "#06b6d4",
-      "icon": "🌍"
+      "icon": ""
     }
   ],
   "questions": [

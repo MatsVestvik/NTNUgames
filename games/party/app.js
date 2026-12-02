@@ -250,7 +250,6 @@
           sjakk: "gameCardSjakk",
           korridorer: "gameCardKorridorer",
           verdenskart: "gameCardVerdenskart",
-          quiz: "gameCardQuiz",
         };
         const cardId = gameCardMap[preferredGame];
         const cardEl = cardId ? document.getElementById(cardId) : null;
@@ -944,11 +943,6 @@
         timeLimit: 0,
         region: el.selectRegionVerdenskart?.value || "all",
       }),
-    },
-    {
-      cardId: "gameCardQuiz",
-      id: "quiz",
-      settings: () => ({}),
     },
   ];
 

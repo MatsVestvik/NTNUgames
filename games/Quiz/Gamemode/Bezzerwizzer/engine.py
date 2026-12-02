@@ -210,7 +210,7 @@ class BezzerwizzerEngine:
             tg_name = self.players.get(target_pid, {}).get("name", "Spiller")
             c1 = self.cat_by_id.get(my_cat, {}).get("shortName", my_cat)
             c2 = self.cat_by_id.get(target_cat, {}).get("shortName", target_cat)
-            msg = f"🔄 {me_name} brukte ZWAP på {tg_name}! ({c1} ⇄ {c2})"
+            msg = f"{me_name} brukte ZWAP på {tg_name} ({c1} byttet med {c2})"
             self.last_event = msg
             self.event_log.append(msg)
             return {"ok": True}
@@ -278,7 +278,7 @@ class BezzerwizzerEngine:
                 "delta": 0,
             }
             c_name = self.players.get(player_id, {}).get("name", "Spiller")
-            self.last_event = f"⚡ {c_name} la ned en Bezzerwizzer-brikke!"
+            self.last_event = f"{c_name} la ned en Bezzerwizzer-brikke!"
 
             if self.phase == "steal_window":
                 self._check_steal_window_done()
@@ -344,7 +344,7 @@ class BezzerwizzerEngine:
                 self.phase_started_at = time.time()
                 self.phase_deadline = time.time() + 10
                 p_name = self.players.get(active_pid, {}).get("name", "Spiller")
-                self.last_event = f"{p_name} bommet! Motspillere med ⚡ B-brikke kan stjele (+2p / -1p)!"
+                self.last_event = f"{p_name} bommet! Motspillere med B-brikke kan stjele (+2p / -1p)."
                 return
 
         self._finalize_turn()
@@ -474,3 +474,4 @@ class BezzerwizzerEngine:
             "eventLog": self.event_log[-5:],
             "history": self.history if self.phase == "finished" else [],
         }
+
