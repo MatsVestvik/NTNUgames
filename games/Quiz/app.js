@@ -1,6 +1,5 @@
 /**
- * NTNU Games – Fagquiz Core Application (Kahoot-style Storskjerm + Mobilkontroller + Solo)
- * No emojis used anywhere.
+ * NTNU Games – Fagquiz Core Application (Clean & Minimal)
  */
 (function () {
   "use strict";
@@ -12,8 +11,6 @@
   }
 
   const el = {
-    btnHeaderBack: document.getElementById("btnHeaderBack"),
-    backBtnText: document.getElementById("backBtnText"),
     headerLiveMeta: document.getElementById("headerLiveMeta"),
     pillSubject: document.getElementById("pillSubject"),
     pillMode: document.getElementById("pillMode"),
@@ -31,25 +28,29 @@
     viewResults: document.getElementById("viewResults"),
     gamemodeMount: document.getElementById("gamemodeMount"),
 
-    // Quick join
+    // Setup tabs
+    tabCreate: document.getElementById("tabCreate"),
+    tabJoin: document.getElementById("tabJoin"),
+    panelCreate: document.getElementById("panelCreate"),
+    panelJoin: document.getElementById("panelJoin"),
+
+    // Join forms
     formQuickJoin: document.getElementById("formQuickJoin"),
     inputQuickCode: document.getElementById("inputQuickCode"),
     inputQuickName: document.getElementById("inputQuickName"),
     btnQuickJoin: document.getElementById("btnQuickJoin"),
 
-    // Dedicated phone QR join
     formPhoneJoin: document.getElementById("formPhoneJoin"),
     inputPhoneCode: document.getElementById("inputPhoneCode"),
     inputPhoneName: document.getElementById("inputPhoneName"),
     btnPhoneJoinSubmit: document.getElementById("btnPhoneJoinSubmit"),
     btnSwitchToSetup: document.getElementById("btnSwitchToSetup"),
 
-    // Host Lobby with QR
+    // Host Lobby
     hostQrContainer: document.getElementById("hostQrContainer"),
     hostLobbyCode: document.getElementById("hostLobbyCode"),
     hostJoinUrlText: document.getElementById("hostJoinUrlText"),
     hostLobbyTitle: document.getElementById("hostLobbyTitle"),
-    hostLobbySub: document.getElementById("hostLobbySub"),
     hostPlayerCount: document.getElementById("hostPlayerCount"),
     hostPlayersGrid: document.getElementById("hostPlayersGrid"),
     btnHostEditSettings: document.getElementById("btnHostEditSettings"),
@@ -79,8 +80,6 @@
     setJpTimer: document.getElementById("setJpTimer"),
     setJpAnswerMode: document.getElementById("setJpAnswerMode"),
     setJpNegative: document.getElementById("setJpNegative"),
-    setJpDailyDouble: document.getElementById("setJpDailyDouble"),
-    setJpFinal: document.getElementById("setJpFinal"),
 
     setBwRounds: document.getElementById("setBwRounds"),
     setBwTimer: document.getElementById("setBwTimer"),
@@ -92,15 +91,14 @@
     resultsSubline: document.getElementById("resultsSubline"),
     resultsPodium: document.getElementById("resultsPodium"),
     btnPlayAgain: document.getElementById("btnPlayAgain"),
-    btnResultsExit: document.getElementById("btnResultsExit"),
     chkOnlyWrong: document.getElementById("chkOnlyWrong"),
     reviewList: document.getElementById("reviewList"),
   };
 
   const app = {
     subjects: [],
-    playType: "host", // "host" (Storskjerm + Mobiler) | "solo"
-    role: null,       // "host" | "player" | "solo"
+    playType: "host",
+    role: null,
     roomCode: null,
     playerId: null,
     hostToken: null,
@@ -132,9 +130,7 @@
     el.qzToast.textContent = msg;
     el.qzToast.classList.remove("hidden");
     if (app.toastHideTimer) clearTimeout(app.toastHideTimer);
-    app.toastHideTimer = setTimeout(() => {
-      el.qzToast.classList.add("hidden");
-    }, 3600);
+    app.toastHideTimer = setTimeout(() => el.qzToast.classList.add("hidden"), 3200);
   }
 
   function showView(viewName) {
@@ -162,16 +158,9 @@
     if (!el.subjectGrid) return;
     el.subjectGrid.innerHTML = app.subjects.map((s) => {
       const isSelected = s.id === app.settings.subject;
-      const disabledCls = s.ready ? "" : "is-disabled";
-      const statusText = s.ready ? `${s.questionCount} spørsmål` : "Kommer snart";
       return `
-        <button type="button" class="qz-subject-card ${isSelected ? "active" : ""} ${disabledCls}" data-subject-id="${esc(s.id)}" ${s.ready ? "" : "disabled"}>
-          <div class="qz-subject-top">
-            <span class="qz-subject-code">${esc(s.code)}</span>
-            <span class="qz-subject-status">${esc(statusText)}</span>
-          </div>
-          <div class="qz-subject-name">${esc(s.name)}</div>
-          <div class="qz-subject-full">${esc(s.fullName)}</div>
+        <button type="button" class="qz-choice-pill ${isSelected ? "active" : ""}" data-subject-id="${esc(s.id)}" ${s.ready ? "" : "disabled"}>
+          ${esc(s.name)}
         </button>
       `;
     }).join("");
@@ -200,9 +189,8 @@
     el.categoryChips.innerHTML = cats.map((c) => {
       const isSel = app.settings.categories.includes(c.id);
       return `
-        <button type="button" class="qz-cat-chip ${isSel ? "selected" : ""}" style="--cat-color: ${esc(c.color || "#38bdf8")}" data-cat-id="${esc(c.id)}">
-          <span>${esc(c.name)}</span>
-          <small>${esc(c.module || "")}</small>
+        <button type="button" class="qz-cat-chip ${isSel ? "selected" : ""}" data-cat-id="${esc(c.id)}">
+          ${esc(c.shortName || c.name)}
         </button>
       `;
     }).join("");
@@ -212,10 +200,7 @@
         const cid = btn.dataset.catId;
         const idx = app.settings.categories.indexOf(cid);
         if (idx >= 0) {
-          if (app.settings.categories.length <= 1) {
-            showToast("Du må velge minst én pensumkategori.");
-            return;
-          }
+          if (app.settings.categories.length <= 1) return;
           app.settings.categories.splice(idx, 1);
         } else {
           app.settings.categories.push(cid);
@@ -244,8 +229,6 @@
     el.setJpTimer.value = String(app.settings.jpTimer ?? 25);
     el.setJpAnswerMode.value = app.settings.answerMode || "all";
     el.setJpNegative.checked = Boolean(app.settings.negativePoints);
-    el.setJpDailyDouble.checked = Boolean(app.settings.dailyDoubles);
-    el.setJpFinal.checked = Boolean(app.settings.finalJeopardy);
 
     el.setBwRounds.value = String(app.settings.rounds || 3);
     el.setBwTimer.value = String(app.settings.bwTimer ?? 30);
@@ -253,18 +236,18 @@
 
     el.btnStartQuiz.disabled = false;
     el.btnStartQuiz.textContent = isHostType
-      ? (app.roomCode && app.role === "host" ? "Lagre innstillinger og gå til lobby" : "Opprett spillrom med QR-kode")
-      : `Start solo ${isJp ? "Jeopardy" : "Bezzerwizzer"}`;
+      ? (app.roomCode && app.role === "host" ? "Lagre og tilbake" : "Opprett rom")
+      : "Start";
   }
 
   // -------------------------------------------------------------------------
-  // HOST LOBBY & PHONE WAITING RENDERERS
+  // HOST LOBBY & PHONE WAITING
   // -------------------------------------------------------------------------
   function renderHostLobby(state) {
     const subj = state.subjectInfo;
     const gmName = state.settings.gamemode === "bezzerwizzer" ? "Bezzerwizzer" : "Jeopardy";
     el.hostLobbyCode.textContent = state.roomCode || "----";
-    el.hostLobbyTitle.textContent = `${subj ? `${subj.code} ${subj.name}` : state.settings.subject} – ${gmName}`;
+    el.hostLobbyTitle.textContent = `${subj ? subj.name : state.settings.subject} – ${gmName}`;
     el.hostJoinUrlText.textContent = app.joinUrl || `${window.location.origin}/quiz/?join=${state.roomCode}`;
 
     if (app.qrSvg && el.hostQrContainer.innerHTML !== app.qrSvg) {
@@ -275,26 +258,25 @@
     el.hostPlayerCount.textContent = String(players.length);
 
     if (!players.length) {
-      el.hostPlayersGrid.innerHTML = `<p class="qz-empty-players">Venter på at spillere skanner QR-koden eller skriver inn koden på mobilen...</p>`;
+      el.hostPlayersGrid.innerHTML = `<p class="qz-empty-players">Venter på spillere...</p>`;
       el.btnHostStartGame.disabled = true;
-      el.btnHostStartGame.textContent = "Start spill (venter på spillere)";
+      el.btnHostStartGame.textContent = "Start";
     } else {
       el.hostPlayersGrid.innerHTML = players.map((p) => `
         <span class="qz-lobby-player-pill">
           <span class="qz-score-dot" style="background: ${esc(p.color || "#38bdf8")};"></span>
           <span>${esc(p.name)}</span>
-          <button type="button" class="qz-kick-btn" data-kick-pid="${esc(p.id)}" title="Fjern spiller">&times;</button>
+          <button type="button" class="qz-kick-btn" data-kick-pid="${esc(p.id)}" title="Fjern">&times;</button>
         </span>
       `).join("");
 
       el.hostPlayersGrid.querySelectorAll("[data-kick-pid]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          const targetId = btn.dataset.kickPid;
           try {
             const resp = await fetch("/api/quiz/kick", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken, targetPlayerId: targetId }),
+              body: JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken, targetPlayerId: btn.dataset.kickPid }),
             });
             const data = await resp.json();
             if (data.ok && data.state) applyRoomState(data.state);
@@ -303,7 +285,7 @@
       });
 
       el.btnHostStartGame.disabled = false;
-      el.btnHostStartGame.textContent = `Start ${gmName} (${players.length} ${players.length === 1 ? "spiller" : "spillere"})`;
+      el.btnHostStartGame.textContent = `Start (${players.length})`;
     }
   }
 
@@ -312,14 +294,14 @@
     const subj = state.subjectInfo;
     const gmName = state.settings.gamemode === "bezzerwizzer" ? "Bezzerwizzer" : "Jeopardy";
 
-    el.phoneWaitRoomBadge.textContent = `ROM: ${state.roomCode}`;
+    el.phoneWaitRoomBadge.textContent = state.roomCode;
     if (me) {
       el.phoneWaitIdentity.innerHTML = `
         <span class="qz-score-dot" style="background:${esc(me.color || "#38bdf8")};"></span>
         <span>${esc(me.name)}</span>
       `;
     }
-    el.phoneWaitInfo.textContent = `${subj ? `${subj.code} ${subj.name}` : state.settings.subject} (${gmName}). Se på storskjermen – spillet starter snart.`;
+    el.phoneWaitInfo.textContent = `${subj ? subj.name : state.settings.subject} • ${gmName} – venter på start`;
     el.phoneWaitRoster.innerHTML = (state.players || []).map((p) => `
       <span class="qz-delta-pill">${esc(p.name)}</span>
     `).join("");
@@ -340,9 +322,7 @@
       if (g.gamemode === "bezzerwizzer" && g.useChips && players.length > 1) {
         const bwLeft = (g.bwChips && g.bwChips[p.id]) ?? 0;
         const zwLeft = (g.zwapChips && g.zwapChips[p.id]) ?? 0;
-        extra = `<span class="qz-score-sub">B: ${bwLeft} • ZWAP: ${zwLeft}</span>`;
-      } else if (p.answeredCount > 0) {
-        extra = `<span class="qz-score-sub">${p.correctCount}/${p.answeredCount} rett</span>`;
+        extra = `<span class="qz-score-sub">B:${bwLeft} Z:${zwLeft}</span>`;
       }
       return `
         <div class="qz-score-chip ${isAct ? "is-active" : ""}">
@@ -362,10 +342,10 @@
   function updateHeaderPills(state) {
     if (!state) return;
     const subj = state.subjectInfo;
-    el.pillSubject.textContent = subj ? `${subj.code} ${subj.name}` : state.settings.subject;
+    el.pillSubject.textContent = subj ? subj.name : state.settings.subject;
     el.pillMode.textContent = state.settings.gamemode === "bezzerwizzer" ? "Bezzerwizzer" : "Jeopardy";
     if (!state.isLocal && state.roomCode) {
-      el.pillRoomCode.textContent = `KODE: ${state.roomCode}`;
+      el.pillRoomCode.textContent = state.roomCode;
       el.pillRoomCode.classList.remove("hidden");
     } else {
       el.pillRoomCode.classList.add("hidden");
@@ -379,27 +359,23 @@
 
     if (isSolo && winner) {
       const pct = winner.answeredCount > 0 ? Math.round((winner.correctCount / winner.answeredCount) * 100) : 0;
-      el.resultsHeadline.textContent = `${winner.score} poeng (${pct}% riktig)`;
-      el.resultsSubline.textContent = `Du svarte riktig på ${winner.correctCount} av ${winner.answeredCount} spørsmål.`;
+      el.resultsHeadline.textContent = `${winner.score} poeng`;
+      el.resultsSubline.textContent = `${winner.correctCount} av ${winner.answeredCount} riktig (${pct}%)`;
     } else if (winner) {
       el.resultsHeadline.textContent = `${winner.name} vant`;
-      el.resultsSubline.textContent = `Førsteplass med ${winner.score} poeng i ${state.subjectInfo?.name || "Exphil"}.`;
+      el.resultsSubline.textContent = `${winner.score} poeng`;
     }
 
-    el.resultsPodium.innerHTML = lb.map((p, i) => {
-      const acc = p.answeredCount > 0 ? ` (${p.correctCount}/${p.answeredCount} rett)` : "";
-      return `
-        <div class="qz-podium-row ${i === 0 ? "rank-1" : ""}">
-          <div class="qz-podium-left">
-            <span class="qz-podium-rank">${i + 1}.</span>
-            <span class="qz-score-dot" style="background: ${esc(p.color || "#38bdf8")};"></span>
-            <strong>${esc(p.name)}</strong>
-            <span style="font-size: 0.8rem; color: #94a3b8;">${esc(acc)}</span>
-          </div>
-          <span class="qz-podium-score">${p.score} p</span>
+    el.resultsPodium.innerHTML = lb.map((p, i) => `
+      <div class="qz-podium-row ${i === 0 ? "rank-1" : ""}">
+        <div class="qz-podium-left">
+          <span class="qz-podium-rank">${i + 1}.</span>
+          <span class="qz-score-dot" style="background: ${esc(p.color || "#38bdf8")};"></span>
+          <strong>${esc(p.name)}</strong>
         </div>
-      `;
-    }).join("");
+        <span class="qz-podium-score">${p.score} p</span>
+      </div>
+    `).join("");
 
     el.btnPlayAgain.classList.toggle("hidden", app.role === "player");
     renderReviewList(state);
@@ -419,7 +395,7 @@
     });
 
     if (!filtered.length) {
-      el.reviewList.innerHTML = `<p style="color: #94a3b8; font-size: 0.9rem;">${onlyWrong ? "Ingen feil å vise." : "Ingen spørsmål registrert."}</p>`;
+      el.reviewList.innerHTML = `<p class="qz-muted">${onlyWrong ? "Ingen feil." : "Ingen spørsmål."}</p>`;
       return;
     }
 
@@ -428,12 +404,12 @@
       const cls = myRight === true ? "is-right" : (myRight === false ? "is-wrong" : "");
       return `
         <div class="qz-review-item ${cls}">
-          <div style="display:flex; justify-content:space-between; gap:0.5rem; font-size:0.75rem; color:#94a3b8; font-weight:700;">
-            <span>#${idx + 1} • ${esc(item.category)} (${esc(item.value)})</span>
+          <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:#64748b; font-weight:700;">
+            <span>${idx + 1}. ${esc(item.category)}</span>
             <span>${esc(item.source || "")}</span>
           </div>
           <div class="qz-review-q">${esc(item.question)}</div>
-          <div class="qz-review-ans">Riktig svar: ${esc(item.correctAnswer)}</div>
+          <div class="qz-review-ans">${esc(item.correctAnswer)}</div>
           <p class="qz-review-exp">${esc(item.explanation)}</p>
         </div>
       `;
@@ -441,7 +417,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // STATE SYNC & POLLING
+  // SYNC & POLLING
   // -------------------------------------------------------------------------
   function applyRoomState(state) {
     if (!state || !state.ok) return;
@@ -449,11 +425,10 @@
     app.role = state.role;
     updateHeaderPills(state);
 
-    // If phone player was kicked by host
     if (app.role === "player" && !state.me) {
       stopPolling();
       clearSession();
-      showToast("Du ble fjernet fra rommet.");
+      showToast("Fjernet fra rommet.");
       showView("setup");
       return;
     }
@@ -479,15 +454,9 @@
 
     if (state.status === "playing") {
       showView("game");
-      if (app.role === "host" || app.role === "solo") {
-        renderScoreboard(state);
-      }
+      if (app.role === "host" || app.role === "solo") renderScoreboard(state);
       const gm = state.game && state.game.gamemode;
-      const ctx = {
-        state,
-        myPlayerId: app.playerId,
-        sendAction,
-      };
+      const ctx = { state, myPlayerId: app.playerId, sendAction };
       if (gm === "bezzerwizzer" && window.BezzerwizzerMode) {
         window.BezzerwizzerMode.render(el.gamemodeMount, ctx);
       } else if (window.JeopardyMode) {
@@ -522,9 +491,7 @@
         return;
       }
       if (data.state) applyRoomState(data.state);
-    } catch (err) {
-      console.error("Quiz action error:", err);
-    }
+    } catch (_) {}
   }
 
   function startPolling() {
@@ -539,7 +506,6 @@
         if (resp.status === 404) {
           stopPolling();
           clearSession();
-          showToast("Quiz-rommet er avsluttet.");
           showView("setup");
           syncSettingsUI();
           return;
@@ -569,27 +535,18 @@
     app.joinUrl = "";
   }
 
-  // -------------------------------------------------------------------------
-  // JOIN & CREATE HANDLERS
-  // -------------------------------------------------------------------------
   async function joinRoomFromPhone(rawCode, rawName, btnEl) {
     const code = (rawCode || "").trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
     const name = (rawName || "").trim();
-    if (code.length !== 4) {
-      showToast("Skriv inn en gyldig romkode på 4 bokstaver.");
+    if (code.length !== 4 || !name) {
+      showToast("Skriv inn romkode (4 bokstaver) og navn.");
       return;
     }
-    if (!name) {
-      showToast("Skriv inn navnet ditt.");
-      return;
-    }
-
     const oldTxt = btnEl ? btnEl.textContent : "";
     if (btnEl) {
       btnEl.disabled = true;
       btnEl.textContent = "Kobler til...";
     }
-
     try {
       const resp = await fetch("/api/quiz/join", {
         method: "POST",
@@ -598,14 +555,9 @@
       });
       const data = await resp.json();
       if (!data.ok) {
-        showToast(data.error || "Kunne ikke koble til rommet.");
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.textContent = oldTxt;
-        }
+        showToast(data.error || "Kunne ikke koble til.");
         return;
       }
-
       try { localStorage.setItem("spillhjornet_player_name", data.playerName); } catch (_) {}
       app.roomCode = data.roomCode;
       app.playerId = data.playerId;
@@ -613,8 +565,8 @@
       app.role = "player";
       applyRoomState(data.state);
       startPolling();
-    } catch (err) {
-      showToast("Nettverksfeil ved tilkobling.");
+    } catch (_) {
+      showToast("Nettverksfeil.");
     } finally {
       if (btnEl) {
         btnEl.disabled = false;
@@ -624,7 +576,21 @@
   }
 
   function bindEvents() {
-    // Uppercase filter for room code inputs
+    // Tabs
+    el.tabCreate?.addEventListener("click", () => {
+      el.tabCreate.classList.add("active");
+      el.tabJoin.classList.remove("active");
+      el.panelCreate.classList.remove("hidden");
+      el.panelJoin.classList.add("hidden");
+    });
+    el.tabJoin?.addEventListener("click", () => {
+      el.tabJoin.classList.add("active");
+      el.tabCreate.classList.remove("active");
+      el.panelJoin.classList.remove("hidden");
+      el.panelCreate.classList.add("hidden");
+      el.inputQuickCode?.focus();
+    });
+
     [el.inputQuickCode, el.inputPhoneCode].forEach((inp) => {
       inp?.addEventListener("input", () => {
         inp.value = inp.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
@@ -635,19 +601,16 @@
       e.preventDefault();
       joinRoomFromPhone(el.inputQuickCode.value, el.inputQuickName.value, el.btnQuickJoin);
     });
-
     el.formPhoneJoin?.addEventListener("submit", (e) => {
       e.preventDefault();
       joinRoomFromPhone(el.inputPhoneCode.value, el.inputPhoneName.value, el.btnPhoneJoinSubmit);
     });
-
     el.btnSwitchToSetup?.addEventListener("click", () => {
       history.replaceState(null, "", "/quiz/");
       showView("setup");
       syncSettingsUI();
     });
 
-    // Gamemode cards
     [el.modeCardJeopardy, el.modeCardBezzerwizzer].forEach((card) => {
       card?.addEventListener("click", () => {
         const gm = card.dataset.gamemode;
@@ -657,15 +620,8 @@
       });
     });
 
-    // Play type (Host + Phones vs Solo)
-    el.btnTypeHost?.addEventListener("click", () => {
-      app.playType = "host";
-      syncSettingsUI();
-    });
-    el.btnTypeSolo?.addEventListener("click", () => {
-      app.playType = "solo";
-      syncSettingsUI();
-    });
+    el.btnTypeHost?.addEventListener("click", () => { app.playType = "host"; syncSettingsUI(); });
+    el.btnTypeSolo?.addEventListener("click", () => { app.playType = "solo"; syncSettingsUI(); });
 
     el.btnToggleAllCats?.addEventListener("click", () => {
       const subj = getSelectedSubjectObj();
@@ -674,7 +630,6 @@
       renderCategoryChips();
     });
 
-    // Settings controls
     el.setJpBoardSize?.addEventListener("change", () => { app.settings.boardSize = parseInt(el.setJpBoardSize.value, 10) || 5; });
     el.setJpTimer?.addEventListener("change", () => {
       const v = parseInt(el.setJpTimer.value, 10);
@@ -683,8 +638,6 @@
     });
     el.setJpAnswerMode?.addEventListener("change", () => { app.settings.answerMode = el.setJpAnswerMode.value; });
     el.setJpNegative?.addEventListener("change", () => { app.settings.negativePoints = el.setJpNegative.checked; });
-    el.setJpDailyDouble?.addEventListener("change", () => { app.settings.dailyDoubles = el.setJpDailyDouble.checked; });
-    el.setJpFinal?.addEventListener("change", () => { app.settings.finalJeopardy = el.setJpFinal.checked; });
     el.setBwRounds?.addEventListener("change", () => { app.settings.rounds = parseInt(el.setBwRounds.value, 10) || 3; });
     el.setBwTimer?.addEventListener("change", () => {
       const v = parseInt(el.setBwTimer.value, 10);
@@ -693,7 +646,6 @@
     });
     el.setBwChips?.addEventListener("change", () => { app.settings.useChips = el.setBwChips.checked; });
 
-    // Create Host Room OR Start Solo
     el.btnStartQuiz?.addEventListener("click", async () => {
       const rawTimer = app.settings.gamemode === "bezzerwizzer"
         ? parseInt(el.setBwTimer.value, 10)
@@ -705,23 +657,14 @@
 
       try {
         if (app.playType === "host") {
-          // If editing settings for an existing host lobby, update in place!
           if (app.roomCode && app.hostToken && app.role === "host") {
             const resp = await fetch("/api/quiz/update-settings", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                roomCode: app.roomCode,
-                hostToken: app.hostToken,
-                settings: app.settings,
-              }),
+              body: JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken, settings: app.settings }),
             });
             const data = await resp.json();
-            if (!data.ok) {
-              showToast(data.error || "Kunne ikke oppdatere innstillinger.");
-              syncSettingsUI();
-              return;
-            }
+            if (!data.ok) { showToast(data.error || "Feil."); syncSettingsUI(); return; }
             applyRoomState(data.state);
             startPolling();
             return;
@@ -730,17 +673,10 @@
           const resp = await fetch("/api/quiz/create-host", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              settings: app.settings,
-              origin: window.location.origin,
-            }),
+            body: JSON.stringify({ settings: app.settings, origin: window.location.origin }),
           });
           const data = await resp.json();
-          if (!data.ok) {
-            showToast(data.error || "Kunne ikke opprette spillrom.");
-            syncSettingsUI();
-            return;
-          }
+          if (!data.ok) { showToast(data.error || "Kunne ikke opprette rom."); syncSettingsUI(); return; }
           app.roomCode = data.roomCode;
           app.hostToken = data.hostToken;
           app.playerId = null;
@@ -750,7 +686,6 @@
           applyRoomState(data.state);
           startPolling();
         } else {
-          // Solo study session
           const savedName = localStorage.getItem("spillhjornet_player_name") || "Deg";
           const resp = await fetch("/api/quiz/create-local", {
             method: "POST",
@@ -758,11 +693,7 @@
             body: JSON.stringify({ playerName: savedName, settings: app.settings }),
           });
           const data = await resp.json();
-          if (!data.ok) {
-            showToast(data.error || "Kunne ikke starte solo-økt.");
-            syncSettingsUI();
-            return;
-          }
+          if (!data.ok) { showToast(data.error || "Kunne ikke starte."); syncSettingsUI(); return; }
           app.roomCode = data.roomCode;
           app.playerId = data.playerId;
           app.hostToken = data.hostToken;
@@ -772,14 +703,12 @@
           applyRoomState(data.state);
           startPolling();
         }
-      } catch (err) {
-        console.error(err);
+      } catch (_) {
         showToast("Nettverksfeil.");
         syncSettingsUI();
       }
     });
 
-    // Host Lobby Controls
     el.btnHostEditSettings?.addEventListener("click", () => {
       stopPolling();
       showView("setup");
@@ -796,21 +725,15 @@
           body: JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken }),
         });
         const data = await resp.json();
-        if (!data.ok) {
-          showToast(data.error || "Kunne ikke starte spillet.");
-          el.btnHostStartGame.disabled = false;
-          return;
-        }
+        if (!data.ok) { showToast(data.error || "Feil."); el.btnHostStartGame.disabled = false; return; }
         if (window.JeopardyMode) window.JeopardyMode.reset();
         if (window.BezzerwizzerMode) window.BezzerwizzerMode.reset();
         applyRoomState(data.state);
       } catch (_) {
-        showToast("Nettverksfeil ved start.");
         el.btnHostStartGame.disabled = false;
       }
     });
 
-    // Phone Leave
     el.btnPhoneLeave?.addEventListener("click", async () => {
       if (app.roomCode && app.playerId) {
         try {
@@ -827,21 +750,12 @@
       syncSettingsUI();
     });
 
-    // Header "Innstillinger" & Results "Spill igjen"
     el.btnBackToSetup?.addEventListener("click", () => {
-      if (app.role === "host" && app.roomCode) {
-        if (app.roomState && app.roomState.status === "playing") {
-          if (confirm("Avslutt aktiv runde og gå tilbake til lobbyen?")) {
-            sendAction("play_again", {});
-          }
-        } else {
-          stopPolling();
-          showView("setup");
-          syncSettingsUI();
-        }
+      if (app.role === "host" && app.roomCode && app.roomState?.status === "playing") {
+        sendAction("play_again", {});
       } else {
         stopPolling();
-        clearSession();
+        if (app.role !== "host") clearSession();
         showView("setup");
         syncSettingsUI();
       }
@@ -866,14 +780,12 @@
   async function init() {
     bindEvents();
 
-    // Prefill saved player name
     const savedName = localStorage.getItem("spillhjornet_player_name") || "";
     if (savedName) {
       if (el.inputQuickName) el.inputQuickName.value = savedName;
       if (el.inputPhoneName) el.inputPhoneName.value = savedName;
     }
 
-    // Load subjects catalog
     try {
       const resp = await fetch("/api/quiz/subjects");
       const data = await resp.json();
@@ -885,15 +797,12 @@
           app.settings.categories = (defaultSubj.categories || []).map((c) => c.id);
         }
       }
-    } catch (err) {
-      console.error("Failed to fetch subjects:", err);
-    }
+    } catch (_) {}
 
     renderSubjects();
     renderCategoryChips();
     syncSettingsUI();
 
-    // Check if phone scanned a QR code (/quiz/?join=KANT)
     const params = new URLSearchParams(window.location.search);
     const joinParam = (params.get("join") || params.get("code") || params.get("room") || "")
       .trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);

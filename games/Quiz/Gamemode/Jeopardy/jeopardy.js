@@ -1,9 +1,5 @@
 /**
- * Jeopardy Gamemode Renderer & Controller (No Emojis)
- * Role-aware:
- * - role === "host": Big-screen display (Board, Kahoot question & 4 colored tiles, live answer count, Reveal + Fasit)
- * - role === "player": Phone controller (Pick tile on your turn, Wager slider, Big thumb A/B/C/D buttons, Personal feedback)
- * - role === "solo": Combined 1-screen study mode
+ * Jeopardy Gamemode Renderer & Controller (Calm & Minimal, No Emojis)
  */
 (function () {
   "use strict";
@@ -26,10 +22,7 @@
     const low = timeRemaining <= 6 ? "is-low" : "";
     return `
       <div class="qz-timer-wrap" data-timer-wrap>
-        <div class="qz-timer-row">
-          <span>Tid igjen</span>
-          <span data-timer-text>${Math.ceil(timeRemaining)}s</span>
-        </div>
+        <div class="qz-timer-row"><span data-timer-text>${Math.ceil(timeRemaining)}s</span></div>
         <div class="qz-timer-track">
           <div class="qz-timer-fill ${low}" data-timer-fill style="width: ${pct}%"></div>
         </div>
@@ -56,7 +49,7 @@
     const g = state.game;
     if (!g) return;
 
-    const role = state.role || "solo"; // "host" | "player" | "solo"
+    const role = state.role || "solo";
     const isHostDisplay = role === "host";
     const isPhone = role === "player";
     const isSolo = role === "solo";
@@ -73,31 +66,22 @@
     }
     lastRenderedKey = renderKey;
 
-    // -----------------------------------------------------------------------
-    // PHASE: BOARD
-    // -----------------------------------------------------------------------
+    // BOARD
     if (g.phase === "board") {
       const cats = g.categories || [];
       const rows = g.boardSize || 5;
 
-      // PHONE VIEW ON BOARD
       if (isPhone) {
-        const isMyPick = myPlayerId === g.pickerId;
-        if (!isMyPick) {
+        if (myPlayerId !== g.pickerId) {
           container.innerHTML = `
             <div class="qz-stage-card is-phone" style="text-align: center;">
-              <span class="qz-badge qz-badge-blue">Se på storskjermen</span>
-              <h2 style="margin: 0.7rem 0 0.35rem;">${esc(pickerName)} velger rute</h2>
-              <p style="color: #94a3b8; margin: 0 0 1rem;">
-                Gjør deg klar til neste spørsmål. (${g.remainingTiles} spørsmål igjen på brettet)
-              </p>
-              ${me ? `<div class="qz-delta-pill">Din poengsum: <strong>${me.score} p</strong></div>` : ""}
+              <h2 style="margin: 0 0 0.4rem; font-size: 1.2rem;">${esc(pickerName)} velger</h2>
+              ${me ? `<p class="qz-muted">Din sum: ${me.score} p</p>` : ""}
             </div>
           `;
           return;
         }
 
-        // Active picker's phone: clean category/value picker!
         const blocksHtml = cats.map((c) => {
           const tiles = g.board[c.id] || [];
           const btns = tiles.map((t) => `
@@ -106,8 +90,8 @@
             </button>
           `).join("");
           return `
-            <div class="jp-phone-cat-block" style="--cat-color: ${esc(c.color || "#38bdf8")}">
-              <div class="jp-phone-cat-title">${esc(c.name)}</div>
+            <div class="jp-phone-cat-block">
+              <div class="jp-phone-cat-title">${esc(c.shortName || c.name)}</div>
               <div class="jp-phone-row-btns">${btns}</div>
             </div>
           `;
@@ -115,35 +99,23 @@
 
         container.innerHTML = `
           <div class="qz-stage-card is-phone">
-            <div style="margin-bottom: 0.85rem;">
-              <span class="qz-badge qz-badge-gold">Din tur</span>
-              <h2 style="margin: 0.35rem 0 0.2rem; font-size: 1.25rem;">Velg kategori og poengverdi</h2>
-              <p style="margin: 0; font-size: 0.84rem; color: #94a3b8;">Trykk på en ledig rute for å åpne spørsmålet på storskjermen.</p>
-            </div>
+            <h2 style="margin: 0 0 0.85rem; font-size: 1.15rem;">Velg rute</h2>
             ${blocksHtml}
           </div>
         `;
 
         container.querySelectorAll("[data-pick-cat]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            sendAction("pick_tile", {
-              catId: btn.dataset.pickCat,
-              row: parseInt(btn.dataset.pickRow, 10),
-            });
+            sendAction("pick_tile", { catId: btn.dataset.pickCat, row: parseInt(btn.dataset.pickRow, 10) });
           });
         });
         return;
       }
 
-      // BIG SCREEN HOST & SOLO BOARD
       const colsStyle = `grid-template-columns: repeat(${cats.length}, minmax(0, 1fr));`;
       let cellsHtml = "";
       cats.forEach((c) => {
-        cellsHtml += `
-          <div class="jp-cat-head" style="--cat-color: ${esc(c.color || "#38bdf8")}">
-            <span class="jp-cat-name">${esc(c.shortName || c.name)}</span>
-          </div>
-        `;
+        cellsHtml += `<div class="jp-cat-head"><span class="jp-cat-name">${esc(c.shortName || c.name)}</span></div>`;
       });
 
       for (let r = 0; r < rows; r++) {
@@ -152,43 +124,28 @@
           if (!tile || tile.answered) {
             cellsHtml += `<button type="button" class="jp-tile is-used" disabled>-</button>`;
           } else {
-            cellsHtml += `
-              <button type="button" class="jp-tile" data-pick-cat="${esc(c.id)}" data-pick-row="${r}">
-                ${tile.value}
-              </button>
-            `;
+            cellsHtml += `<button type="button" class="jp-tile" data-pick-cat="${esc(c.id)}" data-pick-row="${r}">${tile.value}</button>`;
           }
         });
       }
 
-      const turnMsg = isSolo
-        ? "Velg kategori og poengverdi på brettet"
-        : `${esc(pickerName)} velger neste rute (på mobil eller klikk her på brettet)`;
-
       container.innerHTML = `
         <div class="jp-turn-banner">
-          <span class="jp-turn-text">${turnMsg}</span>
-          <span class="jp-remaining-tag">${g.remainingTiles} spørsmål igjen</span>
+          <span class="jp-turn-text">${isSolo ? "Velg rute" : `${esc(pickerName)} velger`}</span>
+          <span class="jp-remaining-tag">${g.remainingTiles} igjen</span>
         </div>
-        <div class="jp-board" style="${colsStyle}">
-          ${cellsHtml}
-        </div>
+        <div class="jp-board" style="${colsStyle}">${cellsHtml}</div>
       `;
 
       container.querySelectorAll("[data-pick-cat]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          sendAction("pick_tile", {
-            catId: btn.dataset.pickCat,
-            row: parseInt(btn.dataset.pickRow, 10),
-          });
+          sendAction("pick_tile", { catId: btn.dataset.pickCat, row: parseInt(btn.dataset.pickRow, 10) });
         });
       });
       return;
     }
 
-    // -----------------------------------------------------------------------
-    // PHASE: DAILY DOUBLE WAGER
-    // -----------------------------------------------------------------------
+    // DAILY DOUBLE WAGER
     if (g.phase === "wager") {
       const catObj = (g.categories || []).find((c) => c.id === g.activeTile?.catId);
       const pScore = picker ? picker.score : 0;
@@ -199,23 +156,17 @@
       container.innerHTML = `
         <div class="qz-stage-card ${isPhone ? "is-phone" : ""} jp-wager-card">
           <div class="jp-dd-banner">DOBBEL SJANSE</div>
-          <h2 style="margin: 0.25rem 0 0.4rem;">${esc(catObj ? catObj.name : "")}</h2>
-          <p style="color: #cbd5e1; margin: 0 0 1rem;">
-            ${canWager
-              ? "Du fant en skjult Dobbel sjanse. Velg innsats (riktig = +innsats, feil = -innsats)."
-              : `${esc(pickerName)} fant en Dobbel sjanse og velger innsats på telefonen sin...`}
-          </p>
+          <h2 style="margin: 0.2rem 0 0.6rem;">${esc(catObj ? catObj.name : "")}</h2>
           ${canWager ? `
             <div class="jp-wager-amount" id="ddWagerVal">${defaultWager} p</div>
             <input type="range" class="jp-wager-range" id="ddWagerSlider" min="100" max="${maxWager}" step="50" value="${defaultWager}" />
-            <div style="margin-top: 1rem;">
-              <button type="button" class="qz-start-btn" id="btnLockDDWager">Lås innsats</button>
+            <div style="margin-top: 0.9rem;">
+              <button type="button" class="qz-primary-btn" id="btnLockDDWager">Lås innsats</button>
             </div>
-          ` : (isHostDisplay ? `
-            <div style="margin-top: 1rem;">
-              <button type="button" class="qz-outline-btn" id="btnHostDefaultWager">Bruk standardinnsats (${defaultWager} p)</button>
-            </div>
-          ` : "")}
+          ` : `
+            <p class="qz-muted">${esc(pickerName)} velger innsats...</p>
+            ${isHostDisplay ? `<div style="margin-top: 1rem;"><button type="button" class="qz-ghost-btn" id="btnHostDefaultWager">Bruk ${defaultWager} p</button></div>` : ""}
+          `}
         </div>
       `;
 
@@ -233,9 +184,7 @@
       return;
     }
 
-    // -----------------------------------------------------------------------
-    // PHASE: QUESTION / STEAL / REVEAL
-    // -----------------------------------------------------------------------
+    // QUESTION / STEAL / REVEAL
     if (g.phase === "question" || g.phase === "steal" || g.phase === "reveal") {
       const q = g.activeQuestion;
       if (!q) return;
@@ -245,14 +194,12 @@
       const isReveal = g.phase === "reveal";
 
       const displayVal = isSteal
-        ? `STJEL: ${Math.max(50, Math.floor((g.activeTile?.value || 100) / 2))} p`
-        : `${g.activeWager || g.activeTile?.value} poeng${isDD ? " (Dobbel sjanse)" : ""}`;
+        ? `Stjel ${Math.max(50, Math.floor((g.activeTile?.value || 100) / 2))} p`
+        : `${g.activeWager || g.activeTile?.value} p`;
 
-      // PHONE CONTROLLER VIEW
       if (isPhone) {
         const myAns = isSteal ? g.stealAnswers[myPlayerId] : g.answers[myPlayerId];
         const hasSubmitted = Boolean(myAns);
-
         let canAnswer = false;
         if (g.phase === "question") {
           canAnswer = (isDD || g.answerMode === "turn")
@@ -265,11 +212,11 @@
         if (isReveal) {
           const finalAns = g.answers[myPlayerId];
           let fbCls = "is-neutral";
-          let fbTitle = "Spørsmål fullført";
+          let fbTitle = "Ferdig";
           if (finalAns) {
             const sign = finalAns.delta > 0 ? "+" : "";
             fbCls = finalAns.correct ? "is-right" : "is-wrong";
-            fbTitle = finalAns.correct ? `Riktig! ${sign}${finalAns.delta} p` : `Feil (${sign}${finalAns.delta} p)`;
+            fbTitle = finalAns.correct ? `Riktig (${sign}${finalAns.delta} p)` : `Feil (${sign}${finalAns.delta} p)`;
           }
           const correctText = (q.options && q.correctIndex !== undefined) ? q.options[q.correctIndex] : "";
 
@@ -277,29 +224,25 @@
             <div class="qz-stage-card is-phone">
               <div class="qz-phone-feedback ${fbCls}">
                 <div class="qz-phone-fb-title">${esc(fbTitle)}</div>
-                <div style="font-size: 0.9rem; color: #e2e8f0;">Din totalsum: <strong>${me ? me.score : 0} p</strong></div>
+                <p class="qz-muted">Sum: ${me ? me.score : 0} p</p>
               </div>
-              <div class="qz-fasit-box" style="margin-top: 0;">
-                <div class="qz-fasit-title">Riktig svar (${esc(q.source || "EXPH0600")})</div>
-                <p style="margin: 0 0 0.4rem; font-weight: 800; color: #6ee7b7;">${LETTERS[q.correctIndex]}: ${esc(correctText)}</p>
+              <div class="qz-fasit-box" style="margin-top:0;">
+                <div class="qz-fasit-title">${LETTERS[q.correctIndex]}: ${esc(correctText)}</div>
                 <p class="qz-fasit-text">${esc(q.explanation || "")}</p>
               </div>
               ${myPlayerId === g.pickerId ? `
-                <div style="margin-top: 1rem; text-align: center;">
-                  <button type="button" class="qz-start-btn" id="btnPhoneJpNext" style="width:100%;">
-                    ${g.remainingTiles <= 0 ? "Gå videre" : "Tilbake til brettet"}
-                  </button>
+                <div style="margin-top: 0.9rem;">
+                  <button type="button" class="qz-primary-btn" id="btnPhoneJpNext" style="width:100%;">Neste</button>
                 </div>
-              ` : `<p style="text-align:center; color:#94a3b8; font-size:0.84rem; margin: 0.9rem 0 0;">Se på storskjermen for neste spørsmål.</p>`}
+              ` : ""}
             </div>
           `;
           container.querySelector("#btnPhoneJpNext")?.addEventListener("click", () => sendAction("next_step", {}));
           return;
         }
 
-        // Phone answering screen
         const optionsHtml = (q.options || []).map((opt, idx) => {
-          let cls = `qz-option-btn opt-${idx}`;
+          let cls = "qz-option-btn";
           if (myAns && myAns.optionIndex === idx) cls += " is-selected";
           return `
             <button type="button" class="${cls}" data-opt-idx="${idx}" ${canAnswer ? "" : "disabled"}>
@@ -309,30 +252,19 @@
           `;
         }).join("");
 
-        let phoneStatus = "";
-        if (hasSubmitted) {
-          phoneStatus = `Svar låst (${LETTERS[myAns.optionIndex]}). Se på storskjermen.`;
-        } else if (!canAnswer && g.phase === "question") {
-          phoneStatus = `Venter på at ${pickerName} svarer...`;
-        } else if (!canAnswer && isSteal) {
-          phoneStatus = "Du bommet. Motspillerne kan nå stjele.";
-        } else if (isSteal) {
-          phoneStatus = "Stjel-mulighet! Svar riktig for halve poengsummen.";
-        } else {
-          phoneStatus = "Trykk på riktig svaralternativ:";
-        }
+        const statusTxt = hasSubmitted
+          ? `Låst (${LETTERS[myAns.optionIndex]})`
+          : (!canAnswer ? `Venter på ${pickerName}` : (isSteal ? "Stjel" : ""));
 
         container.innerHTML = `
           <div class="qz-stage-card is-phone">
             <div class="qz-q-meta">
-              <div class="qz-q-badges">
-                <span class="qz-q-cat">${esc(catObj ? catObj.shortName || catObj.name : q.category)}</span>
-                <span class="qz-q-value">${esc(displayVal)}</span>
-              </div>
+              <span class="qz-q-cat">${esc(catObj ? (catObj.shortName || catObj.name) : q.category)}</span>
+              <span class="qz-q-value">${esc(displayVal)}</span>
             </div>
             ${renderTimerHtml(g.timeRemaining, isSteal ? 12 : g.timerTotal)}
             <h2 class="qz-q-text">${esc(q.question)}</h2>
-            <p style="margin: 0 0 0.75rem; font-size: 0.85rem; color: #fde68a; font-weight: 700;">${esc(phoneStatus)}</p>
+            ${statusTxt ? `<p class="qz-muted" style="margin-bottom:0.65rem;">${esc(statusTxt)}</p>` : ""}
             <div class="qz-options-grid">${optionsHtml}</div>
           </div>
         `;
@@ -345,12 +277,12 @@
         return;
       }
 
-      // BIG SCREEN HOST & SOLO QUESTION / REVEAL VIEW
+      // HOST BIG SCREEN & SOLO
       const myAns = isSolo ? (isSteal ? g.stealAnswers[myPlayerId] : g.answers[myPlayerId]) : null;
       const canClickSolo = isSolo && !isReveal && !myAns;
 
       const optionsHtml = (q.options || []).map((opt, idx) => {
-        let cls = `qz-option-btn opt-${idx}`;
+        let cls = "qz-option-btn";
         if (isReveal) {
           if (idx === q.correctIndex) cls += " is-correct";
           else if (myAns && myAns.optionIndex === idx) cls += " is-wrong";
@@ -366,7 +298,6 @@
         `;
       }).join("");
 
-      // Live answer counter for Host big screen
       let hostStatusHtml = "";
       if (isHostDisplay && !isReveal) {
         const expectedCount = isSteal
@@ -375,19 +306,10 @@
         const answeredCount = isSteal
           ? Object.keys(g.stealAnswers || {}).length
           : Object.keys(g.answers || {}).length;
-        const msg = isSteal
-          ? `${pickerName} bommet – motspillerne kan stjele på mobilen`
-          : ((isDD || g.answerMode === "turn")
-            ? `Venter på svar fra ${pickerName} på mobilen...`
-            : `Spillere svarer fra telefonen`);
-
         hostStatusHtml = `
           <div class="qz-host-status-bar">
-            <div>
-              <div class="qz-host-counter">${answeredCount} / ${expectedCount} har svart</div>
-              <div style="font-size: 0.82rem; color: #94a3b8;">${esc(msg)}</div>
-            </div>
-            <button type="button" class="qz-outline-btn" id="btnJpForceReveal">Vis fasit nå</button>
+            <span class="qz-host-counter">${answeredCount} / ${expectedCount} svart</span>
+            <button type="button" class="qz-ghost-btn" id="btnJpForceReveal">Vis fasit</button>
           </div>
         `;
       }
@@ -400,12 +322,12 @@
             const a = g.answers[p.id];
             const sign = a.delta > 0 ? "+" : "";
             const cls = a.correct ? "is-pos" : (a.delta < 0 ? "is-neg" : "");
-            return `<span class="qz-delta-pill ${cls}">${esc(p.name)}: ${a.correct ? "Riktig" : "Feil"} (${sign}${a.delta} p)</span>`;
+            return `<span class="qz-delta-pill ${cls}">${esc(p.name)} ${sign}${a.delta}</span>`;
           }).join("");
 
         revealHtml = `
           <div class="qz-fasit-box">
-            <div class="qz-fasit-title">Fasit (${esc(q.source || "EXPH0600")})</div>
+            <div class="qz-fasit-title">Fasit • ${esc(q.source || "EXPH0600")}</div>
             <p class="qz-fasit-text">${esc(q.explanation || "")}</p>
           </div>
           ${deltas ? `<div class="qz-results-strip">${deltas}</div>` : ""}
@@ -419,7 +341,7 @@
               <span class="qz-q-cat">${esc(catObj ? catObj.name : q.category)}</span>
               <span class="qz-q-value">${esc(displayVal)}</span>
             </div>
-            <span class="qz-q-source">${esc(q.source || "")}</span>
+            <span>${esc(q.source || "")}</span>
           </div>
 
           ${!isReveal ? renderTimerHtml(g.timeRemaining, isSteal ? 12 : g.timerTotal) : ""}
@@ -431,9 +353,9 @@
 
           ${isReveal ? `
             <div class="qz-stage-footer">
-              <span style="font-size: 0.85rem; color: #94a3b8; font-weight: 600;">Klar for neste rute</span>
-              <button type="button" class="qz-start-btn" id="btnJpNext">
-                ${g.remainingTiles <= 0 ? "Gå videre" : "Tilbake til brettet"}
+              <span></span>
+              <button type="button" class="qz-primary-btn" id="btnJpNext">
+                ${g.remainingTiles <= 0 ? "Videre" : "Brett"}
               </button>
             </div>
           ` : ""}
@@ -450,20 +372,15 @@
       return;
     }
 
-    // -----------------------------------------------------------------------
-    // PHASE: FINAL JEOPARDY WAGER
-    // -----------------------------------------------------------------------
+    // FINAL WAGER
     if (g.phase === "final_wager") {
       if (isHostDisplay) {
         const locked = Object.keys(g.finalWagers || {}).length;
         container.innerHTML = `
           <div class="qz-stage-card jp-wager-card">
-            <div class="jp-dd-banner">FINALESPØRSMÅL</div>
-            <h2 style="margin: 0.35rem 0;">Kategori: ${esc(g.finalCategory?.name || "Exphil")}</h2>
-            <p style="color: #cbd5e1; margin: 0 0 1rem;">
-              Spillerne setter hemmelig innsats på telefonene sine nå!
-            </p>
-            <div class="qz-host-counter">${locked} / ${players.length} har låst innsats</div>
+            <div class="jp-dd-banner">FINALE</div>
+            <h2 style="margin: 0.25rem 0 0.6rem;">${esc(g.finalCategory?.name || "Exphil")}</h2>
+            <div class="qz-host-counter">${locked} / ${players.length} klar</div>
           </div>
         `;
         return;
@@ -475,18 +392,15 @@
 
       container.innerHTML = `
         <div class="qz-stage-card ${isPhone ? "is-phone" : ""} jp-wager-card">
-          <div class="jp-dd-banner">FINALESPØRSMÅL</div>
-          <h2 style="margin: 0.35rem 0;">Kategori: ${esc(g.finalCategory?.name || "Exphil")}</h2>
-          <p style="color: #cbd5e1; margin: 0 0 1rem;">Sats opptil hele poengsummen din før finalespørsmålet vises.</p>
+          <div class="jp-dd-banner">FINALE</div>
+          <h2 style="margin: 0.25rem 0 0.6rem;">${esc(g.finalCategory?.name || "Exphil")}</h2>
           ${!hasWagered ? `
             <div class="jp-wager-amount" id="finalWagerVal">${defW} p</div>
             <input type="range" class="jp-wager-range" id="finalWagerSlider" min="0" max="${maxW}" step="50" value="${defW}" />
-            <div style="margin-top: 1rem;">
-              <button type="button" class="qz-start-btn" id="btnLockFinalWager">Lås finale-innsats</button>
+            <div style="margin-top: 0.9rem;">
+              <button type="button" class="qz-primary-btn" id="btnLockFinalWager">Lås innsats</button>
             </div>
-          ` : `
-            <p style="color: #6ee7b7; font-weight: 700;">Innsats låst! Venter på de andre (${Object.keys(g.finalWagers || {}).length}/${players.length})...</p>
-          `}
+          ` : `<p class="qz-muted">Låst (${Object.keys(g.finalWagers || {}).length}/${players.length})</p>`}
         </div>
       `;
 
@@ -501,9 +415,7 @@
       return;
     }
 
-    // -----------------------------------------------------------------------
-    // PHASE: FINAL JEOPARDY QUESTION / REVEAL
-    // -----------------------------------------------------------------------
+    // FINAL QUESTION / REVEAL
     if (g.phase === "final_question" || g.phase === "final_reveal") {
       const q = g.finalQuestion;
       if (!q) return;
@@ -512,7 +424,7 @@
       const canAnswer = !isHostDisplay && !isReveal && !myAns;
 
       const optionsHtml = (q.options || []).map((opt, idx) => {
-        let cls = `qz-option-btn opt-${idx}`;
+        let cls = "qz-option-btn";
         if (isReveal) {
           if (idx === q.correctIndex) cls += " is-correct";
           else if (myAns && myAns.optionIndex === idx) cls += " is-wrong";
@@ -535,11 +447,11 @@
           if (!a) return "";
           const sign = a.delta > 0 ? "+" : "";
           const cls = a.correct ? "is-pos" : "is-neg";
-          return `<span class="qz-delta-pill ${cls}">${esc(p.name)}: ${a.correct ? "Riktig" : "Feil"} (${sign}${a.delta} p)</span>`;
+          return `<span class="qz-delta-pill ${cls}">${esc(p.name)} ${sign}${a.delta}</span>`;
         }).join("");
         revealHtml = `
           <div class="qz-fasit-box">
-            <div class="qz-fasit-title">Finalefasit (${esc(q.source || "EXPH0600")})</div>
+            <div class="qz-fasit-title">Fasit • ${esc(q.source || "EXPH0600")}</div>
             <p class="qz-fasit-text">${esc(q.explanation || "")}</p>
           </div>
           <div class="qz-results-strip">${deltas}</div>
@@ -549,24 +461,18 @@
       container.innerHTML = `
         <div class="qz-stage-card ${isPhone ? "is-phone" : ""}">
           <div class="qz-q-meta">
-            <div class="qz-q-badges">
-              <span class="qz-q-cat">FINALE • ${esc(g.finalCategory?.name || "")}</span>
-            </div>
-            <span class="qz-q-source">${esc(q.source || "")}</span>
+            <span class="qz-q-cat">FINALE • ${esc(g.finalCategory?.name || "")}</span>
+            <span>${esc(q.source || "")}</span>
           </div>
-
           ${!isReveal ? renderTimerHtml(g.timeRemaining, Math.max(g.timerTotal || 30, 30)) : ""}
           <h2 class="qz-q-text">${esc(q.question)}</h2>
           <div class="qz-options-grid">${optionsHtml}</div>
           ${revealHtml}
-
           <div class="qz-stage-footer">
-            <span style="font-size: 0.85rem; color: #94a3b8; font-weight: 700;">
-              ${isReveal ? "Finalen er avgjort." : `Avgitte svar: ${Object.keys(g.finalAnswers || {}).length} / ${players.length}`}
-            </span>
-            <div style="display: flex; gap: 0.5rem;">
-              ${!isReveal && (isHostDisplay || isSolo) ? `<button type="button" class="qz-outline-btn" id="btnJpForceFinal">Vis finalefasit</button>` : ""}
-              ${isReveal && (isHostDisplay || isSolo) ? `<button type="button" class="qz-start-btn" id="btnJpFinish">Se sluttresultater</button>` : ""}
+            <span class="qz-muted">${isReveal ? "" : `${Object.keys(g.finalAnswers || {}).length}/${players.length} svart`}</span>
+            <div>
+              ${!isReveal && (isHostDisplay || isSolo) ? `<button type="button" class="qz-ghost-btn" id="btnJpForceFinal">Vis fasit</button>` : ""}
+              ${isReveal && (isHostDisplay || isSolo) ? `<button type="button" class="qz-primary-btn" id="btnJpFinish">Resultater</button>` : ""}
             </div>
           </div>
         </div>
