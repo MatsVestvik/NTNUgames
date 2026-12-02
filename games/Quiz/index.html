@@ -4,12 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fagquiz – Exphil | NTNU Games</title>
+  <title>Quiz – Exphil | NTNU Games</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" href="/assets/icons/kviss.png" />
-  <link rel="stylesheet" href="/hub.css?v=2.2" />
+  <link rel="stylesheet" href="/hub.css?v=2.5" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=3.6" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=4.0" />
 </head>
 
 <body class="qz-body">
@@ -25,16 +25,15 @@
     <!-- Minimal Header -->
     <header class="qz-header" id="qzHeader">
       <div class="qz-header-left">
-        <a href="/" class="qz-back-btn" id="btnHeaderBack">
-          <span aria-hidden="true">&lsaquo;</span> <span id="backBtnText">Hub</span>
+        <a href="/" class="qz-back-btn">
+          <span aria-hidden="true">&lsaquo;</span> <span>Hub</span>
         </a>
-        <h1 class="qz-title">Fagquiz</h1>
+        <h1 class="qz-title">Quiz</h1>
       </div>
 
       <div class="qz-header-center hidden" id="headerLiveMeta">
-        <span class="qz-pill" id="pillSubject">EXPH0600</span>
-        <span class="qz-pill" id="pillMode">Jeopardy</span>
-        <span class="qz-pill qz-pill-code hidden" id="pillRoomCode">----</span>
+        <span class="qz-pill" id="pillSubject">Exphil</span>
+        <span class="qz-pill qz-pill-code" id="pillRoomCode">----</span>
       </div>
 
       <div class="qz-header-right">
@@ -54,128 +53,45 @@
     <main class="qz-view" id="viewSetup">
       <div class="qz-card qz-setup-card">
         <div class="qz-tabs">
-          <button type="button" class="qz-tab active" id="tabCreate">Opprett spill</button>
+          <button type="button" class="qz-tab active" id="tabCreate">Opprett rom</button>
           <button type="button" class="qz-tab" id="tabJoin">Bli med</button>
         </div>
 
         <!-- TAB A: CREATE -->
         <div id="panelCreate" class="qz-setup-body">
-          <div class="qz-row-group">
-            <div class="qz-field-block">
-              <div class="qz-label">Fag</div>
+          <div class="qz-setup-top-row">
+            <label class="qz-field">
+              <span class="qz-label">Ditt navn</span>
+              <input type="text" id="inputHostPlayerName" class="qz-input" maxlength="18" placeholder="Skriv inn navn" />
+            </label>
+
+            <div class="qz-field">
+              <span class="qz-label">Fag</span>
               <div class="qz-pill-group" id="subjectGrid"></div>
-            </div>
-
-            <div class="qz-field-block">
-              <div class="qz-label">Modus</div>
-              <div class="qz-pill-group">
-                <button type="button" class="qz-choice-pill active" data-gamemode="jeopardy" id="modeCardJeopardy">Jeopardy</button>
-                <button type="button" class="qz-choice-pill" data-gamemode="bezzerwizzer" id="modeCardBezzerwizzer">Bezzerwizzer</button>
-                <button type="button" class="qz-choice-pill" data-gamemode="fritekst" id="modeCardFritekst">Fritekst (KI)</button>
-              </div>
-            </div>
-
-            <div class="qz-field-block" id="screenTypeBlock">
-              <div class="qz-label">Skjerm</div>
-              <div class="qz-pill-group">
-                <button type="button" class="qz-choice-pill active" id="btnTypeHost" data-playtype="host">Storskjerm + Mobil</button>
-                <button type="button" class="qz-choice-pill" id="btnTypeSolo" data-playtype="solo">Solo</button>
-              </div>
-            </div>
-
-            <div class="qz-field-block hidden" id="hostNameBlock">
-              <div class="qz-label">Ditt navn (PC-rom)</div>
-              <input type="text" id="inputHostPlayerName" class="qz-name-input" maxlength="18" placeholder="Ditt navn" />
             </div>
           </div>
 
-          <div class="qz-divider"></div>
-
-          <div class="qz-field-block">
+          <div class="qz-field">
             <div class="qz-label-row">
               <span class="qz-label">Kategorier</span>
-              <button type="button" class="qz-link-btn" id="btnToggleAllCats">Alle</button>
+              <button type="button" class="qz-link-btn" id="btnToggleAllCats">Velg alle</button>
             </div>
             <div class="qz-cat-chips" id="categoryChips"></div>
           </div>
 
-          <div class="qz-divider"></div>
-
-          <!-- Jeopardy Settings (Compact) -->
-          <div class="qz-compact-settings" id="jeopardySettingsGroup">
-            <label class="qz-inline-select">
-              <span>Brett</span>
-              <select id="setJpBoardSize" class="qz-select">
-                <option value="5" selected>5 x 5</option>
-                <option value="4">4 x 4</option>
-              </select>
-            </label>
-
-            <label class="qz-inline-select">
-              <span>Tid</span>
-              <select id="setJpTimer" class="qz-select">
-                <option value="15">15s</option>
-                <option value="25" selected>25s</option>
-                <option value="40">40s</option>
-                <option value="0">Av</option>
-              </select>
-            </label>
-
-            <label class="qz-inline-select" id="jpAnswerModeWrap">
-              <span>Svar</span>
-              <select id="setJpAnswerMode" class="qz-select">
-                <option value="all" selected>Alle samtidig</option>
-                <option value="turn">Turbasert</option>
-              </select>
-            </label>
-
-            <label class="qz-inline-check">
-              <input type="checkbox" id="setJpNegative" />
-              <span>Minus ved feil</span>
-            </label>
-          </div>
-
-          <!-- Bezzerwizzer Settings (Compact) -->
-          <div class="qz-compact-settings hidden" id="bezzerwizzerSettingsGroup">
-            <label class="qz-inline-select">
-              <span>Mål</span>
-              <select id="setBwTarget" class="qz-select">
-                <option value="15">15 felt</option>
-                <option value="20" selected>20 felt</option>
-                <option value="30">30 felt</option>
-              </select>
-            </label>
-
-            <label class="qz-inline-select">
-              <span>Tid</span>
-              <select id="setBwTimer" class="qz-select">
-                <option value="20">20s</option>
-                <option value="30" selected>30s</option>
-                <option value="45">45s</option>
-                <option value="0">Av</option>
-              </select>
-            </label>
-
-            <label class="qz-inline-check">
-              <input type="checkbox" id="setBwChips" checked />
-              <span>ZWAP &amp; B-brikker</span>
-            </label>
-          </div>
-
-          <!-- Fritekst (KI) Settings (Compact) -->
-          <div class="qz-compact-settings hidden" id="fritekstSettingsGroup">
-            <label class="qz-inline-select">
-              <span>Runder</span>
+          <div class="qz-settings-grid">
+            <label class="qz-select-field">
+              <span class="qz-label">Runder</span>
               <select id="setFtRounds" class="qz-select">
-                <option value="1">1</option>
-                <option value="3" selected>3</option>
-                <option value="5">5</option>
-                <option value="8">8</option>
+                <option value="1">1 runde</option>
+                <option value="3" selected>3 runder</option>
+                <option value="5">5 runder</option>
+                <option value="8">8 runder</option>
               </select>
             </label>
 
-            <label class="qz-inline-select">
-              <span>Vanskelighet</span>
+            <label class="qz-select-field">
+              <span class="qz-label">Vanskelighet</span>
               <select id="setFtDifficulty" class="qz-select">
                 <option value="easy">Lett</option>
                 <option value="medium" selected>Middels</option>
@@ -184,8 +100,8 @@
               </select>
             </label>
 
-            <label class="qz-inline-select">
-              <span>Skrivetid</span>
+            <label class="qz-select-field">
+              <span class="qz-label">Skrivetid</span>
               <select id="setFtTimer" class="qz-select">
                 <option value="60">1 min</option>
                 <option value="120" selected>2 min</option>
@@ -204,92 +120,64 @@
         <div id="panelJoin" class="qz-setup-body hidden">
           <form id="formQuickJoin" class="qz-join-form">
             <label class="qz-field">
-              <span>Romkode</span>
-              <input type="text" id="inputQuickCode" class="qz-code-input qz-code-lg" maxlength="4" placeholder="KANT" autocomplete="off" autocorrect="off" autocapitalize="characters" required />
+              <span class="qz-label">Romkode</span>
+              <input type="text" id="inputQuickCode" class="qz-input qz-code-input" maxlength="4" placeholder="KANT" autocomplete="off" autocorrect="off" autocapitalize="characters" required />
             </label>
             <label class="qz-field">
-              <span>Navn</span>
-              <input type="text" id="inputQuickName" class="qz-name-input qz-name-lg" maxlength="18" placeholder="Ditt navn" required />
+              <span class="qz-label">Ditt navn</span>
+              <input type="text" id="inputQuickName" class="qz-input" maxlength="18" placeholder="Skriv inn navn" required />
             </label>
-            <button type="submit" class="qz-primary-btn" id="btnQuickJoin" style="width:100%;">Bli med</button>
+            <button type="submit" class="qz-primary-btn" id="btnQuickJoin" style="width:100%;">Bli med i rom</button>
           </form>
         </div>
       </div>
     </main>
 
     <!-- ========================================================= -->
-    <!-- VIEW 2: QR PHONE JOIN (?join=CODE)                        -->
+    <!-- VIEW 2: UNIFIED PC ROOM LOBBY                             -->
     <!-- ========================================================= -->
-    <main class="qz-view hidden" id="viewPhoneJoin">
-      <div class="qz-card qz-phone-card">
-        <h2 class="qz-card-title">Bli med</h2>
-        <form id="formPhoneJoin" class="qz-join-form">
-          <label class="qz-field">
-            <span>Romkode</span>
-            <input type="text" id="inputPhoneCode" class="qz-code-input qz-code-lg" maxlength="4" placeholder="KANT" autocomplete="off" autocorrect="off" autocapitalize="characters" required />
-          </label>
-          <label class="qz-field">
-            <span>Navn</span>
-            <input type="text" id="inputPhoneName" class="qz-name-input qz-name-lg" maxlength="18" placeholder="Ditt navn" required />
-          </label>
-          <button type="submit" class="qz-primary-btn" id="btnPhoneJoinSubmit" style="width:100%;">Bli med</button>
-        </form>
-        <button type="button" class="qz-link-btn" id="btnSwitchToSetup" style="margin-top: 1rem;">Opprett eget spill</button>
-      </div>
-    </main>
-
-    <!-- ========================================================= -->
-    <!-- VIEW 3: HOST STORSKJERM LOBBY WITH QR                     -->
-    <!-- ========================================================= -->
-    <main class="qz-view hidden" id="viewHostLobby">
-      <div class="qz-host-lobby">
-        <div class="qz-card qz-host-qr-panel">
-          <div class="qz-qr-box" id="hostQrContainer"></div>
-          <div class="qz-room-code-big" id="hostLobbyCode">----</div>
-          <div class="qz-join-url-hint" id="hostJoinUrlText"></div>
-          <button type="button" class="qz-ghost-btn" id="btnCopyJoinLink" style="margin-top:0.7rem; padding:0.45rem 0.9rem; font-size:0.86rem;">Kopier lenke</button>
+    <main class="qz-view hidden" id="viewLobby">
+      <div class="qz-card qz-lobby-card">
+        <div class="qz-lobby-top">
+          <div>
+            <div class="qz-label">Romkode</div>
+            <div class="qz-room-code-big" id="lobbyCode">----</div>
+          </div>
+          <div class="qz-lobby-share">
+            <div class="qz-lobby-meta" id="lobbyMeta">Exphil • 3 runder • Middels • 2 min</div>
+            <button type="button" class="qz-ghost-btn" id="btnCopyJoinLink">Kopier invitasjonslenke</button>
+          </div>
         </div>
 
-        <div class="qz-card qz-host-players-panel">
-          <div class="qz-host-meta-bar">
-            <h2 class="qz-card-title" id="hostLobbyTitle" style="margin:0;">Exphil – Jeopardy</h2>
-            <button type="button" class="qz-ghost-btn" id="btnHostEditSettings">Endre</button>
-          </div>
+        <div class="qz-divider"></div>
 
-          <div class="qz-label">Spillere (<span id="hostPlayerCount">0</span>)</div>
-          <div class="qz-lobby-players-grid" id="hostPlayersGrid">
-            <p class="qz-empty-players">Venter på spillere...</p>
-          </div>
+        <div class="qz-field">
+          <div class="qz-label">Spillere (<span id="lobbyPlayerCount">0</span>)</div>
+          <div class="qz-lobby-players-grid" id="lobbyPlayersGrid"></div>
+        </div>
 
-          <div class="qz-actions-end">
-            <button type="button" class="qz-primary-btn" id="btnHostStartGame" disabled>Start</button>
+        <div class="qz-lobby-footer">
+          <div id="lobbyLeftActions">
+            <button type="button" class="qz-ghost-btn hidden" id="btnLobbyEdit">Endre innstillinger</button>
+            <button type="button" class="qz-ghost-btn hidden" id="btnLobbyLeave">Forlat rom</button>
+          </div>
+          <div id="lobbyRightActions">
+            <span class="qz-muted hidden" id="lobbyWaitText">Venter på at verten starter...</span>
+            <button type="button" class="qz-primary-btn hidden" id="btnLobbyStart">Start</button>
           </div>
         </div>
       </div>
     </main>
 
     <!-- ========================================================= -->
-    <!-- VIEW 4: PHONE WAITING                                     -->
-    <!-- ========================================================= -->
-    <main class="qz-view hidden" id="viewPhoneWait">
-      <div class="qz-card qz-phone-card">
-        <div class="qz-pill qz-pill-code" id="phoneWaitRoomBadge">----</div>
-        <div class="qz-phone-identity" id="phoneWaitIdentity"></div>
-        <p class="qz-muted" id="phoneWaitInfo" style="margin: 0.75rem 0 1rem;">Venter på start...</p>
-        <div class="qz-phone-wait-roster" id="phoneWaitRoster"></div>
-        <button type="button" class="qz-ghost-btn" id="btnPhoneLeave" style="margin-top: 1.2rem;">Forlat</button>
-      </div>
-    </main>
-
-    <!-- ========================================================= -->
-    <!-- VIEW 5: ACTIVE GAMEPLAY STAGE                             -->
+    <!-- VIEW 3: ACTIVE GAMEPLAY STAGE                             -->
     <!-- ========================================================= -->
     <main class="qz-view hidden" id="viewGame">
       <div id="gamemodeMount"></div>
     </main>
 
     <!-- ========================================================= -->
-    <!-- VIEW 6: RESULTS & FASIT                                   -->
+    <!-- VIEW 4: RESULTS & MØNSTERSVAR                             -->
     <!-- ========================================================= -->
     <main class="qz-view hidden" id="viewResults">
       <div class="qz-card qz-results-card">
@@ -301,28 +189,20 @@
         <div class="qz-podium" id="resultsPodium"></div>
 
         <div class="qz-results-actions">
-          <button type="button" class="qz-primary-btn" id="btnPlayAgain">Spill igjen</button>
-          <a href="/" class="qz-ghost-btn" id="btnResultsExit">Hub</a>
+          <button type="button" class="qz-primary-btn hidden" id="btnPlayAgain">Spill igjen</button>
+          <a href="/" class="qz-ghost-btn">Tilbake til Hub</a>
         </div>
 
-        <div class="qz-review-section" id="reviewSection">
-          <div class="qz-review-header">
-            <h3>Fasit</h3>
-            <label class="qz-inline-check">
-              <input type="checkbox" id="chkOnlyWrong" />
-              <span>Kun feil</span>
-            </label>
-          </div>
+        <div class="qz-review-section">
+          <h3 class="qz-review-heading">Oppsummering og mønstersvar</h3>
           <div class="qz-review-list" id="reviewList"></div>
         </div>
       </div>
     </main>
   </div>
 
-  <script src="/quiz/Gamemode/Jeopardy/jeopardy.js?v=3.4"></script>
-  <script src="/quiz/Gamemode/Bezzerwizzer/bezzerwizzer.js?v=3.4"></script>
-  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=3.5"></script>
-  <script src="/quiz/app.js?v=3.4"></script>
+  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=4.0"></script>
+  <script src="/quiz/app.js?v=4.0"></script>
   <script src="/parallax-bg.js?v=2.3"></script>
 </body>
 

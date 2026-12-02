@@ -1,10 +1,8 @@
 """
-Quiz API – Unified Backend for NTNU Games Fagquiz (Jeopardy & Bezzerwizzer).
-Auto-discovers subjects inside games/Quiz/Info/<SUBJECT>/questions.json.
-Supports:
-- Storskjerm + Mobiler (Kahoot-style): Big screen hosts board & QR code, players join & play from phones
-- Solo Study Mode: 1 player practicing directly on one screen
-Settings are always chosen inside the Quiz game once launched!
+Quiz API – Backend for NTNU Games Quiz (Fritekst med KI-vurdering).
+Auto-discovers subjects inside games/Quiz/Info/<SUBJECT>/.
+Everyone connects to the same room on their computer, answers the same
+open-ended syllabus questions, and receives 0-1000 AI-graded scores & feedback.
 """
 
 import json
@@ -15,10 +13,7 @@ import time
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
-from games.Quiz.Gamemode.Jeopardy.engine import JeopardyEngine
-from games.Quiz.Gamemode.Bezzerwizzer.engine import BezzerwizzerEngine
-from games.Quiz.Gamemode.Fritekst.engine import FritekstEngine
-from games.Quiz.qr import generate_qr_svg
+from games.Quiz.Gamemode.Fritekst.engine import FritekstEngine, load_essay_questions
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INFO_DIR = os.path.join(BASE_DIR, "Info")
@@ -40,7 +35,7 @@ KNOWN_SUBJECT_META: Dict[str, Dict[str, str]] = {
         "code": "TDT4120",
         "name": "AlgDat",
         "fullName": "Algoritmer og datastrukturer",
-        "description": "Kommer snart – legg til pensum og questions.json i Info/ALGDAT.",
+        "description": "Kommer snart – legg til oppgaver i Info/ALGDAT.",
     },
     "EXPHIL": {
         "code": "EXPH0600",
@@ -53,6 +48,7 @@ KNOWN_SUBJECT_META: Dict[str, Dict[str, str]] = {
 _subject_cache: Dict[str, Dict[str, Any]] = {}
 _rooms: Dict[str, "QuizRoom"] = {}
 _rooms_lock = threading.RLock()
+_last_cleanup_ts: float = 0.0
 
 
 def load_subject(subject_id: str) -> Optional[Dict[str, Any]]:
@@ -92,14 +88,15 @@ def list_subjects() -> List[Dict[str, Any]]:
         sid = entry.upper()
         data = load_subject(sid)
         if data:
+            essay_qs = load_essay_questions(sid, data)
             results.append({
                 "id": data.get("id", sid),
                 "code": data.get("code", sid),
                 "name": data.get("name", sid),
                 "fullName": data.get("fullName", sid),
                 "description": data.get("description", ""),
-                "ready": True,
-                "questionCount": len(data.get("questions", [])),
+                "ready": bool(essay_qs),
+                "questionCount": len(essay_qs),
                 "categories": data.get("categories", []),
             })
         else:
@@ -109,7 +106,7 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "code": meta.get("code", sid),
                 "name": meta.get("name", entry),
                 "fullName": meta.get("fullName", entry),
-                "description": meta.get("description", "Ingen spørsmål lagt til enda."),
+                "description": meta.get("description", "Ingen oppgaver lagt til enda."),
                 "ready": False,
                 "questionCount": 0,
                 "categories": [],
@@ -124,21 +121,11 @@ def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
     cats = [c["id"] for c in subj.get("categories", [])] if subj else []
     return {
         "subject": subject_id,
-        "gamemode": "jeopardy",  # jeopardy | bezzerwizzer
+        "gamemode": "fritekst",
         "categories": cats,
-        # Jeopardy settings
-        "boardSize": 5,
-        "timer": 25,
-        "negativePoints": False,
-        "dailyDoubles": True,
-        "finalJeopardy": True,
-        "answerMode": "all",  # all | turn
-        # Bezzerwizzer settings
-        "targetScore": 20,
-        "useChips": True,
-        # Fritekst (AI-graded essay) settings
         "essayRounds": 3,
         "difficulty": "medium",
+        "timer": 120,
     }
 
 
@@ -155,11 +142,9 @@ def _generate_room_code() -> str:
 
 
 class QuizRoom:
-    def __init__(self, code: str, is_host_screen: bool = True, is_local: bool = False) -> None:
+    def __init__(self, code: str) -> None:
         self.code = code.upper()
         self.host_token = uuid.uuid4().hex
-        self.is_host_screen = is_host_screen  # True = Kahoot-style shared display + phones
-        self.is_local = is_local              # True = Solo on one device
         self.lock = threading.RLock()
         self.version = 1
         self.created_at = time.time()
@@ -169,21 +154,15 @@ class QuizRoom:
         self.settings: Dict[str, Any] = default_settings("EXPHIL")
         self.players: Dict[str, Dict[str, Any]] = {}
         self.player_order: List[str] = []
-        self.engine: Optional[Any] = None
+        self.engine: Optional[FritekstEngine] = None
 
     def bump(self) -> None:
         self.version += 1
         self.last_active = time.time()
 
-    def add_player(
-        self,
-        name: str,
-        player_id: Optional[str] = None,
-        color: Optional[str] = None,
-    ) -> Dict[str, Any]:
+    def add_player(self, name: str, player_id: Optional[str] = None) -> Dict[str, Any]:
         with self.lock:
             clean_name = (name or "").strip()[:18]
-            # Reconnect if matching existing playerId
             if player_id and player_id in self.players:
                 if clean_name:
                     self.players[player_id]["name"] = clean_name
@@ -194,7 +173,7 @@ class QuizRoom:
             pid = player_id or f"qp_{uuid.uuid4().hex[:8]}"
             if not clean_name:
                 clean_name = f"Spiller {idx + 1}"
-            # Avoid duplicate names
+
             existing_names = {p["name"].lower() for p in self.players.values()}
             if clean_name.lower() in existing_names:
                 suffix = 2
@@ -203,12 +182,11 @@ class QuizRoom:
                 clean_name = f"{clean_name} {suffix}"[:18]
 
             used_colors = {p["color"] for p in self.players.values()}
-            picked_color = color
-            if not picked_color:
-                for c in PLAYER_COLORS:
-                    if c not in used_colors:
-                        picked_color = c
-                        break
+            picked_color = None
+            for c in PLAYER_COLORS:
+                if c not in used_colors:
+                    picked_color = c
+                    break
             if not picked_color:
                 picked_color = PLAYER_COLORS[idx % len(PLAYER_COLORS)]
 
@@ -231,9 +209,8 @@ class QuizRoom:
                 del self.players[pid]
             if pid in self.player_order:
                 self.player_order.remove(pid)
-            if self.engine and hasattr(self.engine, "player_order"):
-                if pid in self.engine.player_order:
-                    self.engine.player_order.remove(pid)
+            if self.engine and pid in self.engine.player_order:
+                self.engine.player_order.remove(pid)
             self.bump()
 
     def update_settings(self, new_settings: Dict[str, Any]) -> Dict[str, Any]:
@@ -244,14 +221,13 @@ class QuizRoom:
             subj_id = str(new_settings.get("subject", self.settings["subject"])).strip().upper()
             subj = load_subject(subj_id)
             if not subj:
-                return {"ok": False, "error": f"Faget '{subj_id}' har ingen spørsmål enda."}
+                return {"ok": False, "error": f"Faget '{subj_id}' har ingen oppgaver enda."}
 
             if subj_id != self.settings["subject"]:
                 self.settings["subject"] = subj_id
                 self.settings["categories"] = [c["id"] for c in subj.get("categories", [])]
 
-            if "gamemode" in new_settings and new_settings["gamemode"] in ("jeopardy", "bezzerwizzer", "fritekst"):
-                self.settings["gamemode"] = new_settings["gamemode"]
+            self.settings["gamemode"] = "fritekst"
 
             if "categories" in new_settings and isinstance(new_settings["categories"], list):
                 valid_ids = {c["id"] for c in subj.get("categories", [])}
@@ -259,33 +235,11 @@ class QuizRoom:
                 if filtered:
                     self.settings["categories"] = filtered
 
-            if new_settings.get("boardSize") is not None:
-                try:
-                    bs = int(new_settings["boardSize"])
-                    if bs in (4, 5):
-                        self.settings["boardSize"] = bs
-                except (TypeError, ValueError):
-                    pass
-
             if new_settings.get("timer") is not None:
                 try:
                     t = int(new_settings["timer"])
-                    if t in (0, 15, 20, 25, 30, 40, 45, 60, 90, 120, 180, 300):
+                    if t in (60, 90, 120, 180, 300):
                         self.settings["timer"] = t
-                except (TypeError, ValueError):
-                    pass
-
-            for bool_key in ("negativePoints", "dailyDoubles", "finalJeopardy", "useChips"):
-                if bool_key in new_settings:
-                    self.settings[bool_key] = bool(new_settings[bool_key])
-
-            if "answerMode" in new_settings and new_settings["answerMode"] in ("all", "turn"):
-                self.settings["answerMode"] = new_settings["answerMode"]
-
-            if new_settings.get("targetScore") is not None:
-                try:
-                    ts = int(new_settings["targetScore"])
-                    self.settings["targetScore"] = max(10, min(40, ts))
                 except (TypeError, ValueError):
                     pass
 
@@ -304,7 +258,7 @@ class QuizRoom:
 
     def _on_engine_async_update(self) -> None:
         with self.lock:
-            if self.engine and getattr(self.engine, "phase", "") == "finished":
+            if self.engine and self.engine.phase == "finished":
                 self.status = "finished"
             self.bump()
 
@@ -316,7 +270,7 @@ class QuizRoom:
                     return res
 
             if not self.player_order:
-                return {"ok": False, "error": "Minst én spiller må koble til før spillet starter."}
+                return {"ok": False, "error": "Minst én spiller må være i rommet."}
 
             subj = load_subject(self.settings["subject"])
             if not subj:
@@ -327,20 +281,13 @@ class QuizRoom:
                 p["correctCount"] = 0
                 p["answeredCount"] = 0
 
-            gm = self.settings.get("gamemode", "jeopardy")
-            if gm == "bezzerwizzer":
-                self.engine = BezzerwizzerEngine(subj, self.players, self.player_order, self.settings)
-            elif gm == "fritekst":
-                self.engine = FritekstEngine(
-                    subj,
-                    self.players,
-                    self.player_order,
-                    self.settings,
-                    on_async_update=self._on_engine_async_update,
-                )
-            else:
-                self.engine = JeopardyEngine(subj, self.players, self.player_order, self.settings)
-
+            self.engine = FritekstEngine(
+                subj,
+                self.players,
+                self.player_order,
+                self.settings,
+                on_async_update=self._on_engine_async_update,
+            )
             self.status = "playing"
             self.bump()
             return {"ok": True}
@@ -363,11 +310,11 @@ class QuizRoom:
         payload: Dict[str, Any],
     ) -> Dict[str, Any]:
         with self.lock:
-            is_host = self.is_local or (bool(host_token) and host_token == self.host_token)
+            is_host = bool(host_token) and host_token == self.host_token
 
             if action == "play_again":
                 if not is_host:
-                    return {"ok": False, "error": "Kun vertsskjermen kan starte nytt spill."}
+                    return {"ok": False, "error": "Kun verten kan starte nytt spill."}
                 self.reset_to_lobby()
                 return {"ok": True}
 
@@ -376,7 +323,7 @@ class QuizRoom:
 
             res = self.engine.handle_action(player_id, is_host, action, payload)
             if res.get("ok"):
-                if getattr(self.engine, "phase", "") == "finished":
+                if self.engine.phase == "finished":
                     self.status = "finished"
                 if not res.get("silent"):
                     self.bump()
@@ -386,21 +333,14 @@ class QuizRoom:
         with self.lock:
             if self.engine and self.status == "playing":
                 changed = self.engine.tick()
-                if getattr(self.engine, "phase", "") == "finished":
+                if self.engine.phase == "finished":
                     self.status = "finished"
                     changed = True
                 if changed:
                     self.bump()
 
-            is_host = self.is_local or (bool(host_token) and host_token == self.host_token)
-            if self.is_local:
-                role = "solo"
-            elif is_host and viewer_id and viewer_id in self.players:
-                role = "host_player"
-            elif is_host:
-                role = "host"
-            else:
-                role = "player"
+            is_host = bool(host_token) and host_token == self.host_token
+            role = "host_player" if is_host else "player"
 
             players_list = [
                 self.players[pid] for pid in self.player_order if pid in self.players
@@ -423,8 +363,6 @@ class QuizRoom:
                 "roomCode": self.code,
                 "role": role,
                 "isHost": is_host,
-                "isHostScreen": self.is_host_screen,
-                "isLocal": self.is_local,
                 "status": self.status,
                 "version": self.version,
                 "settings": self.settings,
@@ -440,7 +378,11 @@ class QuizRoom:
 class QuizAPI:
     @staticmethod
     def _clean_expired_rooms() -> None:
+        global _last_cleanup_ts
         now = time.time()
+        if now - _last_cleanup_ts < 60:
+            return
+        _last_cleanup_ts = now
         with _rooms_lock:
             expired = [code for code, r in _rooms.items() if now - r.last_active > 7200]
             for code in expired:
@@ -454,30 +396,7 @@ class QuizAPI:
             return 200, {
                 "ok": True,
                 "subjects": list_subjects(),
-                "gamemodes": [
-                    {
-                        "id": "jeopardy",
-                        "name": "Jeopardy",
-                        "tagline": "Strategisk brettquiz med 100-500 poeng, Dobbel sjanse og Finale",
-                    },
-                    {
-                        "id": "bezzerwizzer",
-                        "name": "Bezzerwizzer",
-                        "tagline": "Prioriter 4 kategorier fra 1-4 poeng, stjel med B-brikke og bytt med ZWAP",
-                    },
-                    {
-                        "id": "fritekst",
-                        "name": "Fritekst",
-                        "tagline": "Skriv på PC i 2 minutter og bli vurdert fra 0 til 1000 av KI-agent",
-                    },
-                ],
             }
-
-        if path == "/api/quiz/qr":
-            url = (query.get("url", [""])[0] or "").strip()
-            if not url or len(url) > 106:
-                return 400, {"ok": False, "error": "Ugyldig URL for QR-kode."}
-            return 200, {"ok": True, "svg": generate_qr_svg(url)}
 
         if path == "/api/quiz/state":
             code = (query.get("room", [""])[0] or query.get("code", [""])[0] or "").strip().upper()
@@ -486,7 +405,7 @@ class QuizAPI:
             with _rooms_lock:
                 room = _rooms.get(code)
             if not room:
-                return 404, {"ok": False, "error": "Quiz-rommet finnes ikke eller er utløpt."}
+                return 404, {"ok": False, "error": "Rommet finnes ikke eller er utløpt."}
             return 200, room.get_public_state(viewer_id=pid, host_token=htoken)
 
         return None
@@ -498,45 +417,25 @@ class QuizAPI:
         if path == "/api/quiz/create-host":
             settings = body.get("settings") or {}
             origin = str(body.get("origin") or "").strip().rstrip("/")
-            join_as_player = bool(body.get("joinAsPlayer")) or (settings.get("gamemode") == "fritekst")
-            host_player_name = (body.get("playerName") or "").strip()
+            host_player_name = (body.get("playerName") or "").strip() or "Vert"
             with _rooms_lock:
                 code = _generate_room_code()
-                room = QuizRoom(code=code, is_host_screen=not join_as_player, is_local=False)
+                room = QuizRoom(code=code)
                 if settings:
                     res = room.update_settings(settings)
                     if not res.get("ok"):
                         return 400, res
-                host_pdata = None
-                if join_as_player:
-                    host_pdata = room.add_player(name=host_player_name or "Vert")
+                host_pdata = room.add_player(name=host_player_name)
                 _rooms[code] = room
 
-            join_origin = origin
-            if join_origin and ("localhost" in join_origin or "127.0.0.1" in join_origin):
-                try:
-                    import socket
-                    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                    s.settimeout(0.2)
-                    s.connect(("8.8.8.8", 80))
-                    lan_ip = s.getsockname()[0]
-                    s.close()
-                    if lan_ip and not lan_ip.startswith("127."):
-                        join_origin = join_origin.replace("localhost", lan_ip).replace("127.0.0.1", lan_ip)
-                except Exception:
-                    pass
-
-            join_url = f"{join_origin}/quiz/?join={code}" if join_origin else f"/quiz/?join={code}"
-            qr_svg = generate_qr_svg(join_url) if len(join_url) <= 106 else ""
-            host_pid = host_pdata["id"] if host_pdata else None
+            join_url = f"{origin}/quiz/?join={code}" if origin else f"/quiz/?join={code}"
             return 200, {
                 "ok": True,
                 "roomCode": code,
                 "hostToken": room.host_token,
-                "playerId": host_pid,
+                "playerId": host_pdata["id"],
                 "joinUrl": join_url,
-                "qrSvg": qr_svg,
-                "state": room.get_public_state(viewer_id=host_pid, host_token=room.host_token),
+                "state": room.get_public_state(viewer_id=host_pdata["id"], host_token=room.host_token),
             }
 
         if path == "/api/quiz/join":
@@ -546,9 +445,7 @@ class QuizAPI:
             with _rooms_lock:
                 room = _rooms.get(code)
             if not room:
-                return 404, {"ok": False, "error": f"Fant ikke quiz-rom med kode '{code}'."}
-            if room.is_local:
-                return 400, {"ok": False, "error": "Dette er en solo-økt og kan ikke kobles til fra mobil."}
+                return 404, {"ok": False, "error": f"Fant ikke rom med kode '{code}'."}
             if room.status != "lobby" and not (existing_pid and existing_pid in room.players):
                 return 400, {"ok": False, "error": "Spillet er allerede i gang."}
 
@@ -569,30 +466,11 @@ class QuizAPI:
             with _rooms_lock:
                 room = _rooms.get(code)
             if not room:
-                return 404, {"ok": False, "error": "Quiz-rommet finnes ikke."}
+                return 404, {"ok": False, "error": "Rommet finnes ikke."}
             if htoken != room.host_token:
                 return 403, {"ok": False, "error": "Kun verten kan fjerne spillere."}
             room.remove_player(target_pid)
             return 200, {"ok": True, "state": room.get_public_state(viewer_id=pid, host_token=htoken)}
-
-        if path == "/api/quiz/create-local":
-            name = (body.get("playerName") or "Deg").strip() or "Deg"
-            settings = body.get("settings") or {}
-            with _rooms_lock:
-                code = "S" + uuid.uuid4().hex[:5].upper()
-                room = QuizRoom(code=code, is_host_screen=False, is_local=True)
-                pdata = room.add_player(name=name, player_id="solo_1")
-                res = room.start_game(settings)
-                if not res.get("ok"):
-                    return 400, res
-                _rooms[code] = room
-            return 200, {
-                "ok": True,
-                "roomCode": code,
-                "playerId": pdata["id"],
-                "hostToken": room.host_token,
-                "state": room.get_public_state(viewer_id=pdata["id"], host_token=room.host_token),
-            }
 
         if path == "/api/quiz/update-settings":
             code = (body.get("roomCode") or "").strip().upper()
@@ -602,9 +480,9 @@ class QuizAPI:
             with _rooms_lock:
                 room = _rooms.get(code)
             if not room:
-                return 404, {"ok": False, "error": "Quiz-rommet finnes ikke."}
-            if not room.is_local and htoken != room.host_token:
-                return 403, {"ok": False, "error": "Kun vertsskjermen kan endre innstillinger."}
+                return 404, {"ok": False, "error": "Rommet finnes ikke."}
+            if htoken != room.host_token:
+                return 403, {"ok": False, "error": "Kun verten kan endre innstillinger."}
             res = room.update_settings(settings)
             if not res.get("ok"):
                 return 400, res
@@ -618,9 +496,9 @@ class QuizAPI:
             with _rooms_lock:
                 room = _rooms.get(code)
             if not room:
-                return 404, {"ok": False, "error": "Quiz-rommet finnes ikke."}
-            if not room.is_local and htoken != room.host_token:
-                return 403, {"ok": False, "error": "Kun vertsskjermen kan starte spillet."}
+                return 404, {"ok": False, "error": "Rommet finnes ikke."}
+            if htoken != room.host_token:
+                return 403, {"ok": False, "error": "Kun verten kan starte spillet."}
             res = room.start_game(settings)
             if not res.get("ok"):
                 return 400, res
@@ -635,7 +513,7 @@ class QuizAPI:
             with _rooms_lock:
                 room = _rooms.get(code)
             if not room:
-                return 404, {"ok": False, "error": "Quiz-rommet finnes ikke."}
+                return 404, {"ok": False, "error": "Rommet finnes ikke."}
             res = room.handle_action(pid, htoken, action, payload)
             if not res.get("ok"):
                 return 400, res

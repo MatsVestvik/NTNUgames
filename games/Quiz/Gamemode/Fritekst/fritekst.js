@@ -1,8 +1,8 @@
 /**
  * Fritekst (KI-bedømt eksamensduell) Renderer & Controller
- * - Everyone connects on their own PC and answers the same open-ended question
- * - Live countdown timer (default 2:00), debounced auto-save so no text is ever lost
+ * - Clean, focused writing stage with live 2:00 timer & debounced auto-save
  * - AI agent (Gemini API, with local fallback) grades every answer from 0 to 1000
+ * - Unlimited review time after grading until all players click Klar
  */
 (function () {
   "use strict";
@@ -47,7 +47,7 @@
   let saveTimer = null;
   let lastFlushedBeforeZero = null;
 
-  function renderTimerHtml(timeRemaining, timerTotal, label) {
+  function renderTimerHtml(timeRemaining, timerTotal) {
     if (!timerTotal || timerTotal <= 0 || timeRemaining === null || timeRemaining === undefined) {
       return "";
     }
@@ -56,8 +56,8 @@
     return `
       <div class="qz-timer-wrap" data-timer-wrap>
         <div class="qz-timer-row">
-          <span>${esc(label || "")}</span>
-          <span data-timer-text>${formatMMSS(timeRemaining)}</span>
+          <span class="qz-muted">Tid igjen</span>
+          <span class="qz-timer-clock ${low}" data-timer-text>${formatMMSS(timeRemaining)}</span>
         </div>
         <div class="qz-timer-track">
           <div class="qz-timer-fill ${low}" data-timer-fill style="width: ${pct}%"></div>
@@ -73,9 +73,11 @@
     const fill = container.querySelector("[data-timer-fill]");
     if (txt && fill && g.timerTotal && g.timeRemaining !== null && g.timeRemaining !== undefined) {
       const pct = Math.max(0, Math.min(100, (g.timeRemaining / g.timerTotal) * 100));
+      const low = g.timeRemaining <= 15;
       txt.textContent = formatMMSS(g.timeRemaining);
+      txt.classList.toggle("is-low", low);
       fill.style.width = `${pct}%`;
-      fill.classList.toggle("is-low", g.timeRemaining <= 15);
+      fill.classList.toggle("is-low", low);
     }
 
     const statusEl = container.querySelector("[data-ft-submit-status]");
@@ -84,7 +86,6 @@
       statusEl.textContent = `${locked} / ${players.length} levert`;
     }
 
-    // Flush latest draft right before timer expires so nothing is lost
     if (g.phase === "writing" && !g.myLocked && g.timeRemaining !== null && g.timeRemaining <= 2.5) {
       const flushKey = `${g.currentRound}`;
       if (lastFlushedBeforeZero !== flushKey && draftText.trim()) {
@@ -107,8 +108,7 @@
     });
 
     container.querySelectorAll("[data-ft-player-ready]").forEach((el) => {
-      const pid = el.dataset.ftPlayerReady;
-      el.classList.toggle("hidden", !readySet.has(pid));
+      el.classList.toggle("hidden", !readySet.has(el.dataset.ftPlayerReady));
     });
 
     container.querySelectorAll("[data-ft-ready-btn]").forEach((btn) => {
@@ -141,14 +141,13 @@
       }
     }
 
-    // Never tear down textarea in writing or open <details> in reveal when others click ready!
     let renderKey;
     if (g.phase === "writing") {
-      renderKey = `writing:${g.currentRound}:${g.myLocked}:${isHost}`;
+      renderKey = `writing:${g.currentRound}:${g.myLocked}:${isHost}:${players.length > 1}`;
     } else if (g.phase === "reveal") {
-      renderKey = `reveal:${g.currentRound}:${isHost}`;
+      renderKey = `reveal:${g.currentRound}:${isHost}:${players.length > 1}`;
     } else {
-      renderKey = `${g.phase}:${g.currentRound}:${state.version}:${isHost}`;
+      renderKey = `${g.phase}:${g.currentRound}:${state.version}`;
     }
 
     if (renderKey === lastRenderedKey) {
@@ -169,15 +168,17 @@
       container.innerHTML = `
         <div class="qz-stage-card ft-stage">
           <div class="ft-top-meta">
-            <div class="ft-badges">
-              <span class="qz-pill">Runde ${g.currentRound} / ${g.totalRounds}</span>
-              <span class="qz-pill">${esc(q.categoryName || q.category || "")}</span>
-              <span class="qz-pill ft-diff-pill is-${esc(q.difficulty || "medium")}">${esc(diffLabel)}</span>
+            <div class="ft-meta-line">
+              <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+              <span class="ft-sep">&bull;</span>
+              <span>${esc(q.categoryName || q.category || "")}</span>
+              <span class="ft-sep">&bull;</span>
+              <span class="ft-diff-text is-${esc(q.difficulty || "medium")}">${esc(diffLabel)}</span>
             </div>
-            <span class="qz-muted" data-ft-submit-status>${lockedCount} / ${players.length} levert</span>
+            ${players.length > 1 ? `<span class="qz-muted" data-ft-submit-status>${lockedCount} / ${players.length} levert</span>` : ""}
           </div>
 
-          ${renderTimerHtml(g.timeRemaining, g.timerTotal, "Skrivetid")}
+          ${renderTimerHtml(g.timeRemaining, g.timerTotal)}
 
           <div class="ft-prompt-box">
             <div class="ft-prompt-source">${esc(q.source || "")}</div>
@@ -188,7 +189,7 @@
             <textarea
               id="ftAnswerInput"
               class="ft-textarea"
-              placeholder="Skriv svaret ditt her... Bruk fagbegreper, forklar sammenhenger og gi gjerne et kort eksempel."
+              placeholder="Skriv svaret ditt her..."
               maxlength="3000"
               ${isLocked ? "disabled" : ""}
             >${esc(draftText || g.mySubmission || "")}</textarea>
@@ -196,7 +197,7 @@
             <div class="ft-editor-bar">
               <span class="qz-muted" id="ftWordCount">${countWords(draftText || g.mySubmission || "")} ord</span>
               <div class="ft-editor-actions">
-                ${isHost ? `<button type="button" class="qz-ghost-btn" id="btnFtForceGrade">Avslutt skriving</button>` : ""}
+                ${(isHost && players.length > 1) ? `<button type="button" class="qz-ghost-btn" id="btnFtForceGrade">Avslutt skriving</button>` : ""}
                 ${!isLocked
                   ? `<button type="button" class="qz-primary-btn" id="btnFtSubmit">Send inn svar</button>`
                   : `<button type="button" class="qz-ghost-btn" id="btnFtUnlock">Rediger svar</button>`}
@@ -204,7 +205,7 @@
             </div>
           </div>
 
-          ${isLocked ? `<div class="ft-locked-note">Svaret ditt er levert. Venter på at tiden løper ut eller at alle leverer.</div>` : ""}
+          ${isLocked ? `<div class="ft-locked-note">Svaret ditt er levert. Venter på resten av rommet.</div>` : ""}
         </div>
       `;
 
@@ -260,21 +261,21 @@
     }
 
     // -----------------------------------------------------------------------
-    // PHASE 2: GRADING (AI Agent working)
+    // PHASE 2: GRADING
     // -----------------------------------------------------------------------
     if (g.phase === "grading") {
       container.innerHTML = `
         <div class="qz-stage-card ft-grading-card">
           <div class="ft-spinner" aria-hidden="true"></div>
-          <h2 style="margin: 0.9rem 0 0.35rem;">KI-agent vurderer svarene</h2>
-          <p class="qz-muted" style="margin: 0;">Poeng fra 0 til 1000 beregnes for alle deltakere...</p>
+          <h2 style="margin: 1rem 0 0.3rem;">Vurderer svarene...</h2>
+          <p class="qz-muted" style="margin: 0;">KI-agenten beregner poeng (0–1000) og tilbakemelding.</p>
         </div>
       `;
       return;
     }
 
     // -----------------------------------------------------------------------
-    // PHASE 3: REVEAL (0–1000 scores + AI feedback + model answer, all click Klar)
+    // PHASE 3: REVEAL (Unlimited reading time until everyone clicks Klar)
     // -----------------------------------------------------------------------
     if (g.phase === "reveal") {
       const results = g.roundResults || [];
@@ -299,9 +300,9 @@
           <div class="ft-result-card ${isMe ? "is-me" : ""}">
             <div class="ft-result-head">
               <div class="ft-result-player">
-                <span class="ft-result-rank">${idx + 1}.</span>
+                ${results.length > 1 ? `<span class="ft-result-rank">${idx + 1}.</span>` : ""}
                 <span class="qz-score-dot" style="background:${esc(r.color || "#38bdf8")};"></span>
-                <strong>${esc(r.name)}${isMe ? " (Deg)" : ""}</strong>
+                <strong>${esc(r.name)}${isMe && results.length > 1 ? " (Deg)" : ""}</strong>
                 <span class="ft-ready-badge ${isReady ? "" : "hidden"}" data-ft-player-ready="${esc(r.playerId)}">Klar</span>
               </div>
               <div class="ft-score-badge ${tierCls}">
@@ -319,7 +320,7 @@
             ${missingHtml}
 
             <details class="ft-answer-details" ${isMe ? "open" : ""}>
-              <summary>Vis besvarelse (${countWords(r.answer)} ord)</summary>
+              <summary>Besvarelse (${countWords(r.answer)} ord)</summary>
               <div class="ft-answer-body">${r.answer ? esc(r.answer) : "<span class='qz-muted'>Ingen besvarelse levert.</span>"}</div>
             </details>
           </div>
@@ -338,26 +339,24 @@
       container.innerHTML = `
         <div class="qz-stage-card ft-stage">
           <div class="ft-top-meta">
-            <div class="ft-badges">
-              <span class="qz-pill">Runde ${g.currentRound} / ${g.totalRounds}</span>
-              <span class="qz-pill">${esc(g.graderLabel || "KI-vurdering")}</span>
+            <div class="ft-meta-line">
+              <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+              <span class="ft-sep">&bull;</span>
+              <span>${esc(q.categoryName || q.category || "")}</span>
             </div>
-            <div class="ft-ready-controls">
-              <span class="qz-muted" data-ft-ready-count>${readySet.size} / ${players.length} klar</span>
-              <button type="button" class="${readyBtnClass}" data-ft-ready-btn>${readyBtnLabel}</button>
-            </div>
+            <span class="qz-muted">${esc(g.graderLabel || "KI-vurdering")}</span>
           </div>
 
           <div class="ft-results-list">${cardsHtml}</div>
 
-          <div class="qz-fasit-box" style="margin-top: 0.4rem;">
-            <div class="qz-fasit-title">Mønstersvar • ${esc(q.source || "")}</div>
+          <div class="qz-fasit-box">
+            <div class="qz-fasit-title">Mønstersvar &bull; ${esc(q.source || "")}</div>
             <p class="qz-fasit-text">${esc(q.modelAnswer || "")}</p>
             ${kpHtml}
           </div>
 
           <div class="ft-reveal-footer">
-            <span class="qz-muted" data-ft-ready-count>${readySet.size} / ${players.length} klar</span>
+            ${players.length > 1 ? `<span class="qz-muted" data-ft-ready-count>${readySet.size} / ${players.length} klar</span>` : `<span></span>`}
             <div class="ft-ready-controls">
               ${isHost && players.length > 1 ? `<button type="button" class="qz-ghost-btn" id="btnFtForceNext">Hopp over venting</button>` : ""}
               <button type="button" class="${readyBtnClass}" data-ft-ready-btn>${readyBtnLabel}</button>
@@ -389,4 +388,3 @@
 
   window.FritekstMode = { render, reset };
 })();
-

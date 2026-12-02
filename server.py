@@ -550,7 +550,7 @@ def main() -> None:
     print(f"   • Turbosladd:   http://{HOST}:{PORT}/turbosladd/ (1-16 spillere)")
     print(f"   • Kuleregn:     http://{HOST}:{PORT}/kuleregn/ (1-16 spillere)")
     print(f"   • Verdenskart:  http://{HOST}:{PORT}/verdenskart/ (1-16 spillere)")
-    print(f"   • Fagquiz:      http://{HOST}:{PORT}/quiz/ (Exphil – Jeopardy & Bezzerwizzer)")
+    print(f"   • Quiz:         http://{HOST}:{PORT}/quiz/ (Exphil – Fritekst med KI)")
     print(f"   • NTNU guesser: http://{HOST}:{PORT}/geoguesser/ (under utvikling)\n")
 
     try:

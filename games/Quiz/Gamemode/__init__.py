@@ -1,2 +1,1 @@
-# Quiz Gamemode package (Jeopardy, Bezzerwizzer, etc.)
-
+# Quiz Gamemode package (Fritekst KI)
