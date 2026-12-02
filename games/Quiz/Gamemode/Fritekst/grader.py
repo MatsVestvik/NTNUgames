@@ -75,11 +75,15 @@ def _read_env_file() -> Dict[str, str]:
         return {}
 
 
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+FALLBACK_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-2.5-flash")
+
+
 def get_gemini_config() -> Tuple[Optional[str], str]:
     env_file = _read_env_file()
     api_key = (os.environ.get("GEMINI_API_KEY") or env_file.get("GEMINI_API_KEY") or "").strip()
-    model = (os.environ.get("GEMINI_MODEL") or env_file.get("GEMINI_MODEL") or "gemini-2.5-flash").strip()
-    return (api_key or None), (model or "gemini-2.5-flash")
+    model = (os.environ.get("GEMINI_MODEL") or env_file.get("GEMINI_MODEL") or DEFAULT_GEMINI_MODEL).strip()
+    return (api_key or None), (model or DEFAULT_GEMINI_MODEL)
 
 
 def is_gemini_configured() -> bool:
@@ -318,17 +322,25 @@ def grade_answers(
 
     api_key, model = get_gemini_config()
     if api_key:
-        try:
-            ai_grades = _call_gemini_batch(api_key, model, question, non_empty, player_names, difficulty)
-            if ai_grades:
-                for pid, text in non_empty.items():
-                    if pid in ai_grades:
-                        results[pid] = ai_grades[pid]
-                    else:
-                        results[pid] = _grade_single_local(question, text)
-                return results, f"Gemini KI ({model})"
-        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, Exception) as exc:
-            print(f"[Fritekst Grader] Gemini API fallback ({type(exc).__name__}): {exc}")
+        models_to_try = [model] + [m for m in FALLBACK_GEMINI_MODELS if m != model]
+        for cand_model in models_to_try:
+            try:
+                ai_grades = _call_gemini_batch(api_key, cand_model, question, non_empty, player_names, difficulty)
+                if ai_grades:
+                    for pid, text in non_empty.items():
+                        if pid in ai_grades:
+                            results[pid] = ai_grades[pid]
+                        else:
+                            results[pid] = _grade_single_local(question, text)
+                    return results, f"Gemini KI ({cand_model})"
+            except urllib.error.HTTPError as exc:
+                print(f"[Fritekst Grader] Gemini HTTP {exc.code} for {cand_model}: {exc}")
+                if exc.code == 404:
+                    continue
+                break
+            except (urllib.error.URLError, TimeoutError, Exception) as exc:
+                print(f"[Fritekst Grader] Gemini API fallback ({type(exc).__name__}): {exc}")
+                break
 
     # Local rubric fallback
     for pid, text in non_empty.items():
