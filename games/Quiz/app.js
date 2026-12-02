@@ -81,7 +81,7 @@
     setJpAnswerMode: document.getElementById("setJpAnswerMode"),
     setJpNegative: document.getElementById("setJpNegative"),
 
-    setBwRounds: document.getElementById("setBwRounds"),
+    setBwTarget: document.getElementById("setBwTarget"),
     setBwTimer: document.getElementById("setBwTimer"),
     setBwChips: document.getElementById("setBwChips"),
     btnStartQuiz: document.getElementById("btnStartQuiz"),
@@ -116,7 +116,7 @@
       dailyDoubles: true,
       finalJeopardy: true,
       answerMode: "all",
-      rounds: 3,
+      targetScore: 20,
       useChips: true,
     },
     roomState: null,
@@ -141,7 +141,8 @@
     el.viewGame.classList.toggle("hidden", viewName !== "game");
     el.viewResults.classList.toggle("hidden", viewName !== "results");
 
-    const showBoardBar = (viewName === "game" && (app.role === "host" || app.role === "solo"));
+    const isBwGame = (app.roomState?.settings?.gamemode === "bezzerwizzer") || (app.settings.gamemode === "bezzerwizzer");
+    const showBoardBar = (viewName === "game" && (app.role === "host" || app.role === "solo") && !isBwGame);
     document.body.classList.toggle("is-phone-mode", app.role === "player" && (viewName === "game" || viewName === "phone_wait"));
     el.scoreboardBar.classList.toggle("hidden", !showBoardBar);
     el.headerLiveMeta.classList.toggle("hidden", viewName === "setup" || viewName === "phone_join" || app.role === "player");
@@ -231,7 +232,7 @@
     el.setJpAnswerMode.value = app.settings.answerMode || "all";
     el.setJpNegative.checked = Boolean(app.settings.negativePoints);
 
-    el.setBwRounds.value = String(app.settings.rounds || 3);
+    el.setBwTarget.value = String(app.settings.targetScore || 20);
     el.setBwTimer.value = String(app.settings.bwTimer ?? 30);
     el.setBwChips.checked = Boolean(app.settings.useChips);
 
@@ -639,7 +640,7 @@
     });
     el.setJpAnswerMode?.addEventListener("change", () => { app.settings.answerMode = el.setJpAnswerMode.value; });
     el.setJpNegative?.addEventListener("change", () => { app.settings.negativePoints = el.setJpNegative.checked; });
-    el.setBwRounds?.addEventListener("change", () => { app.settings.rounds = parseInt(el.setBwRounds.value, 10) || 3; });
+    el.setBwTarget?.addEventListener("change", () => { app.settings.targetScore = parseInt(el.setBwTarget.value, 10) || 20; });
     el.setBwTimer?.addEventListener("change", () => {
       const v = parseInt(el.setBwTimer.value, 10);
       app.settings.bwTimer = Number.isFinite(v) ? v : 30;

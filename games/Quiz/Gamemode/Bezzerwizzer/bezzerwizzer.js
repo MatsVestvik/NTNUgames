@@ -1,5 +1,7 @@
 /**
  * Bezzerwizzer Gamemode Renderer & Controller
+ * - Visual serpentine board (START -> MÅL) with step-by-step animated player pawns
+ * - Game ends when a player reaches the end of the board (targetScore)
  * - Touch + mouse Drag-and-Drop 1p-4p category ranking (Pointer Events)
  * - Auto-advance countdown on reveal & round summary
  * - Ultra-clean minimal phone controller UI
@@ -15,10 +17,274 @@
     }[m]));
   }
 
+  function initials(name) {
+    const clean = String(name || "?").trim();
+    if (!clean) return "?";
+    const parts = clean.split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return clean.slice(0, 2).toUpperCase();
+  }
+
   let zwapMySlotIdx = null;
   let challengeMode = false;
-  let lastRenderedKey = null;
+  let lastStageKey = null;
   let isDragging = false;
+
+  // Persistent visual board state (so pawns animate smoothly across renders)
+  let boardBuiltTarget = null;
+  let boardCoords = [];
+  let displayedPos = {};      // pid -> currently rendered board tile index (0..target)
+  let stepTimers = {};        // pid -> setInterval handle for tile-by-tile movement
+  let movingPids = new Set(); // pids currently mid-hop
+
+  function clearAllStepTimers() {
+    Object.values(stepTimers).forEach((t) => clearInterval(t));
+    stepTimers = {};
+    movingPids.clear();
+  }
+
+  function computeTrackCoords(targetScore) {
+    const total = targetScore + 1; // 0..targetScore
+    const rows = targetScore <= 16 ? 2 : 3;
+    const cols = Math.ceil(total / rows);
+    const padX = 5.5;
+    const padY = rows === 2 ? 27 : 20;
+    const colStep = cols > 1 ? (100 - padX * 2) / (cols - 1) : 0;
+    const rowStep = rows > 1 ? (100 - padY * 2) / (rows - 1) : 0;
+
+    const coords = [];
+    for (let i = 0; i < total; i++) {
+      const row = Math.floor(i / cols);
+      const colInRow = i % cols;
+      const col = (row % 2 === 0) ? colInRow : (cols - 1 - colInRow);
+      coords.push({
+        index: i,
+        x: padX + col * colStep,
+        y: padY + row * rowStep,
+      });
+    }
+    return coords;
+  }
+
+  function ensureShell(container) {
+    let boardHost = container.querySelector("#bwBoardHost");
+    let stageHost = container.querySelector("#bwStageHost");
+    if (!boardHost || !stageHost) {
+      container.innerHTML = `
+        <div id="bwBoardHost" class="bw-board-host"></div>
+        <div id="bwStageHost" class="bw-stage-host"></div>
+      `;
+      boardHost = container.querySelector("#bwBoardHost");
+      stageHost = container.querySelector("#bwStageHost");
+      boardBuiltTarget = null;
+      lastStageKey = null;
+    }
+    return { boardHost, stageHost };
+  }
+
+  function buildBoardDOM(boardHost, targetScore) {
+    boardBuiltTarget = targetScore;
+    boardCoords = computeTrackCoords(targetScore);
+
+    const pointsAttr = boardCoords.map((c) => `${c.x.toFixed(2)},${c.y.toFixed(2)}`).join(" ");
+
+    const tilesHtml = boardCoords.map((c) => {
+      const isStart = c.index === 0;
+      const isFinish = c.index === targetScore;
+      const isMilestone = !isStart && !isFinish && (c.index % 5 === 0);
+      const cls = [
+        "bw-track-tile",
+        isStart ? "is-start" : "",
+        isFinish ? "is-finish" : "",
+        isMilestone ? "is-milestone" : "",
+      ].filter(Boolean).join(" ");
+      const label = isStart ? "START" : (isFinish ? "MÅL" : String(c.index));
+      return `
+        <div class="${cls}" data-tile-idx="${c.index}" style="left:${c.x.toFixed(2)}%; top:${c.y.toFixed(2)}%;">
+          <span>${label}</span>
+        </div>
+      `;
+    }).join("");
+
+    boardHost.innerHTML = `
+      <div class="bw-board-card" id="bwBoardCard">
+        <div class="bw-board-top">
+          <div class="bw-board-title" id="bwBoardMeta"></div>
+          <div class="bw-board-legend" id="bwBoardLegend"></div>
+        </div>
+        <div class="bw-track-canvas" id="bwTrackCanvas">
+          <svg class="bw-track-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polyline class="bw-track-line-bg" points="${pointsAttr}" vector-effect="non-scaling-stroke" />
+            <polyline class="bw-track-line-progress" id="bwTrackProgressLine" points="" vector-effect="non-scaling-stroke" />
+          </svg>
+          <div class="bw-track-tiles">${tilesHtml}</div>
+          <div class="bw-track-pawns" id="bwTrackPawns"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function positionAllPawns(boardHost, players, activePlayerId, targetScore) {
+    const pawnsLayer = boardHost.querySelector("#bwTrackPawns");
+    if (!pawnsLayer) return;
+
+    // Group players by their currently displayed board space to fan out overlapping pawns
+    const groups = {};
+    players.forEach((p) => {
+      const pos = displayedPos[p.id] ?? 0;
+      if (!groups[pos]) groups[pos] = [];
+      groups[pos].push(p.id);
+    });
+
+    // Update tile highlights + leader progress line
+    let maxPos = 0;
+    players.forEach((p) => {
+      const pos = displayedPos[p.id] ?? 0;
+      if (pos > maxPos) maxPos = pos;
+    });
+
+    const progLine = boardHost.querySelector("#bwTrackProgressLine");
+    if (progLine && boardCoords.length) {
+      const pts = boardCoords
+        .slice(0, Math.min(maxPos + 1, boardCoords.length))
+        .map((c) => `${c.x.toFixed(2)},${c.y.toFixed(2)}`)
+        .join(" ");
+      progLine.setAttribute("points", pts);
+    }
+
+    boardHost.querySelectorAll(".bw-track-tile").forEach((tile) => {
+      const idx = parseInt(tile.dataset.tileIdx, 10);
+      tile.classList.toggle("is-passed", idx > 0 && idx <= maxPos);
+    });
+
+    // Create / update pawn elements
+    const activeIds = new Set(players.map((p) => p.id));
+    pawnsLayer.querySelectorAll(".bw-pawn").forEach((el) => {
+      if (!activeIds.has(el.dataset.pawnPid)) el.remove();
+    });
+
+    players.forEach((p) => {
+      const pos = Math.max(0, Math.min(targetScore, displayedPos[p.id] ?? 0));
+      const coord = boardCoords[pos] || { x: 6, y: 20 };
+      const mates = groups[pos] || [p.id];
+      const idxInGroup = mates.indexOf(p.id);
+      const count = mates.length;
+
+      let ox = 0;
+      let oy = 0;
+      if (count === 2) {
+        ox = idxInGroup === 0 ? -12 : 12;
+        oy = idxInGroup === 0 ? -6 : 6;
+      } else if (count >= 3) {
+        const angle = (idxInGroup / count) * Math.PI * 2 - Math.PI / 2;
+        const radius = count <= 4 ? 14 : 17;
+        ox = Math.round(Math.cos(angle) * radius);
+        oy = Math.round(Math.sin(angle) * radius);
+      }
+
+      let pawnEl = pawnsLayer.querySelector(`[data-pawn-pid="${CSS.escape(p.id)}"]`);
+      if (!pawnEl) {
+        pawnEl = document.createElement("div");
+        pawnEl.className = "bw-pawn";
+        pawnEl.dataset.pawnPid = p.id;
+        pawnEl.innerHTML = `<span class="bw-pawn-label"></span>`;
+        pawnsLayer.appendChild(pawnEl);
+      }
+
+      pawnEl.style.left = `${coord.x.toFixed(2)}%`;
+      pawnEl.style.top = `${coord.y.toFixed(2)}%`;
+      pawnEl.style.setProperty("--ox", `${ox}px`);
+      pawnEl.style.setProperty("--oy", `${oy}px`);
+      pawnEl.style.setProperty("--pawn-color", p.color || "#38bdf8");
+      pawnEl.title = `${p.name}: ${p.score}/${targetScore}`;
+      pawnEl.querySelector(".bw-pawn-label").textContent = initials(p.name);
+      pawnEl.classList.toggle("is-active-turn", p.id === activePlayerId);
+      pawnEl.classList.toggle("is-moving", movingPids.has(p.id));
+      pawnEl.classList.toggle("is-winner", pos >= targetScore);
+    });
+  }
+
+  function updateVisualBoard(boardHost, state) {
+    const g = state.game;
+    const players = state.players || [];
+    const targetScore = g.targetScore || 20;
+
+    if (boardBuiltTarget !== targetScore || !boardHost.querySelector("#bwBoardCard")) {
+      clearAllStepTimers();
+      buildBoardDOM(boardHost, targetScore);
+      displayedPos = {};
+      players.forEach((p) => {
+        displayedPos[p.id] = Math.max(0, Math.min(targetScore, p.score || 0));
+      });
+    }
+
+    const card = boardHost.querySelector("#bwBoardCard");
+    if (card) {
+      const isFeatured = (g.phase === "planning" || g.phase === "round_summary");
+      card.classList.toggle("is-featured", isFeatured);
+      card.classList.toggle("is-compact", !isFeatured);
+    }
+
+    // Header meta & compact player legend
+    const metaEl = boardHost.querySelector("#bwBoardMeta");
+    if (metaEl) {
+      metaEl.textContent = `Runde ${g.currentRound} • Først til ${targetScore}`;
+    }
+
+    const legendEl = boardHost.querySelector("#bwBoardLegend");
+    if (legendEl) {
+      const activePid = (g.phase === "question" || g.phase === "steal_window" || g.phase === "reveal")
+        ? g.activePlayerId
+        : null;
+      legendEl.innerHTML = players.map((p) => {
+        const isTurn = p.id === activePid;
+        const move = g.lastMoves && g.lastMoves[p.id];
+        const deltaHtml = (g.phase === "reveal" && move && move.delta !== 0)
+          ? `<span class="bw-leg-delta ${move.delta > 0 ? "is-pos" : "is-neg"}">${move.delta > 0 ? `+${move.delta}` : move.delta}</span>`
+          : "";
+        return `
+          <div class="bw-legend-chip ${isTurn ? "is-turn" : ""}">
+            <span class="bw-legend-dot" style="background:${esc(p.color || "#38bdf8")};"></span>
+            <span class="bw-legend-name">${esc(p.name)}</span>
+            <span class="bw-legend-score">${p.score}/${targetScore}</span>
+            ${deltaHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    const activePid = (g.phase === "question" || g.phase === "steal_window") ? g.activePlayerId : null;
+
+    // Trigger smooth tile-by-tile movement for any player whose score changed
+    players.forEach((p) => {
+      const targetPos = Math.max(0, Math.min(targetScore, p.score || 0));
+      if (displayedPos[p.id] === undefined) {
+        displayedPos[p.id] = targetPos;
+        return;
+      }
+      if (displayedPos[p.id] !== targetPos) {
+        if (stepTimers[p.id]) clearInterval(stepTimers[p.id]);
+        movingPids.add(p.id);
+        const stepOnce = () => {
+          const cur = displayedPos[p.id] ?? 0;
+          if (cur === targetPos) {
+            clearInterval(stepTimers[p.id]);
+            delete stepTimers[p.id];
+            movingPids.delete(p.id);
+            positionAllPawns(boardHost, players, activePid, targetScore);
+            return;
+          }
+          displayedPos[p.id] = cur + (targetPos > cur ? 1 : -1);
+          positionAllPawns(boardHost, players, activePid, targetScore);
+        };
+        // First step immediately after a tiny delay so CSS transition triggers cleanly
+        setTimeout(stepOnce, 40);
+        stepTimers[p.id] = setInterval(stepOnce, 240);
+      }
+    });
+
+    positionAllPawns(boardHost, players, activePid, targetScore);
+  }
 
   function renderTimerHtml(timeRemaining, timerTotal, label) {
     if (!timerTotal || timerTotal <= 0 || timeRemaining === null || timeRemaining === undefined) {
@@ -59,7 +325,6 @@
 
     rows.forEach((row) => {
       row.addEventListener("pointerdown", (e) => {
-        // Ignore clicks on buttons inside the row (ZWAP / 2x)
         if (e.target.closest("button")) return;
         e.preventDefault();
         isDragging = true;
@@ -78,7 +343,6 @@
         const dy = e.clientY - startY;
         row.style.transform = `translateY(${dy}px) scale(1.02)`;
 
-        // Find target row under pointer Y
         const allRows = Array.from(listEl.querySelectorAll(".bw-drag-row"));
         let target = dragIdx;
         for (let i = 0; i < allRows.length; i++) {
@@ -127,7 +391,6 @@
     const g = state.game;
     if (!g) return;
 
-    // Never tear down DOM mid-drag!
     if (isDragging) return;
 
     const role = state.role || "solo";
@@ -136,19 +399,28 @@
     const isSolo = role === "solo";
 
     const players = state.players || [];
+    const targetScore = g.targetScore || 20;
     const catMap = {};
     (g.categories || []).forEach((c) => { catMap[c.id] = c; });
+
+    // Host & Solo get the persistent visual board above the stage; Phone stays clean
+    let stageTarget = container;
+    if (!isPhone) {
+      const { boardHost, stageHost } = ensureShell(container);
+      updateVisualBoard(boardHost, state);
+      stageTarget = stageHost;
+    }
 
     const activeTimerTotal = (g.phase === "reveal" || g.phase === "round_summary")
       ? 6
       : (g.phase === "steal_window" ? 10 : g.timerTotal);
 
-    const renderKey = `${state.version}:${role}:${g.phase}:${zwapMySlotIdx}:${challengeMode}`;
-    if (renderKey === lastRenderedKey) {
-      updateTimerOnly(container, g.timeRemaining, activeTimerTotal);
+    const stageKey = `${state.version}:${role}:${g.phase}:${zwapMySlotIdx}:${challengeMode}`;
+    if (stageKey === lastStageKey) {
+      updateTimerOnly(stageTarget, g.timeRemaining, activeTimerTotal);
       return;
     }
-    lastRenderedKey = renderKey;
+    lastStageKey = stageKey;
 
     // -----------------------------------------------------------------------
     // PLANNING (Drag-and-Drop 1p-4p)
@@ -180,12 +452,12 @@
           ? `<div class="bw-zwap-panel">${g.eventLog.map((e) => `<div style="font-size:0.88rem; color:#cbd5e1;">${esc(e)}</div>`).join("")}</div>`
           : "";
 
-        container.innerHTML = `
-          <div class="bw-header-bar">
-            <div class="bw-round-title">Runde ${g.currentRound}/${g.totalRounds}</div>
-            <span class="qz-muted">${lockedCount}/${players.length} klar</span>
-          </div>
+        stageTarget.innerHTML = `
           <div class="qz-stage-card">
+            <div class="qz-q-meta" style="margin-bottom:0.9rem;">
+              <span style="color:#f8fafc; font-weight:800;">Ranger kategorier</span>
+              <span class="qz-muted">${lockedCount}/${players.length} klar</span>
+            </div>
             <div class="bw-host-status-grid">${cardsHtml}</div>
             ${logHtml}
             <div class="qz-stage-footer">
@@ -194,7 +466,7 @@
             </div>
           </div>
         `;
-        container.querySelector("#btnForceBwStart")?.addEventListener("click", () => sendAction("force_start_round", {}));
+        stageTarget.querySelector("#btnForceBwStart")?.addEventListener("click", () => sendAction("force_start_round", {}));
         return;
       }
 
@@ -202,6 +474,7 @@
       const mySlots = (g.playerSlots && g.playerSlots[myPlayerId]) || [];
       const isLocked = Boolean(g.playerLocked && g.playerLocked[myPlayerId]);
       const myZwaps = (g.zwapChips && g.zwapChips[myPlayerId]) || 0;
+      const me = players.find((p) => p.id === myPlayerId);
 
       const rowsHtml = mySlots.map((catId, idx) => {
         const c = catMap[catId] || { name: catId, shortName: catId };
@@ -258,10 +531,10 @@
         `;
       }
 
-      container.innerHTML = `
+      stageTarget.innerHTML = `
         <div class="qz-stage-card ${isPhone ? "is-phone" : ""}">
           <div class="qz-q-meta" style="margin-bottom: 0.9rem;">
-            <span style="color:#f8fafc; font-size:1rem; font-weight:800;">Runde ${g.currentRound}/${g.totalRounds}</span>
+            <span style="color:#f8fafc; font-size:1rem; font-weight:800;">${isPhone && me ? `${me.score}/${targetScore}` : `Runde ${g.currentRound}`}</span>
             <span class="qz-muted">${isLocked ? `${lockedCount}/${players.length} klar` : "Dra til 1p–4p"}</span>
           </div>
 
@@ -278,13 +551,13 @@
       `;
 
       if (!isLocked) {
-        attachDragAndDrop(container.querySelector("#bwDragList"), mySlots, (nextSlots) => {
+        attachDragAndDrop(stageTarget.querySelector("#bwDragList"), mySlots, (nextSlots) => {
           zwapMySlotIdx = null;
           sendAction("set_order", { slots: nextSlots });
         });
       }
 
-      container.querySelectorAll("[data-solo-double]").forEach((btn) => {
+      stageTarget.querySelectorAll("[data-solo-double]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           const idx = parseInt(btn.dataset.soloDouble, 10);
@@ -292,23 +565,23 @@
         });
       });
 
-      container.querySelectorAll("[data-zwap-pick]").forEach((btn) => {
+      stageTarget.querySelectorAll("[data-zwap-pick]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           const idx = parseInt(btn.dataset.zwapPick, 10);
           zwapMySlotIdx = (zwapMySlotIdx === idx) ? null : idx;
-          lastRenderedKey = null;
+          lastStageKey = null;
           render(container, ctx);
         });
       });
 
-      container.querySelector("#btnCancelZwap")?.addEventListener("click", () => {
+      stageTarget.querySelector("#btnCancelZwap")?.addEventListener("click", () => {
         zwapMySlotIdx = null;
-        lastRenderedKey = null;
+        lastStageKey = null;
         render(container, ctx);
       });
 
-      container.querySelectorAll("[data-zwap-target-pid]").forEach((btn) => {
+      stageTarget.querySelectorAll("[data-zwap-target-pid]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const targetPid = btn.dataset.zwapTargetPid;
           const targetIdx = parseInt(btn.dataset.zwapTargetIdx, 10);
@@ -318,7 +591,7 @@
         });
       });
 
-      container.querySelector("#btnLockBwPlan")?.addEventListener("click", () => {
+      stageTarget.querySelector("#btnLockBwPlan")?.addEventListener("click", () => {
         zwapMySlotIdx = null;
         sendAction("lock_plan", { slots: mySlots, doubleSlot: g.soloDoubleSlot });
       });
@@ -352,20 +625,20 @@
           let fbTitle = activeName;
           if (isMyTurn && g.activeAnswer) {
             fbCls = g.activeAnswer.correct ? "is-right" : "is-wrong";
-            fbTitle = g.activeAnswer.correct ? `Riktig  +${g.activePoints} p` : "Feil";
+            fbTitle = g.activeAnswer.correct ? `Riktig  +${g.activePoints}` : "Feil";
           } else if (myChallenge) {
             const sign = myChallenge.delta > 0 ? "+" : "";
             fbCls = myChallenge.delta > 0 ? "is-right" : (myChallenge.delta < 0 ? "is-wrong" : "is-neutral");
-            fbTitle = `B-brikke  ${sign}${myChallenge.delta} p`;
+            fbTitle = `B-brikke  ${sign}${myChallenge.delta}`;
           }
           const correctText = (q.options && q.correctIndex !== undefined) ? q.options[q.correctIndex] : "";
 
-          container.innerHTML = `
+          stageTarget.innerHTML = `
             <div class="qz-stage-card is-phone">
-              ${renderTimerHtml(g.timeRemaining, 6, "Neste")}
+              ${renderTimerHtml(g.timeRemaining, 6, g.winnerReached ? "Mål nådd" : "Neste")}
               <div class="qz-phone-feedback ${fbCls}">
                 <div class="qz-phone-fb-title">${esc(fbTitle)}</div>
-                <p class="qz-muted">${me ? `${me.score} p` : ""}</p>
+                <p class="qz-muted">${me ? `${me.score} / ${targetScore}` : ""}</p>
               </div>
               <div class="qz-fasit-box" style="margin-top:0;">
                 <div class="qz-fasit-title">${LETTERS[q.correctIndex]}: ${esc(correctText)}</div>
@@ -408,7 +681,7 @@
               challengeBoxHtml = passed
                 ? `<div class="bw-challenge-box"><span class="qz-muted">Stod over</span></div>`
                 : `<div class="bw-challenge-box">
-                    <span style="font-size:0.88rem; font-weight:700;">Stjel (+2p / -1p)</span>
+                    <span style="font-size:0.88rem; font-weight:700;">Stjel (+2 / -1)</span>
                     <button type="button" class="qz-ghost-btn" id="btnBwPassSteal" style="padding:0.45rem 0.9rem;">Stå over</button>
                   </div>`;
             } else {
@@ -424,7 +697,7 @@
           }
         }
 
-        container.innerHTML = `
+        stageTarget.innerHTML = `
           <div class="qz-stage-card is-phone">
             <div class="qz-q-meta">
               <span class="qz-q-cat">${esc(catObj.shortName || catObj.name)} • ${g.activePoints}p</span>
@@ -436,19 +709,19 @@
           </div>
         `;
 
-        container.querySelectorAll("[data-bw-opt]").forEach((btn) => {
+        stageTarget.querySelectorAll("[data-bw-opt]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const optIdx = parseInt(btn.dataset.bwOpt, 10);
             if (clickMode === "active") sendAction("submit_answer", { optionIndex: optIdx });
             else if (clickMode === "bw_chip") { challengeMode = false; sendAction("use_bw_chip", { optionIndex: optIdx }); }
           });
         });
-        container.querySelector("#btnToggleBwChallenge")?.addEventListener("click", () => {
+        stageTarget.querySelector("#btnToggleBwChallenge")?.addEventListener("click", () => {
           challengeMode = !challengeMode;
-          lastRenderedKey = null;
+          lastStageKey = null;
           render(container, ctx);
         });
-        container.querySelector("#btnBwPassSteal")?.addEventListener("click", () => sendAction("pass_steal", {}));
+        stageTarget.querySelector("#btnBwPassSteal")?.addEventListener("click", () => sendAction("pass_steal", {}));
         return;
       }
 
@@ -480,7 +753,7 @@
         hostStatusHtml = `
           <div class="qz-host-status-bar">
             <div>
-              <span class="qz-host-counter">${isStealWindow ? "Stjel-vindu" : `${esc(activeName)} svarer`}</span>
+              <span class="qz-host-counter">${isStealWindow ? "Stjel-vindu" : `${esc(activeName)} svarer (${g.activePoints}p)`}</span>
               ${challengers ? `<div class="qz-results-strip" style="margin-top:0.4rem;">${challengers}</div>` : ""}
             </div>
             <button type="button" class="qz-ghost-btn" id="btnBwForceReveal">Vis fasit</button>
@@ -507,21 +780,16 @@
           </div>
           <div class="qz-results-strip">${pills.join("")}</div>
           <div style="margin-top: 1rem;">
-            ${renderTimerHtml(g.timeRemaining, 6, "Går videre")}
+            ${renderTimerHtml(g.timeRemaining, 6, g.winnerReached ? "Mål nådd – viser resultater" : "Går videre")}
           </div>
         `;
       }
 
-      container.innerHTML = `
-        <div class="bw-header-bar">
-          <div class="bw-round-title">Runde ${g.currentRound}/${g.totalRounds} • ${g.activePoints} poeng</div>
-          <span class="qz-muted">${esc(activeName)}</span>
-        </div>
-
+      stageTarget.innerHTML = `
         <div class="qz-stage-card">
           <div class="qz-q-meta">
-            <span class="qz-q-cat">${esc(catObj.name || g.activeCatId)}</span>
-            <span>${esc(q.source || "")}</span>
+            <span class="qz-q-cat">${esc(catObj.name || g.activeCatId)} • ${g.activePoints} felt</span>
+            <span>${esc(activeName)}</span>
           </div>
           ${!isReveal ? renderTimerHtml(g.timeRemaining, isStealWindow ? 10 : g.timerTotal) : ""}
           <h2 class="qz-q-text">${esc(q.question)}</h2>
@@ -531,23 +799,23 @@
           ${isReveal ? `
             <div class="qz-stage-footer">
               <span></span>
-              <button type="button" class="qz-ghost-btn" id="btnBwNext">Hopp over</button>
+              <button type="button" class="qz-ghost-btn" id="btnBwNext">${g.winnerReached ? "Vis resultat" : "Hopp over"}</button>
             </div>
           ` : ""}
         </div>
       `;
 
-      container.querySelectorAll("[data-bw-opt]").forEach((btn) => {
+      stageTarget.querySelectorAll("[data-bw-opt]").forEach((btn) => {
         btn.addEventListener("click", () => {
           sendAction("submit_answer", { optionIndex: parseInt(btn.dataset.bwOpt, 10) });
         });
       });
-      container.querySelector("#btnBwForceReveal")?.addEventListener("click", () => sendAction("reveal_now", {}));
-      container.querySelector("#btnBwNext")?.addEventListener("click", () => sendAction("next_step", {}));
+      stageTarget.querySelector("#btnBwForceReveal")?.addEventListener("click", () => sendAction("reveal_now", {}));
+      stageTarget.querySelector("#btnBwNext")?.addEventListener("click", () => sendAction("next_step", {}));
       return;
     }
 
-    // ROUND SUMMARY (auto-advances in 6s)
+    // ROUND SUMMARY (auto-advances in 6s to next round)
     if (g.phase === "round_summary") {
       const lb = state.leaderboard || players;
       const rowsHtml = lb.map((p, i) => `
@@ -557,29 +825,33 @@
             <span class="qz-score-dot" style="background: ${esc(p.color || "#38bdf8")};"></span>
             <strong>${esc(p.name)}</strong>
           </div>
-          <span class="qz-podium-score">${p.score} p</span>
+          <span class="qz-podium-score">${p.score} / ${targetScore}</span>
         </div>
       `).join("");
 
-      container.innerHTML = `
+      stageTarget.innerHTML = `
         <div class="qz-stage-card ${isPhone ? "is-phone" : ""}" style="text-align: center;">
-          <h2 style="margin: 0 0 1rem;">Runde ${g.currentRound}/${g.totalRounds}</h2>
-          <div class="qz-podium">${rowsHtml}</div>
-          ${renderTimerHtml(g.timeRemaining, 6, `Runde ${g.currentRound + 1}`)}
+          <h2 style="margin: 0 0 1rem;">Runde ${g.currentRound} ferdig</h2>
+          ${isPhone ? `<div class="qz-podium">${rowsHtml}</div>` : ""}
+          ${renderTimerHtml(g.timeRemaining, 6, `Neste runde (${g.currentRound + 1})`)}
           ${(isHostDisplay || isSolo)
-            ? `<button type="button" class="qz-ghost-btn" id="btnBwNextRound">Start nå</button>`
+            ? `<button type="button" class="qz-ghost-btn" id="btnBwNextRound" style="margin-top:0.5rem;">Start nå</button>`
             : ""}
         </div>
       `;
-      container.querySelector("#btnBwNextRound")?.addEventListener("click", () => sendAction("next_step", {}));
+      stageTarget.querySelector("#btnBwNextRound")?.addEventListener("click", () => sendAction("next_step", {}));
     }
   }
 
   function reset() {
+    clearAllStepTimers();
     zwapMySlotIdx = null;
     challengeMode = false;
-    lastRenderedKey = null;
+    lastStageKey = null;
     isDragging = false;
+    boardBuiltTarget = null;
+    boardCoords = [];
+    displayedPos = {};
   }
 
   window.BezzerwizzerMode = { render, reset };

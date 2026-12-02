@@ -28,7 +28,7 @@ class BezzerwizzerEngine:
         self.player_order = list(player_order)
         self.settings = settings
 
-        self.total_rounds = max(1, min(5, int(settings.get("rounds", 3))))
+        self.target_score = max(10, min(40, int(settings.get("targetScore", 20))))
         self.timer_sec = int(settings.get("timer", 30))
         self.use_chips = bool(settings.get("useChips", True))
 
@@ -64,22 +64,28 @@ class BezzerwizzerEngine:
         self.phase_deadline: Optional[float] = None
         self.last_event: str = ""
         self.event_log: List[str] = []
+        self.last_moves: Dict[str, Dict[str, int]] = {}
         self.history: List[Dict[str, Any]] = []
 
         self._start_next_round()
 
+    def _has_winner(self) -> bool:
+        return any(p.get("score", 0) >= self.target_score for p in self.players.values())
+
     def _start_next_round(self) -> None:
-        self.current_round += 1
-        if self.current_round > self.total_rounds:
+        if self._has_winner():
             self.phase = "finished"
+            self.phase_deadline = None
             return
 
+        self.current_round += 1
         self.phase = "planning"
         self.player_slots = {}
         self.player_locked = {pid: False for pid in self.player_order}
         self.solo_double_slot = None
         self.event_log = []
-        self.last_event = f"Runde {self.current_round} av {self.total_rounds}: Prioriter dine 4 kategorier fra 1 til 4 poeng!"
+        self.last_moves = {}
+        self.last_event = f"Runde {self.current_round} – først til {self.target_score} felt vinner!"
 
         cat_ids = [c["id"] for c in self.categories]
         for pid in self.player_order:
@@ -166,17 +172,18 @@ class BezzerwizzerEngine:
         return False
 
     def _advance_after_reveal(self) -> None:
+        if self._has_winner():
+            self.phase = "finished"
+            self.phase_deadline = None
+            return
+
         self.turn_player_index += 1
         if self.turn_player_index >= len(self.player_order):
             self.turn_player_index = 0
             self.turn_slot_index += 1
         if self.turn_slot_index >= 4:
-            if self.current_round >= self.total_rounds:
-                self.phase = "finished"
-                self.phase_deadline = None
-            else:
-                self.phase = "round_summary"
-                self.phase_deadline = time.time() + 6.0
+            self.phase = "round_summary"
+            self.phase_deadline = time.time() + 6.0
             return
         self._start_question_turn()
 
@@ -374,11 +381,15 @@ class BezzerwizzerEngine:
         if not self.active_question or not active_pid:
             return
 
+        self.last_moves = {}
         active_right = bool(self.active_answer and self.active_answer["correct"])
         if active_pid in self.players:
+            old_score = self.players[active_pid]["score"]
             if active_right:
-                self.players[active_pid]["score"] += self.active_points
+                new_score = old_score + self.active_points
+                self.players[active_pid]["score"] = new_score
                 self.players[active_pid]["correctCount"] = self.players[active_pid].get("correctCount", 0) + 1
+                self.last_moves[active_pid] = {"from": old_score, "to": new_score, "delta": self.active_points}
             self.players[active_pid]["answeredCount"] = self.players[active_pid].get("answeredCount", 0) + 1
 
         # Resolve Bezzerwizzer chips!
@@ -398,8 +409,12 @@ class BezzerwizzerEngine:
                     delta = -1
             ch["delta"] = delta
             if c_pid in self.players:
-                self.players[c_pid]["score"] += delta
+                old_score = self.players[c_pid]["score"]
+                new_score = max(0, old_score + delta)
+                self.players[c_pid]["score"] = new_score
                 self.players[c_pid]["answeredCount"] = self.players[c_pid].get("answeredCount", 0) + 1
+                if new_score != old_score:
+                    self.last_moves[c_pid] = {"from": old_score, "to": new_score, "delta": new_score - old_score}
             results_map[c_pid] = ch["correct"]
 
         c_name = self.cat_by_id.get(self.active_cat_id or "", {}).get("name", self.active_cat_id or "")
@@ -462,7 +477,9 @@ class BezzerwizzerEngine:
             "gamemode": "bezzerwizzer",
             "phase": self.phase,
             "currentRound": self.current_round,
-            "totalRounds": self.total_rounds,
+            "targetScore": self.target_score,
+            "winnerReached": self._has_winner(),
+            "lastMoves": self.last_moves if reveal else {},
             "categories": self.categories,
             "playerSlots": self.player_slots,
             "playerLocked": self.player_locked,

@@ -133,7 +133,7 @@ def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
         "finalJeopardy": True,
         "answerMode": "all",  # all | turn
         # Bezzerwizzer settings
-        "rounds": 3,
+        "targetScore": 20,
         "useChips": True,
     }
 
@@ -278,10 +278,10 @@ class QuizRoom:
             if "answerMode" in new_settings and new_settings["answerMode"] in ("all", "turn"):
                 self.settings["answerMode"] = new_settings["answerMode"]
 
-            if new_settings.get("rounds") is not None:
+            if new_settings.get("targetScore") is not None:
                 try:
-                    r = int(new_settings["rounds"])
-                    self.settings["rounds"] = max(1, min(5, r))
+                    ts = int(new_settings["targetScore"])
+                    self.settings["targetScore"] = max(10, min(40, ts))
                 except (TypeError, ValueError):
                     pass
 
