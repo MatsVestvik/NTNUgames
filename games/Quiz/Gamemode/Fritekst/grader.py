@@ -110,6 +110,7 @@ def _grade_single_local(question: Dict[str, Any], answer_text: str) -> Dict[str,
             "feedback": "Ingen besvarelse levert.",
             "strengths": [],
             "missing": list(question.get("keyPoints", [])[:2]),
+            "errors": [],
         }
 
     words_raw = re.findall(r"[a-zæøå0-9]+", clean.lower())
@@ -166,6 +167,7 @@ def _grade_single_local(question: Dict[str, Any], answer_text: str) -> Dict[str,
         "feedback": fb,
         "strengths": covered[:3],
         "missing": missed[:3],
+        "errors": [],
     }
 
 
@@ -278,6 +280,7 @@ def _call_gemini_batch(
         "3. depth (0–100): Forklaringsdybde, nyanser, sammenheng og eksempler/drøfting.\n"
         "4. clarity (0–100): Hvor klart, strukturert og direkte svaret besvarer oppgaven.\n"
         "5. factErrorPenalty (0–250): Poengtrekk ved direkte faktafeil, begrepsforveksling eller selvmotsigelser (0 hvis ingen feil).\n"
+        "6. errors: Liste med 0–3 korte, konkrete faktafeil, begrepsforvekslinger eller feilaktige påstander studenten skrev i svaret (tom liste [] hvis ingenting var direkte feil).\n"
         "Skill tydelig mellom svake, middels, gode og fremragende svar – bruk hele skalaen aktivt.\n\n"
         "BESVARELSER Å VURDERE:\n"
         f"{json.dumps(answers_payload, ensure_ascii=False)}\n\n"
@@ -292,7 +295,8 @@ def _call_gemini_batch(
         '      "factErrorPenalty": 0,\n'
         '      "feedback": "2 korte, presise setninger om hva som var bra og hva som mangler.",\n'
         '      "strengths": ["kort styrke 1", "kort styrke 2"],\n'
-        '      "missing": ["kort forbedringspunkt 1"]\n'
+        '      "missing": ["kort forbedringspunkt 1"],\n'
+        '      "errors": ["kort konkret feil i svaret (eller tom liste hvis ingen feil)"]\n'
         "    }\n"
         "  }\n"
         "}\n"
@@ -348,11 +352,13 @@ def _call_gemini_batch(
         fb = str(entry.get("feedback") or "").strip()[:420]
         strengths = [str(s).strip()[:120] for s in (entry.get("strengths") or []) if str(s).strip()][:3]
         missing = [str(m).strip()[:120] for m in (entry.get("missing") or []) if str(m).strip()][:3]
+        errors = [str(err).strip()[:140] for err in (entry.get("errors") or []) if str(err).strip()][:3]
         cleaned[pid] = {
             "score": score,
             "feedback": fb or "Vurdert av Gemini KI.",
             "strengths": strengths,
             "missing": missing,
+            "errors": errors,
         }
     return cleaned if cleaned else None
 
@@ -378,6 +384,7 @@ def grade_answers(
                 "feedback": "Ingen besvarelse levert.",
                 "strengths": [],
                 "missing": list((question.get("keyPoints") or [])[:2]),
+                "errors": [],
             }
         else:
             non_empty[pid] = clean

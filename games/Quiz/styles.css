@@ -1325,6 +1325,12 @@
   border: 1px solid rgba(245, 158, 11, 0.25);
 }
 
+.ft-tag.is-err {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.42);
+}
+
 .ft-answer-details {
   margin-top: 0.2rem;
   border-top: 1px solid rgba(148, 163, 184, 0.14);

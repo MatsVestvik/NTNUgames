@@ -646,6 +646,7 @@ class FritekstEngine:
                     "feedback": g.get("feedback", ""),
                     "strengths": g.get("strengths", []),
                     "missing": g.get("missing", []),
+                    "errors": g.get("errors", []),
                 })
             round_results.sort(key=lambda r: (-r["score"], -r["totalScore"]))
 

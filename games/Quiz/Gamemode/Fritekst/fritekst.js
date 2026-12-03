@@ -911,6 +911,9 @@
         const strengthsHtml = (r.strengths && r.strengths.length)
           ? `<div class="ft-tags-row">${r.strengths.map((s) => `<span class="ft-tag is-pos">+ ${esc(s)}</span>`).join("")}</div>`
           : "";
+        const errorsHtml = (r.errors && r.errors.length)
+          ? `<div class="ft-tags-row">${r.errors.map((err) => `<span class="ft-tag is-err">✕ ${esc(err)}</span>`).join("")}</div>`
+          : "";
         const missingHtml = (r.missing && r.missing.length)
           ? `<div class="ft-tags-row">${r.missing.map((m) => `<span class="ft-tag is-miss">- ${esc(m)}</span>`).join("")}</div>`
           : "";
@@ -940,6 +943,7 @@
             ${barHtml}
             ${r.feedback ? `<p class="ft-feedback-text">${esc(r.feedback)}</p>` : ""}
             ${strengthsHtml}
+            ${errorsHtml}
             ${missingHtml}
             ${answerDetailsHtml}
           </div>
