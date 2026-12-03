@@ -1,5 +1,5 @@
 /**
- * NTNU Games – Quiz Core Application (Fritekst med KI-vurdering)
+ * NTNU Games – Studere Core Application (Quiz, Skriverace & Kombo)
  */
 (function () {
   "use strict";
@@ -11,6 +11,12 @@
     mixed: "Blandet",
   };
 
+  const MODE_LABELS = {
+    fritekst: "Quiz",
+    typeracer: "Skriverace",
+    kombo: "Kombo",
+  };
+
   function esc(str) {
     return String(str || "").replace(/[&<>"']/g, (m) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
@@ -20,6 +26,7 @@
   const el = {
     btnHeaderHub: document.getElementById("btnHeaderHub"),
     headerLiveMeta: document.getElementById("headerLiveMeta"),
+    pillMode: document.getElementById("pillMode"),
     pillSubject: document.getElementById("pillSubject"),
     pillRoomCode: document.getElementById("pillRoomCode"),
     btnBackToSetup: document.getElementById("btnBackToSetup"),
@@ -34,17 +41,21 @@
     viewResults: document.getElementById("viewResults"),
     gamemodeMount: document.getElementById("gamemodeMount"),
 
+    tabSolo: document.getElementById("tabSolo"),
     tabCreate: document.getElementById("tabCreate"),
     tabJoin: document.getElementById("tabJoin"),
     panelCreate: document.getElementById("panelCreate"),
     panelJoin: document.getElementById("panelJoin"),
 
+    gamemodeGrid: document.getElementById("gamemodeGrid"),
+    fieldHostName: document.getElementById("fieldHostName"),
     inputHostPlayerName: document.getElementById("inputHostPlayerName"),
     subjectGrid: document.getElementById("subjectGrid"),
     btnToggleAllCats: document.getElementById("btnToggleAllCats"),
     categoryChips: document.getElementById("categoryChips"),
     setFtRounds: document.getElementById("setFtRounds"),
     setFtDifficulty: document.getElementById("setFtDifficulty"),
+    fieldTimer: document.getElementById("fieldTimer"),
     setFtTimer: document.getElementById("setFtTimer"),
     btnStartQuiz: document.getElementById("btnStartQuiz"),
 
@@ -72,12 +83,14 @@
 
   const app = {
     subjects: [],
+    setupTab: "solo", // "solo" | "create" | "join"
     roomCode: null,
     playerId: null,
     hostToken: null,
     isHost: false,
     joinUrl: "",
     settings: {
+      gamemode: "fritekst",
       subject: "EXPHIL",
       categories: [],
       essayRounds: 3,
@@ -110,11 +123,15 @@
   }
 
   function switchSetupTab(tab) {
-    const isCreate = tab === "create";
-    el.tabCreate.classList.toggle("active", isCreate);
-    el.tabJoin.classList.toggle("active", !isCreate);
-    el.panelCreate.classList.toggle("hidden", !isCreate);
-    el.panelJoin.classList.toggle("hidden", isCreate);
+    app.setupTab = tab;
+    const isJoin = tab === "join";
+    el.tabSolo?.classList.toggle("active", tab === "solo");
+    el.tabCreate?.classList.toggle("active", tab === "create");
+    el.tabJoin?.classList.toggle("active", isJoin);
+    el.panelCreate.classList.toggle("hidden", isJoin);
+    el.panelJoin.classList.toggle("hidden", !isJoin);
+    el.fieldHostName?.classList.toggle("hidden", tab === "solo");
+    syncSettingsUI();
   }
 
   function getSelectedSubjectObj() {
@@ -124,6 +141,16 @@
   // -------------------------------------------------------------------------
   // SETUP UI
   // -------------------------------------------------------------------------
+  function renderGamemodeCards() {
+    if (!el.gamemodeGrid) return;
+    el.gamemodeGrid.querySelectorAll("[data-gamemode]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.gamemode === app.settings.gamemode);
+    });
+    if (el.fieldTimer) {
+      el.fieldTimer.classList.toggle("hidden", app.settings.gamemode === "typeracer");
+    }
+  }
+
   function renderSubjects() {
     if (!el.subjectGrid) return;
     el.subjectGrid.innerHTML = app.subjects.map((s) => {
@@ -188,9 +215,16 @@
     el.setFtRounds.value = String(app.settings.essayRounds || 3);
     el.setFtDifficulty.value = app.settings.difficulty || "medium";
     el.setFtTimer.value = String(app.settings.timer || 120);
+    renderGamemodeCards();
 
     el.btnStartQuiz.disabled = false;
-    el.btnStartQuiz.textContent = (app.roomCode && app.isHost) ? "Lagre og tilbake" : "Opprett rom";
+    if (app.roomCode && app.isHost) {
+      el.btnStartQuiz.textContent = "Lagre og tilbake";
+    } else if (app.setupTab === "solo") {
+      el.btnStartQuiz.textContent = "Start nå";
+    } else {
+      el.btnStartQuiz.textContent = "Opprett party-rom";
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -199,11 +233,13 @@
   function renderLobby(state) {
     const subj = state.subjectInfo;
     const s = state.settings || {};
+    const modeLabel = MODE_LABELS[s.gamemode] || "Quiz";
     const diffLabel = DIFF_LABELS[s.difficulty] || "Middels";
     const mins = Math.round((s.timer || 120) / 60);
+    const timePart = s.gamemode === "typeracer" ? "" : ` • ${mins} min`;
 
     el.lobbyCode.textContent = state.roomCode || "----";
-    el.lobbyMeta.textContent = `${subj ? subj.name : s.subject} • ${s.essayRounds || 3} runder • ${diffLabel} • ${mins} min`;
+    el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject} • ${s.essayRounds || 3} runder • ${diffLabel}${timePart}`;
 
     const players = state.players || [];
     const readySet = new Set(state.readyStartIds || []);
@@ -277,11 +313,12 @@
     const g = state.game || {};
     const lb = state.leaderboard || state.players || [];
     const lockedSet = new Set(g.lockedIds || []);
+    const readReadySet = new Set(g.readyReadIds || []);
     const readySet = new Set(g.readyNextIds || []);
+    const raceMap = {};
+    (g.raceLanes || []).forEach((l) => { raceMap[l.playerId] = l; });
     const roundScoreMap = {};
-    (g.roundResults || []).forEach((r) => {
-      roundScoreMap[r.playerId] = r.score;
-    });
+    (g.roundResults || []).forEach((r) => { roundScoreMap[r.playerId] = r.score; });
 
     if (el.lbRoundMeta) {
       el.lbRoundMeta.textContent = g.totalRounds ? `Runde ${g.currentRound}/${g.totalRounds}` : "";
@@ -291,15 +328,39 @@
       const isMe = p.id === app.playerId;
       const isLeader = idx === 0 && p.score > 0;
       let statusHtml = "";
-      if (g.phase === "writing") {
+
+      if (g.phase === "reading") {
+        statusHtml = readReadySet.has(p.id)
+          ? `<span class="qz-lb-status is-done">Klar</span>`
+          : `<span class="qz-lb-status">Leser...</span>`;
+      } else if (g.phase === "writing") {
         statusHtml = lockedSet.has(p.id)
           ? `<span class="qz-lb-status is-done">Levert</span>`
           : `<span class="qz-lb-status">Skriver...</span>`;
+      } else if (g.phase === "racing") {
+        const lane = raceMap[p.id];
+        if (g.gamemode === "kombo") {
+          if (lockedSet.has(p.id)) {
+            statusHtml = `<span class="qz-lb-status is-done">Levert</span>`;
+          } else if (lane && lane.finished) {
+            statusHtml = `<span class="qz-lb-status is-done">Skriver svar...</span>`;
+          } else {
+            statusHtml = `<span class="qz-lb-status">TypeRace ${Math.round(lane ? lane.progressPct : 0)}%</span>`;
+          }
+        } else {
+          if (lane && lane.finished) {
+            statusHtml = `<span class="qz-lb-status is-done">I mål (${lane.wpm} WPM)</span>`;
+          } else {
+            statusHtml = `<span class="qz-lb-status">${Math.round(lane ? lane.progressPct : 0)}% • ${lane ? lane.wpm : 0} WPM</span>`;
+          }
+        }
       } else if (g.phase === "grading") {
         statusHtml = `<span class="qz-lb-status">Vurderes...</span>`;
       } else if (g.phase === "reveal") {
         const gained = roundScoreMap[p.id];
-        const gainTag = (gained !== undefined) ? `<span class="qz-lb-delta">+${gained}</span>` : "";
+        const gainCls = gained !== undefined && gained < 0 ? " is-neg" : "";
+        const gainTxt = gained !== undefined ? (gained > 0 ? `+${gained}` : `${gained}`) : "";
+        const gainTag = gainTxt ? `<span class="qz-lb-delta${gainCls}">${gainTxt}</span>` : "";
         const readyTag = readySet.has(p.id) ? `<span class="qz-lb-status is-done">Klar</span>` : "";
         statusHtml = `${gainTag}${readyTag}`;
       }
@@ -323,6 +384,8 @@
   function updateHeaderPills(state) {
     if (!state) return;
     const subj = state.subjectInfo;
+    const gm = state.settings?.gamemode || "fritekst";
+    if (el.pillMode) el.pillMode.textContent = MODE_LABELS[gm] || "Quiz";
     el.pillSubject.textContent = subj ? subj.name : state.settings.subject;
     el.pillRoomCode.textContent = state.roomCode || "----";
   }
@@ -330,14 +393,21 @@
   function renderResults(state) {
     const lb = state.leaderboard || state.players || [];
     const winner = lb[0];
-    const maxPts = (state.settings?.essayRounds || 3) * 1000;
+    const gm = state.settings?.gamemode || "fritekst";
+    const rounds = Math.max(1, state.settings?.essayRounds || 1);
+    const maxPts = rounds * 1000;
 
     if (lb.length === 1 && winner) {
-      el.resultsHeadline.textContent = `${winner.score} / ${maxPts} poeng`;
-      el.resultsSubline.textContent = `Snitt: ${Math.round(winner.score / Math.max(1, state.settings?.essayRounds || 1))} / 1000 per oppgave`;
+      if (gm === "fritekst") {
+        el.resultsHeadline.textContent = `${winner.score} / ${maxPts} poeng`;
+        el.resultsSubline.textContent = `Snitt: ${Math.round(winner.score / rounds)} / 1000 per oppgave`;
+      } else {
+        el.resultsHeadline.textContent = `${winner.score} poeng`;
+        el.resultsSubline.textContent = `${MODE_LABELS[gm] || "Studere"} • ${rounds} ${rounds === 1 ? "runde" : "runder"} fullført`;
+      }
     } else if (winner) {
-      el.resultsHeadline.textContent = `${winner.name} vant`;
-      el.resultsSubline.textContent = `${winner.score} av ${maxPts} mulige poeng`;
+      el.resultsHeadline.textContent = `${winner.name} vant!`;
+      el.resultsSubline.textContent = `${winner.score} poeng • ${MODE_LABELS[gm] || "Studere"}`;
     }
 
     el.resultsPodium.innerHTML = lb.map((p, i) => `
@@ -371,6 +441,9 @@
     if (!state || !state.ok) return;
     app.roomState = state;
     app.isHost = Boolean(state.isHost);
+    if (state.settings) {
+      app.settings = { ...app.settings, ...state.settings };
+    }
     updateHeaderPills(state);
 
     if (!state.isHost && !state.me) {
@@ -449,7 +522,10 @@
         const data = await resp.json();
         if (data.ok) applyRoomState(data);
       } catch (_) {}
-      app.pollTimer = setTimeout(poll, 750);
+      const phase = app.roomState && app.roomState.game && app.roomState.game.phase;
+      const fast = app.roomState && app.roomState.status === "playing" && (phase === "reading" || phase === "racing");
+      const delay = document.hidden ? 1400 : (fast ? 350 : 750);
+      app.pollTimer = setTimeout(poll, delay);
     }
     poll();
   }
@@ -498,7 +574,7 @@
       app.playerId = data.playerId;
       app.hostToken = null;
       app.isHost = false;
-      app.joinUrl = `${window.location.origin}/quiz/?join=${data.roomCode}`;
+      app.joinUrl = `${window.location.origin}/studere/?join=${data.roomCode}`;
       applyRoomState(data.state);
       startPolling();
     } catch (_) {
@@ -512,8 +588,16 @@
   }
 
   function bindEvents() {
+    el.tabSolo?.addEventListener("click", () => switchSetupTab("solo"));
     el.tabCreate?.addEventListener("click", () => switchSetupTab("create"));
     el.tabJoin?.addEventListener("click", () => switchSetupTab("join"));
+
+    el.gamemodeGrid?.querySelectorAll("[data-gamemode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        app.settings.gamemode = btn.dataset.gamemode || "fritekst";
+        renderGamemodeCards();
+      });
+    });
 
     el.formQuickJoin?.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -532,13 +616,17 @@
     el.setFtTimer?.addEventListener("change", () => { app.settings.timer = parseInt(el.setFtTimer.value, 10) || 120; });
 
     el.btnStartQuiz?.addEventListener("click", async () => {
-      const name = (el.inputHostPlayerName?.value || "").trim();
+      const isSolo = app.setupTab === "solo" && !(app.roomCode && app.isHost);
+      const rawName = (el.inputHostPlayerName?.value || "").trim();
+      const name = rawName || (isSolo ? (localStorage.getItem("spillhjornet_player_name") || "Student") : "");
       if (!name) {
         showToast("Skriv inn navnet ditt først.");
         el.inputHostPlayerName?.focus();
         return;
       }
-      try { localStorage.setItem("spillhjornet_player_name", name); } catch (_) {}
+      if (rawName) {
+        try { localStorage.setItem("spillhjornet_player_name", rawName); } catch (_) {}
+      }
 
       el.btnStartQuiz.disabled = true;
       el.btnStartQuiz.textContent = "Starter...";
@@ -569,6 +657,7 @@
             settings: app.settings,
             origin: window.location.origin,
             playerName: name,
+            autoStart: isSolo,
           }),
         });
         const data = await resp.json();
@@ -577,7 +666,7 @@
         app.hostToken = data.hostToken;
         app.playerId = data.playerId;
         app.isHost = true;
-        app.joinUrl = data.joinUrl || `${window.location.origin}/quiz/?join=${data.roomCode}`;
+        app.joinUrl = data.joinUrl || `${window.location.origin}/studere/?join=${data.roomCode}`;
         applyRoomState(data.state);
         startPolling();
       } catch (_) {
@@ -587,7 +676,7 @@
     });
 
     el.btnCopyJoinLink?.addEventListener("click", async () => {
-      const url = app.joinUrl || `${window.location.origin}/quiz/?join=${app.roomCode}`;
+      const url = app.joinUrl || `${window.location.origin}/studere/?join=${app.roomCode}`;
       try {
         await navigator.clipboard.writeText(url);
         showToast("Invitasjonslenke kopiert");
@@ -650,17 +739,14 @@
 
     const params = new URLSearchParams(window.location.search);
     const joinParam = (params.get("join") || params.get("code") || "").trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
-    const savedName = localStorage.getItem("spillhjornet_player_name") || "";
+    const modeParam = (params.get("mode") || "").trim().toLowerCase();
+    if (["fritekst", "typeracer", "kombo"].includes(modeParam)) {
+      app.settings.gamemode = modeParam;
+    }
 
+    const savedName = localStorage.getItem("spillhjornet_player_name") || "";
     if (el.inputHostPlayerName && savedName) el.inputHostPlayerName.value = savedName;
     if (el.inputQuickName && savedName) el.inputQuickName.value = savedName;
-
-    if (joinParam) {
-      el.inputQuickCode.value = joinParam;
-      switchSetupTab("join");
-      showView("setup");
-      setTimeout(() => (savedName ? el.btnQuickJoin?.focus() : el.inputQuickName?.focus()), 80);
-    }
 
     try {
       const resp = await fetch("/api/quiz/subjects");
@@ -677,7 +763,17 @@
 
     renderSubjects();
     renderCategoryChips();
-    syncSettingsUI();
+    renderGamemodeCards();
+
+    if (joinParam) {
+      el.inputQuickCode.value = joinParam;
+      switchSetupTab("join");
+      showView("setup");
+      setTimeout(() => (savedName ? el.btnQuickJoin?.focus() : el.inputQuickName?.focus()), 80);
+    } else {
+      switchSetupTab("solo");
+      showView("setup");
+    }
   }
 
   init();

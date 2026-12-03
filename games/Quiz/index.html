@@ -4,12 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz – Exphil &amp; AlgDat | NTNU Games</title>
+  <title>Studere – Quiz, Skriverace &amp; Kombo | NTNU Games</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" href="/assets/icons/kviss.png" />
   <link rel="stylesheet" href="/hub.css?v=2.5" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=4.2" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=5.0" />
 </head>
 
 <body class="qz-body">
@@ -28,10 +28,11 @@
         <a href="/" class="qz-back-btn" id="btnHeaderHub">
           <span aria-hidden="true">&lsaquo;</span> <span>Hub</span>
         </a>
-        <h1 class="qz-title">Quiz</h1>
+        <h1 class="qz-title">Studere</h1>
       </div>
 
       <div class="qz-header-center hidden" id="headerLiveMeta">
+        <span class="qz-pill qz-pill-mode" id="pillMode">Quiz</span>
         <span class="qz-pill" id="pillSubject">Exphil</span>
         <span class="qz-pill qz-pill-code" id="pillRoomCode">----</span>
       </div>
@@ -45,19 +46,39 @@
     <div class="qz-toast hidden" id="qzToast" role="status" aria-live="polite"></div>
 
     <!-- ========================================================= -->
-    <!-- VIEW 1: CLEAN SETUP / JOIN CARD                           -->
+    <!-- VIEW 1: UNIFIED SETUP (SOLO / OPPRETT PARTY / BLI MED)    -->
     <!-- ========================================================= -->
     <main class="qz-view" id="viewSetup">
       <div class="qz-card qz-setup-card">
-        <div class="qz-tabs">
-          <button type="button" class="qz-tab active" id="tabCreate">Opprett rom</button>
+        <div class="qz-tabs qz-tabs-3">
+          <button type="button" class="qz-tab active" id="tabSolo">Solo</button>
+          <button type="button" class="qz-tab" id="tabCreate">Opprett party</button>
           <button type="button" class="qz-tab" id="tabJoin">Bli med</button>
         </div>
 
-        <!-- TAB A: CREATE -->
+        <!-- TAB A & B: SOLO / CREATE PARTY -->
         <div id="panelCreate" class="qz-setup-body">
+          <!-- Gamemode Picker -->
+          <div class="qz-field">
+            <span class="qz-label">Spillmodus</span>
+            <div class="qz-mode-grid" id="gamemodeGrid">
+              <button type="button" class="qz-mode-card active" data-gamemode="fritekst">
+                <span class="qz-mode-name">Quiz</span>
+                <span class="qz-mode-desc">10s lesetid &rarr; skriv svar &rarr; KI-vurdering (0–1000)</span>
+              </button>
+              <button type="button" class="qz-mode-card" data-gamemode="typeracer">
+                <span class="qz-mode-name">Skriverace</span>
+                <span class="qz-mode-desc">10s lesetid &rarr; TypeRacer på pensumtekster (WPM)</span>
+              </button>
+              <button type="button" class="qz-mode-card" data-gamemode="kombo">
+                <span class="qz-mode-name">Kombo</span>
+                <span class="qz-mode-desc">TypeRace spørsmålet &rarr; svar med KI. Minuspoeng for dårlig svar!</span>
+              </button>
+            </div>
+          </div>
+
           <div class="qz-setup-top-row">
-            <label class="qz-field">
+            <label class="qz-field" id="fieldHostName">
               <span class="qz-label">Ditt navn</span>
               <input type="text" id="inputHostPlayerName" class="qz-input" maxlength="18" placeholder="Skriv inn navn" />
             </label>
@@ -97,7 +118,7 @@
               </select>
             </label>
 
-            <label class="qz-select-field">
+            <label class="qz-select-field" id="fieldTimer">
               <span class="qz-label">Skrivetid</span>
               <select id="setFtTimer" class="qz-select">
                 <option value="60">1 min</option>
@@ -109,11 +130,11 @@
           </div>
 
           <div class="qz-actions-end">
-            <button type="button" class="qz-primary-btn" id="btnStartQuiz">Opprett rom</button>
+            <button type="button" class="qz-primary-btn" id="btnStartQuiz">Start nå</button>
           </div>
         </div>
 
-        <!-- TAB B: JOIN -->
+        <!-- TAB C: JOIN -->
         <div id="panelJoin" class="qz-setup-body hidden">
           <form id="formQuickJoin" class="qz-join-form">
             <label class="qz-field">
@@ -131,7 +152,7 @@
     </main>
 
     <!-- ========================================================= -->
-    <!-- VIEW 2: UNIFIED PC ROOM LOBBY                             -->
+    <!-- VIEW 2: UNIFIED ROOM LOBBY                                -->
     <!-- ========================================================= -->
     <main class="qz-view hidden" id="viewLobby">
       <div class="qz-card qz-lobby-card">
@@ -141,7 +162,7 @@
             <div class="qz-room-code-big" id="lobbyCode">----</div>
           </div>
           <div class="qz-lobby-share">
-            <div class="qz-lobby-meta" id="lobbyMeta">Exphil • 3 runder • Middels • 2 min</div>
+            <div class="qz-lobby-meta" id="lobbyMeta">Quiz • Exphil • 3 runder • Middels</div>
             <button type="button" class="qz-ghost-btn" id="btnCopyJoinLink">Kopier invitasjonslenke</button>
           </div>
         </div>
@@ -206,8 +227,8 @@
     </main>
   </div>
 
-  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=4.2"></script>
-  <script src="/quiz/app.js?v=4.2"></script>
+  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=5.0"></script>
+  <script src="/quiz/app.js?v=5.0"></script>
   <script src="/parallax-bg.js?v=2.3"></script>
 </body>
 

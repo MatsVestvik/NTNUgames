@@ -260,7 +260,11 @@ class QuizRoom:
                 if pid in self.engine.player_order:
                     self.engine.player_order.remove(pid)
                 self.engine.locked_ids.discard(pid)
+                self.engine.ready_read_ids.discard(pid)
                 self.engine.ready_next_ids.discard(pid)
+                self.engine.race_progress.pop(pid, None)
+                if pid in self.engine.finish_order:
+                    self.engine.finish_order.remove(pid)
 
             if self.status == "finished" and self.player_order and all(
                 p in self.returned_to_lobby for p in self.player_order
@@ -292,7 +296,9 @@ class QuizRoom:
                 self.settings["subject"] = subj_id
                 self.settings["categories"] = [c["id"] for c in subj.get("categories", [])]
 
-            self.settings["gamemode"] = "fritekst"
+            gm = str(new_settings.get("gamemode", self.settings.get("gamemode", "fritekst"))).strip().lower()
+            if gm in ("fritekst", "typeracer", "kombo"):
+                self.settings["gamemode"] = gm
 
             if "categories" in new_settings and isinstance(new_settings["categories"], list):
                 valid_ids = {c["id"] for c in subj.get("categories", [])}
@@ -544,6 +550,7 @@ class QuizAPI:
             settings = body.get("settings") or {}
             origin = str(body.get("origin") or "").strip().rstrip("/")
             host_player_name = (body.get("playerName") or "").strip() or "Vert"
+            auto_start = bool(body.get("autoStart"))
             with _rooms_lock:
                 code = _generate_room_code()
                 room = QuizRoom(code=code)
@@ -553,9 +560,13 @@ class QuizAPI:
                         return 400, res
                 host_pdata = room.add_player(name=host_player_name)
                 room.host_player_id = host_pdata["id"]
+                if auto_start:
+                    start_res = room.start_game()
+                    if not start_res.get("ok"):
+                        return 400, start_res
                 _rooms[code] = room
 
-            join_url = f"{origin}/quiz/?join={code}" if origin else f"/quiz/?join={code}"
+            join_url = f"{origin}/studere/?join={code}" if origin else f"/studere/?join={code}"
             return 200, {
                 "ok": True,
                 "roomCode": code,

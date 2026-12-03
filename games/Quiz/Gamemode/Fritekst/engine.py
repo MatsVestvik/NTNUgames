@@ -1,13 +1,15 @@
 """
-Fritekst (AI-Graded Essay Duel) Gamemode Engine for NTNU Games Fagquiz.
-- Everyone joins the same room on their computer
-- All players receive the exact same open-ended question and write for 2 minutes (configurable)
-- An AI agent (Gemini API, with local rubric fallback) grades every answer from 0 to 1000
-- Configurable rounds and difficulty (easy | medium | hard | mixed)
+Unified Study Engine for NTNU Games "Studere"
+Supports 3 gamemodes on the same auto-discovered syllabus subjects (Exphil, AlgDat, ...):
+  1. fritekst  – Quiz (10s read -> write essay -> AI grades 0..1000 -> reveal)
+  2. typeracer – Skriverace (10s read -> TypeRace modelAnswer -> WPM/acc score -> reveal)
+  3. kombo     – Kombo (10s read -> TypeRace the question -> answer it -> AI grades with
+                 minus points for poor answers + TypeRace speed bonus -> reveal)
 """
 
 import json
 import random
+import re
 import threading
 import time
 from pathlib import Path
@@ -17,7 +19,43 @@ from games.Quiz.Gamemode.Fritekst.grader import grade_answers, is_gemini_configu
 
 
 INFO_DIR = Path(__file__).resolve().parents[2] / "Info"
-REVEAL_SECONDS = 22.0
+READING_SECONDS = 10.0
+MAX_TYPERACER_SECONDS = 240.0
+KOMBO_TYPING_GRACE_SECONDS = 45.0
+KOMBO_PASS_THRESHOLD = 400  # AI score < 400 yields minus points (-400..0)
+
+
+def normalize_typing_text(raw: str) -> str:
+    """Convert syllabus text into clean Norwegian keyboard-typable text."""
+    text = str(raw or "")
+    replacements = [
+        ("«", '"'),
+        ("»", '"'),
+        ("“", '"'),
+        ("”", '"'),
+        ("’", "'"),
+        ("‘", "'"),
+        ("–", "-"),
+        ("—", "-"),
+        ("−", "-"),
+        ("é", "e"),
+        ("É", "E"),
+        ("è", "e"),
+        ("à", "a"),
+        ("Θ", "Theta"),
+        ("Ω", "Omega"),
+        ("α", "alfa"),
+        ("≈", "ca."),
+        ("≤", "<="),
+        ("≥", ">="),
+        ("≠", "!="),
+        ("→", "->"),
+        ("`", ""),
+        ("\u00a0", " "),
+    ]
+    for src, dst in replacements:
+        text = text.replace(src, dst)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def load_essay_questions(subject_id: str, subject_data: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -32,7 +70,6 @@ def load_essay_questions(subject_id: str, subject_data: Dict[str, Any]) -> List[
         except Exception:
             pass
 
-    # Fallback synthesis from standard questions.json if a subject lacks essay_questions.json
     synthesized: List[Dict[str, Any]] = []
     for q in subject_data.get("questions", []):
         tier = int(q.get("tier", 3))
@@ -55,6 +92,18 @@ def load_essay_questions(subject_id: str, subject_data: Dict[str, Any]) -> List[
     return synthesized
 
 
+def compute_kombo_quiz_points(ai_score: int) -> int:
+    """
+    Convert 0..1000 AI answer quality into signed Kombo points:
+    - ai_score < 400: minus points from -400 (blank/terrible) up to -1 (399)
+    - ai_score >= 400: positive points from 0 (400) up to +1000 (1000)
+    """
+    clamped = max(0, min(1000, int(ai_score)))
+    if clamped < KOMBO_PASS_THRESHOLD:
+        return -(KOMBO_PASS_THRESHOLD - clamped)
+    return int(round(((clamped - KOMBO_PASS_THRESHOLD) / (1000 - KOMBO_PASS_THRESHOLD)) * 1000))
+
+
 class FritekstEngine:
     def __init__(
         self,
@@ -70,6 +119,11 @@ class FritekstEngine:
         self.settings = settings
         self.on_async_update = on_async_update
         self._grade_lock = threading.Lock()
+
+        gm = str(settings.get("gamemode", "fritekst")).lower().strip()
+        if gm not in ("fritekst", "typeracer", "kombo"):
+            gm = "fritekst"
+        self.gamemode = gm
 
         self.total_rounds = max(1, min(10, int(settings.get("essayRounds", 3))))
         self.difficulty = str(settings.get("difficulty", "medium")).lower()
@@ -89,11 +143,17 @@ class FritekstEngine:
         self.used_ids: set = set()
 
         self.current_round = 0
-        self.phase = "writing"  # writing | grading | reveal | finished
+        self.phase = "reading"  # reading | writing | racing | grading | reveal | finished
         self.active_question: Optional[Dict[str, Any]] = None
-        self.submissions: Dict[str, str] = {}   # pid -> latest text
-        self.locked_ids: set = set()            # pids who clicked "Send inn"
-        self.ready_next_ids: set = set()        # pids who clicked "Klar" on reveal
+        self.active_race_text: str = ""
+        self.submissions: Dict[str, str] = {}
+        self.locked_ids: set = set()
+        self.ready_read_ids: set = set()
+        self.ready_next_ids: set = set()
+        self.race_progress: Dict[str, Dict[str, Any]] = {}
+        self.finish_order: List[str] = []
+        self.race_started_at: float = 0.0
+
         self.round_grades: Dict[str, Dict[str, Any]] = {}
         self.grader_label: str = "Gemini KI" if is_gemini_configured() else "Lokal vurdering"
         self.grading_round_token: int = 0
@@ -129,6 +189,23 @@ class FritekstEngine:
         self.used_ids.add(chosen["id"])
         return chosen
 
+    def _init_race_progress(self) -> None:
+        self.finish_order = []
+        self.race_progress = {
+            pid: {
+                "charIndex": 0,
+                "progressPct": 0.0,
+                "wpm": 0,
+                "accuracy": 100,
+                "mistakes": 0,
+                "finished": False,
+                "finishRank": None,
+                "finishTime": None,
+                "racePoints": 0,
+            }
+            for pid in self.player_order
+        }
+
     def _start_next_round(self) -> None:
         self.current_round += 1
         if self.current_round > self.total_rounds:
@@ -143,18 +220,123 @@ class FritekstEngine:
             return
 
         self.active_question = q
+        if self.gamemode == "typeracer":
+            self.active_race_text = normalize_typing_text(q.get("modelAnswer") or "")
+        elif self.gamemode == "kombo":
+            self.active_race_text = normalize_typing_text(q.get("prompt") or "")
+        else:
+            self.active_race_text = ""
+
         self.submissions = {pid: "" for pid in self.player_order}
         self.locked_ids = set()
+        self.ready_read_ids = set()
         self.ready_next_ids = set()
         self.round_grades = {}
-        self.phase = "writing"
+        self._init_race_progress()
+
+        now = time.time()
+        self.phase = "reading"
+        self.phase_started_at = now
+        self.phase_deadline = now + READING_SECONDS
+        self.race_started_at = 0.0
+        self.last_event = f"Runde {self.current_round}/{self.total_rounds} – les oppgaven ({int(READING_SECONDS)}s)!"
+
+    def _begin_active_phase(self) -> None:
+        if self.phase != "reading":
+            return
+        now = time.time()
+        self.phase_started_at = now
+        self.ready_read_ids.clear()
+
+        if self.gamemode == "fritekst":
+            self.phase = "writing"
+            self.phase_deadline = now + self.timer_sec
+            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – skriv svaret ditt!"
+        elif self.gamemode == "typeracer":
+            self.phase = "racing"
+            self.race_started_at = now
+            self.phase_deadline = now + MAX_TYPERACER_SECONDS
+            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – skriv teksten så raskt du kan!"
+        else:  # kombo
+            self.phase = "racing"
+            self.race_started_at = now
+            self.phase_deadline = now + self.timer_sec + KOMBO_TYPING_GRACE_SECONDS
+            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – typerace spørsmålet og svar!"
+
+    def _finish_typeracer_round(self) -> None:
+        if self.phase != "racing" or self.gamemode != "typeracer":
+            return
+        question = dict(self.active_question or {})
+
+        unfinished = [
+            pid for pid in self.player_order
+            if not (self.race_progress.get(pid) or {}).get("finished")
+        ]
+        unfinished.sort(
+            key=lambda pid: (
+                -(self.race_progress.get(pid) or {}).get("progressPct", 0.0),
+                -(self.race_progress.get(pid) or {}).get("wpm", 0),
+            )
+        )
+        rank_counter = len(self.finish_order)
+        for pid in unfinished:
+            rank_counter += 1
+            pr = self.race_progress.get(pid)
+            if pr:
+                pr["finishRank"] = rank_counter
+                pr["racePoints"] = int(round(pr.get("wpm", 0) * 6.0 * (pr.get("progressPct", 0.0) / 100.0)))
+
+        self.round_grades = {}
+        results_map: Dict[str, bool] = {}
+        for pid in self.player_order:
+            pr = self.race_progress.get(pid) or {}
+            pts = int(pr.get("racePoints", 0))
+            wpm = int(pr.get("wpm", 0))
+            acc = int(pr.get("accuracy", 100))
+            if pid in self.players:
+                self.players[pid]["score"] += pts
+                self.players[pid]["answeredCount"] = self.players[pid].get("answeredCount", 0) + 1
+                if pr.get("finished"):
+                    self.players[pid]["correctCount"] = self.players[pid].get("correctCount", 0) + 1
+            results_map[pid] = bool(pr.get("finished"))
+
+            t_str = f" på {pr['finishTime']:.1f}s" if pr.get("finishTime") is not None else ""
+            fb = f"{wpm} WPM • {acc}% presisjon{t_str}" if pr.get("finished") else f"Ikke fullført ({pr.get('progressPct', 0):.0f}%)"
+            self.round_grades[pid] = {
+                "score": pts,
+                "racePoints": pts,
+                "raceWpm": wpm,
+                "raceAccuracy": acc,
+                "raceRank": pr.get("finishRank"),
+                "finishTime": pr.get("finishTime"),
+                "mistakes": pr.get("mistakes", 0),
+                "finished": bool(pr.get("finished")),
+                "feedback": fb,
+                "strengths": [],
+                "missing": [],
+            }
+
+        c_name = self.cat_by_id.get(question.get("category", ""), {}).get("name", question.get("category", ""))
+        self.history.append({
+            "question": question.get("prompt", ""),
+            "category": c_name,
+            "source": question.get("source", ""),
+            "correctAnswer": "Skriverace-tekst",
+            "explanation": self.active_race_text or question.get("modelAnswer", ""),
+            "value": f"Løp {self.current_round}",
+            "results": results_map,
+        })
+
+        self.grader_label = "Skriverace"
+        self.phase = "reveal"
+        self.ready_next_ids = set()
         self.phase_started_at = time.time()
-        self.phase_deadline = time.time() + self.timer_sec
-        self.last_event = f"Runde {self.current_round}/{self.total_rounds} – skriv svaret ditt!"
+        self.phase_deadline = None
+        self.last_event = f"Løp {self.current_round} fullført!"
 
     def _start_grading(self) -> None:
         with self._grade_lock:
-            if self.phase != "writing":
+            if self.phase not in ("writing", "racing"):
                 return
             self.phase = "grading"
             self.phase_deadline = None
@@ -164,11 +346,12 @@ class FritekstEngine:
             subs_snapshot = {pid: self.submissions.get(pid, "") for pid in self.player_order}
             names_snapshot = {pid: self.players.get(pid, {}).get("name", "Spiller") for pid in self.player_order}
             diff_snapshot = question_snapshot.get("difficulty", self.difficulty)
+            race_snapshot = {pid: dict(self.race_progress.get(pid) or {}) for pid in self.player_order}
             self.last_event = "KI-agent vurderer svarene..."
 
         t = threading.Thread(
             target=self._run_grading_worker,
-            args=(token, question_snapshot, subs_snapshot, names_snapshot, diff_snapshot),
+            args=(token, question_snapshot, subs_snapshot, names_snapshot, diff_snapshot, race_snapshot),
             daemon=True,
         )
         t.start()
@@ -180,24 +363,52 @@ class FritekstEngine:
         subs: Dict[str, str],
         names: Dict[str, str],
         difficulty: str,
+        race_snapshot: Dict[str, Dict[str, Any]],
     ) -> None:
         grades, label = grade_answers(question, subs, names, difficulty)
         with self._grade_lock:
             if token != self.grading_round_token or self.phase != "grading":
                 return
-            self.round_grades = grades
-            self.grader_label = label
 
+            enriched: Dict[str, Dict[str, Any]] = {}
             results_map: Dict[str, bool] = {}
+
             for pid in self.player_order:
-                g = grades.get(pid) or {"score": 0, "feedback": "Ingen vurdering.", "strengths": [], "missing": []}
-                pts = int(g.get("score", 0))
+                g = dict(grades.get(pid) or {"score": 0, "feedback": "Ingen vurdering.", "strengths": [], "missing": []})
+                ai_score = max(0, min(1000, int(g.get("score", 0))))
+
+                if self.gamemode == "kombo":
+                    pr = race_snapshot.get(pid) or {}
+                    race_pts = int(pr.get("racePoints", 0)) if pr.get("finished") else 0
+                    quiz_pts = compute_kombo_quiz_points(ai_score)
+                    total_pts = race_pts + quiz_pts
+                    g["aiScore"] = ai_score
+                    g["quizPoints"] = quiz_pts
+                    g["racePoints"] = race_pts
+                    g["raceWpm"] = int(pr.get("wpm", 0))
+                    g["raceAccuracy"] = int(pr.get("accuracy", 100))
+                    g["raceRank"] = pr.get("finishRank")
+                    g["raceFinished"] = bool(pr.get("finished"))
+                    g["score"] = total_pts
+                    pts_to_add = total_pts
+                    passed = ai_score >= KOMBO_PASS_THRESHOLD
+                else:
+                    g["aiScore"] = ai_score
+                    g["quizPoints"] = ai_score
+                    g["score"] = ai_score
+                    pts_to_add = ai_score
+                    passed = ai_score >= 500
+
+                enriched[pid] = g
                 if pid in self.players:
-                    self.players[pid]["score"] += pts
+                    self.players[pid]["score"] += pts_to_add
                     self.players[pid]["answeredCount"] = self.players[pid].get("answeredCount", 0) + 1
-                    if pts >= 500:
+                    if passed:
                         self.players[pid]["correctCount"] = self.players[pid].get("correctCount", 0) + 1
-                results_map[pid] = pts >= 500
+                results_map[pid] = passed
+
+            self.round_grades = enriched
+            self.grader_label = label
 
             c_name = self.cat_by_id.get(question.get("category", ""), {}).get("name", question.get("category", ""))
             self.history.append({
@@ -206,7 +417,7 @@ class FritekstEngine:
                 "source": question.get("source", ""),
                 "correctAnswer": f"Mønstersvar ({question.get('difficulty', 'medium')})",
                 "explanation": question.get("modelAnswer", ""),
-                "value": f"Runde {self.current_round} (0–1000p)",
+                "value": f"Runde {self.current_round}",
                 "results": results_map,
             })
 
@@ -225,16 +436,86 @@ class FritekstEngine:
     def tick(self) -> bool:
         now = time.time()
         if self.phase_deadline and now >= self.phase_deadline:
+            if self.phase == "reading":
+                self._begin_active_phase()
+                return True
             if self.phase == "writing":
                 self._start_grading()
+                return True
+            if self.phase == "racing":
+                if self.gamemode == "typeracer":
+                    self._finish_typeracer_round()
+                else:
+                    self._start_grading()
                 return True
         return False
 
     def handle_action(self, player_id: str, is_host: bool, action: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         self.tick()
 
+        if action == "ready_read":
+            if self.phase != "reading" or player_id not in self.players:
+                return {"ok": True}
+            if player_id in self.ready_read_ids:
+                self.ready_read_ids.discard(player_id)
+            else:
+                self.ready_read_ids.add(player_id)
+            if self.player_order and all(pid in self.ready_read_ids for pid in self.player_order):
+                self._begin_active_phase()
+            return {"ok": True}
+
+        if action == "race_progress":
+            if self.phase != "racing" or self.gamemode not in ("typeracer", "kombo") or player_id not in self.players:
+                return {"ok": True}
+            pr = self.race_progress.setdefault(player_id, {
+                "charIndex": 0, "progressPct": 0.0, "wpm": 0, "accuracy": 100,
+                "mistakes": 0, "finished": False, "finishRank": None, "finishTime": None, "racePoints": 0,
+            })
+            if pr["finished"]:
+                return {"ok": True}
+
+            total_chars = max(1, len(self.active_race_text))
+            char_idx = max(0, min(total_chars, int(payload.get("charIndex", 0) or 0)))
+            mistakes = max(0, int(payload.get("mistakes", 0) or 0))
+            accuracy = max(0, min(100, int(round(float(payload.get("accuracy", 100) or 100)))))
+            elapsed = max(0.5, time.time() - (self.race_started_at or self.phase_started_at))
+            wpm = max(0, min(260, int(round((char_idx / 5.0) / (elapsed / 60.0)))))
+
+            pr["charIndex"] = char_idx
+            pr["progressPct"] = round((char_idx / total_chars) * 100.0, 1)
+            pr["wpm"] = wpm
+            pr["accuracy"] = accuracy
+            pr["mistakes"] = mistakes
+
+            if bool(payload.get("finished")) and char_idx >= total_chars:
+                pr["finished"] = True
+                pr["progressPct"] = 100.0
+                pr["finishTime"] = round(elapsed, 2)
+                if player_id not in self.finish_order:
+                    self.finish_order.append(player_id)
+                rank = self.finish_order.index(player_id) + 1
+                pr["finishRank"] = rank
+
+                n_players = len(self.player_order)
+                if self.gamemode == "typeracer":
+                    place_bonus = max(0, (4 - rank) * 30) if n_players > 1 and rank <= 3 else 0
+                    pr["racePoints"] = int(round(wpm * 8.0 * (accuracy / 100.0))) + place_bonus
+                    if all((self.race_progress.get(pid) or {}).get("finished") for pid in self.player_order):
+                        self._finish_typeracer_round()
+                        return {"ok": True}
+                else:  # kombo
+                    place_bonus = max(0, (4 - rank) * 20) if n_players > 1 and rank <= 3 else 0
+                    pr["racePoints"] = min(400, int(round(wpm * 3.5 * (accuracy / 100.0)))) + place_bonus
+
+            return {"ok": True}
+
         if action == "save_draft":
-            if self.phase != "writing" or player_id not in self.players:
+            can_write = (self.phase == "writing") or (
+                self.phase == "racing"
+                and self.gamemode == "kombo"
+                and (self.race_progress.get(player_id) or {}).get("finished")
+            )
+            if not can_write or player_id not in self.players:
                 return {"ok": False, "error": "Kan bare lagre utkast i skrivefasen."}
             if player_id in self.locked_ids:
                 return {"ok": True}
@@ -243,8 +524,13 @@ class FritekstEngine:
             return {"ok": True, "silent": True}
 
         if action == "submit_answer":
-            if self.phase != "writing" or player_id not in self.players:
-                return {"ok": False, "error": "Kan bare levere i skrivefasen."}
+            can_write = (self.phase == "writing") or (
+                self.phase == "racing"
+                and self.gamemode == "kombo"
+                and (self.race_progress.get(player_id) or {}).get("finished")
+            )
+            if not can_write or player_id not in self.players:
+                return {"ok": False, "error": "Fullfør typerace før du sender inn svar."}
             text = str(payload.get("text", ""))[:3000]
             self.submissions[player_id] = text
             self.locked_ids.add(player_id)
@@ -253,16 +539,19 @@ class FritekstEngine:
             return {"ok": True}
 
         if action == "unlock_answer":
-            if self.phase != "writing" or player_id not in self.players:
+            can_unlock = self.phase == "writing" or (self.phase == "racing" and self.gamemode == "kombo")
+            if not can_unlock or player_id not in self.players:
                 return {"ok": False, "error": "Skrivefasen er avsluttet."}
             self.locked_ids.discard(player_id)
             return {"ok": True}
 
         if action == "force_grade":
             if not is_host:
-                return {"ok": False, "error": "Bare verten kan avslutte skrivingen tidlig."}
-            if self.phase == "writing":
+                return {"ok": False, "error": "Bare verten kan avslutte runden tidlig."}
+            if self.phase == "writing" or (self.phase == "racing" and self.gamemode == "kombo"):
                 self._start_grading()
+            elif self.phase == "racing" and self.gamemode == "typeracer":
+                self._finish_typeracer_round()
             return {"ok": True}
 
         if action == "ready_next":
@@ -293,7 +582,7 @@ class FritekstEngine:
         cat_obj = self.cat_by_id.get((q or {}).get("category", ""), {})
 
         pub_question = None
-        if q and self.phase in ("writing", "grading", "reveal"):
+        if q and self.phase in ("reading", "writing", "racing", "grading", "reveal"):
             pub_question = {
                 "id": q.get("id"),
                 "category": q.get("category"),
@@ -302,9 +591,32 @@ class FritekstEngine:
                 "source": q.get("source", ""),
                 "prompt": q.get("prompt", ""),
             }
+            if self.gamemode in ("typeracer", "kombo"):
+                pub_question["raceText"] = self.active_race_text
+                pub_question["raceWordCount"] = len(self.active_race_text.split())
             if reveal:
                 pub_question["modelAnswer"] = q.get("modelAnswer", "")
                 pub_question["keyPoints"] = q.get("keyPoints", [])
+
+        race_lanes = []
+        if self.gamemode in ("typeracer", "kombo"):
+            for pid in self.player_order:
+                p = self.players.get(pid, {})
+                pr = self.race_progress.get(pid) or {}
+                race_lanes.append({
+                    "playerId": pid,
+                    "name": p.get("name", "Spiller"),
+                    "color": p.get("color", "#38bdf8"),
+                    "progressPct": pr.get("progressPct", 0.0),
+                    "wpm": pr.get("wpm", 0),
+                    "accuracy": pr.get("accuracy", 100),
+                    "mistakes": pr.get("mistakes", 0),
+                    "finished": bool(pr.get("finished", False)),
+                    "finishRank": pr.get("finishRank"),
+                    "finishTime": pr.get("finishTime"),
+                    "racePoints": pr.get("racePoints", 0),
+                    "locked": pid in self.locked_ids,
+                })
 
         round_results = []
         if reveal:
@@ -318,6 +630,14 @@ class FritekstEngine:
                     "totalScore": p.get("score", 0),
                     "answer": self.submissions.get(pid, ""),
                     "score": g.get("score", 0),
+                    "aiScore": g.get("aiScore"),
+                    "quizPoints": g.get("quizPoints"),
+                    "racePoints": g.get("racePoints"),
+                    "raceWpm": g.get("raceWpm"),
+                    "raceAccuracy": g.get("raceAccuracy"),
+                    "raceRank": g.get("raceRank"),
+                    "finishTime": g.get("finishTime"),
+                    "mistakes": g.get("mistakes", 0),
                     "feedback": g.get("feedback", ""),
                     "strengths": g.get("strengths", []),
                     "missing": g.get("missing", []),
@@ -325,18 +645,36 @@ class FritekstEngine:
             round_results.sort(key=lambda r: (-r["score"], -r["totalScore"]))
 
         now = time.time()
-        remaining = max(0, round(self.phase_deadline - now, 1)) if self.phase_deadline else None
+        remaining = max(0.0, round(self.phase_deadline - now, 1)) if self.phase_deadline else None
+        if self.phase == "reading":
+            timer_total = READING_SECONDS
+        elif self.phase == "writing":
+            timer_total = self.timer_sec
+        elif self.phase == "racing" and self.gamemode == "kombo":
+            timer_total = self.timer_sec + KOMBO_TYPING_GRACE_SECONDS
+        else:
+            timer_total = 0
+
+        my_race = self.race_progress.get(viewer_id) if viewer_id else None
 
         return {
-            "gamemode": "fritekst",
+            "gamemode": self.gamemode,
             "phase": self.phase,
             "currentRound": self.current_round,
             "totalRounds": self.total_rounds,
             "difficulty": self.difficulty,
-            "timerTotal": self.timer_sec if self.phase == "writing" else 0,
+            "readingTotal": READING_SECONDS,
+            "timerTotal": timer_total,
             "timeRemaining": remaining,
             "question": pub_question,
+            "raceLanes": race_lanes,
+            "myRaceFinished": bool(my_race and my_race.get("finished")),
+            "myRacePoints": int(my_race.get("racePoints", 0)) if my_race else 0,
+            "myRaceWpm": int(my_race.get("wpm", 0)) if my_race else 0,
+            "myRaceAccuracy": int(my_race.get("accuracy", 100)) if my_race else 100,
             "lockedIds": list(self.locked_ids),
+            "readyReadIds": list(self.ready_read_ids),
+            "myReadyRead": bool(viewer_id and viewer_id in self.ready_read_ids),
             "readyNextIds": list(self.ready_next_ids),
             "myReadyNext": bool(viewer_id and viewer_id in self.ready_next_ids),
             "mySubmission": self.submissions.get(viewer_id, "") if viewer_id else "",
@@ -347,4 +685,3 @@ class FritekstEngine:
             "lastEvent": self.last_event,
             "history": self.history if self.phase == "finished" else [],
         }
-

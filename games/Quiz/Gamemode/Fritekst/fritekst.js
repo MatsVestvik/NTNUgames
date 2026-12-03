@@ -1,8 +1,9 @@
 /**
- * Fritekst (KI-bedømt eksamensduell) Renderer & Controller
- * - Clean, focused writing stage with live 2:00 timer & debounced auto-save
- * - AI agent (Gemini API, with local fallback) grades every answer from 0 to 1000
- * - Unlimited review time after grading until all players click Klar
+ * NTNU Games – Studere Stage Renderer & Controller
+ * Handles all 3 gamemodes inside the unified Studere room:
+ *   1. fritekst  – Quiz (10s reading -> writing -> AI grading 0..1000 -> reveal)
+ *   2. typeracer – Skriverace (10s reading -> TypeRace passage -> reveal)
+ *   3. kombo     – Kombo (10s reading -> TypeRace question -> write answer -> AI grading with minus points -> reveal)
  */
 (function () {
   "use strict";
@@ -34,12 +35,47 @@
   }
 
   function scoreTierClass(score) {
+    if (score < 0) return "is-neg";
     if (score >= 700) return "is-high";
     if (score >= 450) return "is-mid";
     if (score >= 200) return "is-low";
     return "is-very-low";
   }
 
+  function signedPoints(val) {
+    const n = Number(val || 0);
+    return n > 0 ? `+${n}` : String(n);
+  }
+
+  // Subtle Web Audio feedback
+  let audioCtx = null;
+  function beep(freq, dur = 0.1, gainVal = 0.08, type = "triangle") {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(gainVal, audioCtx.currentTime + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur + 0.02);
+    } catch (_) {}
+  }
+
+  function playRaceFinishSound() {
+    beep(523.25, 0.12, 0.08);
+    setTimeout(() => beep(659.25, 0.12, 0.08), 70);
+    setTimeout(() => beep(1046.5, 0.2, 0.09), 140);
+  }
+
+  // Persistent stage state across polls
   let lastRenderedKey = null;
   let draftText = "";
   let draftRound = null;
@@ -47,7 +83,154 @@
   let saveTimer = null;
   let lastFlushedBeforeZero = null;
 
-  function renderTimerHtml(timeRemaining, timerTotal) {
+  // TypeRacer local typing state
+  let trKey = null;
+  let trWords = [];
+  let trWordStarts = [];
+  let trTotalChars = 0;
+  let trWordIndex = 0;
+  let trPrevInput = "";
+  let trTotalKeys = 0;
+  let trMistakeKeys = 0;
+  let trStartedAtMs = 0;
+  let trFinished = false;
+  let trLastSyncMs = 0;
+  let trLastSentChar = -1;
+
+  function initTypeRaceState(key, raceText) {
+    trKey = key;
+    trWords = (raceText || "").split(" ").filter(Boolean);
+    trWordStarts = [];
+    let pos = 0;
+    for (let i = 0; i < trWords.length; i++) {
+      trWordStarts.push(pos);
+      pos += trWords[i].length + (i < trWords.length - 1 ? 1 : 0);
+    }
+    trTotalChars = pos;
+    trWordIndex = 0;
+    trPrevInput = "";
+    trTotalKeys = 0;
+    trMistakeKeys = 0;
+    trStartedAtMs = performance.now();
+    trFinished = false;
+    trLastSyncMs = 0;
+    trLastSentChar = -1;
+  }
+
+  function computeLocalRaceMetrics(inputVal) {
+    const target = trWords[trWordIndex] || "";
+    let prefixOk = 0;
+    while (prefixOk < inputVal.length && prefixOk < target.length && inputVal[prefixOk] === target[prefixOk]) {
+      prefixOk++;
+    }
+    const base = trWordIndex < trWords.length ? trWordStarts[trWordIndex] : trTotalChars;
+    const correctChars = trFinished ? trTotalChars : Math.min(trTotalChars, base + prefixOk);
+    const pct = trTotalChars > 0 ? Math.min(100, (correctChars / trTotalChars) * 100) : 0;
+    const elapsedSec = trStartedAtMs ? Math.max(0, (performance.now() - trStartedAtMs) / 1000) : 0;
+    const wpm = elapsedSec >= 0.45 ? Math.min(260, Math.round((correctChars / 5) / (elapsedSec / 60))) : 0;
+    const acc = trTotalKeys > 0
+      ? Math.max(0, Math.min(100, Math.round(((trTotalKeys - trMistakeKeys) / trTotalKeys) * 100)))
+      : 100;
+    return { correctChars, pct, wpm, acc, hasErr: inputVal.length > prefixOk };
+  }
+
+  function renderTypePassageHtml(inputVal) {
+    if (!trWords.length) return "";
+    const parts = [];
+    if (trWordIndex > 0) {
+      parts.push(`<span class="tr-w-done">${esc(trWords.slice(0, trWordIndex).join(" "))}</span>`);
+      if (trWordIndex < trWords.length) parts.push(" ");
+    }
+    if (trWordIndex < trWords.length) {
+      const target = trWords[trWordIndex];
+      let prefixOk = 0;
+      while (prefixOk < inputVal.length && prefixOk < target.length && inputVal[prefixOk] === target[prefixOk]) {
+        prefixOk++;
+      }
+      const hasErr = inputVal.length > prefixOk;
+      const errEnd = hasErr ? Math.min(target.length, Math.max(prefixOk + 1, inputVal.length)) : prefixOk;
+      const okPart = target.slice(0, prefixOk);
+      const errPart = hasErr ? target.slice(prefixOk, errEnd) : "";
+      const remPart = target.slice(errEnd);
+
+      let curHtml = "";
+      if (okPart) curHtml += `<span class="tr-ch-ok">${esc(okPart)}</span>`;
+      if (errPart) curHtml += `<span class="tr-ch-err">${esc(errPart)}</span>`;
+      if (remPart) curHtml += `<span class="tr-ch-rem">${esc(remPart)}</span>`;
+
+      parts.push(`<span class="tr-w-cur${hasErr ? " has-err" : ""}">${curHtml}</span>`);
+      if (trWordIndex + 1 < trWords.length) {
+        parts.push(" ");
+        parts.push(esc(trWords.slice(trWordIndex + 1).join(" ")));
+      }
+    }
+    return parts.join("");
+  }
+
+  function updateRaceLanesDom(container, g, myPlayerId) {
+    const lanesWrap = container.querySelector("[data-tr-lanes]");
+    if (!lanesWrap) return;
+    const serverLanes = g.raceLanes || [];
+    const inputEl = container.querySelector("#trInput");
+    const localM = inputEl ? computeLocalRaceMetrics(inputEl.value) : null;
+
+    const existingIds = Array.from(lanesWrap.children).map((n) => n.dataset.lanePid);
+    const nextIds = serverLanes.map((l) => l.playerId);
+    const sameOrder = existingIds.length === nextIds.length && existingIds.every((id, i) => id === nextIds[i]);
+
+    if (!sameOrder) {
+      lanesWrap.innerHTML = serverLanes.map((l) => {
+        const isMe = l.playerId === myPlayerId;
+        return `
+          <div class="tr-lane ${isMe ? "is-me" : ""}" data-lane-pid="${esc(l.playerId)}">
+            <div class="tr-lane-player">
+              <span class="qz-score-dot" style="background:${esc(l.color || "#38bdf8")};"></span>
+              <span class="tr-lane-name">${esc(l.name)}${isMe && serverLanes.length > 1 ? " (Deg)" : ""}</span>
+            </div>
+            <div class="tr-lane-track">
+              <div class="tr-lane-rail">
+                <div class="tr-lane-fill" data-fill style="width:0%; background:${esc(l.color || "#38bdf8")};"></div>
+              </div>
+              <div class="tr-lane-racer" data-racer style="left:3%; background:${esc(l.color || "#38bdf8")};">🏎</div>
+              <span class="tr-lane-finish" aria-hidden="true">🏁</span>
+            </div>
+            <div class="tr-lane-wpm" data-wpm>0 WPM</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    serverLanes.forEach((l, idx) => {
+      const row = lanesWrap.children[idx];
+      if (!row) return;
+      const isMe = l.playerId === myPlayerId;
+      const pct = isMe && localM ? Math.max(l.progressPct || 0, localM.pct) : (l.progressPct || 0);
+      const wpm = isMe && localM && !l.finished ? localM.wpm : (l.wpm || 0);
+      const done = isMe ? (trFinished || l.finished) : Boolean(l.finished);
+      const clamped = Math.max(0, Math.min(100, pct));
+      const leftPct = 3 + clamped * 0.93;
+
+      const fillEl = row.querySelector("[data-fill]");
+      const racerEl = row.querySelector("[data-racer]");
+      const wpmEl = row.querySelector("[data-wpm]");
+      if (fillEl) fillEl.style.width = `${clamped.toFixed(1)}%`;
+      if (racerEl) {
+        racerEl.style.left = `${leftPct.toFixed(1)}%`;
+        racerEl.textContent = done && l.finishRank === 1 ? "🏆" : "🏎";
+      }
+      if (wpmEl) {
+        wpmEl.classList.toggle("is-done", done);
+        if (done && l.finishRank) {
+          const medal = l.finishRank === 1 ? "🥇" : (l.finishRank === 2 ? "🥈" : (l.finishRank === 3 ? "🥉" : `${l.finishRank}.`));
+          wpmEl.textContent = `${medal} ${wpm} WPM`;
+        } else {
+          wpmEl.textContent = `${wpm} WPM`;
+        }
+      }
+    });
+  }
+
+  function renderTimerHtml(timeRemaining, timerTotal, label = "Tid igjen") {
     if (!timerTotal || timerTotal <= 0 || timeRemaining === null || timeRemaining === undefined) {
       return "";
     }
@@ -56,7 +239,7 @@
     return `
       <div class="qz-timer-wrap" data-timer-wrap>
         <div class="qz-timer-row">
-          <span class="qz-muted">Tid igjen</span>
+          <span class="qz-muted">${esc(label)}</span>
           <span class="qz-timer-clock ${low}" data-timer-text>${formatMMSS(timeRemaining)}</span>
         </div>
         <div class="qz-timer-track">
@@ -66,19 +249,50 @@
     `;
   }
 
-  function updateLiveWritingState(container, state, sendAction) {
-    const g = state.game;
-    const players = state.players || [];
+  function updateLiveTimerDom(container, g) {
     const txt = container.querySelector("[data-timer-text]");
     const fill = container.querySelector("[data-timer-fill]");
     if (txt && fill && g.timerTotal && g.timeRemaining !== null && g.timeRemaining !== undefined) {
       const pct = Math.max(0, Math.min(100, (g.timeRemaining / g.timerTotal) * 100));
       const low = g.timeRemaining <= 15;
-      txt.textContent = formatMMSS(g.timeRemaining);
-      txt.classList.toggle("is-low", low);
+      txt.textContent = g.phase === "reading"
+        ? `${Math.max(0, Math.ceil(g.timeRemaining))}s`
+        : formatMMSS(g.timeRemaining);
+      txt.classList.toggle("is-low", low && g.phase !== "reading");
       fill.style.width = `${pct}%`;
-      fill.classList.toggle("is-low", low);
+      fill.classList.toggle("is-low", low && g.phase !== "reading");
     }
+  }
+
+  function updateLiveReadingState(container, state) {
+    const g = state.game;
+    const players = state.players || [];
+    const readClock = container.querySelector("[data-read-clock]");
+    if (readClock && g.timeRemaining !== null && g.timeRemaining !== undefined) {
+      readClock.textContent = `${Math.max(0, Math.ceil(g.timeRemaining))}s`;
+    }
+    updateLiveTimerDom(container, g);
+
+    const readySet = new Set(g.readyReadIds || []);
+    const myReady = Boolean(g.myReadyRead);
+    const cntEl = container.querySelector("[data-read-ready-count]");
+    if (cntEl) cntEl.textContent = `${readySet.size} / ${players.length} klar`;
+
+    const btn = container.querySelector("[data-read-ready-btn]");
+    if (btn) {
+      btn.classList.toggle("qz-primary-btn", !myReady);
+      btn.classList.toggle("qz-ghost-btn", myReady);
+      btn.classList.toggle("is-ready", myReady);
+      btn.textContent = myReady
+        ? "Klar (venter på andre)"
+        : (players.length > 1 ? "Jeg har lest (klar)" : "Start nå");
+    }
+  }
+
+  function updateLiveWritingState(container, state, sendAction) {
+    const g = state.game;
+    const players = state.players || [];
+    updateLiveTimerDom(container, g);
 
     const statusEl = container.querySelector("[data-ft-submit-status]");
     if (statusEl) {
@@ -86,7 +300,8 @@
       statusEl.textContent = `${locked} / ${players.length} levert`;
     }
 
-    if (g.phase === "writing" && !g.myLocked && g.timeRemaining !== null && g.timeRemaining <= 2.5) {
+    if ((g.phase === "writing" || (g.phase === "racing" && g.gamemode === "kombo" && g.myRaceFinished)) &&
+        !g.myLocked && g.timeRemaining !== null && g.timeRemaining <= 2.5) {
       const flushKey = `${g.currentRound}`;
       if (lastFlushedBeforeZero !== flushKey && draftText.trim()) {
         lastFlushedBeforeZero = flushKey;
@@ -117,7 +332,159 @@
       btn.classList.toggle("is-ready", myReady);
       btn.textContent = myReady
         ? "Klar (venter på andre)"
-        : (isLastRound ? "Klar til sluttresultat" : "Klar til neste spørsmål");
+        : (isLastRound ? "Klar til sluttresultat" : "Klar til neste runde");
+    });
+  }
+
+  function bindAnswerEditor(container, sendAction, isLocked) {
+    const textarea = container.querySelector("#ftAnswerInput");
+    const wordCountEl = container.querySelector("#ftWordCount");
+
+    if (textarea && !isLocked) {
+      textarea.focus();
+      textarea.addEventListener("input", () => {
+        draftText = textarea.value;
+        draftDirty = true;
+        if (wordCountEl) wordCountEl.textContent = `${countWords(draftText)} ord`;
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          if (draftDirty) {
+            draftDirty = false;
+            sendAction("save_draft", { text: draftText });
+          }
+        }, 2000);
+      });
+
+      textarea.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          if (saveTimer) clearTimeout(saveTimer);
+          draftText = textarea.value;
+          draftDirty = false;
+          sendAction("submit_answer", { text: draftText });
+        }
+      });
+    }
+
+    container.querySelector("#btnFtSubmit")?.addEventListener("click", () => {
+      if (saveTimer) clearTimeout(saveTimer);
+      if (textarea) draftText = textarea.value;
+      draftDirty = false;
+      sendAction("submit_answer", { text: draftText });
+    });
+
+    container.querySelector("#btnFtUnlock")?.addEventListener("click", () => {
+      sendAction("unlock_answer", {});
+    });
+
+    container.querySelector("#btnFtForceGrade")?.addEventListener("click", () => {
+      if (saveTimer) clearTimeout(saveTimer);
+      if (textarea && !isLocked) {
+        draftText = textarea.value;
+        sendAction("save_draft", { text: draftText });
+      }
+      sendAction("force_grade", {});
+    });
+  }
+
+  function bindTypeRacerInput(container, g, myPlayerId, sendAction) {
+    const trInput = container.querySelector("#trInput");
+    const trPassage = container.querySelector("#trPassage");
+    const trHudWpm = container.querySelector("#trHudWpm");
+    const trHudAcc = container.querySelector("#trHudAcc");
+    const trHint = container.querySelector("#trHint");
+    if (!trInput || !trPassage) return;
+
+    trPassage.innerHTML = renderTypePassageHtml("");
+    trPassage.addEventListener("click", () => trInput.focus());
+    trInput.focus();
+
+    trInput.addEventListener("input", () => {
+      if (trFinished || !trWords.length) return;
+      const raw = trInput.value;
+      const target = trWords[trWordIndex] || "";
+      const isLastWord = trWordIndex === trWords.length - 1;
+
+      if (raw.length > trPrevInput.length) {
+        const added = raw.length - trPrevInput.length;
+        trTotalKeys += added;
+        const cmp = raw.endsWith(" ") && !isLastWord ? raw.slice(0, -1) : raw;
+        if (!target.startsWith(cmp)) {
+          trMistakeKeys += added;
+        }
+      }
+
+      if (!isLastWord && raw.endsWith(" ")) {
+        const cand = raw.slice(0, -1);
+        if (cand === target) {
+          trWordIndex++;
+          trInput.value = "";
+          trPrevInput = "";
+          trInput.classList.remove("has-error");
+          if (trHint) trHint.textContent = "Trykk mellomrom etter hvert ord";
+          trPassage.innerHTML = renderTypePassageHtml("");
+          const m = computeLocalRaceMetrics("");
+          if (trHudWpm) trHudWpm.textContent = `${m.wpm} WPM`;
+          if (trHudAcc) trHudAcc.textContent = `${m.acc}%`;
+          updateRaceLanesDom(container, g, myPlayerId);
+          const now = performance.now();
+          if (now - trLastSyncMs >= 260 && m.correctChars !== trLastSentChar) {
+            trLastSyncMs = now;
+            trLastSentChar = m.correctChars;
+            sendAction("race_progress", {
+              charIndex: m.correctChars,
+              accuracy: m.acc,
+              mistakes: trMistakeKeys,
+              finished: false,
+            });
+          }
+          return;
+        }
+      } else if (isLastWord && raw === target) {
+        trWordIndex++;
+        trFinished = true;
+        trInput.value = "";
+        trPrevInput = "";
+        trInput.disabled = true;
+        trInput.classList.remove("has-error");
+        trPassage.innerHTML = renderTypePassageHtml("");
+        playRaceFinishSound();
+        const m = computeLocalRaceMetrics("");
+        if (trHudWpm) trHudWpm.textContent = `${m.wpm} WPM`;
+        if (trHudAcc) trHudAcc.textContent = `${m.acc}%`;
+        updateRaceLanesDom(container, g, myPlayerId);
+        sendAction("race_progress", {
+          charIndex: trTotalChars,
+          accuracy: m.acc,
+          mistakes: trMistakeKeys,
+          finished: true,
+        });
+        return;
+      }
+
+      trPrevInput = raw;
+      const hasErr = !target.startsWith(raw);
+      trInput.classList.toggle("has-error", hasErr);
+      if (trHint) {
+        trHint.textContent = hasErr ? "Rett opp skrivefeilen før du går videre" : "Trykk mellomrom etter hvert ord";
+      }
+      trPassage.innerHTML = renderTypePassageHtml(raw);
+      const m = computeLocalRaceMetrics(raw);
+      if (trHudWpm) trHudWpm.textContent = `${m.wpm} WPM`;
+      if (trHudAcc) trHudAcc.textContent = `${m.acc}%`;
+      updateRaceLanesDom(container, g, myPlayerId);
+
+      const now = performance.now();
+      if (now - trLastSyncMs >= 320 && m.correctChars !== trLastSentChar) {
+        trLastSyncMs = now;
+        trLastSentChar = m.correctChars;
+        sendAction("race_progress", {
+          charIndex: m.correctChars,
+          accuracy: m.acc,
+          mistakes: trMistakeKeys,
+          finished: false,
+        });
+      }
     });
   }
 
@@ -128,41 +495,115 @@
 
     const players = state.players || [];
     const isHost = Boolean(state.isHost);
+    const gm = g.gamemode || "fritekst";
     const q = g.question || {};
+    const diffLabel = DIFF_LABELS[q.difficulty] || DIFF_LABELS[g.difficulty] || "Middels";
 
     if (draftRound !== g.currentRound) {
       draftRound = g.currentRound;
       draftText = g.mySubmission || "";
       draftDirty = false;
       lastFlushedBeforeZero = null;
+      trKey = null;
+      trFinished = false;
       if (saveTimer) {
         clearTimeout(saveTimer);
         saveTimer = null;
       }
     }
 
+    const myRaceDone = Boolean(g.myRaceFinished || trFinished);
     let renderKey;
-    if (g.phase === "writing") {
+    if (g.phase === "reading") {
+      renderKey = `reading:${gm}:${g.currentRound}:${players.length > 1}`;
+    } else if (g.phase === "writing") {
       renderKey = `writing:${g.currentRound}:${g.myLocked}:${isHost}:${players.length > 1}`;
+    } else if (g.phase === "racing") {
+      renderKey = `racing:${gm}:${g.currentRound}:${myRaceDone}:${g.myLocked}:${isHost}:${players.length > 1}`;
     } else if (g.phase === "reveal") {
-      renderKey = `reveal:${g.currentRound}:${isHost}:${players.length > 1}`;
+      renderKey = `reveal:${gm}:${g.currentRound}:${isHost}:${players.length > 1}`;
     } else {
-      renderKey = `${g.phase}:${g.currentRound}:${state.version}`;
+      renderKey = `${g.phase}:${gm}:${g.currentRound}:${state.version}`;
     }
 
     if (renderKey === lastRenderedKey) {
-      if (g.phase === "writing") updateLiveWritingState(container, state, sendAction);
-      else if (g.phase === "reveal") updateLiveRevealState(container, state);
+      if (g.phase === "reading") updateLiveReadingState(container, state);
+      else if (g.phase === "writing") updateLiveWritingState(container, state, sendAction);
+      else if (g.phase === "racing") {
+        updateRaceLanesDom(container, g, myPlayerId);
+        updateLiveWritingState(container, state, sendAction);
+      } else if (g.phase === "reveal") updateLiveRevealState(container, state);
       return;
     }
     lastRenderedKey = renderKey;
 
     // -----------------------------------------------------------------------
-    // PHASE 1: WRITING
+    // PHASE 0: 10-SECOND READING PHASE (ALL 3 GAMEMODES)
+    // -----------------------------------------------------------------------
+    if (g.phase === "reading") {
+      const remSec = Math.max(0, Math.ceil(g.timeRemaining ?? 10));
+      const readySet = new Set(g.readyReadIds || []);
+      const myReady = Boolean(g.myReadyRead);
+      const readHint = gm === "typeracer"
+        ? "Les oppgaven og teksten godt – skriveracet starter straks!"
+        : (gm === "kombo"
+          ? "Les spørsmålet – først typeracer du spørsmålet, deretter svarer du (minuspoeng for dårlig svar!)."
+          : "Les spørsmålet godt før skrivetiden starter.");
+
+      const passagePreviewHtml = (gm === "typeracer" && q.raceText)
+        ? `<div class="ft-reading-preview"><div class="qz-label" style="margin-bottom:0.4rem;">Tekst du skal skrive (${q.raceWordCount || 0} ord)</div>${esc(q.raceText)}</div>`
+        : "";
+
+      container.innerHTML = `
+        <div class="qz-stage-card ft-stage">
+          <div class="ft-top-meta">
+            <div class="ft-meta-line">
+              <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+              <span class="ft-sep">&bull;</span>
+              <span>${esc(q.categoryName || q.category || "")}</span>
+              <span class="ft-sep">&bull;</span>
+              <span class="ft-diff-text is-${esc(q.difficulty || "medium")}">${esc(diffLabel)}</span>
+            </div>
+            <span class="qz-muted">Lesetid</span>
+          </div>
+
+          <div class="ft-reading-banner">
+            <div>
+              <div class="ft-reading-title">Les oppgaven før start</div>
+              <div class="qz-muted" style="font-size:0.84rem;">${esc(readHint)}</div>
+            </div>
+            <span class="ft-reading-clock" data-read-clock>${remSec}s</span>
+          </div>
+
+          ${renderTimerHtml(g.timeRemaining, g.readingTotal || 10, "Starter om")}
+
+          <div class="ft-prompt-box">
+            <div class="ft-prompt-source">${esc(q.source || "")}</div>
+            <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
+          </div>
+
+          ${passagePreviewHtml}
+
+          <div class="ft-reveal-footer">
+            ${players.length > 1 ? `<span class="qz-muted" data-read-ready-count>${readySet.size} / ${players.length} klar</span>` : `<span></span>`}
+            <button type="button" class="${myReady ? "qz-ghost-btn is-ready" : "qz-primary-btn"}" data-read-ready-btn>
+              ${myReady ? "Klar (venter på andre)" : (players.length > 1 ? "Jeg har lest (klar)" : "Start nå")}
+            </button>
+          </div>
+        </div>
+      `;
+
+      container.querySelector("[data-read-ready-btn]")?.addEventListener("click", () => {
+        sendAction("ready_read", {});
+      });
+      return;
+    }
+
+    // -----------------------------------------------------------------------
+    // PHASE 1A: WRITING (PURE QUIZ)
     // -----------------------------------------------------------------------
     if (g.phase === "writing") {
       const lockedCount = (g.lockedIds || []).length;
-      const diffLabel = DIFF_LABELS[q.difficulty] || DIFF_LABELS[g.difficulty] || "Middels";
       const isLocked = Boolean(g.myLocked);
 
       container.innerHTML = `
@@ -209,54 +650,130 @@
         </div>
       `;
 
-      const textarea = container.querySelector("#ftAnswerInput");
-      const wordCountEl = container.querySelector("#ftWordCount");
+      bindAnswerEditor(container, sendAction, isLocked);
+      return;
+    }
 
-      if (textarea && !isLocked) {
-        textarea.focus();
-        textarea.addEventListener("input", () => {
-          draftText = textarea.value;
-          draftDirty = true;
-          if (wordCountEl) wordCountEl.textContent = `${countWords(draftText)} ord`;
-          if (saveTimer) clearTimeout(saveTimer);
-          saveTimer = setTimeout(() => {
-            if (draftDirty) {
-              draftDirty = false;
-              sendAction("save_draft", { text: draftText });
-            }
-          }, 2200);
+    // -----------------------------------------------------------------------
+    // PHASE 1B: RACING (TYPERACER & KOMBO)
+    // -----------------------------------------------------------------------
+    if (g.phase === "racing") {
+      const nextTrKey = `${gm}:${g.currentRound}:${q.id || ""}`;
+      if (trKey !== nextTrKey) {
+        initTypeRaceState(nextTrKey, q.raceText || "");
+      }
+      if (g.myRaceFinished) trFinished = true;
+
+      const lockedCount = (g.lockedIds || []).length;
+      const isLocked = Boolean(g.myLocked);
+
+      const typingBlockHtml = !myRaceDone
+        ? `
+          <div class="tr-hud">
+            <span class="qz-label" style="margin:0;">${gm === "kombo" ? "Steg 1: TypeRace spørsmålet!" : "Skriv teksten nedenfor"}</span>
+            <div class="tr-hud-stats">
+              <span class="tr-stat-pill" id="trHudWpm">0 WPM</span>
+              <span class="tr-stat-pill" id="trHudAcc">100%</span>
+            </div>
+          </div>
+          <div class="tr-passage-box" id="trPassage"></div>
+          <input
+            type="text"
+            id="trInput"
+            class="tr-input"
+            placeholder="Skriv det markerte ordet..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <div class="ft-editor-bar">
+            <span class="qz-muted" id="trHint">Trykk mellomrom etter hvert ord</span>
+            ${(isHost && players.length > 1) ? `<button type="button" class="qz-ghost-btn" id="btnFtForceGrade">Avslutt runde</button>` : ""}
+          </div>
+        `
+        : `
+          <div class="tr-done-banner">
+            <span>✓ ${gm === "kombo" ? "Spørsmål fullført! Svarfeltet er låst opp under." : "Du er i mål! Venter på resten av rommet..."}</span>
+            <span>${g.myRaceWpm || 0} WPM • ${g.myRaceAccuracy ?? 100}% • +${g.myRacePoints || 0} p</span>
+          </div>
+          ${(gm === "typeracer" && isHost && players.length > 1)
+            ? `<div class="ft-editor-bar"><span></span><button type="button" class="qz-ghost-btn" id="btnFtForceGrade">Avslutt løp nå</button></div>`
+            : ""}
+        `;
+
+      const komboAnswerBlockHtml = gm === "kombo"
+        ? (myRaceDone
+          ? `
+            <div class="ft-prompt-box">
+              <div class="ft-prompt-source">Steg 2: Svar på spørsmålet &bull; ${esc(q.source || "")}</div>
+              <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
+            </div>
+            <div class="ft-editor-wrap">
+              <textarea
+                id="ftAnswerInput"
+                class="ft-textarea"
+                placeholder="Skriv et godt og faglig svar (svar under 400/1000 gir minuspoeng!)..."
+                maxlength="3000"
+                ${isLocked ? "disabled" : ""}
+              >${esc(draftText || g.mySubmission || "")}</textarea>
+              <div class="ft-editor-bar">
+                <span class="qz-muted" id="ftWordCount">${countWords(draftText || g.mySubmission || "")} ord</span>
+                <div class="ft-editor-actions">
+                  ${(isHost && players.length > 1) ? `<button type="button" class="qz-ghost-btn" id="btnFtForceGrade">Avslutt skriving</button>` : ""}
+                  ${!isLocked
+                    ? `<button type="button" class="qz-primary-btn" id="btnFtSubmit">Send inn svar</button>`
+                    : `<button type="button" class="qz-ghost-btn" id="btnFtUnlock">Rediger svar</button>`}
+                </div>
+              </div>
+            </div>
+            ${isLocked ? `<div class="ft-locked-note">Svaret ditt er levert. Venter på resten av rommet.</div>` : ""}
+          `
+          : `<div class="ft-locked-note" style="background:rgba(56,189,248,0.1);border-color:rgba(56,189,248,0.3);color:#bae6fd;">Fullfør typerace av spørsmålet over for å låse opp svarfeltet. Dårlig svar gir minuspoeng!</div>`)
+        : "";
+
+      container.innerHTML = `
+        <div class="qz-stage-card ft-stage">
+          <div class="ft-top-meta">
+            <div class="ft-meta-line">
+              <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+              <span class="ft-sep">&bull;</span>
+              <span>${esc(q.categoryName || q.category || "")}</span>
+              <span class="ft-sep">&bull;</span>
+              <span class="ft-diff-text is-${esc(q.difficulty || "medium")}">${esc(diffLabel)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+              ${gm === "kombo" ? `<span class="kombo-warn-pill">Dårlig svar = minuspoeng</span>` : ""}
+              ${(gm === "kombo" && players.length > 1) ? `<span class="qz-muted" data-ft-submit-status>${lockedCount} / ${players.length} levert</span>` : ""}
+            </div>
+          </div>
+
+          ${gm === "kombo" ? renderTimerHtml(g.timeRemaining, g.timerTotal, "Tid igjen") : ""}
+
+          <div class="tr-lanes" data-tr-lanes></div>
+
+          ${gm === "typeracer"
+            ? `<div class="ft-prompt-box" style="padding:0.9rem 1.15rem;"><div class="ft-prompt-source">${esc(q.source || "")}</div><div style="font-weight:700;color:#e2e8f0;">${esc(q.prompt || "")}</div></div>`
+            : ""}
+
+          ${typingBlockHtml}
+          ${komboAnswerBlockHtml}
+        </div>
+      `;
+
+      updateRaceLanesDom(container, g, myPlayerId);
+      if (!myRaceDone) {
+        bindTypeRacerInput(container, g, myPlayerId, sendAction);
+        container.querySelector("#btnFtForceGrade")?.addEventListener("click", () => {
+          sendAction("force_grade", {});
         });
-
-        textarea.addEventListener("keydown", (e) => {
-          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-            e.preventDefault();
-            if (saveTimer) clearTimeout(saveTimer);
-            draftText = textarea.value;
-            draftDirty = false;
-            sendAction("submit_answer", { text: draftText });
-          }
+      } else if (gm === "kombo") {
+        bindAnswerEditor(container, sendAction, isLocked);
+      } else {
+        container.querySelector("#btnFtForceGrade")?.addEventListener("click", () => {
+          sendAction("force_grade", {});
         });
       }
-
-      container.querySelector("#btnFtSubmit")?.addEventListener("click", () => {
-        if (saveTimer) clearTimeout(saveTimer);
-        if (textarea) draftText = textarea.value;
-        draftDirty = false;
-        sendAction("submit_answer", { text: draftText });
-      });
-
-      container.querySelector("#btnFtUnlock")?.addEventListener("click", () => {
-        sendAction("unlock_answer", {});
-      });
-
-      container.querySelector("#btnFtForceGrade")?.addEventListener("click", () => {
-        if (saveTimer) clearTimeout(saveTimer);
-        if (textarea && !isLocked) {
-          draftText = textarea.value;
-          sendAction("save_draft", { text: draftText });
-        }
-        sendAction("force_grade", {});
-      });
       return;
     }
 
@@ -268,7 +785,7 @@
         <div class="qz-stage-card ft-grading-card">
           <div class="ft-spinner" aria-hidden="true"></div>
           <h2 style="margin: 1rem 0 0.3rem;">Vurderer svarene...</h2>
-          <p class="qz-muted" style="margin: 0;">KI-agenten beregner poeng (0–1000) og tilbakemelding.</p>
+          <p class="qz-muted" style="margin: 0;">KI-agenten beregner poeng${gm === "kombo" ? " (og eventuelle minuspoeng)" : " (0–1000)"} og tilbakemelding.</p>
         </div>
       `;
       return;
@@ -285,15 +802,70 @@
 
       const cardsHtml = results.map((r, idx) => {
         const isMe = r.playerId === myPlayerId;
-        const pct = Math.max(0, Math.min(100, Math.round((r.score / 1000) * 100)));
         const tierCls = scoreTierClass(r.score);
         const isReady = readySet.has(r.playerId);
+
+        let scoreBadgeHtml = "";
+        let breakdownHtml = "";
+        let barHtml = "";
+
+        if (gm === "typeracer") {
+          scoreBadgeHtml = `
+            <div class="ft-score-badge is-high">
+              <span class="ft-score-num">+${r.score}</span>
+              <span class="ft-score-max">p</span>
+            </div>
+          `;
+          breakdownHtml = `
+            <div class="kombo-breakdown">
+              <span class="kombo-chip">🏎 ${r.raceWpm || 0} WPM</span>
+              <span class="kombo-chip is-pos">🎯 ${r.raceAccuracy ?? 100}% presisjon</span>
+              ${r.finishTime != null ? `<span class="kombo-chip">⏱ ${Number(r.finishTime).toFixed(1)}s</span>` : ""}
+            </div>
+          `;
+        } else if (gm === "kombo") {
+          const qp = Number(r.quizPoints || 0);
+          const rp = Number(r.racePoints || 0);
+          const qpCls = qp < 0 ? "is-minus" : "is-pos";
+          scoreBadgeHtml = `
+            <div class="ft-score-badge ${r.score < 0 ? "is-neg" : tierCls}">
+              <span class="ft-score-num">${signedPoints(r.score)}</span>
+              <span class="ft-score-max">p</span>
+            </div>
+          `;
+          breakdownHtml = `
+            <div class="kombo-breakdown">
+              <span class="kombo-chip">🏎 Skriverace: +${rp} p (${r.raceWpm || 0} WPM • ${r.raceAccuracy ?? 100}%)</span>
+              <span class="kombo-chip ${qpCls}">🧠 Svar (KI ${r.aiScore ?? 0}/1000): ${signedPoints(qp)} p</span>
+            </div>
+          `;
+          const pct = Math.max(0, Math.min(100, Math.round(((r.aiScore || 0) / 1000) * 100)));
+          barHtml = `<div class="ft-score-bar-track"><div class="ft-score-bar-fill ${scoreTierClass(r.aiScore || 0)}" style="width: ${pct}%;"></div></div>`;
+        } else {
+          const pct = Math.max(0, Math.min(100, Math.round((r.score / 1000) * 100)));
+          scoreBadgeHtml = `
+            <div class="ft-score-badge ${tierCls}">
+              <span class="ft-score-num">${r.score}</span>
+              <span class="ft-score-max">/ 1000</span>
+            </div>
+          `;
+          barHtml = `<div class="ft-score-bar-track"><div class="ft-score-bar-fill ${tierCls}" style="width: ${pct}%;"></div></div>`;
+        }
 
         const strengthsHtml = (r.strengths && r.strengths.length)
           ? `<div class="ft-tags-row">${r.strengths.map((s) => `<span class="ft-tag is-pos">+ ${esc(s)}</span>`).join("")}</div>`
           : "";
         const missingHtml = (r.missing && r.missing.length)
           ? `<div class="ft-tags-row">${r.missing.map((m) => `<span class="ft-tag is-miss">- ${esc(m)}</span>`).join("")}</div>`
+          : "";
+
+        const answerDetailsHtml = gm !== "typeracer"
+          ? `
+            <details class="ft-answer-details" ${isMe ? "open" : ""}>
+              <summary>Besvarelse (${countWords(r.answer)} ord)</summary>
+              <div class="ft-answer-body">${r.answer ? esc(r.answer) : "<span class='qz-muted'>Ingen besvarelse levert.</span>"}</div>
+            </details>
+          `
           : "";
 
         return `
@@ -305,24 +877,15 @@
                 <strong>${esc(r.name)}${isMe && results.length > 1 ? " (Deg)" : ""}</strong>
                 <span class="ft-ready-badge ${isReady ? "" : "hidden"}" data-ft-player-ready="${esc(r.playerId)}">Klar</span>
               </div>
-              <div class="ft-score-badge ${tierCls}">
-                <span class="ft-score-num">${r.score}</span>
-                <span class="ft-score-max">/ 1000</span>
-              </div>
+              ${scoreBadgeHtml}
             </div>
 
-            <div class="ft-score-bar-track">
-              <div class="ft-score-bar-fill ${tierCls}" style="width: ${pct}%;"></div>
-            </div>
-
-            <p class="ft-feedback-text">${esc(r.feedback || "")}</p>
+            ${breakdownHtml}
+            ${barHtml}
+            ${r.feedback ? `<p class="ft-feedback-text">${esc(r.feedback)}</p>` : ""}
             ${strengthsHtml}
             ${missingHtml}
-
-            <details class="ft-answer-details" ${isMe ? "open" : ""}>
-              <summary>Besvarelse (${countWords(r.answer)} ord)</summary>
-              <div class="ft-answer-body">${r.answer ? esc(r.answer) : "<span class='qz-muted'>Ingen besvarelse levert.</span>"}</div>
-            </details>
+            ${answerDetailsHtml}
           </div>
         `;
       }).join("");
@@ -334,7 +897,7 @@
       const readyBtnClass = myReady ? "qz-ghost-btn is-ready" : "qz-primary-btn";
       const readyBtnLabel = myReady
         ? "Klar (venter på andre)"
-        : (isLastRound ? "Klar til sluttresultat" : "Klar til neste spørsmål");
+        : (isLastRound ? "Klar til sluttresultat" : "Klar til neste runde");
 
       container.innerHTML = `
         <div class="qz-stage-card ft-stage">
@@ -344,13 +907,13 @@
               <span class="ft-sep">&bull;</span>
               <span>${esc(q.categoryName || q.category || "")}</span>
             </div>
-            <span class="qz-muted">${esc(g.graderLabel || "KI-vurdering")}</span>
+            <span class="qz-muted">${esc(g.graderLabel || "Vurdering")}</span>
           </div>
 
           <div class="ft-results-list">${cardsHtml}</div>
 
           <div class="qz-fasit-box">
-            <div class="qz-fasit-title">Mønstersvar &bull; ${esc(q.source || "")}</div>
+            <div class="qz-fasit-title">${gm === "typeracer" ? "Husk dette fra pensum" : "Mønstersvar"} &bull; ${esc(q.source || "")}</div>
             <p class="qz-fasit-text">${esc(q.modelAnswer || "")}</p>
             ${kpHtml}
           </div>
@@ -384,6 +947,15 @@
     draftRound = null;
     draftDirty = false;
     lastFlushedBeforeZero = null;
+    trKey = null;
+    trWords = [];
+    trWordStarts = [];
+    trTotalChars = 0;
+    trWordIndex = 0;
+    trPrevInput = "";
+    trTotalKeys = 0;
+    trMistakeKeys = 0;
+    trFinished = false;
   }
 
   window.FritekstMode = { render, reset };

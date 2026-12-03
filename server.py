@@ -336,6 +336,32 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Forbidden"}, status=403)
             return
 
+        # Unified "Studere" alias: /studere/ serves games/Quiz/, /skriverace/ redirects to /studere/?mode=typeracer
+        clean_lower = safe_rel.rstrip("/\\").lower()
+        if clean_lower == "skriverace":
+            qs_parts = []
+            if query:
+                for k, vals in query.items():
+                    for v in vals:
+                        qs_parts.append(f"{urllib.parse.quote(k)}={urllib.parse.quote(v)}")
+            if not (query and "mode" in query):
+                qs_parts.insert(0, "mode=typeracer")
+            self.send_response(302)
+            self.send_header("Location", "/studere/?" + "&".join(qs_parts))
+            self.end_headers()
+            return
+
+        if clean_lower == "studere" or safe_rel.lower().startswith("studere/"):
+            if clean_lower == "studere" and not req_path.endswith("/"):
+                self.send_response(301)
+                qs = f"?{self.path.split('?', 1)[1]}" if "?" in self.path else ""
+                self.send_header("Location", f"/studere/{qs}")
+                self.end_headers()
+                return
+            sub_after = safe_rel[len("studere"):].lstrip("/\\")
+            safe_rel = f"Quiz/{sub_after}" if sub_after else "Quiz"
+            req_path = f"/quiz/{sub_after}" if sub_after else "/quiz/"
+
         # Redirect disabled games to hub
         for disabled in DISABLED_GAMES:
             disabled_slug = disabled.replace("_", "-")
@@ -563,8 +589,7 @@ def main() -> None:
     print(f"   • Turbosladd:   http://{HOST}:{PORT}/turbosladd/ (1-16 spillere)")
     print(f"   • Kuleregn:     http://{HOST}:{PORT}/kuleregn/ (1-16 spillere)")
     print(f"   • Verdenskart:  http://{HOST}:{PORT}/verdenskart/ (1-16 spillere)")
-    print(f"   • Quiz:         http://{HOST}:{PORT}/quiz/ (Exphil & AlgDat – Fritekst med KI)")
-    print(f"   • Skriverace:   http://{HOST}:{PORT}/skriverace/ (TypeRacer på pensum – Solo & Party)")
+    print(f"   • Studere:      http://{HOST}:{PORT}/studere/ (Quiz, Skriverace & Kombo)")
     print(f"   • NTNU guesser: http://{HOST}:{PORT}/geoguesser/ (under utvikling)\n")
 
     try:
