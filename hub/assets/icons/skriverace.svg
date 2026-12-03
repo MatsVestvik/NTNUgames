@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+  <!-- Speed lines -->
+  <path d="M11 22h11M9 30h8M12 38h9" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+  <!-- Stylized keyboard deck -->
+  <rect x="20" y="20" width="34" height="24" rx="5" fill="#1e293b" stroke="#7dd3fc" stroke-width="2"/>
+  <rect x="24" y="25" width="5" height="4" rx="1" fill="#38bdf8"/>
+  <rect x="31" y="25" width="5" height="4" rx="1" fill="#38bdf8"/>
+  <rect x="38" y="25" width="5" height="4" rx="1" fill="#f59e0b"/>
+  <rect x="45" y="25" width="5" height="4" rx="1" fill="#38bdf8"/>
+  <rect x="24" y="31" width="6" height="4" rx="1" fill="#94a3b8"/>
+  <rect x="32" y="31" width="6" height="4" rx="1" fill="#6ee7b7"/>
+  <rect x="40" y="31" width="10" height="4" rx="1" fill="#94a3b8"/>
+  <rect x="27" y="37" width="18" height="3.5" rx="1.5" fill="#38bdf8"/>
+  <!-- Bolt accent -->
+  <path d="M46 10l-7 11h5l-2 8 8-11h-5l1-8z" fill="#fbbf24" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>

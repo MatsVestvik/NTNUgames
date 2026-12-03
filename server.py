@@ -28,6 +28,7 @@ from games.turbosladd import TurbosladdAPI
 from games.kuleregn import KuleregnAPI
 from games.verdenskart import VerdenskartAPI
 from games.Quiz import QuizAPI
+from games.skriverace import SkriveraceAPI
 
 PORT = int(os.environ.get("PORT", "3000"))
 HOST = os.environ.get("HOST", "0.0.0.0")
@@ -184,6 +185,12 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
                 if res:
                     return self._send_json(res[1], status=res[0])
 
+            # 13. Check Skriverace API
+            if path.startswith("/api/skriverace/"):
+                res = SkriveraceAPI.handle_get(path, query)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
             # 13. Static files
             self.serve_static(path, head_only=head_only, query=query)
 
@@ -280,6 +287,12 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
             # 12. Check Quiz API
             if path.startswith("/api/quiz/"):
                 res = QuizAPI.handle_post(path, body)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
+            # 13. Check Skriverace API
+            if path.startswith("/api/skriverace/"):
+                res = SkriveraceAPI.handle_post(path, body)
                 if res:
                     return self._send_json(res[1], status=res[0])
 
@@ -550,7 +563,8 @@ def main() -> None:
     print(f"   • Turbosladd:   http://{HOST}:{PORT}/turbosladd/ (1-16 spillere)")
     print(f"   • Kuleregn:     http://{HOST}:{PORT}/kuleregn/ (1-16 spillere)")
     print(f"   • Verdenskart:  http://{HOST}:{PORT}/verdenskart/ (1-16 spillere)")
-    print(f"   • Quiz:         http://{HOST}:{PORT}/quiz/ (Exphil – Fritekst med KI)")
+    print(f"   • Quiz:         http://{HOST}:{PORT}/quiz/ (Exphil & AlgDat – Fritekst med KI)")
+    print(f"   • Skriverace:   http://{HOST}:{PORT}/skriverace/ (TypeRacer på pensum – Solo & Party)")
     print(f"   • NTNU guesser: http://{HOST}:{PORT}/geoguesser/ (under utvikling)\n")
 
     try:

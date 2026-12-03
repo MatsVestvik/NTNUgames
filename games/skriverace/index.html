@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="no" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skriverace – Les &amp; skriv på pensum | NTNU Games</title>
+  <meta name="description" content="TypeRacer på NTNU-pensum. Skriv sentrale begreper fra Exphil og AlgDat så raskt og presist som mulig – alene eller i party." />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/skriverace.svg" />
+  <link rel="stylesheet" href="/hub.css?v=2.5" />
+  <link rel="stylesheet" href="/skriverace/styles.css?v=1.0" />
+</head>
+
+<body class="sr-body">
+  <div class="sr-shell">
+    <!-- Minimal Header -->
+    <header class="sr-header" id="srHeader">
+      <div class="sr-header-left">
+        <a href="/" class="sr-back-btn" id="btnHeaderHub">
+          <span aria-hidden="true">&lsaquo;</span> <span>Hub</span>
+        </a>
+        <div class="sr-brand">
+          <img src="/assets/icons/skriverace.svg" alt="" class="sr-brand-icon" aria-hidden="true" />
+          <h1 class="sr-title">Skriverace</h1>
+        </div>
+      </div>
+
+      <div class="sr-header-center hidden" id="headerLiveMeta">
+        <span class="sr-pill" id="pillSubject">Exphil</span>
+        <span class="sr-pill sr-pill-code hidden" id="pillRoomCode">----</span>
+        <span class="sr-pill hidden" id="pillRound">Løp 1 / 3</span>
+      </div>
+
+      <div class="sr-header-right">
+        <button type="button" class="sr-hdr-btn hidden" id="btnHeaderExit">Tilbake</button>
+      </div>
+    </header>
+
+    <!-- Toast -->
+    <div class="sr-toast hidden" id="srToast" role="status" aria-live="polite"></div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: SETUP (SOLO / OPPRETT PARTY / BLI MED)            -->
+    <!-- ========================================================= -->
+    <main class="sr-view" id="viewSetup">
+      <div class="sr-card sr-setup-card">
+        <div class="sr-tabs" role="tablist">
+          <button type="button" class="sr-tab active" id="tabSolo" role="tab">Solo</button>
+          <button type="button" class="sr-tab" id="tabCreate" role="tab">Opprett party</button>
+          <button type="button" class="sr-tab" id="tabJoin" role="tab">Bli med</button>
+        </div>
+
+        <!-- TAB A & B: SOLO / CREATE PARTY SHARED SETTINGS -->
+        <div id="panelConfig" class="sr-setup-body">
+          <div class="sr-setup-top-row">
+            <label class="sr-field hidden" id="fieldHostName">
+              <span class="sr-label">Ditt navn</span>
+              <input type="text" id="inputHostName" class="sr-input" maxlength="18" placeholder="Skriv inn navn" />
+            </label>
+
+            <div class="sr-field" id="fieldSubject">
+              <span class="sr-label">Fag</span>
+              <div class="sr-pill-group" id="subjectGrid"></div>
+            </div>
+          </div>
+
+          <div class="sr-field">
+            <div class="sr-label-row">
+              <span class="sr-label">Temaer</span>
+              <button type="button" class="sr-link-btn" id="btnToggleAllCats">Velg alle</button>
+            </div>
+            <div class="sr-cat-chips" id="categoryChips"></div>
+          </div>
+
+          <div class="sr-settings-grid">
+            <label class="sr-select-field">
+              <span class="sr-label">Tekstlengde</span>
+              <select id="selectLength" class="sr-select">
+                <option value="any" selected>Blandet lengde</option>
+                <option value="short">Kort (under 50 ord)</option>
+                <option value="medium">Middels (50–70 ord)</option>
+                <option value="long">Lang (70+ ord)</option>
+              </select>
+            </label>
+
+            <label class="sr-select-field hidden" id="fieldRounds">
+              <span class="sr-label">Antall løp</span>
+              <select id="selectRounds" class="sr-select">
+                <option value="1">1 løp</option>
+                <option value="3" selected>3 løp</option>
+                <option value="5">5 løp</option>
+              </select>
+            </label>
+
+            <div class="sr-pb-box" id="soloPbBox">
+              <span class="sr-label">Din rekord</span>
+              <div class="sr-pb-val" id="soloPbValue">Ingen rekord enda</div>
+            </div>
+          </div>
+
+          <div class="sr-actions-end">
+            <button type="button" class="sr-primary-btn" id="btnPrimarySetup">Start solo-løp</button>
+          </div>
+        </div>
+
+        <!-- TAB C: JOIN PARTY -->
+        <div id="panelJoin" class="sr-setup-body hidden">
+          <form id="formJoin" class="sr-join-form">
+            <label class="sr-field">
+              <span class="sr-label">Romkode</span>
+              <input type="text" id="inputJoinCode" class="sr-input sr-code-input" maxlength="4" placeholder="RACE" autocomplete="off" autocorrect="off" autocapitalize="characters" required />
+            </label>
+            <label class="sr-field">
+              <span class="sr-label">Ditt navn</span>
+              <input type="text" id="inputJoinName" class="sr-input" maxlength="18" placeholder="Skriv inn navn" required />
+            </label>
+            <button type="submit" class="sr-primary-btn" id="btnJoinRoom" style="width:100%;">Bli med i party</button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: PARTY LOBBY                                       -->
+    <!-- ========================================================= -->
+    <main class="sr-view hidden" id="viewLobby">
+      <div class="sr-card sr-lobby-card">
+        <div class="sr-lobby-top">
+          <div>
+            <div class="sr-label">Romkode</div>
+            <div class="sr-room-code-big" id="lobbyCode">----</div>
+          </div>
+          <div class="sr-lobby-share">
+            <div class="sr-lobby-meta" id="lobbyMeta">Exphil • 3 løp • Blandet lengde</div>
+            <button type="button" class="sr-ghost-btn" id="btnCopyJoinLink">Kopier invitasjonslenke</button>
+          </div>
+        </div>
+
+        <div class="sr-divider"></div>
+
+        <div class="sr-field">
+          <div class="sr-label">Deltagere (<span id="lobbyPlayerCount">0</span>)</div>
+          <div class="sr-lobby-players-grid" id="lobbyPlayersGrid"></div>
+        </div>
+
+        <div class="sr-lobby-footer">
+          <div class="sr-lobby-actions">
+            <button type="button" class="sr-ghost-btn hidden" id="btnLobbyEdit">Endre innstillinger</button>
+            <button type="button" class="sr-ghost-btn" id="btnLobbyLeave">Forlat rom</button>
+          </div>
+          <div class="sr-lobby-actions">
+            <span class="sr-muted hidden" id="lobbyReadyCount">0 / 1 klar</span>
+            <button type="button" class="sr-primary-btn" id="btnLobbyReady">Klar til å starte</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: ACTIVE TYPERACER STAGE (SOLO & PARTY)             -->
+    <!-- ========================================================= -->
+    <main class="sr-view hidden" id="viewRace">
+      <div class="sr-race-layout">
+        <!-- Live Race Track -->
+        <section class="sr-card sr-track-card" aria-label="Løpsbane">
+          <div class="sr-track-head">
+            <div class="sr-track-meta">
+              <span class="sr-track-badge" id="raceBadgeCategory">Tema</span>
+              <span class="sr-muted" id="raceMetaSource"></span>
+            </div>
+            <div class="sr-live-stats">
+              <div class="sr-stat-box">
+                <span class="sr-stat-val" id="statWpm">0</span>
+                <span class="sr-stat-lbl">WPM</span>
+              </div>
+              <div class="sr-stat-box">
+                <span class="sr-stat-val" id="statAcc">100%</span>
+                <span class="sr-stat-lbl">Presisjon</span>
+              </div>
+              <div class="sr-stat-box">
+                <span class="sr-stat-val" id="statTime">0.0s</span>
+                <span class="sr-stat-lbl">Tid</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sr-lanes" id="raceLanes"></div>
+        </section>
+
+        <!-- Prompt + TypeRacer Passage + Input -->
+        <section class="sr-card sr-typing-card">
+          <div class="sr-prompt-banner">
+            <span class="sr-prompt-kicker">Tema / Spørsmål</span>
+            <h2 class="sr-prompt-title" id="racePromptTitle">Laster tekst...</h2>
+          </div>
+
+          <div class="sr-passage-wrap">
+            <div class="sr-countdown-overlay hidden" id="countdownOverlay">
+              <div class="sr-countdown-num" id="countdownNumber">3</div>
+              <div class="sr-countdown-label" id="countdownLabel">Gjør deg klar...</div>
+            </div>
+            <div class="sr-passage-text" id="passageDisplay" aria-live="off"></div>
+          </div>
+
+          <div class="sr-input-bar">
+            <input
+              type="text"
+              id="raceInput"
+              class="sr-type-input"
+              placeholder="Skriv ordet her når nedtellingen er ferdig..."
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              disabled
+            />
+            <div class="sr-input-hint" id="raceInputHint">Trykk mellomrom etter hvert ord</div>
+          </div>
+
+          <!-- Post-race inline summary (Solo finished OR Party waiting/round_end) -->
+          <div class="sr-round-summary hidden" id="roundSummaryBox">
+            <div class="sr-summary-head">
+              <div>
+                <h3 class="sr-summary-title" id="summaryTitle">Løp fullført!</h3>
+                <p class="sr-muted" id="summarySubtitle"></p>
+              </div>
+              <span class="sr-pb-chip hidden" id="summaryPbChip">Ny rekord!</span>
+            </div>
+
+            <div class="sr-summary-metrics" id="summaryMetrics"></div>
+
+            <div class="sr-keypoints-box hidden" id="summaryKeyPointsBox">
+              <div class="sr-kp-title">Husk dette fra pensum</div>
+              <ul class="sr-kp-list" id="summaryKeyPointsList"></ul>
+            </div>
+
+            <div class="sr-summary-actions" id="summaryActions"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: PARTY FINAL RESULTS                               -->
+    <!-- ========================================================= -->
+    <main class="sr-view hidden" id="viewResults">
+      <div class="sr-card sr-results-card">
+        <div class="sr-results-hero">
+          <h2 class="sr-results-title" id="resultsHeadline">Resultater</h2>
+          <p class="sr-muted" id="resultsSubline"></p>
+        </div>
+
+        <div class="sr-podium" id="resultsPodium"></div>
+
+        <div class="sr-results-actions">
+          <button type="button" class="sr-primary-btn" id="btnReturnToLobby">Tilbake til lobby</button>
+        </div>
+
+        <div class="sr-review-section">
+          <h3 class="sr-review-heading">Tekster og nøkkelpunkter fra løpene</h3>
+          <div class="sr-review-list" id="reviewList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/skriverace/app.js?v=1.0"></script>
+</body>
+
+</html>
