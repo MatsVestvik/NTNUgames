@@ -740,6 +740,18 @@
 .ft-diff-text.is-medium { color: #7dd3fc; }
 .ft-diff-text.is-hard { color: #fcd34d; }
 
+.ft-drofting-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.18);
+  color: #d8b4fe;
+  border: 1px solid rgba(168, 85, 247, 0.42);
+}
+
 /* Timer */
 .qz-timer-wrap {
   display: flex;

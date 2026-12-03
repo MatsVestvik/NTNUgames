@@ -251,6 +251,7 @@ def _call_gemini_batch(
     difficulty: str,
 ) -> Optional[Dict[str, Dict[str, Any]]]:
     diff_label = DIFFICULTY_LABELS.get(difficulty, "Middels")
+    is_drofting = (question.get("type") or "kort") == "drofting"
     key_points = list(question.get("keyPoints") or [])
     kp_text = "\n".join(f"{i + 1}. {kp}" for i, kp in enumerate(key_points))
     answers_payload = [
@@ -262,10 +263,20 @@ def _call_gemini_batch(
         for pid, text in non_empty_submissions.items()
     ]
 
+    drofting_extra = (
+        "DETTE ER EN DRØFTINGSOPPGAVE: Et sterkt svar må belyse flere perspektiver/motargumenter, "
+        "bruke relevante pensumbegreper/filosofer aktivt på problemstillingen og trekke en begrunnet, nyansert konklusjon. "
+        "Ensidige svar uten motargumenter eller ren begrepsdefinisjon uten drøfting skal trekkes tydelig i depth og pointScores.\n\n"
+        if is_drofting
+        else ""
+    )
+
     prompt = (
         "Du er en streng, rettferdig og presis sensor ved NTNU som vurderer "
         "studenters fritekstbesvarelser i en kort eksamensøving.\n\n"
-        f"OPPGAVE ({question.get('source', 'Pensum')}, vanskelighetsgrad: {diff_label}):\n"
+        f"{drofting_extra}"
+        f"OPPGAVE ({question.get('source', 'Pensum')}, vanskelighetsgrad: {diff_label}"
+        f"{', DRØFTINGSOPPGAVE' if is_drofting else ''}):\n"
         f"{question.get('prompt', '')}\n\n"
         f"MØNSTERSVAR:\n{question.get('modelAnswer', '')}\n\n"
         f"SENTRALE VURDERINGSPUNKTER ({len(key_points)} punkter):\n{kp_text}\n\n"

@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="/assets/icons/kviss.png" />
   <link rel="stylesheet" href="/hub.css?v=2.5" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=5.4" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=5.5" />
 </head>
 
 <body class="qz-body">
@@ -97,6 +97,11 @@
             <div class="qz-cat-chips" id="categoryChips"></div>
           </div>
 
+          <div class="qz-field hidden" id="fieldQuestionType">
+            <span class="qz-label">Oppgavetype</span>
+            <div class="qz-pill-group" id="questionTypeGrid"></div>
+          </div>
+
           <div class="qz-settings-grid">
             <label class="qz-select-field">
               <span class="qz-label">Runder</span>
@@ -125,6 +130,8 @@
                 <option value="120" selected>2 min</option>
                 <option value="180">3 min</option>
                 <option value="300">5 min</option>
+                <option value="480">8 min</option>
+                <option value="600">10 min</option>
               </select>
             </label>
           </div>
@@ -227,8 +234,8 @@
     </main>
   </div>
 
-  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=5.4"></script>
-  <script src="/quiz/app.js?v=5.0"></script>
+  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=5.5"></script>
+  <script src="/quiz/app.js?v=5.5"></script>
   <script src="/parallax-bg.js?v=2.3"></script>
 </body>
 

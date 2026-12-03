@@ -502,6 +502,9 @@
     const gm = g.gamemode || "fritekst";
     const q = g.question || {};
     const diffLabel = DIFF_LABELS[q.difficulty] || DIFF_LABELS[g.difficulty] || "Middels";
+    const droftingBadgeHtml = q.type === "drofting"
+      ? `<span class="ft-drofting-badge">Drøftingsoppgave</span>`
+      : "";
 
     if (draftRound !== g.currentRound) {
       draftRound = g.currentRound;
@@ -564,6 +567,7 @@
                 <span>${esc(q.categoryName || q.category || "")}</span>
                 <span class="ft-sep">&bull;</span>
                 <span class="ft-diff-text is-${esc(q.difficulty || "medium")}">${esc(diffLabel)}</span>
+                ${droftingBadgeHtml}
               </div>
               ${gm === "kombo" ? `<span class="kombo-warn-pill">Dårlig svar = minuspoeng</span>` : `<span class="qz-muted">${q.raceWordCount || 0} ord</span>`}
             </div>
@@ -621,6 +625,7 @@
               <span>${esc(q.categoryName || q.category || "")}</span>
               <span class="ft-sep">&bull;</span>
               <span class="ft-diff-text is-${esc(q.difficulty || "medium")}">${esc(diffLabel)}</span>
+              ${droftingBadgeHtml}
             </div>
             <span class="qz-muted">Lesetid</span>
           </div>
@@ -671,6 +676,7 @@
               <span>${esc(q.categoryName || q.category || "")}</span>
               <span class="ft-sep">&bull;</span>
               <span class="ft-diff-text is-${esc(q.difficulty || "medium")}">${esc(diffLabel)}</span>
+              ${droftingBadgeHtml}
             </div>
             ${players.length > 1 ? `<span class="qz-muted" data-ft-submit-status>${lockedCount} / ${players.length} levert</span>` : ""}
           </div>
@@ -797,6 +803,7 @@
               <span>${esc(q.categoryName || q.category || "")}</span>
               <span class="ft-sep">&bull;</span>
               <span class="ft-diff-text is-${esc(q.difficulty || "medium")}">${esc(diffLabel)}</span>
+              ${droftingBadgeHtml}
             </div>
             <div style="display:flex;align-items:center;gap:0.6rem;">
               ${gm === "kombo" ? `<span class="kombo-warn-pill">Dårlig svar = minuspoeng</span>` : ""}
@@ -966,6 +973,7 @@
               <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
               <span class="ft-sep">&bull;</span>
               <span>${esc(q.categoryName || q.category || "")}</span>
+              ${droftingBadgeHtml}
             </div>
             <span class="qz-muted">${esc(g.graderLabel || "Vurdering")}</span>
           </div>

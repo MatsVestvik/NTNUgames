@@ -120,6 +120,8 @@ def list_subjects() -> List[Dict[str, Any]]:
         data = load_subject(sid)
         if data:
             essay_qs = load_essay_questions(sid, data)
+            drofting_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "drofting")
+            short_cnt = len(essay_qs) - drofting_cnt
             results.append({
                 "id": data.get("id", sid),
                 "code": data.get("code", sid),
@@ -128,6 +130,8 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "description": data.get("description", ""),
                 "ready": bool(essay_qs),
                 "questionCount": len(essay_qs),
+                "shortCount": short_cnt,
+                "droftingCount": drofting_cnt,
                 "categories": data.get("categories", []),
             })
         else:
@@ -140,6 +144,8 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "description": meta.get("description", "Ingen oppgaver lagt til enda."),
                 "ready": False,
                 "questionCount": 0,
+                "shortCount": 0,
+                "droftingCount": 0,
                 "categories": [],
             })
 
@@ -153,6 +159,7 @@ def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
     return {
         "subject": subject_id,
         "gamemode": "fritekst",
+        "questionType": "all",  # all | kort | drofting
         "categories": cats,
         "essayRounds": 3,
         "difficulty": "medium",
@@ -295,10 +302,15 @@ class QuizRoom:
             if subj_id != self.settings["subject"]:
                 self.settings["subject"] = subj_id
                 self.settings["categories"] = [c["id"] for c in subj.get("categories", [])]
+                self.settings["questionType"] = "all"
 
             gm = str(new_settings.get("gamemode", self.settings.get("gamemode", "fritekst"))).strip().lower()
             if gm in ("fritekst", "typeracer", "kombo"):
                 self.settings["gamemode"] = gm
+
+            qtype = str(new_settings.get("questionType", self.settings.get("questionType", "all"))).strip().lower()
+            if qtype in ("all", "kort", "drofting"):
+                self.settings["questionType"] = qtype
 
             if "categories" in new_settings and isinstance(new_settings["categories"], list):
                 valid_ids = {c["id"] for c in subj.get("categories", [])}
@@ -309,7 +321,7 @@ class QuizRoom:
             if new_settings.get("timer") is not None:
                 try:
                     t = int(new_settings["timer"])
-                    if t in (60, 90, 120, 180, 300):
+                    if t in (60, 90, 120, 180, 300, 480, 600):
                         self.settings["timer"] = t
                 except (TypeError, ValueError):
                     pass

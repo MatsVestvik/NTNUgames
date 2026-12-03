@@ -129,6 +129,8 @@ class FritekstEngine:
         self.difficulty = str(settings.get("difficulty", "medium")).lower()
         if self.difficulty not in ("easy", "medium", "hard", "mixed"):
             self.difficulty = "medium"
+        qt = str(settings.get("questionType", "all")).lower().strip()
+        self.question_type = qt if qt in ("all", "kort", "drofting") else "all"
         self.timer_sec = max(30, min(600, int(settings.get("timer", 120))))
 
         all_cats = self.subject_data.get("categories", [])
@@ -166,10 +168,16 @@ class FritekstEngine:
         self._start_next_round()
 
     def _pick_question(self) -> Optional[Dict[str, Any]]:
+        base_pool = list(self.essay_pool)
+        if self.question_type in ("kort", "drofting"):
+            typed = [q for q in base_pool if (q.get("type") or "kort") == self.question_type]
+            if typed:
+                base_pool = typed
+
         selected_cat_ids = {c["id"] for c in self.categories}
-        in_cats = [q for q in self.essay_pool if q.get("category") in selected_cat_ids]
+        in_cats = [q for q in base_pool if q.get("category") in selected_cat_ids]
         if not in_cats:
-            in_cats = list(self.essay_pool)
+            in_cats = base_pool
         if not in_cats:
             return None
 
@@ -585,6 +593,7 @@ class FritekstEngine:
         if q and self.phase in ("reading", "writing", "racing", "grading", "reveal"):
             pub_question = {
                 "id": q.get("id"),
+                "type": q.get("type", "kort"),
                 "category": q.get("category"),
                 "categoryName": cat_obj.get("name", q.get("category", "")),
                 "difficulty": q.get("difficulty", "medium"),

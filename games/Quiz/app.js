@@ -17,6 +17,12 @@
     kombo: "Kombo",
   };
 
+  const QTYPE_LABELS = {
+    all: "Alle oppgaver",
+    kort: "Begrep / Kort",
+    drofting: "Kun drøfting",
+  };
+
   function esc(str) {
     return String(str || "").replace(/[&<>"']/g, (m) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
@@ -53,6 +59,8 @@
     subjectGrid: document.getElementById("subjectGrid"),
     btnToggleAllCats: document.getElementById("btnToggleAllCats"),
     categoryChips: document.getElementById("categoryChips"),
+    fieldQuestionType: document.getElementById("fieldQuestionType"),
+    questionTypeGrid: document.getElementById("questionTypeGrid"),
     setFtRounds: document.getElementById("setFtRounds"),
     setFtDifficulty: document.getElementById("setFtDifficulty"),
     fieldTimer: document.getElementById("fieldTimer"),
@@ -91,6 +99,7 @@
     joinUrl: "",
     settings: {
       gamemode: "fritekst",
+      questionType: "all",
       subject: "EXPHIL",
       categories: [],
       essayRounds: 3,
@@ -170,8 +179,44 @@
         if (!subj) return;
         app.settings.subject = sid;
         app.settings.categories = (subj.categories || []).map((c) => c.id);
+        if (!subj.droftingCount) {
+          app.settings.questionType = "all";
+        }
         renderSubjects();
         renderCategoryChips();
+        renderQuestionTypePills();
+      });
+    });
+  }
+
+  function renderQuestionTypePills() {
+    if (!el.fieldQuestionType || !el.questionTypeGrid) return;
+    const subj = getSelectedSubjectObj();
+    const droftingCount = subj ? (subj.droftingCount || 0) : 0;
+    const shortCount = subj ? (subj.shortCount || 0) : 0;
+    const totalCount = subj ? (subj.questionCount || 0) : 0;
+
+    el.fieldQuestionType.classList.toggle("hidden", droftingCount <= 0);
+    if (droftingCount <= 0) {
+      app.settings.questionType = "all";
+      return;
+    }
+
+    const opts = [
+      { id: "all", label: `Alle (${totalCount})` },
+      { id: "kort", label: `Begrep / Kort (${shortCount})` },
+      { id: "drofting", label: `Drøfting (${droftingCount})` },
+    ];
+    el.questionTypeGrid.innerHTML = opts.map((o) => `
+      <button type="button" class="qz-choice-pill ${app.settings.questionType === o.id ? "active" : ""}" data-qtype="${o.id}">
+        ${esc(o.label)}
+      </button>
+    `).join("");
+
+    el.questionTypeGrid.querySelectorAll("[data-qtype]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        app.settings.questionType = btn.dataset.qtype || "all";
+        renderQuestionTypePills();
       });
     });
   }
@@ -216,6 +261,7 @@
     el.setFtDifficulty.value = app.settings.difficulty || "medium";
     el.setFtTimer.value = String(app.settings.timer || 120);
     renderGamemodeCards();
+    renderQuestionTypePills();
 
     el.btnStartQuiz.disabled = false;
     if (app.roomCode && app.isHost) {
@@ -235,11 +281,12 @@
     const s = state.settings || {};
     const modeLabel = MODE_LABELS[s.gamemode] || "Quiz";
     const diffLabel = DIFF_LABELS[s.difficulty] || "Middels";
+    const qtypePart = s.questionType && s.questionType !== "all" ? ` • ${QTYPE_LABELS[s.questionType] || s.questionType}` : "";
     const mins = Math.round((s.timer || 120) / 60);
     const timePart = s.gamemode === "typeracer" ? "" : ` • ${mins} min`;
 
     el.lobbyCode.textContent = state.roomCode || "----";
-    el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject} • ${s.essayRounds || 3} runder • ${diffLabel}${timePart}`;
+    el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject}${qtypePart} • ${s.essayRounds || 3} runder • ${diffLabel}${timePart}`;
 
     const players = state.players || [];
     const readySet = new Set(state.readyStartIds || []);
@@ -764,6 +811,7 @@
     renderSubjects();
     renderCategoryChips();
     renderGamemodeCards();
+    renderQuestionTypePills();
 
     if (joinParam) {
       el.inputQuickCode.value = joinParam;
