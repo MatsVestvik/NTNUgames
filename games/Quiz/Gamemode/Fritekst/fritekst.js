@@ -547,11 +547,11 @@
       const readHint = gm === "typeracer"
         ? "Les oppgaven og teksten godt – skriveracet starter straks!"
         : (gm === "kombo"
-          ? "Les spørsmålet – først typeracer du spørsmålet, deretter svarer du (minuspoeng for dårlig svar!)."
+          ? "Les oppgaven og fasiten – først typeracer du fasiten, så skjules den og du testes på hva du fikk med deg (minuspoeng for dårlig svar!)."
           : "Les spørsmålet godt før skrivetiden starter.");
 
-      const passagePreviewHtml = (gm === "typeracer" && q.raceText)
-        ? `<div class="ft-reading-preview"><div class="qz-label" style="margin-bottom:0.4rem;">Tekst du skal skrive (${q.raceWordCount || 0} ord)</div>${esc(q.raceText)}</div>`
+      const passagePreviewHtml = ((gm === "typeracer" || gm === "kombo") && q.raceText)
+        ? `<div class="ft-reading-preview"><div class="qz-label" style="margin-bottom:0.4rem;">${gm === "kombo" ? "Fasit du skal typerace" : "Tekst du skal skrive"} (${q.raceWordCount || 0} ord)</div>${esc(q.raceText)}</div>`
         : "";
 
       container.innerHTML = `
@@ -670,7 +670,7 @@
       const typingBlockHtml = !myRaceDone
         ? `
           <div class="tr-hud">
-            <span class="qz-label" style="margin:0;">${gm === "kombo" ? "Steg 1: TypeRace spørsmålet!" : "Skriv teksten nedenfor"}</span>
+            <span class="qz-label" style="margin:0;">${gm === "kombo" ? "Steg 1: TypeRace fasiten – følg med på innholdet!" : "Skriv teksten nedenfor"}</span>
             <div class="tr-hud-stats">
               <span class="tr-stat-pill" id="trHudWpm">0 WPM</span>
               <span class="tr-stat-pill" id="trHudAcc">100%</span>
@@ -694,7 +694,7 @@
         `
         : `
           <div class="tr-done-banner">
-            <span>✓ ${gm === "kombo" ? "Spørsmål fullført! Svarfeltet er låst opp under." : "Du er i mål! Venter på resten av rommet..."}</span>
+            <span>✓ ${gm === "kombo" ? "Fasit fullført og skjult! Nå testes det hva du fikk med deg." : "Du er i mål! Venter på resten av rommet..."}</span>
             <span>${g.myRaceWpm || 0} WPM • ${g.myRaceAccuracy ?? 100}% • +${g.myRacePoints || 0} p</span>
           </div>
           ${(gm === "typeracer" && isHost && players.length > 1)
@@ -706,14 +706,14 @@
         ? (myRaceDone
           ? `
             <div class="ft-prompt-box">
-              <div class="ft-prompt-source">Steg 2: Svar på spørsmålet &bull; ${esc(q.source || "")}</div>
+              <div class="ft-prompt-source">Steg 2: Svar fra hukommelsen &bull; ${esc(q.source || "")}</div>
               <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
             </div>
             <div class="ft-editor-wrap">
               <textarea
                 id="ftAnswerInput"
                 class="ft-textarea"
-                placeholder="Skriv et godt og faglig svar (svar under 400/1000 gir minuspoeng!)..."
+                placeholder="Svar med egne ord ut fra det du husker fra fasiten (under 400/1000 gir minuspoeng!)..."
                 maxlength="3000"
                 ${isLocked ? "disabled" : ""}
               >${esc(draftText || g.mySubmission || "")}</textarea>
@@ -729,7 +729,7 @@
             </div>
             ${isLocked ? `<div class="ft-locked-note">Svaret ditt er levert. Venter på resten av rommet.</div>` : ""}
           `
-          : `<div class="ft-locked-note" style="background:rgba(56,189,248,0.1);border-color:rgba(56,189,248,0.3);color:#bae6fd;">Fullfør typerace av spørsmålet over for å låse opp svarfeltet. Dårlig svar gir minuspoeng!</div>`)
+          : `<div class="ft-locked-note" style="background:rgba(56,189,248,0.1);border-color:rgba(56,189,248,0.3);color:#bae6fd;">Fullfør typerace av fasiten over – deretter skjules den og du skal svare på spørsmålet selv. Dårlig svar gir minuspoeng!</div>`)
         : "";
 
       container.innerHTML = `
@@ -752,7 +752,7 @@
 
           <div class="tr-lanes" data-tr-lanes></div>
 
-          ${gm === "typeracer"
+          ${(gm === "typeracer" || (gm === "kombo" && !myRaceDone))
             ? `<div class="ft-prompt-box" style="padding:0.9rem 1.15rem;"><div class="ft-prompt-source">${esc(q.source || "")}</div><div style="font-weight:700;color:#e2e8f0;">${esc(q.prompt || "")}</div></div>`
             : ""}
 

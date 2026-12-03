@@ -21,7 +21,7 @@ from games.Quiz.Gamemode.Fritekst.grader import grade_answers, is_gemini_configu
 INFO_DIR = Path(__file__).resolve().parents[2] / "Info"
 READING_SECONDS = 10.0
 MAX_TYPERACER_SECONDS = 240.0
-KOMBO_TYPING_GRACE_SECONDS = 45.0
+KOMBO_TYPING_GRACE_SECONDS = 90.0
 KOMBO_PASS_THRESHOLD = 400  # AI score < 400 yields minus points (-400..0)
 
 
@@ -220,10 +220,8 @@ class FritekstEngine:
             return
 
         self.active_question = q
-        if self.gamemode == "typeracer":
+        if self.gamemode in ("typeracer", "kombo"):
             self.active_race_text = normalize_typing_text(q.get("modelAnswer") or "")
-        elif self.gamemode == "kombo":
-            self.active_race_text = normalize_typing_text(q.get("prompt") or "")
         else:
             self.active_race_text = ""
 
@@ -261,7 +259,7 @@ class FritekstEngine:
             self.phase = "racing"
             self.race_started_at = now
             self.phase_deadline = now + self.timer_sec + KOMBO_TYPING_GRACE_SECONDS
-            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – typerace spørsmålet og svar!"
+            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – typerace fasiten og svar fra hukommelsen!"
 
     def _finish_typeracer_round(self) -> None:
         if self.phase != "racing" or self.gamemode != "typeracer":
@@ -581,6 +579,8 @@ class FritekstEngine:
         reveal = self.phase in ("reveal", "finished")
         cat_obj = self.cat_by_id.get((q or {}).get("category", ""), {})
 
+        my_race = self.race_progress.get(viewer_id) if viewer_id else None
+
         pub_question = None
         if q and self.phase in ("reading", "writing", "racing", "grading", "reveal"):
             pub_question = {
@@ -591,9 +591,14 @@ class FritekstEngine:
                 "source": q.get("source", ""),
                 "prompt": q.get("prompt", ""),
             }
-            if self.gamemode in ("typeracer", "kombo"):
+            if self.gamemode == "typeracer":
                 pub_question["raceText"] = self.active_race_text
                 pub_question["raceWordCount"] = len(self.active_race_text.split())
+            elif self.gamemode == "kombo":
+                # Show fasit while reading or typing it; hide it immediately once finished so player recalls from memory!
+                if self.phase == "reading" or (self.phase == "racing" and not (my_race and my_race.get("finished"))):
+                    pub_question["raceText"] = self.active_race_text
+                    pub_question["raceWordCount"] = len(self.active_race_text.split())
             if reveal:
                 pub_question["modelAnswer"] = q.get("modelAnswer", "")
                 pub_question["keyPoints"] = q.get("keyPoints", [])
@@ -654,8 +659,6 @@ class FritekstEngine:
             timer_total = self.timer_sec + KOMBO_TYPING_GRACE_SECONDS
         else:
             timer_total = 0
-
-        my_race = self.race_progress.get(viewer_id) if viewer_id else None
 
         return {
             "gamemode": self.gamemode,
