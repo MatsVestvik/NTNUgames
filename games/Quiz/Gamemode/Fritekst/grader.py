@@ -188,6 +188,58 @@ def _extract_json_block(text: str) -> Optional[Dict[str, Any]]:
     return None
 
 
+def _compute_decomposed_score(entry: Dict[str, Any], num_key_points: int) -> Optional[int]:
+    """
+    Deterministically compute 0..1000 from Gemini's decomposed rubric sub-scores.
+    Eliminates LLM midpoint anchoring (such as repeatedly outputting 750).
+    """
+    raw_kp = entry.get("pointScores")
+    has_kp = isinstance(raw_kp, list) and len(raw_kp) > 0
+    has_dims = any(k in entry for k in ("accuracy", "depth", "clarity"))
+    if not has_kp and not has_dims:
+        return None
+
+    if has_kp:
+        clamped_kp = []
+        for val in raw_kp[: max(1, num_key_points or len(raw_kp))]:
+            try:
+                clamped_kp.append(max(0.0, min(10.0, float(val))))
+            except (TypeError, ValueError):
+                clamped_kp.append(0.0)
+        denom = max(1, num_key_points) * 10.0
+        # If model returned fewer items than keyPoints, missing ones count as 0
+        kp_ratio = sum(clamped_kp) / denom
+        kp_ratio = max(0.0, min(1.0, kp_ratio))
+    else:
+        kp_ratio = 0.0
+
+    def _pct(key: str, default: float = 0.0) -> float:
+        try:
+            return max(0.0, min(100.0, float(entry.get(key, default)))) / 100.0
+        except (TypeError, ValueError):
+            return default / 100.0
+
+    acc = _pct("accuracy", kp_ratio * 100.0)
+    dep = _pct("depth", kp_ratio * 100.0)
+    cla = _pct("clarity", kp_ratio * 100.0)
+
+    try:
+        penalty = max(0.0, min(300.0, float(entry.get("factErrorPenalty", 0) or 0)))
+    except (TypeError, ValueError):
+        penalty = 0.0
+
+    if has_kp:
+        weighted = (0.55 * kp_ratio + 0.20 * acc + 0.15 * dep + 0.10 * cla) * 1000.0
+    else:
+        weighted = (0.45 * acc + 0.35 * dep + 0.20 * cla) * 1000.0
+
+    total = weighted - penalty
+    # Guard against inflated clarity/depth when zero key points were actually covered
+    if has_kp and kp_ratio < 0.08 and acc < 0.25:
+        total = min(total, 140.0)
+    return max(0, min(1000, int(round(total))))
+
+
 def _call_gemini_batch(
     api_key: str,
     model: str,
@@ -197,7 +249,8 @@ def _call_gemini_batch(
     difficulty: str,
 ) -> Optional[Dict[str, Dict[str, Any]]]:
     diff_label = DIFFICULTY_LABELS.get(difficulty, "Middels")
-    kp_text = "\n".join(f"- {kp}" for kp in (question.get("keyPoints") or []))
+    key_points = list(question.get("keyPoints") or [])
+    kp_text = "\n".join(f"{i + 1}. {kp}" for i, kp in enumerate(key_points))
     answers_payload = [
         {
             "playerId": pid,
@@ -208,26 +261,36 @@ def _call_gemini_batch(
     ]
 
     prompt = (
-        "Du er en rettferdig, presis og konstruktiv sensor ved NTNU som vurderer "
-        "studenters fritekstbesvarelser i en 2-minutters skrivekonkurranse.\n\n"
+        "Du er en streng, rettferdig og presis sensor ved NTNU som vurderer "
+        "studenters fritekstbesvarelser i en kort eksamensøving.\n\n"
         f"OPPGAVE ({question.get('source', 'Pensum')}, vanskelighetsgrad: {diff_label}):\n"
         f"{question.get('prompt', '')}\n\n"
         f"MØNSTERSVAR:\n{question.get('modelAnswer', '')}\n\n"
-        f"SENTRALE VURDERINGSPUNKTER:\n{kp_text}\n\n"
-        "POENGSKALA (0 til 1000 poeng per svar, tilpasset at studenten hadde 2 minutter):\n"
-        "- 0–150: Bommer på oppgaven, feil begreper eller nesten tomt.\n"
-        "- 151–400: Litt relevant, men overfladisk, upresist eller mangler kjernen.\n"
-        "- 401–650: God grunnforståelse, treffer hovedidéen men mangler nyanser, begreper eller eksempler.\n"
-        "- 651–850: Svært godt svar med riktige fagbegreper, tydelig forklaring og god dekning.\n"
-        "- 851–1000: Fremragende 2-minutters besvarelse som treffer nesten alle kjernepunkter presist med gode eksempler/drøfting.\n\n"
+        f"SENTRALE VURDERINGSPUNKTER ({len(key_points)} punkter):\n{kp_text}\n\n"
+        "VURDERINGSREGLER (VIKTIG – IKKE GI RUNDE STANDARDPOENG):\n"
+        f"1. pointScores: En liste med nøyaktig {len(key_points)} heltall fra 0 til 10 (ett per vurderingspunkt i rekkefølge):\n"
+        "   - 0 = ikke nevnt eller feil\n"
+        "   - 1–3 = bare vagt antydet eller sterkt mangelfullt\n"
+        "   - 4–6 = delvis dekket, men mangler presisjon eller viktige detaljer\n"
+        "   - 7–8 = godt og riktig forklart med fagbegreper\n"
+        "   - 9–10 = presist, fullstendig og tydelig på eksamensnivå\n"
+        "2. accuracy (0–100): Faglig riktighet og korrekt begrepsbruk (bruk nøyaktige tall som 34, 63, 78, 91 – ikke bare 50/75/80).\n"
+        "3. depth (0–100): Forklaringsdybde, nyanser, sammenheng og eksempler/drøfting.\n"
+        "4. clarity (0–100): Hvor klart, strukturert og direkte svaret besvarer oppgaven.\n"
+        "5. factErrorPenalty (0–250): Poengtrekk ved direkte faktafeil, begrepsforveksling eller selvmotsigelser (0 hvis ingen feil).\n"
+        "Skill tydelig mellom svake, middels, gode og fremragende svar – bruk hele skalaen aktivt.\n\n"
         "BESVARELSER Å VURDERE:\n"
         f"{json.dumps(answers_payload, ensure_ascii=False)}\n\n"
         "Returner KUN gyldig JSON i dette eksakte formatet (norsk språk, ingen emoji):\n"
         "{\n"
         '  "grades": {\n'
         '    "<playerId>": {\n'
-        '      "score": 0,\n'
-        '      "feedback": "2 korte, presise setninger om kvaliteten på svaret.",\n'
+        f'      "pointScores": {[0] * max(1, len(key_points))},\n'
+        '      "accuracy": 0,\n'
+        '      "depth": 0,\n'
+        '      "clarity": 0,\n'
+        '      "factErrorPenalty": 0,\n'
+        '      "feedback": "2 korte, presise setninger om hva som var bra og hva som mangler.",\n'
         '      "strengths": ["kort styrke 1", "kort styrke 2"],\n'
         '      "missing": ["kort forbedringspunkt 1"]\n'
         "    }\n"
@@ -239,7 +302,7 @@ def _call_gemini_batch(
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
-            "temperature": 0.25,
+            "temperature": 0.2,
             "responseMimeType": "application/json",
         },
     }
@@ -275,11 +338,13 @@ def _call_gemini_batch(
         entry = grades_map.get(pid)
         if not isinstance(entry, dict):
             continue
-        try:
-            score = int(round(float(entry.get("score", 0))))
-        except (TypeError, ValueError):
-            score = 0
-        score = max(0, min(1000, score))
+        score = _compute_decomposed_score(entry, len(key_points))
+        if score is None:
+            try:
+                score = int(round(float(entry.get("score", 0))))
+            except (TypeError, ValueError):
+                score = 0
+            score = max(0, min(1000, score))
         fb = str(entry.get("feedback") or "").strip()[:420]
         strengths = [str(s).strip()[:120] for s in (entry.get("strengths") or []) if str(s).strip()][:3]
         missing = [str(m).strip()[:120] for m in (entry.get("missing") or []) if str(m).strip()][:3]
