@@ -1548,6 +1548,342 @@
         "skuffeprinsippet / pumping-lemmaet: to ulike prefikser havner i samme tilstand",
         "krever stakkautomat / kontekstfri grammatikk"
       ]
+    },
+    {
+      "id": "ad_komp_b1",
+      "category": "kompleksitet",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 1",
+      "prompt": "Forklar begrepet «asymptotisk kjøretid» (O-notasjon).",
+      "modelAnswer": "Asymptotisk kjøretid beskriver hvordan kjøretiden til en algoritme vokser når datamengden n blir stor, der man ser bort fra konstante faktorer og lavereordens ledd. O(g(n)) angir en asymptotisk øvre grense for vekstraten.",
+      "keyPoints": [
+        "beskriver vekstrate når n går mot uendelig",
+        "ser bort fra konstanter og lavereordens ledd",
+        "O(g(n)) gir øvre grense"
+      ]
+    },
+    {
+      "id": "ad_komp_b2",
+      "category": "kompleksitet",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 1–2",
+      "prompt": "Forklar begrepet «splitt og hersk» (divide and conquer).",
+      "modelAnswer": "Splitt og hersk er en algoritmeteknikk der et problem deles rekursivt i mindre delproblemer av samme type, delproblemene løses hver for seg (til basistilfellet nås), og delløsningene settes sammen til svaret på hovedproblemet. Kjente eksempler er mergesort, quicksort og binærsøk.",
+      "keyPoints": [
+        "deler problemet rekursivt i mindre delproblemer",
+        "løser delproblemene og kombinerer resultatene",
+        "eksempel (mergesort, quicksort, binærsøk)"
+      ]
+    },
+    {
+      "id": "ad_komp_b3",
+      "category": "kompleksitet",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 1",
+      "prompt": "Forklar begrepet «amortisert kjøretid».",
+      "modelAnswer": "Amortisert kjøretid er gjennomsnittlig kostnad per operasjon over en sekvens av operasjoner i verste fall, selv om enkelte operasjoner kan være dyre. Et klassisk eksempel er innsetting i en dynamisk tabell som dobler størrelsen når den blir full: enkelte innsettinger tar O(n), men amortisert tid per innsetting er O(1).",
+      "keyPoints": [
+        "gjennomsnittskostnad per operasjon over en sekvens (verste tilfelle)",
+        "sjeldne dyre operasjoner fordeles over mange billige",
+        "eksempel (dynamisk tabell / ArrayList utvidelse)"
+      ]
+    },
+    {
+      "id": "ad_komp_b4",
+      "category": "kompleksitet",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 2",
+      "prompt": "Forklar begrepet «halerekursjon» (tail recursion).",
+      "modelAnswer": "Halerekursjon er rekursjon der det rekursive kallet er den aller siste operasjonen som utføres før funksjonen returnerer, uten at returverdien må kombineres videre. Slik rekursjon kan enkelt gjøres om til en vanlig løkke (iterasjon) med O(1) ekstra minne på kallstakken.",
+      "keyPoints": [
+        "det rekursive kallet er siste operasjon før retur",
+        "ingen ventende beregning etter det rekursive kallet",
+        "kan erstattes med løkke / optimaliseres til O(1) stakkplass"
+      ]
+    },
+    {
+      "id": "ad_sort_b1",
+      "category": "sortering",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 3",
+      "prompt": "Forklar begrepet «stabil sorteringsalgoritme».",
+      "modelAnswer": "En sorteringsalgoritme er stabil dersom elementer med lik sorteringsnøkkel beholder sin opprinnelige innbyrdes rekkefølge etter sortering. Stabilitet er blant annet viktig ved sortering på flere nøkler etter hverandre (som i radixsort). Mergesort og innsettingssortering er stabile, mens standard quicksort og heapsort ikke er det.",
+      "keyPoints": [
+        "like nøkler beholder opprinnelig innbyrdes rekkefølge",
+        "viktig ved flernøkkelsortering / radixsort",
+        "eksempel på stabil vs. ustabil algoritme"
+      ]
+    },
+    {
+      "id": "ad_sort_b2",
+      "category": "sortering",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 3",
+      "prompt": "Forklar begrepet «på-plass-sortering» (in-place sorting).",
+      "modelAnswer": "En på-plass-sorteringsalgoritme sorterer dataene direkte i den opprinnelige tabellen uten å trenge en hjelpetabell proporsjonal med datamengden – den bruker kun O(1) (eller O(log n) stakkplass ved rekursjon) ekstra minne. Quicksort og heapsort sorterer på plass, mens standard mergesort krever O(n) ekstra minne.",
+      "keyPoints": [
+        "sorterer direkte i input-tabellen uten O(n) hjelpetabell",
+        "bruker kun konstant eller O(log n) ekstra minne",
+        "eksempel (heapsort/quicksort vs. mergesort)"
+      ]
+    },
+    {
+      "id": "ad_sort_b3",
+      "category": "sortering",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 3",
+      "prompt": "Forklar begrepet «partisjonering» i quicksort.",
+      "modelAnswer": "Partisjonering i quicksort velger et delingselement (pivot) og omorganiserer deltabellen slik at alle elementer mindre enn (eller lik) pivot havner på venstre side og alle elementer større enn pivot havner på høyre side. Pivot havner da på sin endelige sorterte posisjon, og partisjoneringen tar Theta(n) tid.",
+      "keyPoints": [
+        "velger pivot-element",
+        "flytter mindre elementer til venstre og større til høyre",
+        "pivot ender på endelig plass i Theta(n) tid"
+      ]
+    },
+    {
+      "id": "ad_sort_b4",
+      "category": "sortering",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 3",
+      "prompt": "Forklar begrepet «sammenligningsbasert sortering» og dens nedre grense.",
+      "modelAnswer": "Sammenligningsbasert sortering bestemmer rekkefølgen utelukkende ved å sammenligne par av elementer (f.eks. < eller >). Ut fra beslutningstreet for n! mulige permutasjoner kan ingen slik algoritme ha bedre kjøretid enn Omega(n log n) i verste eller gjennomsnittlige tilfelle. Tellings- og radixsortering omgår grensen ved å utnytte nøkkelverdiene direkte.",
+      "keyPoints": [
+        "sorterer kun ved parvise sammenligninger mellom elementer",
+        "nedre grense er Omega(n log n) pga. n! permutasjoner / beslutningstre",
+        "ikke-sammenligningsbaserte metoder (telling/radix) kan oppnå O(n)"
+      ]
+    },
+    {
+      "id": "ad_ds_b1",
+      "category": "datastrukturer",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 4–5",
+      "prompt": "Forklar begrepet «binært søketre» (BST).",
+      "modelAnswer": "Et binært søketre er et binært tre der hver node oppfyller søketre-egenskapen: alle nøkler i venstre subtre er mindre enn nodens nøkkel, og alle nøkler i høyre subtre er større (eller større/lik). Dette gir søk, innsetting og sletting i O(h) tid, der høyden h er O(log n) hvis treet er balansert, men O(n) i verste fall.",
+      "keyPoints": [
+        "venstre subtre < node < høyre subtre",
+        "operasjoner tar O(h) tid",
+        "O(log n) i balansert tre, O(n) i ubalansert/degenerert tre"
+      ]
+    },
+    {
+      "id": "ad_ds_b2",
+      "category": "datastrukturer",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 5",
+      "prompt": "Forklar begrepet «binær heap» (prioritetskø).",
+      "modelAnswer": "En binær heap er et nesten komplett binært tre som lagres effektivt i en tabell og oppfyller heap-egenskapen: i en maks-heap er hver foreldrenode større enn eller lik sine barn (i en min-heap mindre enn eller lik). Det gir O(1) tilgang til topp-elementet og O(log n) innsetting og uttak, noe som gjør den ideell som prioritetskø.",
+      "keyPoints": [
+        "nesten komplett binært tre lagret i tabell",
+        "heap-egenskapen (forelder >= barn eller <= barn)",
+        "O(1) maks/min-oppslag og O(log n) innsetting/fjerning"
+      ]
+    },
+    {
+      "id": "ad_ds_b3",
+      "category": "datastrukturer",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 5",
+      "prompt": "Forklar begrepet «balansert søketre» (f.eks. AVL-tre eller rød-svart tre).",
+      "modelAnswer": "Et balansert søketre er et binært søketre som automatisk vedlikeholder lav høyde O(log n) ved innsetting og sletting ved hjelp av rotasjoner og balansebetingelser (som høydeforskjell maks 1 i AVL-trær eller fargeregler i rød-svarte trær). Det garanterer O(log n) kjøretid i verste tilfelle.",
+      "keyPoints": [
+        "holder trehøyden på O(log n) ved innsetting og sletting",
+        "bruker rotasjoner/balanseregler",
+        "unngår degenerering til O(n) verste fall"
+      ]
+    },
+    {
+      "id": "ad_ds_b4",
+      "category": "datastrukturer",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 4",
+      "prompt": "Forklar begrepene «stakk» (LIFO) og «kø» (FIFO).",
+      "modelAnswer": "En stakk (stack) er en lineær datastruktur etter LIFO-prinsippet (Last In, First Out), der det sist innsatte elementet tas ut først (push/pop i O(1)). En kø (queue) følger FIFO-prinsippet (First In, First Out), der elementer legges til bakerst og tas ut forrest (enqueue/dequeue i O(1)).",
+      "keyPoints": [
+        "stakk: LIFO (sist inn, først ut), push/pop i O(1)",
+        "kø: FIFO (først inn, først ut), enqueue/dequeue i O(1)",
+        "tydelig skille mellom de to"
+      ]
+    },
+    {
+      "id": "ad_hash_b1",
+      "category": "hashing",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 6",
+      "prompt": "Forklar begrepet «lastfaktor» i en hashtabell.",
+      "modelAnswer": "Lastfaktoren (alfa = n / m) er forholdet mellom antall lagrede elementer n og antall plasser m i hashtabellen. En høy lastfaktor øker sannsynligheten for kollisjoner og lengre søkekjeder; ved åpen adressering må lastfaktoren alltid være under 1 (gjerne under 0,7–0,75) for å beholde O(1) forventet oppslagstid.",
+      "keyPoints": [
+        "forholdet n / m (elementer delt på tabellstørrelse)",
+        "høyere lastfaktor gir flere kollisjoner og tregere oppslag",
+        "ved åpen adressering må alfa < 1"
+      ]
+    },
+    {
+      "id": "ad_hash_b2",
+      "category": "hashing",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 6",
+      "prompt": "Forklar begrepet «kollisjon» i en hashtabell og nevn to hovedmetoder for kollisjonshåndtering.",
+      "modelAnswer": "En kollisjon oppstår når hashfunksjonen sender to ulike nøkler til samme indeks i hashtabellen. De to hovedmetodene for kollisjonshåndtering er kjeding (lenkede lister i hver bøtte) og åpen adressering (probing etter neste ledige plass i selve tabellen, f.eks. lineær probing eller dobbel hashing).",
+      "keyPoints": [
+        "to ulike nøkler hasher til samme tabellindeks",
+        "kjeding (lenkede lister per posisjon)",
+        "åpen adressering (lineær probing / dobbel hashing)"
+      ]
+    },
+    {
+      "id": "ad_hash_b3",
+      "category": "hashing",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 6",
+      "prompt": "Forklar begrepet «primærklynging» (primary clustering) ved lineær probing.",
+      "modelAnswer": "Primærklynging oppstår ved lineær probing når okkuperte plasser i hashtabellen klumper seg sammen i lange sammenhengende blokker. Jo lengre en blokk blir, desto større sannsynlighet er det for at nye nøkler treffer blokken og forlenger den ytterligere, noe som gir mye lengre søketid. Dobbel hashing reduserer problemet kraftig.",
+      "keyPoints": [
+        "lange sammenhengende blokker av opptatte plasser ved lineær probing",
+        "store klynger vokser enda raskere og øker søketiden",
+        "kan motvirkes med dobbel hashing"
+      ]
+    },
+    {
+      "id": "ad_hash_b4",
+      "category": "hashing",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 6",
+      "prompt": "Forklar begrepet «dobbel hashing».",
+      "modelAnswer": "Dobbel hashing er en teknikk for åpen adressering der man bruker to hashfunksjoner: h1(k) bestemmer startindeksen, og h2(k) bestemmer steglengden ved kollisjon (h(k, i) = (h1(k) + i * h2(k)) mod m). Fordi ulike nøkler får ulik steglengde, unngår man både primær- og sekundærklynging; h2(k) må være relativt primisk med m.",
+      "keyPoints": [
+        "bruker to hashfunksjoner: startposisjon h1 og steglengde h2",
+        "unngår primær- og sekundærklynging",
+        "h2(k) bør være relativt primisk med tabellstørrelsen m (f.eks. m primtall)"
+      ]
+    },
+    {
+      "id": "ad_graf_b1",
+      "category": "grafer",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 7",
+      "prompt": "Forklar begrepet «topologisk sortering» av en graf.",
+      "modelAnswer": "Topologisk sortering er en lineær ordning av nodene i en rettet asyklisk graf (DAG) slik at for hver rettet kant (u, v) kommer u før v i rekkefølgen. Den brukes typisk til avhengighetsplanlegging (som emnerekkefølge eller byggesystemer) og kan finnes i O(V + E) tid med DFS eller Kahns algoritme.",
+      "keyPoints": [
+        "lineær ordning av noder der u kommer før v for hver kant (u, v)",
+        "krever rettet asyklisk graf (DAG)",
+        "kjøretid O(V + E) (DFS eller inngrad-kø)"
+      ]
+    },
+    {
+      "id": "ad_graf_b2",
+      "category": "grafer",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 7–8",
+      "prompt": "Forklar begrepet «minimalt spenntre» (MST).",
+      "modelAnswer": "Et minimalt spenntre i en sammenhengende, urettet og vektet graf er et delsett av kanter som knytter sammen alle nodene uten sykler (altså et tre med V - 1 kanter) og som har lavest mulig sum av kantvekter. Det kan finnes med grådige algoritmer som Kruskals eller Prims algoritme.",
+      "keyPoints": [
+        "knytter sammen alle noder i en sammenhengende vektet graf uten sykler",
+        "har minimal total kantvekt (V - 1 kanter)",
+        "finnes med Kruskal eller Prim"
+      ]
+    },
+    {
+      "id": "ad_graf_b3",
+      "category": "grafer",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 8",
+      "prompt": "Forklar begrepet «kantrelaksering» (relaxation) i korteste-vei-algoritmer.",
+      "modelAnswer": "Kantrelaksering langs en kant (u, v) med vekt w tester om veien til v via u er kortere enn den hittil beste kjente avstanden til v (dist[u] + w < dist[v]). Hvis ja, oppdateres dist[v] = dist[u] + w og forgjengeren til v settes til u. Relaksering er grunnoperasjonen i både Dijkstra og Bellman-Ford.",
+      "keyPoints": [
+        "sjekker om dist[u] + w(u, v) < dist[v]",
+        "oppdaterer dist[v] og forgjenger hvis kortere vei finnes",
+        "grunnoperasjon i Dijkstra og Bellman-Ford"
+      ]
+    },
+    {
+      "id": "ad_graf_b4",
+      "category": "grafer",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 9",
+      "prompt": "Forklar begrepet «restnettverk» (residual graph) og «forbedrende vei» i maks-flyt.",
+      "modelAnswer": "Restnettverket i et flytnettverk viser hvor mye ekstra flyt som fortsatt kan sendes langs hver kant (restkapasitet = kapasitet - flyt), samt bakoverkanter som tillater å omdirigere eksisterende flyt. En forbedrende vei (augmenting path) er en sti fra kilde til sluk i restnettverket med positiv kapasitet; når ingen slik vei finnes, er flyten maksimal (Ford-Fulkerson / Edmonds-Karp).",
+      "keyPoints": [
+        "restnettverk viser gjenstående kapasitet fremover og mulighet til å sende tilbake",
+        "forbedrende vei er en sti fra kilde til sluk med positiv restkapasitet",
+        "når ingen forbedrende vei finnes, er maks flyt nådd"
+      ]
+    },
+    {
+      "id": "ad_kt_b1",
+      "category": "kompresjon_teori",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 11",
+      "prompt": "Forklar begrepet «prefiksfri kode» (prefix-free code) i Huffman-koding.",
+      "modelAnswer": "En prefiksfri kode er en binær koding der intet kodeord er starten (prefikset) på et annet kodeord. Dette garanterer entydig dekoding av en bitstrøm uten skilletegn, og tilsvarer at alle kodede symboler kun ligger i løvnodene til et binært kodetre (som i Huffman-koding).",
+      "keyPoints": [
+        "intet kodeord er prefiks til et annet kodeord",
+        "gir entydig dekoding uten skilletegn",
+        "alle symboler ligger i løvnodene i kodetreet (Huffman)"
+      ]
+    },
+    {
+      "id": "ad_kt_b2",
+      "category": "kompresjon_teori",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 10",
+      "prompt": "Forklar begrepet «grådig algoritme» (greedy algorithm).",
+      "modelAnswer": "En grådig algoritme bygger opp en løsning steg for steg ved alltid å velge det alternativet som ser lokalt best ut i øyeblikket, uten å angre tidligere valg. Den gir bare garantert globalt optimal løsning når problemet har grådig-valg-egenskapen og optimal delstruktur – som i Huffman-koding, Prim, Kruskal og Dijkstra (ikke-negative vekter).",
+      "keyPoints": [
+        "velger alltid det lokalt beste valget i hvert steg uten å angre",
+        "krever optimal delstruktur og grådig-valg-egenskap for optimalitet",
+        "eksempel (Huffman, Kruskal, Prim, Dijkstra)"
+      ]
+    },
+    {
+      "id": "ad_kt_b3",
+      "category": "kompresjon_teori",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 10",
+      "prompt": "Forklar begrepet «dynamisk programmering» (DP).",
+      "modelAnswer": "Dynamisk programmering er en algoritmeteknikk for problemer med optimal delstruktur og overlappende delproblemer. I stedet for å beregne de samme delproblemene om igjen, lagres svarene i en tabell (nedenfra-og-opp) eller ved memoisering (ovenfra-og-ned) slik at hvert delproblem bare løses én gang.",
+      "keyPoints": [
+        "krever optimal delstruktur og overlappende delproblemer",
+        "lagrer delløsninger (memoisering eller tabulering) for å unngå dobbeltarbeid",
+        "reduserer ofte eksponentiell tid til polynomisk tid"
+      ]
+    },
+    {
+      "id": "ad_kt_b4",
+      "category": "kompresjon_teori",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Hafting & Ljosland kap. 12",
+      "prompt": "Forklar begrepene «P», «NP» og «NP-komplett».",
+      "modelAnswer": "P er klassen av beslutningsproblemer som kan løses i polynomisk tid. NP er klassen av beslutningsproblemer der en foreslått løsning kan verifiseres i polynomisk tid. Et problem er NP-komplett dersom det ligger i NP og alle andre problemer i NP kan reduseres til det i polynomisk tid (det er altså blant de vanskeligste problemene i NP).",
+      "keyPoints": [
+        "P: løsbare i polynomisk tid",
+        "NP: løsninger kan verifiseres i polynomisk tid",
+        "NP-komplett: både i NP og NP-hardt (alle NP-problemer reduseres polynomisk til det)"
+      ]
     }
   ]
 }

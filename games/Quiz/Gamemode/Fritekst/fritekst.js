@@ -504,7 +504,7 @@
     const diffLabel = DIFF_LABELS[q.difficulty] || DIFF_LABELS[g.difficulty] || "Middels";
     const droftingBadgeHtml = q.type === "drofting"
       ? `<span class="ft-drofting-badge">Drøftingsoppgave</span>`
-      : "";
+      : (q.type === "begrep" ? `<span class="ft-begrep-badge">Begrepsoppgave</span>` : "");
 
     if (draftRound !== g.currentRound) {
       draftRound = g.currentRound;

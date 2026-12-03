@@ -120,8 +120,9 @@ def list_subjects() -> List[Dict[str, Any]]:
         data = load_subject(sid)
         if data:
             essay_qs = load_essay_questions(sid, data)
+            begrep_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "begrep")
             drofting_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "drofting")
-            short_cnt = len(essay_qs) - drofting_cnt
+            short_cnt = len(essay_qs) - begrep_cnt - drofting_cnt
             results.append({
                 "id": data.get("id", sid),
                 "code": data.get("code", sid),
@@ -130,6 +131,7 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "description": data.get("description", ""),
                 "ready": bool(essay_qs),
                 "questionCount": len(essay_qs),
+                "begrepCount": begrep_cnt,
                 "shortCount": short_cnt,
                 "droftingCount": drofting_cnt,
                 "categories": data.get("categories", []),
@@ -144,6 +146,7 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "description": meta.get("description", "Ingen oppgaver lagt til enda."),
                 "ready": False,
                 "questionCount": 0,
+                "begrepCount": 0,
                 "shortCount": 0,
                 "droftingCount": 0,
                 "categories": [],
@@ -309,7 +312,7 @@ class QuizRoom:
                 self.settings["gamemode"] = gm
 
             qtype = str(new_settings.get("questionType", self.settings.get("questionType", "all"))).strip().lower()
-            if qtype in ("all", "kort", "drofting"):
+            if qtype in ("all", "begrep", "kort", "drofting"):
                 self.settings["questionType"] = qtype
 
             if "categories" in new_settings and isinstance(new_settings["categories"], list):

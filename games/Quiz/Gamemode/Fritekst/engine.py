@@ -130,7 +130,7 @@ class FritekstEngine:
         if self.difficulty not in ("easy", "medium", "hard", "mixed"):
             self.difficulty = "medium"
         qt = str(settings.get("questionType", "all")).lower().strip()
-        self.question_type = qt if qt in ("all", "kort", "drofting") else "all"
+        self.question_type = qt if qt in ("all", "begrep", "kort", "drofting") else "all"
         self.timer_sec = max(30, min(600, int(settings.get("timer", 120))))
 
         all_cats = self.subject_data.get("categories", [])
@@ -169,7 +169,7 @@ class FritekstEngine:
 
     def _pick_question(self) -> Optional[Dict[str, Any]]:
         base_pool = list(self.essay_pool)
-        if self.question_type in ("kort", "drofting"):
+        if self.question_type in ("begrep", "kort", "drofting"):
             typed = [q for q in base_pool if (q.get("type") or "kort") == self.question_type]
             if typed:
                 base_pool = typed

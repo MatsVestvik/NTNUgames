@@ -19,7 +19,8 @@
 
   const QTYPE_LABELS = {
     all: "Alle oppgaver",
-    kort: "Begrep / Kort",
+    begrep: "Kun begrep",
+    kort: "Redegjørelse",
     drofting: "Kun drøfting",
   };
 
@@ -179,7 +180,10 @@
         if (!subj) return;
         app.settings.subject = sid;
         app.settings.categories = (subj.categories || []).map((c) => c.id);
-        if (!subj.droftingCount) {
+        if (
+          (app.settings.questionType === "drofting" && !subj.droftingCount) ||
+          (app.settings.questionType === "begrep" && !subj.begrepCount)
+        ) {
           app.settings.questionType = "all";
         }
         renderSubjects();
@@ -192,21 +196,27 @@
   function renderQuestionTypePills() {
     if (!el.fieldQuestionType || !el.questionTypeGrid) return;
     const subj = getSelectedSubjectObj();
+    const begrepCount = subj ? (subj.begrepCount || 0) : 0;
     const droftingCount = subj ? (subj.droftingCount || 0) : 0;
     const shortCount = subj ? (subj.shortCount || 0) : 0;
     const totalCount = subj ? (subj.questionCount || 0) : 0;
 
-    el.fieldQuestionType.classList.toggle("hidden", droftingCount <= 0);
-    if (droftingCount <= 0) {
+    const hasSubtypes = begrepCount > 0 || droftingCount > 0;
+    el.fieldQuestionType.classList.toggle("hidden", !hasSubtypes);
+    if (!hasSubtypes) {
       app.settings.questionType = "all";
       return;
     }
 
-    const opts = [
-      { id: "all", label: `Alle (${totalCount})` },
-      { id: "kort", label: `Begrep / Kort (${shortCount})` },
-      { id: "drofting", label: `Drøfting (${droftingCount})` },
-    ];
+    const opts = [{ id: "all", label: `Alle (${totalCount})` }];
+    if (begrepCount > 0) opts.push({ id: "begrep", label: `Begrep (${begrepCount})` });
+    if (shortCount > 0) opts.push({ id: "kort", label: `Redegjørelse (${shortCount})` });
+    if (droftingCount > 0) opts.push({ id: "drofting", label: `Drøfting (${droftingCount})` });
+
+    if (!opts.some((o) => o.id === app.settings.questionType)) {
+      app.settings.questionType = "all";
+    }
+
     el.questionTypeGrid.innerHTML = opts.map((o) => `
       <button type="button" class="qz-choice-pill ${app.settings.questionType === o.id ? "active" : ""}" data-qtype="${o.id}">
         ${esc(o.label)}

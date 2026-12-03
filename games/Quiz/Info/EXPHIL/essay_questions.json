@@ -2053,6 +2053,597 @@
         "innvendinger mot rent menneskesentrert syn (arter uten nytteverdi, nåverdiprinsippet) og mot økosentrisme (konflikter med menneskelige behov)",
         "selvstendig og balansert konklusjon"
       ]
+    },
+    {
+      "id": "ex_arg_b1",
+      "category": "argumentasjon",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 1",
+      "prompt": "Forklar begrepet «velvillighetsprinsippet».",
+      "modelAnswer": "Velvillighetsprinsippet er en debatt- og tolkningsnorm som sier at man bør tolke en motparts utsagn eller argument på den rimeligste og sterkeste måten som teksten gir grunnlag for. Hensikten er å unngå stråmannsargumentasjon og sikre en mer saklig og sannhetssøkende debatt.",
+      "keyPoints": [
+        "tolke motpartens argument på rimeligste/sterkeste måte",
+        "unngå stråmannsargumentasjon",
+        "fremmer saklig og sannhetssøkende debatt"
+      ]
+    },
+    {
+      "id": "ex_arg_b2",
+      "category": "argumentasjon",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 1",
+      "prompt": "Forklar begrepet «stråmannsargumentasjon» og gi et kort eksempel.",
+      "modelAnswer": "Stråmannsargumentasjon er en tankefeil der man forvrenger, overdriver eller forenkler motpartens standpunkt til en svakere versjon som er lettere å angripe, og så kritiserer denne i stedet for det motparten faktisk mente. Eksempel: Å svare på et forslag om høyere bilavgifter med «du vil forby alle å kjøre bil».",
+      "keyPoints": [
+        "forvrengning/forenkling av motpartens egentlige standpunkt",
+        "angriper den forvrengte versjonen i stedet",
+        "brudd på velvillighetsprinsippet/saklighet",
+        "treffende eksempel"
+      ]
+    },
+    {
+      "id": "ex_arg_b3",
+      "category": "argumentasjon",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 2",
+      "prompt": "Forklar begrepet «implisitt premiss» i argumentasjonsanalyse.",
+      "modelAnswer": "Et implisitt premiss er en uuttalt påstand eller forutsetning som må legges til for at et argument skal henge sammen og gi støtte til standpunktet. Eksempel: I «Han er politiker, så du kan ikke stole på ham» er det implisitte premisset at man ikke kan stole på politikere.",
+      "keyPoints": [
+        "uuttalt/skjult påstand som inngår i argumentet",
+        "nødvendig for koblingen mellom premiss og standpunkt",
+        "kan være deskriptivt eller normativt",
+        "kort eksempel"
+      ]
+    },
+    {
+      "id": "ex_arg_b4",
+      "category": "argumentasjon",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 2",
+      "prompt": "Forklar begrepet «sammensatt argument» i argumentasjonsanalyse.",
+      "modelAnswer": "Et sammensatt argument består av to eller flere premisser som virker sammen og er gjensidig avhengige for å støtte et standpunkt – i motsetning til uavhengige argumenter som gir støtte hver for seg. Hvis ett av premissene i et sammensatt argument faller bort, mister hele argumentet sin støtte.",
+      "keyPoints": [
+        "flere premisser som virker sammen for å støtte standpunktet",
+        "skillet fra uavhengige argumenter",
+        "alle delpremissene trengs for at støtten skal holde"
+      ]
+    },
+    {
+      "id": "ex_arg_b5",
+      "category": "argumentasjon",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 3",
+      "prompt": "Forklar begrepet «deduktiv gyldighet».",
+      "modelAnswer": "Et argument er deduktivt gyldig dersom det er logisk umulig for konklusjonen å være usann hvis alle premissene er sanne. Gyldighet handler altså om den logiske formen/sammenhengen, ikke om premissene faktisk er sanne i virkeligheten.",
+      "keyPoints": [
+        "hvis premissene er sanne, må konklusjonen nødvendigvis være sann",
+        "gjelder argumentets logiske form/relevans",
+        "skilles fra om premissene faktisk er sanne (holdbarhet)"
+      ]
+    },
+    {
+      "id": "ex_arg_b6",
+      "category": "argumentasjon",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 3",
+      "prompt": "Forklar begrepet «slutning til beste forklaring» (abduksjon).",
+      "modelAnswer": "Slutning til beste forklaring er en form for induktiv argumentasjon der man ut fra observerte fenomener slutter at den hypotesen som gir den mest plausible, enkle og dekkende forklaringen på observasjonene, sannsynligvis er sann.",
+      "keyPoints": [
+        "induktiv argumentasjonstype",
+        "velger hypotesen som forklarer observasjonene best",
+        "kriterier som forklaringskraft, enkelhet og samsvar med bakgrunnskunnskap"
+      ]
+    },
+    {
+      "id": "ex_arg_b7",
+      "category": "argumentasjon",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Tenk! kap. 1–2",
+      "prompt": "Forklar begrepet «er–bør-skillet» (Humes lov).",
+      "modelAnswer": "Er–bør-skillet (Humes lov) sier at man ikke logisk gyldig kan utlede en normativ konklusjon om hvordan noe bør være, utelukkende fra deskriptive premisser om hvordan verden faktisk er. For å trekke en normativ konklusjon trengs minst ett normativt premiss.",
+      "keyPoints": [
+        "kan ikke slutte logisk fra deskriptive fakta ('er') til normative påstander ('bør')",
+        "krever minst ett normativt premiss for en normativ konklusjon",
+        "viktig for å avdekke skjulte verdipremisser"
+      ]
+    },
+    {
+      "id": "ex_eti_b1",
+      "category": "etikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 14",
+      "prompt": "Forklar begrepet «metaetikk» og hvordan det skiller seg fra normativ etikk.",
+      "modelAnswer": "Metaetikk undersøker etikkens grunnlag, språk og status – for eksempel hva moralske utsagn betyr, og om det finnes objektive moralske sannheter (som moralsk realisme, nihilisme og kulturrelativisme). Normativ etikk spør derimot hvilke handlinger som faktisk er moralsk rette eller gale.",
+      "keyPoints": [
+        "undersøker etikkens natur, språk og sannhetsstatus",
+        "eksempler på posisjoner (realisme, kulturrelativisme, nihilisme)",
+        "skillet fra normativ etikk (hva vi bør gjøre)"
+      ]
+    },
+    {
+      "id": "ex_eti_b2",
+      "category": "etikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 16",
+      "prompt": "Forklar begrepet «handlingsutilitarisme» versus «regelutilitarisme».",
+      "modelAnswer": "Handlingsutilitarisme vurderer hver enkelthandling direkte etter om den maksimerer samlet velferd/nytte. Regelutilitarisme vurderer derimot om handlingen følger allmenne moralske regler som, dersom de følges generelt, gir de beste samlede konsekvensene over tid.",
+      "keyPoints": [
+        "handlingsutilitarisme vurderer konsekvensene av hver enkelthandling",
+        "regelutilitarisme vurderer handlinger mot regler som samlet maksimerer nytte",
+        "begge er konsekvensetiske teorier"
+      ]
+    },
+    {
+      "id": "ex_eti_b3",
+      "category": "etikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 17",
+      "prompt": "Forklar begrepet «det kategoriske imperativ» hos Immanuel Kant.",
+      "modelAnswer": "Det kategoriske imperativ er Kants øverste, ubetingede morallov som gjelder for alle rasjonelle vesener uavhengig av personlige ønsker – i motsetning til hypotetiske imperativer. Det har blant annet universalitetsformuleringen (handle bare etter maksimer du kan ville skal bli allmenn lov) og humanitetsformuleringen (behandle aldri mennesker kun som middel, men alltid også som mål i seg selv).",
+      "keyPoints": [
+        "ubetinget moralsk påbud (skilles fra hypotetisk imperativ)",
+        "universalitetsformuleringen (allmenn lov)",
+        "humanitetsformuleringen (aldri bare middel, alltid mål i seg selv)"
+      ]
+    },
+    {
+      "id": "ex_eti_b4",
+      "category": "etikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 17",
+      "prompt": "Forklar begrepet «uperfekte plikter» i Kants pliktetikk.",
+      "modelAnswer": "Uperfekte (ufuldkomne) plikter er hos Kant moralske plikter som gir rom for skjønn med hensyn til når, hvordan og i hvilken grad de oppfylles, slik som plikten til å hjelpe andre i nød eller utvikle egne talenter. De skiller seg fra perfekte plikter (som forbud mot løgn og drap), som gjelder absolutt uten unntak.",
+      "keyPoints": [
+        "plikter som gir handlingsrom/skjønn for når og hvordan de oppfylles",
+        "eksempel (hjelpe andre, utvikle egne evner)",
+        "skillet fra perfekte/absolutte plikter"
+      ]
+    },
+    {
+      "id": "ex_eti_b5",
+      "category": "etikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 18",
+      "prompt": "Forklar begrepet «eudaimonia» i Aristoteles' dydsetikk.",
+      "modelAnswer": "Eudaimonia oversettes ofte som menneskelig blomstring eller et godt og vellykket liv – ikke bare kortvarig nytelse eller lykkefølelse. Ifølge Aristoteles oppnås eudaimonia ved å leve et aktivt liv i samsvar med fornuften og utvikle moralske og intellektuelle dyder over tid.",
+      "keyPoints": [
+        "menneskelig blomstring / et godt liv som helhet",
+        "skilles fra rent subjektiv nytelse/lykkefølelse",
+        "nær sammenheng med dydig livsførsel og fornuft"
+      ]
+    },
+    {
+      "id": "ex_eti_b6",
+      "category": "etikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 18",
+      "prompt": "Forklar begrepet «den gylne middelvei» i dydsetikken.",
+      "modelAnswer": "Den gylne middelvei innebærer hos Aristoteles at en moralsk dyd ligger som en balansert mellomting mellom to laster – for lite (mangel) og for mye (overdrivelse) – tilpasset situasjonen ved hjelp av praktisk klokskap (fronesis). For eksempel ligger mot mellom feighet og dumdristighet.",
+      "keyPoints": [
+        "dyd som balanse mellom mangel og overdrivelse",
+        "ikke mekanisk gjennomsnitt, men krever praktisk klokskap (fronesis)",
+        "konkret eksempel (f.eks. mot mellom feighet og dumdristighet)"
+      ]
+    },
+    {
+      "id": "ex_eti_b7",
+      "category": "etikk",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Tenk! kap. 16",
+      "prompt": "Forklar begrepet «moralsk status».",
+      "modelAnswer": "At et vesen har moralsk status betyr at det har egenverdi og at vi har direkte moralske plikter overfor det – vi må ta hensyn til det for dets egen skyld, ikke bare fordi det er nyttig for andre. Ulike teorier begrunner moralsk status forskjellig, for eksempel gjennom rasjonalitet (Kant) eller evne til å føle smerte og glede (utilitarismen).",
+      "keyPoints": [
+        "vesen man har direkte moralske hensyn/plikter overfor for dets egen skyld",
+        "skilles fra ren instrumentell verdi",
+        "ulike kriterier i etiske teorier (rasjonalitet vs. sanseevne)"
+      ]
+    },
+    {
+      "id": "ex_nat_b1",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 11",
+      "prompt": "Forklar begrepet «teleologisk natursyn».",
+      "modelAnswer": "Det teleologiske natursynet (særlig knyttet til Aristoteles) forstår naturen som formålsrettet, der både levende og ikke-levende ting har iboende mål (telos) de streber mot å realisere – for eksempel at et eikenøtt har som mål å bli et eiketre, og at steiner faller mot sitt naturlige sted.",
+      "keyPoints": [
+        "naturen forklares ut fra iboende formål/mål (telos)",
+        "knyttet til Aristoteles og formålsårsaker",
+        "gjelder både levende og ikke-levende natur med konkret eksempel"
+      ]
+    },
+    {
+      "id": "ex_nat_b2",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 11",
+      "prompt": "Forklar begrepet «mekanistisk natursyn».",
+      "modelAnswer": "Det mekanistiske natursynet, som vokste frem under den vitenskapelige revolusjonen, forstår naturen som en stor maskin av materie i bevegelse styrt av matematiske og kausale naturlover (virkende årsaker), uten iboende hensikter eller formål.",
+      "keyPoints": [
+        "naturen forstått som maskin / materie i bevegelse",
+        "forklares med virkende årsaker og matematiske naturlover",
+        "avviser iboende formål (telos)"
+      ]
+    },
+    {
+      "id": "ex_nat_b3",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 12",
+      "prompt": "Forklar begrepet «substansdualisme».",
+      "modelAnswer": "Substansdualisme (særlig forsvart av René Descartes) er synet på at kropp og sinn er to fundamentalt ulike substanser: kroppen er fysisk og utstrakt i rommet, mens sinnet er ikke-fysisk og tenkende. Hovedutfordringen er interaksjonsproblemet – hvordan en ikke-fysisk sjel kan påvirke en fysisk kropp.",
+      "keyPoints": [
+        "kropp og sinn er to helt ulike substanser (fysisk vs. ikke-fysisk)",
+        "knyttet til Descartes",
+        "nevner interaksjonsproblemet (Elisabeth von Böhmen)"
+      ]
+    },
+    {
+      "id": "ex_nat_b4",
+      "category": "natur_teknologi",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 12",
+      "prompt": "Forklar begrepet «funksjonalisme» i sinnsfilosofien.",
+      "modelAnswer": "Funksjonalisme hevder at mentale tilstander (som smerte eller tro) ikke defineres av hva slags materiale de består av, men av hvilken funksjonell eller kausal rolle de spiller mellom sanseinntrykk, andre mentale tilstander og atferd. Dermed kan samme mentale tilstand i prinsippet realiseres i ulike systemer, som hjerner eller datamaskiner (multippel realiserbarhet).",
+      "keyPoints": [
+        "mentale tilstander defineres av funksjonell/kausal rolle (input -> tilstand -> output)",
+        "uavhengig av fysisk materiale (multippel realiserbarhet)",
+        "relevant for kunstig intelligens og det utvidede sinnet"
+      ]
+    },
+    {
+      "id": "ex_nat_b5",
+      "category": "natur_teknologi",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 12",
+      "prompt": "Forklar begrepet «kvalia».",
+      "modelAnswer": "Kvalia betegner den subjektive, opplevde kvaliteten ved bevisste sanseerfaringer – altså «hvordan det føles» innenfra å se rødfarge, kjenne smerte eller smake kaffe. Kvalia utgjør en sentral utfordring for fysikalismen og funksjonalismen, som illustrert i Frank Jacksons tankeeksperiment om Mary.",
+      "keyPoints": [
+        "den subjektive, førstepersons opplevelseskvaliteten ('hvordan det føles')",
+        "eksempel (fargeopplevelse, smerte, smak)",
+        "utfordring for fysikalisme / funksjonalisme"
+      ]
+    },
+    {
+      "id": "ex_nat_b6",
+      "category": "natur_teknologi",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 13",
+      "prompt": "Forklar begrepet «sosioteknisk nettverk».",
+      "modelAnswer": "Et sosioteknisk nettverk betegner samspillet mellom tekniske gjenstander, infrastruktur, mennesker, institusjoner, lover og sosiale normer som sammen gjør at en teknologi fungerer og former samfunnet. Et eksempel er bilismen, som omfatter biler, veier, trafikkregler, drivstoffnett og pendlevaner.",
+      "keyPoints": [
+        "samspill mellom teknologi, mennesker, institusjoner, regler og praksis",
+        "teknologi virker ikke isolert fra samfunnet",
+        "treffende eksempel"
+      ]
+    },
+    {
+      "id": "ex_nat_b7",
+      "category": "natur_teknologi",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Bøhn (Kompendium)",
+      "prompt": "Forklar begrepet «berammingsproblemet» (the frame problem) innen kunstig intelligens.",
+      "modelAnswer": "Berammingsproblemet handler om vanskeligheten med å få en kunstig intelligens til å avgjøre hvilken bakgrunnskunnskap og hvilke konsekvenser av en handling som er relevante i en gitt situasjon, og hvilke som kan ignoreres, uten å måtte sjekke uendelig mange irrelevante fakta.",
+      "keyPoints": [
+        "utfordringen med å skille relevant fra irrelevant informasjon i en situasjon",
+        "gjelder å oppdatere kunnskap om hva som endres og forblir uendret ved handling",
+        "viser forskjellen på menneskelig skjønn og regelstyrt beregning"
+      ]
+    },
+    {
+      "id": "ex_vit_b1",
+      "category": "vitenskap",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 4",
+      "prompt": "Forklar begrepet «epistemologi» (erkjennelsesteori).",
+      "modelAnswer": "Epistemologi er læren om kunnskap: hva kunnskap er, hvordan vi kan begrunne våre oppfatninger, hva som gjør en kilde eller metode pålitelig, og hvor grensene for menneskelig viten går. I vitenskapsfilosofien handler det særlig om hvordan vitenskapelige metoder gir begrunnet kunnskap.",
+      "keyPoints": [
+        "filosofisk lære om kunnskap og begrunnelse",
+        "spørsmål om hva kunnskap er og hvordan den oppnås",
+        "sentralt grunnlag for vitenskapsfilosofi"
+      ]
+    },
+    {
+      "id": "ex_vit_b2",
+      "category": "vitenskap",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 5",
+      "prompt": "Forklar begrepet «demarkasjonskriterium» hos Karl Popper.",
+      "modelAnswer": "Et demarkasjonskriterium er et skillekriterium som skal avgrense ekte vitenskap fra ikke-vitenskap og pseudovitenskap. Hos Karl Popper er demarkasjonskriteriet falsifiserbarhet: en teori er bare vitenskapelig dersom den i prinsippet kan motbevises gjennom empiriske observasjoner.",
+      "keyPoints": [
+        "kriterium for å skille vitenskap fra pseudovitenskap",
+        "hos Popper: falsifiserbarhet (må kunne motbevises empirisk)",
+        "eksempel eller tydelig begrunnelse"
+      ]
+    },
+    {
+      "id": "ex_vit_b3",
+      "category": "vitenskap",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 9",
+      "prompt": "Forklar begrepet «paradigme» og «normalvitenskap» hos Thomas Kuhn.",
+      "modelAnswer": "Et paradigme er hos Kuhn et felles vitenskapelig rammeverk bestående av grunnleggende teorier, begreper, metoder, standarder og mønsterløsninger som et forskningsfellesskap deler. Normalvitenskap er den daglige forskningen innenfor paradigmet, der forskere løser «gåter» uten å stille spørsmål ved paradigmets grunnlagsantakelser.",
+      "keyPoints": [
+        "paradigme: felles teorier, metoder, begreper og eksempler i et fagmiljø",
+        "normalvitenskap: gåteløsning innenfor det gjeldende paradigmet",
+        "grunnlagsantakelsene tas for gitt inntil anomalier skaper krise"
+      ]
+    },
+    {
+      "id": "ex_vit_b4",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 6",
+      "prompt": "Forklar begrepet «Quine–Duhem-tesen».",
+      "modelAnswer": "Quine–Duhem-tesen sier at en vitenskapelig hypotese aldri kan testes fullstendig isolert, fordi utledning av testbare prediksjoner alltid krever hjelpehypoteser og bakgrunnsantakelser (f.eks. om måleinstrumenter). Hvis en prediksjon slår feil, vet vi derfor bare at noe i helheten er galt – ikke nødvendigvis hovedhypotesen.",
+      "keyPoints": [
+        "hypoteser testes alltid sammen med hjelpehypoteser/bakgrunnsantakelser",
+        "en feilslått prediksjon motbeviser ikke nødvendigvis hovedhypotesen alene",
+        "utfordring for naiv falsifikasjonisme"
+      ]
+    },
+    {
+      "id": "ex_vit_b5",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 8",
+      "prompt": "Forklar begrepet «KUDOS-normene» (Mertons vitenskapsnormer).",
+      "modelAnswer": "KUDOS-normene er Robert Mertons fire sosiale normer for god vitenskap: Kommunisme/felles eie (resultater deles åpent), Universalisme (påstander vurderes saklig uavhengig av hvem som fremsetter dem), Uegennytte/disinterestedness (forskning styres av sannhetssøken, ikke egeninteresse) og Organisert skepsis (alt må tåle kritisk etterprøving).",
+      "keyPoints": [
+        "Kommunisme / felles eie av kunnskap",
+        "Universalisme (saklig vurdering uavhengig av person)",
+        "Uegennytte (sannhet fremfor egenvinning)",
+        "Organisert skepsis (kritisk etterprøving)"
+      ]
+    },
+    {
+      "id": "ex_vit_b6",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 8",
+      "prompt": "Forklar begrepet «situert kunnskap» og «standpunktepistemologi».",
+      "modelAnswer": "At kunnskap er situert betyr at all forskning skjer fra et bestemt sosialt, historisk og kulturelt ståsted – det finnes ikke et helt nøytralt «blikk fra ingensteds». Standpunktepistemologi (f.eks. Sandra Harding) hevder videre at marginaliserte gruppers erfaringer kan gi et epistemisk fortrinn ved å avdekke blinde flekker og skjulte fordommer i etablert forskning.",
+      "keyPoints": [
+        "kunnskap formes av forskerens sosiale/historiske posisjon (intet blikk fra ingensteds)",
+        "standpunktepistemologi: marginaliserte perspektiver kan avdekke blinde flekker",
+        "målet er sterkere objektivitet, ikke relativisme"
+      ]
+    },
+    {
+      "id": "ex_vit_b7",
+      "category": "vitenskap",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Tenk! kap. 9",
+      "prompt": "Forklar begrepet «inkommensurabilitet» hos Thomas Kuhn.",
+      "modelAnswer": "Inkommensurabilitet betyr mangel på et felles mål: to konkurrerende paradigmer før og etter en vitenskapelig revolusjon bruker delvis ulike begreper, problemstillinger og vurderingsstandarder, slik at de ikke uten videre kan oversettes direkte til hverandre eller sammenlignes på et helt nøytralt grunnlag.",
+      "keyPoints": [
+        "mangel på felles nøytral målestokk mellom ulike paradigmer",
+        "begreper, metoder og standarder endrer mening ved paradigmeskifter",
+        "gjør direkte sammenligning og enkel kumulativ fremgang vanskelig"
+      ]
+    },
+    {
+      "id": "ex_pol_b1",
+      "category": "politikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 19",
+      "prompt": "Forklar begrepet «skadeprinsippet» hos John Stuart Mill.",
+      "modelAnswer": "Skadeprinsippet sier at den eneste legitime grunnen samfunnet eller staten har til å bruke makt eller tvang mot et myndig individ mot dets vilje, er for å forhindre skade på andre. Individets eget fysiske eller moralske beste (paternalisme) er ikke i seg selv tilstrekkelig grunn til tvang.",
+      "keyPoints": [
+        "staten kan bare begrense individets frihet for å hindre skade på andre",
+        "avviser ren paternalisme overfor myndige personer",
+        "sentralt liberalistisk prinsipp hos J. S. Mill"
+      ]
+    },
+    {
+      "id": "ex_pol_b2",
+      "category": "politikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 19",
+      "prompt": "Forklar begrepet «paternalisme» i politisk filosofi.",
+      "modelAnswer": "Paternalisme innebærer å gripe inn i eller begrense et individs handlefrihet mot personens egen vilje, begrunnet med at det er til vedkommendes eget beste eller beskytter personen mot å skade seg selv – for eksempel påbud om bilbelte eller forbud mot usunne valg.",
+      "keyPoints": [
+        "inngrep i individets frihet begrunnet med personens eget beste",
+        "skjer uten eller mot personens samtykke",
+        "står i spenning til Mills skadeprinsipp"
+      ]
+    },
+    {
+      "id": "ex_pol_b3",
+      "category": "politikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 22",
+      "prompt": "Forklar begrepet «epistokrati».",
+      "modelAnswer": "Epistokrati (ekspertstyre) er en styreform der politisk makt eller stemmerett fordeles på grunnlag av kunnskap og kompetanse, slik at de mest opplyste eller fagkyndige får større beslutningsmakt enn resten av befolkningen – i kontrast til demokratiets prinsipp om én person, én stemme.",
+      "keyPoints": [
+        "styreform der politisk makt gis ut fra kunnskap/ekspertise",
+        "kontrast til demokratisk politisk likeverd (én person, én stemme)",
+        "begrunnes gjerne med ønske om bedre beslutninger"
+      ]
+    },
+    {
+      "id": "ex_pol_b4",
+      "category": "politikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 20",
+      "prompt": "Forklar begrepet «politisk atomisme» slik Charles Taylor bruker det.",
+      "modelAnswer": "Politisk atomisme er et individorientert menneskesyn som forstår enkeltindividet som fullt selvforsynt og selvstendig uavhengig av samfunnet, der samfunnet bare ses som et instrument for å oppfylle individenes egne interesser. Taylor kritiserer dette fordi språk, identitet og evnen til autonomi først utvikles gjennom sosiale fellesskap.",
+      "keyPoints": [
+        "synet på individet som uavhengig/selvforsynt før og utenfor samfunnet",
+        "samfunnet ses kun som et redskap for individuelle mål",
+        "Taylors poeng: autonomi og identitet forutsetter sosiale fellesskap"
+      ]
+    },
+    {
+      "id": "ex_pol_b5",
+      "category": "politikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 21",
+      "prompt": "Forklar begrepet «kapabilitet» i Martha Nussbaums kapabilitetstilnærming.",
+      "modelAnswer": "En kapabilitet er hos Nussbaum et individs reelle frihet eller faktiske mulighet til å gjøre eller være noe verdifullt – for eksempel å ha god helse, ta utdanning eller delta politisk. Det handler ikke bare om formelle rettigheter eller inntekt, men om hva personen faktisk er i stand til å oppnå i praksis.",
+      "keyPoints": [
+        "reell mulighet/frihet til å være eller gjøre noe verdifullt",
+        "skilles fra kun formelle rettigheter eller ressurser/BNP",
+        "staten har plikt til å sikre et terskelnivå av sentrale kapabiliteter"
+      ]
+    },
+    {
+      "id": "ex_pol_b6",
+      "category": "politikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 20",
+      "prompt": "Forklar begrepet «forskjellspolitikk» versus «likhetspolitikk» hos Charles Taylor.",
+      "modelAnswer": "Likhetspolitikk krever at alle borgere behandles likt med identiske, universelle rettigheter uavhengig av kulturell bakgrunn. Forskjellspolitikk krever derimot aktiv anerkjennelse og særskilt tilrettelegging for minoriteters unike identitet og kultur, fordi majoritetskulturen ellers dominerer under dekke av å være nøytral.",
+      "keyPoints": [
+        "likhetspolitikk: like, universelle rettigheter og lik behandling for alle",
+        "forskjellspolitikk: anerkjennelse og tilrettelegging for kulturelle særpreg",
+        "knyttet til anerkjennelse og minoritetsrettigheter"
+      ]
+    },
+    {
+      "id": "ex_pol_b7",
+      "category": "politikk",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Tenk! kap. 20",
+      "prompt": "Forklar forskjellen mellom «klassisk liberalfeminisme» og «egalitær liberalfeminisme».",
+      "modelAnswer": "Klassisk liberalfeminisme fokuserer på formell likestilling og negativ frihet – å fjerne juridiske hindringer slik at kvinner og menn har samme rettigheter på markedet og i politikken. Egalitær liberalfeminisme mener formelle rettigheter ikke er nok, og krever aktiv statlig omfordeling og velferdstiltak (som barnehager og foreldrepermisjon) for å sikre reell frihet og like muligheter.",
+      "keyPoints": [
+        "klassisk: fokus på formelle rettigheter og fravær av juridiske hindre",
+        "egalitær: krever også materielle/sosiale forutsetninger og statlige tiltak",
+        "forskjellig syn på statens rolle og frihetsbegrep"
+      ]
+    },
+    {
+      "id": "ex_kom_b1",
+      "category": "kompendium",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "van de Poel & Royakkers",
+      "prompt": "Forklar begrepene «aktivt ansvar» og «passivt ansvar» i ingeniøretikk.",
+      "modelAnswer": "Passivt ansvar er bakoverrettet og handler om hvem som kan holdes ansvarlig eller klandres i etterkant når noe har gått galt. Aktivt ansvar er fremoverrettet og handler om en plikt eller dyd til å handle forebyggende, ta hensyn til sikkerhet og skape gode løsninger før skade oppstår.",
+      "keyPoints": [
+        "passivt ansvar: bakoverrettet (skyld, klanderverdighet etter hendelse)",
+        "aktivt ansvar: fremoverrettet (forebygging, aktsomhet, omsorg for sikkerhet)",
+        "viktig for ingeniørers yrkesetikk"
+      ]
+    },
+    {
+      "id": "ex_kom_b2",
+      "category": "kompendium",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "van de Poel & Royakkers",
+      "prompt": "Forklar begrepet «separatisme» i ingeniøretikk.",
+      "modelAnswer": "Separatisme er synet på at ingeniører og teknologer kun skal konsentrere seg om rent tekniske oppgaver og overlate etiske, sosiale og politiske vurderinger til ledere, politikere og samfunnet ellers. Dette synet kritiseres fordi tekniske designvalg i seg selv har store etiske konsekvenser.",
+      "keyPoints": [
+        "skarp arbeidsdeling mellom teknisk arbeid og etiske vurderinger",
+        "ingeniøren anser kun teknisk problemløsning som sitt ansvar",
+        "ofte kontrastert med aktivt profesjonsansvar"
+      ]
+    },
+    {
+      "id": "ex_kom_b3",
+      "category": "kompendium",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Carson & Skauge",
+      "prompt": "Forklar begrepet «føre-var-prinsippet».",
+      "modelAnswer": "Føre-var-prinsippet sier at når en aktivitet eller teknologi kan medføre alvorlig eller irreversibel skade på miljø eller helse, skal mangel på full vitenskapelig sikkerhet ikke brukes som begrunnelse for å utsette forebyggende tiltak. Bevisbyrden flyttes dermed mer over på den som vil iverksette tiltaket.",
+      "keyPoints": [
+        "forebyggende tiltak ved fare for alvorlig/irreversibel skade",
+        "mangel på full vitenskapelig sikkerhet er ikke grunn til passivitet",
+        "brukes i miljø-, helse- og teknologipolitikk"
+      ]
+    },
+    {
+      "id": "ex_kom_b4",
+      "category": "kompendium",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Martin & Schinzinger",
+      "prompt": "Forklar begrepet «allmenningens tragedie» (the tragedy of the commons).",
+      "modelAnswer": "Allmenningens tragedie beskriver en situasjon der en felles, begrenset ressurs uten klare eierrettigheter eller regulering (som beitemark, fiskebestander eller atmosfæren) blir overutnyttet. Hver enkelt aktør tjener kortsiktig på å utnytte ressursen maksimalt, mens kostnaden fordeles på alle, noe som til slutt ødelegger ressursen for fellesskapet.",
+      "keyPoints": [
+        "felles ressurs uten regulering blir overutnyttet",
+        "privat kortsiktig gevinst mens kostnaden deles av alle",
+        "eksempel (klima/atmosfære, overfiske, felles beitemark)"
+      ]
+    },
+    {
+      "id": "ex_kom_b5",
+      "category": "kompendium",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Carson & Skauge",
+      "prompt": "Forklar begrepet «den triple bunnlinjen» (Triple Bottom Line).",
+      "modelAnswer": "Den triple bunnlinjen (John Elkington) er et rammeverk for bærekraftige virksomheter som sier at bedrifter ikke bare skal måles på økonomisk resultat (profit), men på tre likestilte bunnlinjer: økonomi, miljø (planet) og samfunnsansvar (people).",
+      "keyPoints": [
+        "tre dimensjoner: økonomi (profit), miljø (planet) og samfunn (people)",
+        "utvider tradisjonelt fokus fra ren profitt",
+        "knyttet til John Elkington / bærekraftsrapportering"
+      ]
+    },
+    {
+      "id": "ex_kom_b6",
+      "category": "kompendium",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Martin & Schinzinger",
+      "prompt": "Forklar begrepene «antroposentrisme», «biosentrisme» og «økosentrisme».",
+      "modelAnswer": "Antroposentrisme gir kun mennesker egenverdi, mens naturen har instrumentell verdi for oss. Biosentrisme tilskriver alle individuelle levende organismer egenverdi. Økosentrisme gir hele økosystemer, arter og økologiske helheter selvstendig moralsk verdi utover enkeltindividene.",
+      "keyPoints": [
+        "antroposentrisme: mennesket i sentrum, naturen som middel",
+        "biosentrisme: alt levende/alle organismer har egenverdi",
+        "økosentrisme: hele økosystemer og økologiske helheter har egenverdi"
+      ]
+    },
+    {
+      "id": "ex_kom_b7",
+      "category": "kompendium",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Fjelland (Kompendium)",
+      "prompt": "Forklar begrepet «nåverdiprinsippet» (diskontering) og hvorfor det er kontroversielt for bærekraft.",
+      "modelAnswer": "Nåverdiprinsippet i økonomiske nytte-kostnadsanalyser går ut på at fremtidige gevinster og kostnader neddiskonteres med en kalkulasjonsrente slik at de teller mindre enn tilsvarende verdier i dag. For bærekraft er dette problematisk fordi alvorlige klimaskader som rammer fremtidige generasjoner om 50–100 år kan få nær null vekt i dagens regnestykker.",
+      "keyPoints": [
+        "fremtidige kostnader/gevinster nedjusteres (diskonteres) sammenlignet med dagens",
+        "brukt i nytte-kostnadsanalyser",
+        "problem for bærekraft: alvorlige langsiktige skader for fremtidige generasjoner veier for lite"
+      ]
     }
   ]
 }
