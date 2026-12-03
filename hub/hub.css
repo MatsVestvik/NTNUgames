@@ -61,12 +61,21 @@
 
 body {
   font-family: var(--font-main);
-  background-color: #0b0f19;
+  background-color: #080c14;
   color: var(--text);
   min-height: 100vh;
   line-height: 1.5;
   transition: background-color 0.2s ease, color 0.2s ease;
   overflow-x: hidden;
+}
+
+body.hub-page {
+  background-color: #080c14;
+  background-image:
+    radial-gradient(ellipse 75% 55% at 18% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 45% at 88% 100%, rgba(99, 102, 241, 0.06) 0%, transparent 60%),
+    linear-gradient(180deg, #0b1120 0%, #070b12 100%);
+  background-attachment: fixed;
 }
 
 .hub-shell {
@@ -93,12 +102,12 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: clamp(0.5rem, 1.1vh, 0.8rem) 1.2rem;
-  background: rgba(19, 27, 46, 0.9);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  margin-bottom: clamp(0.55rem, 1.4vh, 1rem);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  padding: clamp(0.55rem, 1.15vh, 0.85rem) 1.25rem;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 12px;
+  margin-bottom: clamp(0.6rem, 1.5vh, 1.1rem);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
 }
 
 .hub-brand {
@@ -110,41 +119,38 @@ body {
 }
 
 .brand-icon-wrap {
-  width: 42px;
-  height: 42px;
-  background: var(--bg-subtle);
-  border: 2px solid var(--border-strong);
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .brand-icon-img {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   image-rendering: pixelated;
   object-fit: contain;
 }
 
 .brand-title {
   font-family: var(--font-heading);
-  font-size: 1.35rem;
-  font-weight: 800;
+  font-size: 1.22rem;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
-  background: linear-gradient(135deg, #ffffff 40%, var(--accent-gold) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #f8fafc;
   text-transform: none;
 }
 
 .brand-subtitle {
   font-size: 0.76rem;
-  color: var(--text-muted);
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  color: #94a3b8;
+  font-weight: 500;
+  letter-spacing: 0.005em;
 }
 
 .hub-header-right {
@@ -226,15 +232,15 @@ body {
 }
 
 .date-badge {
-  font-family: var(--font-pixel);
-  font-size: 0.85rem;
-  color: #ffd166;
-  font-weight: 700;
-  background: rgba(255, 209, 102, 0.08);
-  border: 1px solid rgba(255, 209, 102, 0.25);
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  font-weight: 600;
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.18);
   padding: 0.35rem 0.75rem;
   border-radius: 8px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -356,6 +362,7 @@ body {
   transition: all 0.25s ease;
   z-index: 9999;
 }
+
 .hub-toast.show {
   transform: translateX(-50%) translateY(0);
   opacity: 1;
@@ -544,6 +551,7 @@ body {
 .game-card.featured-card {
   background: radial-gradient(circle at 85% 75%, rgba(255, 209, 102, 0.12) 0%, transparent 60%), rgba(19, 27, 46, 0.86);
 }
+
 .game-card.featured-card:hover {
   border-color: var(--accent-gold);
   background: radial-gradient(circle at 85% 75%, rgba(255, 209, 102, 0.22) 0%, transparent 65%), rgba(23, 34, 59, 0.94);
@@ -639,6 +647,7 @@ body {
 .game-card.card-green {
   background: radial-gradient(circle at 85% 75%, rgba(6, 214, 160, 0.12) 0%, transparent 60%), rgba(19, 27, 46, 0.86);
 }
+
 .game-card.card-green:hover {
   border-color: var(--accent-green);
   background: radial-gradient(circle at 85% 75%, rgba(6, 214, 160, 0.22) 0%, transparent 65%), rgba(23, 34, 59, 0.94);
@@ -648,6 +657,7 @@ body {
 .game-card.card-blue {
   background: radial-gradient(circle at 85% 75%, rgba(17, 138, 178, 0.12) 0%, transparent 60%), rgba(19, 27, 46, 0.86);
 }
+
 .game-card.card-blue:hover {
   border-color: var(--accent-blue);
   background: radial-gradient(circle at 85% 75%, rgba(17, 138, 178, 0.22) 0%, transparent 65%), rgba(23, 34, 59, 0.94);
@@ -657,6 +667,7 @@ body {
 .game-card.card-orange {
   background: radial-gradient(circle at 85% 75%, rgba(251, 133, 0, 0.14) 0%, transparent 60%), rgba(19, 27, 46, 0.86);
 }
+
 .game-card.card-orange:hover {
   border-color: #fb8500;
   background: radial-gradient(circle at 85% 75%, rgba(251, 133, 0, 0.25) 0%, transparent 65%), rgba(23, 34, 59, 0.94);
@@ -666,6 +677,7 @@ body {
 .game-card.card-purple {
   background: radial-gradient(circle at 85% 75%, rgba(131, 56, 236, 0.14) 0%, transparent 60%), rgba(19, 27, 46, 0.86);
 }
+
 .game-card.card-purple:hover {
   border-color: #8338ec;
   background: radial-gradient(circle at 85% 75%, rgba(131, 56, 236, 0.25) 0%, transparent 65%), rgba(23, 34, 59, 0.94);
@@ -675,6 +687,7 @@ body {
 .game-card.card-cyan {
   background: radial-gradient(circle at 85% 75%, rgba(0, 180, 216, 0.14) 0%, transparent 60%), rgba(19, 27, 46, 0.86);
 }
+
 .game-card.card-cyan:hover {
   border-color: #00b4d8;
   background: radial-gradient(circle at 85% 75%, rgba(0, 180, 216, 0.25) 0%, transparent 65%), rgba(23, 34, 59, 0.94);
@@ -689,6 +702,7 @@ body {
 .game-card.card-amber {
   background: radial-gradient(circle at 85% 75%, rgba(245, 158, 11, 0.14) 0%, transparent 60%), rgba(19, 27, 46, 0.86);
 }
+
 .game-card.card-amber:hover {
   border-color: #f59e0b;
   background: radial-gradient(circle at 85% 75%, rgba(245, 158, 11, 0.25) 0%, transparent 65%), rgba(23, 34, 59, 0.94);
@@ -698,6 +712,7 @@ body {
 .game-card.card-crimson {
   background: radial-gradient(circle at 85% 75%, rgba(239, 68, 68, 0.14) 0%, transparent 60%), rgba(19, 27, 46, 0.86);
 }
+
 .game-card.card-crimson:hover {
   border-color: #ef4444;
   background: radial-gradient(circle at 85% 75%, rgba(239, 68, 68, 0.25) 0%, transparent 65%), rgba(23, 34, 59, 0.94);
@@ -707,6 +722,7 @@ body {
 .game-card.card-spectrum {
   background: radial-gradient(circle at 85% 75%, rgba(6, 214, 160, 0.12), rgba(0, 180, 216, 0.12), rgba(251, 133, 0, 0.1) 0%, transparent 65%), rgba(19, 27, 46, 0.86);
 }
+
 .game-card.card-spectrum:hover {
   border-color: #06d6a0;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 28px rgba(6, 214, 160, 0.25);
@@ -1217,16 +1233,15 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-/* 2. Study Card (Studere) – Calm Academic Notebook with Left Spine & Dot Matrix */
+/* 2. Study Card (Studere) – Serious, Clean Academic Surface (No Pixel Art) */
 .game-card.card-type-study {
   border-radius: 12px;
-  border: 1.5px solid rgba(56, 189, 248, 0.28);
+  border: 1px solid rgba(148, 163, 184, 0.2);
   background-image:
-    radial-gradient(circle at 90% 18%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
-    radial-gradient(circle at 18% 88%, rgba(99, 102, 241, 0.12) 0%, transparent 52%),
-    radial-gradient(rgba(148, 163, 184, 0.13) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 18px 18px;
-  background-color: rgba(14, 21, 39, 0.95);
+    radial-gradient(circle at 92% 10%, rgba(56, 189, 248, 0.08) 0%, transparent 48%),
+    linear-gradient(180deg, rgba(17, 25, 44, 0.96) 0%, rgba(12, 18, 34, 0.98) 100%);
+  background-color: #0e1628;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.34);
   padding-left: clamp(1.5rem, 2.5vw, 1.95rem);
 }
 
@@ -1236,24 +1251,49 @@ body {
   top: 0;
   bottom: 0;
   left: 0;
-  width: 5px;
+  width: 4px;
   background: linear-gradient(180deg, #38bdf8 0%, #6366f1 100%);
   z-index: 3;
 }
 
 .game-card.card-type-study:hover {
-  transform: translateY(-4px);
-  border-color: #38bdf8;
-  background-color: rgba(17, 27, 50, 0.97);
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48), 0 0 26px rgba(56, 189, 248, 0.2);
+  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.55);
+  background-color: #111c33;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(56, 189, 248, 0.18);
 }
 
-.game-card.card-type-study .card-bg-icon {
-  opacity: 0.15;
+.study-watermark {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: clamp(140px, 21vh, 200px);
+  height: clamp(140px, 21vh, 200px);
+  color: rgba(148, 163, 184, 0.08);
+  pointer-events: none;
+  z-index: 1;
+  transition: color 0.25s ease, transform 0.25s ease;
 }
 
-.game-card.card-type-study:hover .card-bg-icon {
-  opacity: 0.28;
+.study-watermark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.game-card.card-type-study:hover .study-watermark {
+  color: rgba(125, 211, 252, 0.13);
+  transform: translateY(-2px);
+}
+
+.game-card.card-type-study .card-title {
+  text-shadow: none;
+  letter-spacing: -0.025em;
+}
+
+.game-card.card-type-study .card-desc {
+  text-shadow: none;
+  color: #94a3b8;
 }
 
 .game-card.card-type-study .card-tag {
@@ -1302,13 +1342,11 @@ body {
   background-image:
     radial-gradient(circle at 86% 78%, rgba(251, 133, 0, 0.26) 0%, transparent 54%),
     radial-gradient(circle at 14% 16%, rgba(131, 56, 236, 0.24) 0%, transparent 52%),
-    repeating-linear-gradient(
-      0deg,
+    repeating-linear-gradient(0deg,
       rgba(255, 255, 255, 0.022) 0px,
       rgba(255, 255, 255, 0.022) 2px,
       transparent 2px,
-      transparent 6px
-    );
+      transparent 6px);
   background-color: rgba(26, 20, 44, 0.94);
   box-shadow: 0 6px 0 rgba(251, 133, 0, 0.26), 0 16px 36px rgba(0, 0, 0, 0.5);
 }

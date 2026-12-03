@@ -10,21 +10,10 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
-  <link rel="stylesheet" href="/hub.css?v=2.8" />
-  <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
+  <link rel="stylesheet" href="/hub.css?v=3.1" />
 </head>
 
-<body>
-  <!-- Dynamic Multilayered Parallax Background (Trondheim / NTNU) -->
-  <div class="dynamic-parallax-bg" id="dynamicParallaxBg" aria-hidden="true">
-    <div class="parallax-layer layer-1-sky" id="plSky" data-depth="0.04"></div>
-    <div class="parallax-layer layer-2-fjord" id="plFjord" data-depth="0.10"></div>
-    <div class="parallax-layer layer-3-campus" id="plCampus" data-depth="0.22"></div>
-    <div class="parallax-layer layer-4-lawn" id="plLawn" data-depth="0.50"></div>
-    <canvas class="ambient-sparkles-canvas" id="ambientSparklesCanvas"></canvas>
-    <div class="parallax-vignette-overlay"></div>
-  </div>
-
+<body class="hub-page">
   <div class="hub-shell">
     <!-- Top Header -->
     <header class="hub-header">
@@ -34,7 +23,7 @@
         </div>
         <div>
           <h1 class="brand-title">NTNU Games</h1>
-          <p class="brand-subtitle">Dagsspill, eksamensøving &amp; partyspill</p>
+          <p class="brand-subtitle">Eksamensøving, dagsspill &amp; pauserom</p>
         </div>
       </a>
 
@@ -45,10 +34,19 @@
 
     <main class="hub-main">
       <div class="hub-cards-grid" aria-label="Alle spill og aktiviteter">
-        <!-- Left 1/2: Studere (Eksamensøving) -->
+        <!-- Left 1/2: Studere (Eksamensøving – Serious Academic Surface, Zero Pixel Art) -->
         <a href="/studere/" class="game-card card-type-study" id="cardStudere" data-category="study" data-min-players="1">
-          <div class="card-bg-icon">
-            <img src="/assets/icons/kviss.png" alt="" aria-hidden="true" />
+          <div class="study-watermark" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 28h32a12 12 0 0 1 12 12v56a9 9 0 0 0-9-9H18V28z"></path>
+              <path d="M102 28H70a12 12 0 0 0-12 12v56a9 9 0 0 1 9-9h35V28z"></path>
+              <line x1="28" y1="46" x2="46" y2="46"></line>
+              <line x1="28" y1="58" x2="46" y2="58"></line>
+              <line x1="28" y1="70" x2="42" y2="70"></line>
+              <line x1="74" y1="46" x2="92" y2="46"></line>
+              <line x1="74" y1="58" x2="92" y2="58"></line>
+              <line x1="74" y1="70" x2="88" y2="70"></line>
+            </svg>
           </div>
           <div class="card-top">
             <div class="card-tags-group">
@@ -158,7 +156,6 @@
   </div>
 
   <script src="/hub.js?v=2.0"></script>
-  <script src="/parallax-bg.js?v=2.3"></script>
 </body>
 
 </html>
