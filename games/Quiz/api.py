@@ -185,7 +185,17 @@ class QuizRoom:
         self.settings: Dict[str, Any] = default_settings("EXPHIL")
         self.players: Dict[str, Dict[str, Any]] = {}
         self.player_order: List[str] = []
+        self.host_player_id: Optional[str] = None
+        self.ready_start_ids: set = set()
+        self.returned_to_lobby: set = set()
         self.engine: Optional[FritekstEngine] = None
+
+    def is_host_viewer(self, player_id: Optional[str] = None, host_token: Optional[str] = None) -> bool:
+        if host_token and host_token == self.host_token:
+            return True
+        if player_id and self.host_player_id and player_id == self.host_player_id:
+            return True
+        return False
 
     def bump(self) -> None:
         self.version += 1
@@ -240,13 +250,37 @@ class QuizRoom:
                 del self.players[pid]
             if pid in self.player_order:
                 self.player_order.remove(pid)
-            if self.engine and pid in self.engine.player_order:
-                self.engine.player_order.remove(pid)
+            self.ready_start_ids.discard(pid)
+            self.returned_to_lobby.discard(pid)
+
+            if self.host_player_id == pid:
+                self.host_player_id = self.player_order[0] if self.player_order else None
+
+            if self.engine:
+                if pid in self.engine.player_order:
+                    self.engine.player_order.remove(pid)
+                self.engine.locked_ids.discard(pid)
+                self.engine.ready_next_ids.discard(pid)
+
+            if self.status == "finished" and self.player_order and all(
+                p in self.returned_to_lobby for p in self.player_order
+            ):
+                self.ready_start_ids.clear()
+                self._finish_return_to_lobby()
+                return
+
+            if self.status == "lobby":
+                # Avoid surprise auto-start when someone leaves
+                self.ready_start_ids.clear()
+
             self.bump()
 
     def update_settings(self, new_settings: Dict[str, Any]) -> Dict[str, Any]:
         with self.lock:
-            if self.status != "lobby":
+            can_edit = self.status == "lobby" or (
+                self.status == "finished" and self.host_player_id in self.returned_to_lobby
+            )
+            if not can_edit:
                 return {"ok": False, "error": "Innstillinger kan bare endres før spillet starter."}
 
             subj_id = str(new_settings.get("subject", self.settings["subject"])).strip().upper()
@@ -284,6 +318,7 @@ class QuizRoom:
             if new_settings.get("difficulty") in ("easy", "medium", "hard", "mixed"):
                 self.settings["difficulty"] = new_settings["difficulty"]
 
+            self.ready_start_ids.clear()
             self.bump()
             return {"ok": True, "settings": self.settings}
 
@@ -312,6 +347,8 @@ class QuizRoom:
                 p["correctCount"] = 0
                 p["answeredCount"] = 0
 
+            self.ready_start_ids.clear()
+            self.returned_to_lobby.clear()
             self.engine = FritekstEngine(
                 subj,
                 self.players,
@@ -323,15 +360,21 @@ class QuizRoom:
             self.bump()
             return {"ok": True}
 
+    def _finish_return_to_lobby(self) -> None:
+        self.status = "lobby"
+        self.engine = None
+        self.returned_to_lobby.clear()
+        self.ready_start_ids = {pid for pid in self.ready_start_ids if pid in self.players}
+        for p in self.players.values():
+            p["score"] = 0
+            p["correctCount"] = 0
+            p["answeredCount"] = 0
+        self.bump()
+
     def reset_to_lobby(self) -> None:
         with self.lock:
-            self.status = "lobby"
-            self.engine = None
-            for p in self.players.values():
-                p["score"] = 0
-                p["correctCount"] = 0
-                p["answeredCount"] = 0
-            self.bump()
+            self.ready_start_ids.clear()
+            self._finish_return_to_lobby()
 
     def handle_action(
         self,
@@ -341,12 +384,50 @@ class QuizRoom:
         payload: Dict[str, Any],
     ) -> Dict[str, Any]:
         with self.lock:
-            is_host = bool(host_token) and host_token == self.host_token
+            is_host = self.is_host_viewer(player_id=player_id, host_token=host_token)
 
             if action == "play_again":
                 if not is_host:
-                    return {"ok": False, "error": "Kun verten kan starte nytt spill."}
+                    return {"ok": False, "error": "Kun verten kan avslutte runden."}
                 self.reset_to_lobby()
+                return {"ok": True}
+
+            if action == "return_to_lobby":
+                if player_id not in self.players:
+                    return {"ok": False, "error": "Ugyldig spiller."}
+                if self.status == "finished":
+                    self.returned_to_lobby.add(player_id)
+                    if self.player_order and all(pid in self.returned_to_lobby for pid in self.player_order):
+                        self._finish_return_to_lobby()
+                    else:
+                        self.bump()
+                return {"ok": True}
+
+            if action == "ready_start":
+                if player_id not in self.players:
+                    return {"ok": False, "error": "Ugyldig spiller."}
+                in_lobby = self.status == "lobby" or (
+                    self.status == "finished" and player_id in self.returned_to_lobby
+                )
+                if not in_lobby:
+                    return {"ok": False, "error": "Kan bare markere klar i lobbyen."}
+                if player_id in self.ready_start_ids:
+                    self.ready_start_ids.discard(player_id)
+                else:
+                    self.ready_start_ids.add(player_id)
+
+                all_in_lobby = self.status == "lobby" or (
+                    self.status == "finished"
+                    and all(pid in self.returned_to_lobby for pid in self.player_order)
+                )
+                if (
+                    self.player_order
+                    and all_in_lobby
+                    and all(pid in self.ready_start_ids for pid in self.player_order)
+                ):
+                    return self.start_game()
+
+                self.bump()
                 return {"ok": True}
 
             if self.status != "playing" or not self.engine:
@@ -370,8 +451,12 @@ class QuizRoom:
                 if changed:
                     self.bump()
 
-            is_host = bool(host_token) and host_token == self.host_token
+            is_host = self.is_host_viewer(player_id=viewer_id, host_token=host_token)
             role = "host_player" if is_host else "player"
+
+            effective_status = self.status
+            if self.status == "finished" and viewer_id and viewer_id in self.returned_to_lobby:
+                effective_status = "lobby"
 
             players_list = [
                 self.players[pid] for pid in self.player_order if pid in self.players
@@ -389,17 +474,27 @@ class QuizRoom:
                 "fullName": subj.get("fullName", subj["id"]),
             } if subj else None
 
+            in_results_ids = (
+                [pid for pid in self.player_order if pid not in self.returned_to_lobby]
+                if self.status == "finished"
+                else []
+            )
+
             return {
                 "ok": True,
                 "roomCode": self.code,
                 "role": role,
                 "isHost": is_host,
-                "status": self.status,
+                "status": effective_status,
+                "roomStatus": self.status,
                 "version": self.version,
                 "settings": self.settings,
                 "subjectInfo": subject_info,
                 "players": players_list,
                 "leaderboard": sorted_leaderboard,
+                "readyStartIds": [pid for pid in self.player_order if pid in self.ready_start_ids],
+                "myReadyStart": bool(viewer_id and viewer_id in self.ready_start_ids),
+                "inResultsIds": in_results_ids,
                 "me": self.players.get(viewer_id) if viewer_id else None,
                 "game": self.engine.get_public_state(viewer_id) if self.engine else None,
                 "serverTime": time.time(),
@@ -457,6 +552,7 @@ class QuizAPI:
                     if not res.get("ok"):
                         return 400, res
                 host_pdata = room.add_player(name=host_player_name)
+                room.host_player_id = host_pdata["id"]
                 _rooms[code] = room
 
             join_url = f"{origin}/quiz/?join={code}" if origin else f"/quiz/?join={code}"
@@ -478,7 +574,12 @@ class QuizAPI:
             if not room:
                 return 404, {"ok": False, "error": f"Fant ikke rom med kode '{code}'."}
             if room.status != "lobby" and not (existing_pid and existing_pid in room.players):
-                return 400, {"ok": False, "error": "Spillet er allerede i gang."}
+                msg = (
+                    "Venter på at alle spillerne går tilbake til lobbyen."
+                    if room.status == "finished"
+                    else "Spillet er allerede i gang."
+                )
+                return 400, {"ok": False, "error": msg}
 
             pdata = room.add_player(name=name, player_id=existing_pid)
             return 200, {
@@ -498,7 +599,7 @@ class QuizAPI:
                 room = _rooms.get(code)
             if not room:
                 return 404, {"ok": False, "error": "Rommet finnes ikke."}
-            if htoken != room.host_token:
+            if not room.is_host_viewer(player_id=pid, host_token=htoken):
                 return 403, {"ok": False, "error": "Kun verten kan fjerne spillere."}
             room.remove_player(target_pid)
             return 200, {"ok": True, "state": room.get_public_state(viewer_id=pid, host_token=htoken)}
@@ -512,7 +613,7 @@ class QuizAPI:
                 room = _rooms.get(code)
             if not room:
                 return 404, {"ok": False, "error": "Rommet finnes ikke."}
-            if htoken != room.host_token:
+            if not room.is_host_viewer(player_id=pid, host_token=htoken):
                 return 403, {"ok": False, "error": "Kun verten kan endre innstillinger."}
             res = room.update_settings(settings)
             if not res.get("ok"):
@@ -528,7 +629,7 @@ class QuizAPI:
                 room = _rooms.get(code)
             if not room:
                 return 404, {"ok": False, "error": "Rommet finnes ikke."}
-            if htoken != room.host_token:
+            if not room.is_host_viewer(player_id=pid, host_token=htoken):
                 return 403, {"ok": False, "error": "Kun verten kan starte spillet."}
             res = room.start_game(settings)
             if not res.get("ok"):
@@ -555,8 +656,10 @@ class QuizAPI:
             pid = (body.get("playerId") or "").strip()
             with _rooms_lock:
                 room = _rooms.get(code)
-            if room and pid:
-                room.remove_player(pid)
+                if room and pid:
+                    room.remove_player(pid)
+                    if not room.player_order:
+                        _rooms.pop(code, None)
             return 200, {"ok": True}
 
         return None

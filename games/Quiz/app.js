@@ -18,6 +18,7 @@
   }
 
   const el = {
+    btnHeaderHub: document.getElementById("btnHeaderHub"),
     headerLiveMeta: document.getElementById("headerLiveMeta"),
     pillSubject: document.getElementById("pillSubject"),
     pillRoomCode: document.getElementById("pillRoomCode"),
@@ -59,13 +60,13 @@
     lobbyPlayersGrid: document.getElementById("lobbyPlayersGrid"),
     btnLobbyEdit: document.getElementById("btnLobbyEdit"),
     btnLobbyLeave: document.getElementById("btnLobbyLeave"),
-    lobbyWaitText: document.getElementById("lobbyWaitText"),
-    btnLobbyStart: document.getElementById("btnLobbyStart"),
+    lobbyReadyCount: document.getElementById("lobbyReadyCount"),
+    btnLobbyReady: document.getElementById("btnLobbyReady"),
 
     resultsHeadline: document.getElementById("resultsHeadline"),
     resultsSubline: document.getElementById("resultsSubline"),
     resultsPodium: document.getElementById("resultsPodium"),
-    btnPlayAgain: document.getElementById("btnPlayAgain"),
+    btnReturnToLobby: document.getElementById("btnReturnToLobby"),
     reviewList: document.getElementById("reviewList"),
   };
 
@@ -104,7 +105,8 @@
 
     const inRoom = viewName !== "setup";
     el.headerLiveMeta.classList.toggle("hidden", !inRoom);
-    el.btnBackToSetup.classList.toggle("hidden", !(app.isHost && (viewName === "game" || viewName === "results")));
+    el.btnHeaderHub?.classList.toggle("hidden", viewName === "results");
+    el.btnBackToSetup.classList.toggle("hidden", !(app.isHost && viewName === "game"));
   }
 
   function switchSetupTab(tab) {
@@ -188,7 +190,7 @@
     el.setFtTimer.value = String(app.settings.timer || 120);
 
     el.btnStartQuiz.disabled = false;
-    el.btnStartQuiz.textContent = (app.roomCode && app.hostToken) ? "Lagre og tilbake" : "Opprett rom";
+    el.btnStartQuiz.textContent = (app.roomCode && app.isHost) ? "Lagre og tilbake" : "Opprett rom";
   }
 
   // -------------------------------------------------------------------------
@@ -204,14 +206,24 @@
     el.lobbyMeta.textContent = `${subj ? subj.name : s.subject} • ${s.essayRounds || 3} runder • ${diffLabel} • ${mins} min`;
 
     const players = state.players || [];
+    const readySet = new Set(state.readyStartIds || []);
+    const inResultsSet = new Set(state.inResultsIds || []);
+    const myReady = Boolean(state.myReadyStart);
+
     el.lobbyPlayerCount.textContent = String(players.length);
 
     el.lobbyPlayersGrid.innerHTML = players.map((p) => {
       const isMe = app.playerId && p.id === app.playerId;
+      const isReady = readySet.has(p.id);
+      const isViewingResults = inResultsSet.has(p.id);
+      const badgeHtml = isViewingResults
+        ? `<span class="qz-lobby-status-badge">Ser resultater</span>`
+        : (isReady ? `<span class="ft-ready-badge">Klar</span>` : "");
       return `
         <span class="qz-lobby-player-pill">
           <span class="qz-score-dot" style="background: ${esc(p.color || "#38bdf8")};"></span>
           <span>${esc(p.name)}${isMe ? " (Deg)" : ""}</span>
+          ${badgeHtml}
           ${(state.isHost && !isMe)
             ? `<button type="button" class="qz-kick-btn" data-kick-pid="${esc(p.id)}" title="Fjern">&times;</button>`
             : ""}
@@ -227,7 +239,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               roomCode: app.roomCode,
-              hostToken: app.hostToken,
+              hostToken: app.hostToken || "",
               playerId: app.playerId || "",
               targetPlayerId: btn.dataset.kickPid,
             }),
@@ -239,13 +251,21 @@
     });
 
     el.btnLobbyEdit.classList.toggle("hidden", !state.isHost);
-    el.btnLobbyLeave.classList.toggle("hidden", state.isHost);
-    el.btnLobbyStart.classList.toggle("hidden", !state.isHost);
-    el.lobbyWaitText.classList.toggle("hidden", state.isHost);
+    el.btnLobbyLeave.classList.remove("hidden");
 
-    if (state.isHost) {
-      el.btnLobbyStart.disabled = players.length === 0;
-      el.btnLobbyStart.textContent = players.length > 1 ? `Start (${players.length})` : "Start";
+    if (el.lobbyReadyCount) {
+      el.lobbyReadyCount.classList.toggle("hidden", players.length <= 1);
+      el.lobbyReadyCount.textContent = `${readySet.size} / ${players.length} klar`;
+    }
+
+    if (el.btnLobbyReady) {
+      el.btnLobbyReady.disabled = players.length === 0;
+      el.btnLobbyReady.classList.toggle("qz-primary-btn", !myReady);
+      el.btnLobbyReady.classList.toggle("qz-ghost-btn", myReady);
+      el.btnLobbyReady.classList.toggle("is-ready", myReady);
+      el.btnLobbyReady.textContent = myReady
+        ? "Klar (venter på andre)"
+        : "Klar til å starte";
     }
   }
 
@@ -330,8 +350,6 @@
         <span class="qz-podium-score">${p.score} p</span>
       </div>
     `).join("");
-
-    el.btnPlayAgain.classList.toggle("hidden", !state.isHost);
 
     const history = (state.game && state.game.history) || [];
     el.reviewList.innerHTML = history.map((item, idx) => `
@@ -526,13 +544,13 @@
       el.btnStartQuiz.textContent = "Starter...";
 
       try {
-        if (app.roomCode && app.hostToken) {
+        if (app.roomCode && app.isHost) {
           const resp = await fetch("/api/quiz/update-settings", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               roomCode: app.roomCode,
-              hostToken: app.hostToken,
+              hostToken: app.hostToken || "",
               playerId: app.playerId || "",
               settings: app.settings,
             }),
@@ -585,21 +603,13 @@
       syncSettingsUI();
     });
 
-    el.btnLobbyStart?.addEventListener("click", async () => {
-      if (!app.roomCode || !app.hostToken) return;
-      el.btnLobbyStart.disabled = true;
+    el.btnLobbyReady?.addEventListener("click", async () => {
+      if (!app.roomCode || !app.playerId) return;
+      el.btnLobbyReady.disabled = true;
       try {
-        const resp = await fetch("/api/quiz/start", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken, playerId: app.playerId || "" }),
-        });
-        const data = await resp.json();
-        if (!data.ok) { showToast(data.error || "Feil."); el.btnLobbyStart.disabled = false; return; }
-        if (window.FritekstMode) window.FritekstMode.reset();
-        applyRoomState(data.state);
-      } catch (_) {
-        el.btnLobbyStart.disabled = false;
+        await sendAction("ready_start", {});
+      } finally {
+        if (el.btnLobbyReady) el.btnLobbyReady.disabled = false;
       }
     });
 
@@ -630,8 +640,8 @@
       }
     });
 
-    el.btnPlayAgain?.addEventListener("click", () => {
-      sendAction("play_again", {});
+    el.btnReturnToLobby?.addEventListener("click", () => {
+      sendAction("return_to_lobby", {});
     });
   }
 

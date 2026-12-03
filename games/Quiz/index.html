@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="/assets/icons/kviss.png" />
   <link rel="stylesheet" href="/hub.css?v=2.5" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=4.1" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=4.2" />
 </head>
 
 <body class="qz-body">
@@ -25,7 +25,7 @@
     <!-- Minimal Header -->
     <header class="qz-header" id="qzHeader">
       <div class="qz-header-left">
-        <a href="/" class="qz-back-btn">
+        <a href="/" class="qz-back-btn" id="btnHeaderHub">
           <span aria-hidden="true">&lsaquo;</span> <span>Hub</span>
         </a>
         <h1 class="qz-title">Quiz</h1>
@@ -154,13 +154,13 @@
         </div>
 
         <div class="qz-lobby-footer">
-          <div id="lobbyLeftActions">
+          <div class="qz-lobby-actions" id="lobbyLeftActions">
             <button type="button" class="qz-ghost-btn hidden" id="btnLobbyEdit">Endre innstillinger</button>
-            <button type="button" class="qz-ghost-btn hidden" id="btnLobbyLeave">Forlat rom</button>
+            <button type="button" class="qz-ghost-btn" id="btnLobbyLeave">Forlat rom</button>
           </div>
-          <div id="lobbyRightActions">
-            <span class="qz-muted hidden" id="lobbyWaitText">Venter på at verten starter...</span>
-            <button type="button" class="qz-primary-btn hidden" id="btnLobbyStart">Start</button>
+          <div class="qz-lobby-actions" id="lobbyRightActions">
+            <span class="qz-muted hidden" id="lobbyReadyCount">0 / 1 klar</span>
+            <button type="button" class="qz-primary-btn" id="btnLobbyReady">Klar til å starte</button>
           </div>
         </div>
       </div>
@@ -195,8 +195,7 @@
         <div class="qz-podium" id="resultsPodium"></div>
 
         <div class="qz-results-actions">
-          <button type="button" class="qz-primary-btn hidden" id="btnPlayAgain">Spill igjen</button>
-          <a href="/" class="qz-ghost-btn">Tilbake til Hub</a>
+          <button type="button" class="qz-primary-btn" id="btnReturnToLobby">Tilbake til lobby</button>
         </div>
 
         <div class="qz-review-section">
@@ -207,8 +206,8 @@
     </main>
   </div>
 
-  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=4.1"></script>
-  <script src="/quiz/app.js?v=4.1"></script>
+  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=4.2"></script>
+  <script src="/quiz/app.js?v=4.2"></script>
   <script src="/parallax-bg.js?v=2.3"></script>
 </body>
 
