@@ -1959,3 +1959,127 @@ body.party-in-lobby .lobby-game-card:hover .lg-card-bg-icon {
 .hidden {
   display: none !important;
 }
+
+/* ==========================================================================
+   PARTY ENTRY VIEW (CREATE / JOIN BEFORE ENTERING LOUNGE)
+   ========================================================================== */
+.party-entry-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.party-entry-hero {
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.party-entry-kicker {
+  display: inline-block;
+  font-family: var(--font-pixel);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-orange);
+  background: rgba(251, 133, 0, 0.14);
+  border: 1px solid rgba(251, 133, 0, 0.42);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  margin-bottom: 0.7rem;
+  letter-spacing: 0.03em;
+}
+
+.party-entry-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+  margin-bottom: 0.45rem;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+}
+
+.party-entry-desc {
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.party-entry-view .party-deck-compact {
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.party-entry-view .party-split-compact {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.4rem;
+}
+
+@media (max-width: 768px) {
+  .party-entry-view {
+    justify-content: flex-start;
+    padding-top: 0.5rem;
+  }
+
+  .party-entry-view .party-split-compact {
+    grid-template-columns: 1fr;
+  }
+}
+
+.party-entry-view .action-box.action-box-compact {
+  background: rgba(19, 27, 46, 0.9);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 1.6rem;
+  min-height: 245px;
+  gap: 1.05rem;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.party-entry-view .action-box.card-theme-orange {
+  background: radial-gradient(circle at 85% 75%, rgba(251, 133, 0, 0.14) 0%, transparent 60%), rgba(19, 27, 46, 0.88);
+  border-color: rgba(251, 133, 0, 0.35);
+}
+
+.party-entry-view .action-box.card-theme-orange:hover {
+  transform: translateY(-4px);
+  border-color: #fb8500;
+  background: radial-gradient(circle at 85% 75%, rgba(251, 133, 0, 0.24) 0%, transparent 65%), rgba(23, 34, 59, 0.94);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 26px rgba(251, 133, 0, 0.28);
+}
+
+.party-entry-view .action-box.card-theme-purple {
+  background: radial-gradient(circle at 85% 75%, rgba(131, 56, 236, 0.14) 0%, transparent 60%), rgba(19, 27, 46, 0.88);
+  border-color: rgba(131, 56, 236, 0.35);
+}
+
+.party-entry-view .action-box.card-theme-purple:hover {
+  transform: translateY(-4px);
+  border-color: #8338ec;
+  background: radial-gradient(circle at 85% 75%, rgba(131, 56, 236, 0.24) 0%, transparent 65%), rgba(23, 34, 59, 0.94);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 26px rgba(131, 56, 236, 0.28);
+}
+
+.party-entry-view .action-box.action-box-compact .box-title {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin-bottom: 0.3rem;
+}
+
+.party-entry-view .action-box.action-box-compact .box-desc {
+  font-size: 0.92rem;
+  line-height: 1.48;
+}
+
+.party-entry-view .action-box.action-box-compact .action-card-badge {
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  text-transform: none;
+  padding: 0.25rem 0.6rem;
+}

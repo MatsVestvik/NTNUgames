@@ -84,6 +84,7 @@
   // Elements
   const el = {
     headerBackLink: document.getElementById("headerBackLink"),
+    viewEntry: document.getElementById("viewEntry"),
     viewLobby: document.getElementById("viewLobby"),
 
     roomCodeDisplay: document.getElementById("roomCodeDisplay"),
@@ -150,10 +151,17 @@
 
   function updateHeaderBackButton() {
     if (!el.headerBackLink) return;
-    el.headerBackLink.textContent = "‹ Forlat rommet";
-    el.headerBackLink.href = "/";
-    el.headerBackLink.title = "Forlat party-rommet og gå til Hub";
-    el.headerBackLink.classList.add("is-leave-btn");
+    if (state.roomCode) {
+      el.headerBackLink.textContent = "‹ Forlat rommet";
+      el.headerBackLink.href = "/party/";
+      el.headerBackLink.title = "Forlat party-rommet";
+      el.headerBackLink.classList.add("is-leave-btn");
+    } else {
+      el.headerBackLink.textContent = "‹ Hub";
+      el.headerBackLink.href = "/";
+      el.headerBackLink.title = "Tilbake til Hub";
+      el.headerBackLink.classList.remove("is-leave-btn");
+    }
   }
 
   // Display domain host in instructions
@@ -206,11 +214,35 @@
     return false;
   }
 
+  function enterEntryView(prefillCode = "") {
+    stopPolling();
+    document.body.classList.remove("party-in-lobby");
+    if (el.viewLobby) el.viewLobby.classList.add("hidden");
+    if (el.viewEntry) el.viewEntry.classList.remove("hidden");
+    updateHeaderBackButton();
+
+    const deck = document.getElementById("partyEntryDeck");
+    if (deck && window.PartyConnect && typeof window.PartyConnect.mountOnlinePanel === "function") {
+      const gameParam = (new URLSearchParams(window.location.search).get("game") || "").trim();
+      if (gameParam) {
+        sessionStorage.setItem("party_preferred_game", gameParam);
+      }
+      if (!deck.querySelector("#btnCreatePartyRoom")) {
+        window.PartyConnect.mountOnlinePanel(deck, gameParam ? { gameId: gameParam } : {});
+      }
+      if (prefillCode) {
+        const codeInput = deck.querySelector("#inputPartyRoomCode");
+        if (codeInput) codeInput.value = prefillCode;
+      }
+    }
+  }
+
   function enterLobbyView() {
     state.hasRenderedLobby = false;
     state.lastPlayersKey = null;
     state.version = -1;
     document.body.classList.add("party-in-lobby");
+    if (el.viewEntry) el.viewEntry.classList.add("hidden");
     if (el.viewLobby) el.viewLobby.classList.remove("hidden");
     updateHeaderBackButton();
 
@@ -1013,8 +1045,13 @@
     }
 
     document.body.classList.remove("party-in-lobby");
-    sessionStorage.clear();
     try {
+      sessionStorage.removeItem("party_room_code");
+      sessionStorage.removeItem("party_player_id");
+      sessionStorage.removeItem("party_host_token");
+      sessionStorage.removeItem("party_player_name");
+      sessionStorage.removeItem("party_preferred_game");
+      sessionStorage.removeItem("party_just_left");
       localStorage.removeItem("party_room_code");
       localStorage.removeItem("party_player_id");
       localStorage.removeItem("party_host_token");
@@ -1029,17 +1066,16 @@
     state.lastPlayersKey = null;
     state.version = -1;
 
-    window.location.replace("/");
+    history.replaceState(null, "", "/party/");
+    enterEntryView();
   }
 
   el.headerBackLink?.addEventListener("click", (e) => {
-    e.preventDefault();
     if (state.roomCode) {
+      e.preventDefault();
       if (confirm("Er du sikker på at du vil forlate party-rommet?")) {
         leaveRoom();
       }
-    } else {
-      window.location.replace("/");
     }
   });
 
@@ -1143,16 +1179,17 @@
           saveSession();
           enterLobbyView();
         } else {
-          alert(data.error || "Fant ikke party-rommet.");
-          window.location.replace("/");
+          showToast(data.error || "Fant ikke party-rommet.");
+          enterEntryView(codeParam);
         }
       })
       .catch(() => {
-        window.location.replace("/");
+        showToast("Kunne ikke koble til party-rommet.");
+        enterEntryView(codeParam);
       });
   } else {
-    // No active room: redirect directly to Hub home screen
-    window.location.replace("/");
+    // No active room: show Create / Join Party entry view
+    enterEntryView();
   }
 
   updateHeaderBackButton();

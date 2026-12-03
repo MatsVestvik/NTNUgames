@@ -8,7 +8,8 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
-  <link rel="stylesheet" href="/party/styles.css?v=3.1" />
+  <link rel="stylesheet" href="/game-lobby.css?v=2.2" />
+  <link rel="stylesheet" href="/party/styles.css?v=3.2" />
   <link rel="stylesheet" href="/character/character-creator.css?v=2.1" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.1" />
 </head>
@@ -36,8 +37,21 @@
       </div>
     </header>
 
+    <!-- ENTRY VIEW: CREATE OR JOIN PARTY (BEFORE SHOWING PARTY GAMES) -->
+    <main class="party-entry-view hidden" id="viewEntry">
+      <div class="party-entry-hero">
+        <span class="party-entry-kicker">Pause Lounge • 1–16 spillere</span>
+        <h2 class="party-entry-title">Opprett party eller bli med i et rom</h2>
+        <p class="party-entry-desc">
+          Start et nytt pause-rom eller tast inn romkoden fra verten for å samle vennegjengen og velge pausespill.
+        </p>
+      </div>
+
+      <div id="partyEntryDeck"></div>
+    </main>
+
     <!-- ACTIVE ROOM LOBBY -->
-    <main class="party-card party-lobby-card" id="viewLobby">
+    <main class="party-card party-lobby-card hidden" id="viewLobby">
       <div class="lobby-grid-layout">
         <!-- LEFT COLUMN: Room code, Players, Character Customizer & Controls -->
         <div class="lobby-left-col">
@@ -414,7 +428,8 @@
   </div>
 
   <script src="/character/character-creator.js?v=2.2"></script>
-  <script src="/party/app.js?v=2.9"></script>
+  <script src="/game-lobby.js"></script>
+  <script src="/party/app.js?v=3.0"></script>
   <script src="/parallax-bg.js?v=2.1"></script>
 </body>
 

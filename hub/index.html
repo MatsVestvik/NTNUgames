@@ -10,10 +10,8 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
-  <link rel="stylesheet" href="/hub.css?v=2.5" />
-  <link rel="stylesheet" href="/character/character-creator.css" />
+  <link rel="stylesheet" href="/hub.css?v=2.8" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
-  <link rel="stylesheet" href="/game-lobby.css?v=2.2" />
 </head>
 
 <body>
@@ -36,7 +34,7 @@
         </div>
         <div>
           <h1 class="brand-title">NTNU Games</h1>
-          <p class="brand-subtitle">Daglige hjernetrim-spill &amp; selskapsspill</p>
+          <p class="brand-subtitle">Dagsspill, eksamensøving &amp; partyspill</p>
         </div>
       </a>
 
@@ -45,142 +43,120 @@
       </div>
     </header>
 
-    <!-- Quick Category Filter Pills -->
-    <nav class="hub-nav-tabs" aria-label="Spillkategorier">
-      <a href="#dailyGamesHeading" class="hub-tab-btn active" id="tabDaily">
-        Dagsspill <span class="hub-tab-badge">2</span>
-      </a>
-      <a href="#studyQuizHeading" class="hub-tab-btn" id="tabQuiz">
-        Studere <span class="hub-tab-badge">1</span>
-      </a>
-      <a href="#partySection" class="hub-tab-btn hub-tab-party-btn" style="margin-left: auto;">
-        ☕ Pause ↓
-      </a>
-    </nav>
-
-    <!-- Category Section 1: Daglige spill -->
-    <section class="game-category-section" data-section-category="daily" aria-labelledby="dailyGamesHeading">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title" id="dailyGamesHeading">Daglige utfordringer</h2>
-          <p class="section-subtitle">Nye nøtter hver dag kl. 00:00. Hold streak-en gående!</p>
-        </div>
-      </div>
-
-      <div class="games-grid">
-        <!-- Game 1: Kattfisking -->
-        <a href="/kattfisking/" class="game-card featured-card" id="cardKattfisking" data-category="daily" data-min-players="1">
-          <div class="card-bg-icon">
-            <img src="/assets/icons/catfish.png" alt="" aria-hidden="true" />
-          </div>
-          <div class="card-top">
-            <div class="card-tags-group">
-              <span class="card-tag tag-players">1 spiller</span>
-              <span class="card-tag tag-played hidden" id="kattfiskingPlayedBadge">
-                <span class="played-check">✓</span> Spilt: <strong id="kattfiskingScoreBadge">0/5</strong>
-              </span>
-            </div>
-          </div>
-          <h3 class="card-title">Kattfisking</h3>
-          <p class="card-subtitle">Wikipedia-kategorijakt</p>
-          <p class="card-desc">
-            Gjett det hemmelige oppslagsordet kun ut fra kategoriene. 5 daglige nøtter, historisk arkiv og frikasting i
-            Nidelva.
-          </p>
-          <div class="card-footer">
-            <span class="card-status" id="kattfiskingStatus">5 artikler per dag</span>
-            <span class="card-btn" id="kattfiskingBtn">Spill nå →</span>
-          </div>
-        </a>
-
-        <!-- Game 2: Mer eller Mindre -->
-        <a href="/mer-eller-mindre/" class="game-card card-green" id="cardMerMindre" data-category="daily" data-min-players="1">
-          <div class="card-bg-icon">
-            <img src="/assets/icons/moreorless.png" alt="" aria-hidden="true" />
-          </div>
-          <div class="card-top">
-            <div class="card-tags-group">
-              <span class="card-tag tag-players">1 spiller</span>
-              <span class="card-tag tag-played hidden" id="merMindrePlayedBadge">
-                <span class="played-check">✓</span> Spilt: <strong id="merMindreScoreBadge">0/25</strong>
-              </span>
-            </div>
-          </div>
-          <h3 class="card-title">Mer eller Mindre</h3>
-          <p class="card-subtitle">Hvem har høyest snitt &amp; mest stryk?</p>
-          <p class="card-desc">
-            25 lynraske dueller om student-Norge. Karaktergrenser, førsteprioriteter, strykprosent og inntakssnitt på
-            VGS.
-          </p>
-          <div class="card-footer">
-            <span class="card-status" id="merMindreStatus">25 dueller per dag</span>
-            <span class="card-btn" id="merMindreBtn">Spill nå →</span>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <!-- Category Section 1.5: Studere (Quiz, Skriverace & Kombo) -->
-    <section class="game-category-section" data-section-category="study" aria-labelledby="studyQuizHeading" id="studySection">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title" id="studyQuizHeading">Studere</h2>
-          <p class="section-subtitle">Quiz, Skriverace og Kombo på NTNU-pensum – alene eller i party</p>
-        </div>
-      </div>
-
-      <div class="games-grid">
-        <a href="/studere/" class="game-card featured-card wide-card" id="cardStudere" data-category="study" data-min-players="1">
+    <main class="hub-main">
+      <div class="hub-cards-grid" aria-label="Alle spill og aktiviteter">
+        <!-- Left 1/2: Studere (Eksamensøving) -->
+        <a href="/studere/" class="game-card card-type-study" id="cardStudere" data-category="study" data-min-players="1">
           <div class="card-bg-icon">
             <img src="/assets/icons/kviss.png" alt="" aria-hidden="true" />
           </div>
           <div class="card-top">
             <div class="card-tags-group">
-              <span class="card-tag tag-players">1–16 spillere</span>
-              <span class="card-tag">Quiz</span>
-              <span class="card-tag">Skriverace</span>
-              <span class="card-tag">Kombo</span>
+              <span class="card-tag tag-study-primary">Eksamensøving</span>
+              <span class="card-tag tag-study-subtle">Exphil &amp; AlgDat</span>
+              <span class="card-tag tag-study-subtle">Solo &amp; Party</span>
             </div>
           </div>
-          <h3 class="card-title">Studere</h3>
-          <p class="card-subtitle">Exphil &amp; AlgDat – Quiz, Skriverace og Kombo</p>
+          <h2 class="card-title">Studere</h2>
+          <p class="card-subtitle">318 eksamensoppgaver – begrep, redegjørelse og drøfting</p>
           <p class="card-desc">
-            Øv på 318 eksamens- og pensumoppgaver (begrep, redegjørelse og drøfting). Velg mellom KI-vurdert fritekstquiz, TypeRacer på pensumtekster, eller Kombo der du først typeracer fasiten og så testes på hva du fikk med deg.
+            Øv effektivt på NTNU-pensum alene eller med kollokviegruppen. Velg modus etter hva du vil trene på:
+          </p>
+
+          <ul class="study-modes-list" aria-hidden="true">
+            <li><strong>Quiz</strong> <span>KI-vurdert fritekst med poeng og detaljert tilbakemelding</span></li>
+            <li><strong>Skriverace</strong> <span>TypeRacer på ekte pensumtekster for fart og repetisjon</span></li>
+            <li><strong>Kombo</strong> <span>TypeRace fasiten først – deretter testes du fra minnet</span></li>
+          </ul>
+
+          <div class="card-footer">
+            <span class="card-status">1–16 spillere • 318 oppgaver</span>
+            <span class="card-btn card-btn-study">Start øving →</span>
+          </div>
+        </a>
+
+        <!-- Top-Right 1/4: Partyspill (Pause Lounge) -->
+        <a href="/party/" class="game-card card-type-party" id="cardParty" data-category="party" data-min-players="1">
+          <div class="card-bg-icon">
+            <img src="/assets/icons/party.png" alt="" aria-hidden="true" />
+          </div>
+          <div class="card-top">
+            <div class="card-tags-group">
+              <span class="card-tag tag-party-arcade">Pause Lounge</span>
+              <span class="card-tag tag-players">1–16 spillere</span>
+              <span class="card-tag tag-party">7 spill</span>
+            </div>
+          </div>
+          <h2 class="card-title">Partyspill</h2>
+          <p class="card-subtitle">Flerspillerspill for vennegjengen</p>
+          <p class="card-desc">
+            Ta en pause! Opprett et eget party-rom eller bli med med romkode for å låse opp 7 pausespill.
           </p>
           <div class="card-footer">
-            <span class="card-status">Solo &amp; Party • 318 oppgaver</span>
-            <span class="card-btn">Åpne →</span>
+            <span class="card-status">Opprett eller bli med i party</span>
+            <span class="card-btn card-btn-party">Åpne lounge →</span>
+          </div>
+        </a>
+
+        <!-- Bottom-Right Left 1/8: Kattfisking (Dagsspill) -->
+        <a href="/kattfisking/" class="game-card card-type-daily card-daily-gold" id="cardKattfisking" data-category="daily" data-min-players="1">
+          <div class="card-bg-icon">
+            <img src="/assets/icons/catfish.png" alt="" aria-hidden="true" />
+          </div>
+          <div class="card-top">
+            <div class="card-tags-group">
+              <span class="card-tag tag-daily">Dagsspill</span>
+              <span class="card-tag tag-played hidden" id="kattfiskingPlayedBadge">
+                <span class="played-check">✓</span> <strong id="kattfiskingScoreBadge">0/5</strong>
+              </span>
+            </div>
+          </div>
+          <h2 class="card-title">Kattfisking</h2>
+          <p class="card-subtitle">Wikipedia-kategorijakt</p>
+          <p class="card-desc">
+            Gjett hemmelig oppslagsord kun ut fra kategoriene.
+          </p>
+          <div class="card-footer">
+            <span class="card-status" id="kattfiskingStatus">5 nøtter / dag</span>
+            <span class="card-btn" id="kattfiskingBtn">Spill →</span>
+          </div>
+        </a>
+
+        <!-- Bottom-Right Right 1/8: Mer eller Mindre (Dagsspill) -->
+        <a href="/mer-eller-mindre/" class="game-card card-type-daily card-daily-green" id="cardMerMindre" data-category="daily" data-min-players="1">
+          <div class="card-bg-icon">
+            <img src="/assets/icons/moreorless.png" alt="" aria-hidden="true" />
+          </div>
+          <div class="card-top">
+            <div class="card-tags-group">
+              <span class="card-tag tag-daily-green">Dagsspill</span>
+              <span class="card-tag tag-played hidden" id="merMindrePlayedBadge">
+                <span class="played-check">✓</span> <strong id="merMindreScoreBadge">0/25</strong>
+              </span>
+            </div>
+          </div>
+          <h2 class="card-title">Mer eller Mindre</h2>
+          <p class="card-subtitle">Snitt &amp; strykprosent</p>
+          <p class="card-desc">
+            25 lynraske dueller om tall fra student-Norge.
+          </p>
+          <div class="card-footer">
+            <span class="card-status" id="merMindreStatus">25 dueller / dag</span>
+            <span class="card-btn" id="merMindreBtn">Spill →</span>
           </div>
         </a>
       </div>
-    </section>
-
-    <!-- Category Section 2: Pause (Partyspill) -->
-    <section class="game-category-section" data-section-category="party" aria-labelledby="partyGamesHeading" id="partySection">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title" id="partyGamesHeading">Pause</h2>
-          <p class="section-subtitle">Morsomme partyspill for 1–16 spillere når du trenger en pause – opprett eget pause-rom eller bli med med romkode</p>
-        </div>
-      </div>
-
-      <!-- Standardized Create Lobby Card & Join Lobby Card Deck -->
-      <div data-party-panel="lounge"></div>
-    </section>
+    </main>
 
     <!-- Footer -->
     <footer class="hub-footer">
       <p>
-        <strong>NTNU Games</strong> • Norske dagsspill og hjernetrim inspirert av studentlivet og
-        kunnskapsdueller.<br />
-        Innhold og trivia fra <a href="https://no.wikipedia.org" target="_blank" rel="noopener noreferrer">Norsk
-          Wikipedia</a> (CC BY-SA 4.0).
+        <strong>NTNU Games</strong> • Dagsspill, eksamensøving og partyspill for studenter •
+        Innhold fra <a href="https://no.wikipedia.org" target="_blank" rel="noopener noreferrer">Norsk Wikipedia</a> (CC BY-SA 4.0).
       </p>
     </footer>
   </div>
 
-  <script src="/character/character-creator.js"></script>
-  <script src="/game-lobby.js"></script>
   <script src="/hub.js?v=2.0"></script>
   <script src="/parallax-bg.js?v=2.3"></script>
 </body>

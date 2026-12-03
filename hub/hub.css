@@ -70,9 +70,9 @@ body {
 }
 
 .hub-shell {
-  max-width: 1060px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: clamp(0.65rem, 1.8vh, 1.35rem) 1.25rem clamp(0.6rem, 1.4vh, 1.1rem);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -80,30 +80,38 @@ body {
   z-index: 10;
 }
 
+.hub-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.85rem, 2.2vh, 1.65rem);
+}
+
 /* Header */
 .hub-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.9rem 1.4rem;
+  padding: clamp(0.5rem, 1.1vh, 0.8rem) 1.2rem;
   background: rgba(19, 27, 46, 0.9);
   border: 1px solid var(--border);
   border-radius: 14px;
-  margin-bottom: 2rem;
+  margin-bottom: clamp(0.55rem, 1.4vh, 1rem);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
 .hub-brand {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.75rem;
   text-decoration: none;
   color: inherit;
 }
 
 .brand-icon-wrap {
-  width: 52px;
-  height: 52px;
+  width: 42px;
+  height: 42px;
   background: var(--bg-subtle);
   border: 2px solid var(--border-strong);
   border-radius: 10px;
@@ -114,17 +122,18 @@ body {
 }
 
 .brand-icon-img {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   image-rendering: pixelated;
   object-fit: contain;
 }
 
 .brand-title {
   font-family: var(--font-heading);
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+  line-height: 1.15;
   background: linear-gradient(135deg, #ffffff 40%, var(--accent-gold) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -132,7 +141,7 @@ body {
 }
 
 .brand-subtitle {
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -443,29 +452,30 @@ body {
 
 /* Category Sections */
 .game-category-section {
-  margin-bottom: 3.5rem;
+  margin-bottom: 0;
 }
 
 /* Section Title */
 .section-header {
-  margin-bottom: 1.25rem;
+  margin-bottom: clamp(0.45rem, 1vh, 0.75rem);
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .section-title {
   font-family: var(--font-heading);
-  font-size: 1.4rem;
+  font-size: clamp(1.1rem, 1.8vw, 1.3rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #f8fafc;
 }
 
 .section-subtitle {
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
-  margin-top: 0.25rem;
+  margin-top: 0;
 }
 
 .section-counter {
@@ -480,27 +490,42 @@ body {
   border-radius: 6px;
 }
 
-/* Games Grid - Standard 2-column layout matching Daily Games size */
+/* Games Grid - Standard 2-column layout fitting 2x2 cleanly on PC screens */
 .games-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.5rem;
+  gap: clamp(0.85rem, 1.8vh, 1.35rem);
 }
 
 @media (max-width: 768px) {
+  .hub-shell {
+    padding: 1rem 0.9rem 2rem;
+  }
+
+  .hub-main {
+    justify-content: flex-start;
+    gap: 1.5rem;
+  }
+
+  .section-header {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
   .games-grid {
     grid-template-columns: 1fr;
+    gap: 1rem;
   }
 }
 
 .game-card {
-  background: rgba(19, 27, 46, 0.9);
+  background-color: rgba(19, 27, 46, 0.9);
   border: 2px solid var(--border);
   border-radius: 14px;
-  padding: 1.75rem;
+  padding: clamp(0.95rem, 2vh, 1.45rem) clamp(1.1rem, 2vw, 1.55rem);
   display: flex;
   flex-direction: column;
-  min-height: 240px;
+  min-height: clamp(168px, 27vh, 228px);
   text-decoration: none;
   color: inherit;
   box-shadow: var(--card-shadow);
@@ -510,9 +535,9 @@ body {
 }
 
 .game-card:hover {
-  transform: translateY(-5px);
-  background: rgba(23, 34, 59, 0.94);
-  border-color: var(--accent);
+  transform: translateY(-4px);
+  background-color: rgba(23, 34, 59, 0.94);
+  border-color: var(--accent-gold);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 20px rgba(255, 209, 102, 0.18);
 }
 
@@ -520,7 +545,7 @@ body {
   background: radial-gradient(circle at 85% 75%, rgba(255, 209, 102, 0.12) 0%, transparent 60%), rgba(19, 27, 46, 0.86);
 }
 .game-card.featured-card:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-gold);
   background: radial-gradient(circle at 85% 75%, rgba(255, 209, 102, 0.22) 0%, transparent 65%), rgba(23, 34, 59, 0.94);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 209, 102, 0.2);
 }
@@ -706,7 +731,7 @@ body {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  margin-bottom: 1.25rem;
+  margin-bottom: clamp(0.45rem, 1.1vh, 0.85rem);
   position: relative;
   z-index: 2;
 }
@@ -737,10 +762,10 @@ body {
 /* Card Background Artwork / Icon */
 .card-bg-icon {
   position: absolute;
-  right: -10px;
-  bottom: -15px;
-  width: 200px;
-  height: 200px;
+  right: -8px;
+  bottom: -12px;
+  width: clamp(128px, 19vh, 185px);
+  height: clamp(128px, 19vh, 185px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -845,25 +870,25 @@ body {
 
 .card-title {
   font-family: var(--font-heading);
-  font-size: 1.35rem;
+  font-size: clamp(1.15rem, 1.9vw, 1.35rem);
   font-weight: 800;
   letter-spacing: -0.01em;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.15rem;
   color: #f8fafc;
 }
 
 .card-subtitle {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
   font-weight: 600;
-  margin-bottom: 0.75rem;
+  margin-bottom: clamp(0.35rem, 0.8vh, 0.55rem);
 }
 
 .card-desc {
-  font-size: 0.95rem;
+  font-size: clamp(0.83rem, 1.35vh, 0.92rem);
   color: var(--text-muted);
-  line-height: 1.45;
-  margin-bottom: 1.5rem;
+  line-height: 1.42;
+  margin-bottom: clamp(0.65rem, 1.5vh, 1.1rem);
   flex: 1;
 }
 
@@ -871,7 +896,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 1rem;
+  padding-top: clamp(0.55rem, 1.1vh, 0.8rem);
   border-top: 1px solid var(--border);
   margin-top: auto;
 }
@@ -929,14 +954,435 @@ body {
   font-weight: 700;
 }
 
+/* Bento Rectangle Grid: Studere (1/2 left) | Partyspill (1/4 top-right) | 2x Dagsspill (1/8 + 1/8 bottom-right) */
+.hub-cards-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.85rem, 1.8vh, 1.25rem);
+  width: 100%;
+  height: clamp(450px, 68vh, 620px);
+}
+
+.hub-cards-grid .game-card {
+  min-height: 0;
+  height: 100%;
+}
+
+.hub-cards-grid #cardStudere {
+  grid-column: 1 / 2;
+  grid-row: 1 / 3;
+  padding: clamp(1.35rem, 2.8vh, 2rem) clamp(1.5rem, 2.5vw, 2.15rem);
+  padding-left: clamp(1.75rem, 2.9vw, 2.4rem);
+}
+
+.hub-cards-grid #cardParty {
+  grid-column: 2 / 4;
+  grid-row: 1 / 2;
+  padding: clamp(1.05rem, 2.2vh, 1.55rem) clamp(1.2rem, 2.1vw, 1.65rem);
+}
+
+.hub-cards-grid #cardKattfisking {
+  grid-column: 2 / 3;
+  grid-row: 2 / 3;
+}
+
+.hub-cards-grid #cardMerMindre {
+  grid-column: 3 / 4;
+  grid-row: 2 / 3;
+}
+
+/* Hero sizing for 1/2 Studere card */
+.hub-cards-grid #cardStudere .card-title {
+  font-size: clamp(1.65rem, 2.7vw, 2.3rem);
+  margin-bottom: 0.25rem;
+}
+
+.hub-cards-grid #cardStudere .card-subtitle {
+  font-size: clamp(0.88rem, 1.35vh, 0.98rem);
+  color: #bae6fd;
+  margin-bottom: clamp(0.6rem, 1.4vh, 1rem);
+}
+
+.hub-cards-grid #cardStudere .card-desc {
+  font-size: clamp(0.88rem, 1.4vh, 0.96rem);
+  flex: 0 0 auto;
+  margin-bottom: clamp(0.75rem, 1.6vh, 1.15rem);
+}
+
+.hub-cards-grid #cardStudere .card-bg-icon {
+  width: clamp(170px, 24vh, 240px);
+  height: clamp(170px, 24vh, 240px);
+}
+
+.study-modes-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.42rem, 1vh, 0.7rem);
+  margin: 0 0 clamp(0.75rem, 1.5vh, 1.15rem) 0;
+  padding: 0;
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  justify-content: center;
+}
+
+.study-modes-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: clamp(0.45rem, 1vh, 0.7rem) clamp(0.7rem, 1.2vw, 0.95rem);
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-left: 3px solid rgba(56, 189, 248, 0.65);
+  border-radius: 9px;
+}
+
+.study-modes-list strong {
+  font-family: var(--font-heading);
+  font-size: clamp(0.86rem, 1.35vh, 0.96rem);
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.study-modes-list span {
+  font-size: clamp(0.76rem, 1.2vh, 0.84rem);
+  color: var(--text-muted);
+  line-height: 1.32;
+}
+
+/* Compact sizing for 1/8 Daily tiles */
+.hub-cards-grid .card-type-daily {
+  padding: clamp(0.85rem, 1.7vh, 1.2rem) clamp(0.9rem, 1.35vw, 1.2rem);
+}
+
+.hub-cards-grid .card-type-daily .card-top {
+  margin-bottom: clamp(0.35rem, 0.85vh, 0.65rem);
+}
+
+.hub-cards-grid .card-type-daily .card-tag {
+  font-size: 0.72rem;
+  padding: 0.18rem 0.48rem;
+}
+
+.hub-cards-grid .card-type-daily .card-title {
+  font-size: clamp(1.02rem, 1.45vw, 1.22rem);
+  line-height: 1.2;
+}
+
+.hub-cards-grid .card-type-daily .card-subtitle {
+  font-size: 0.76rem;
+  margin-bottom: clamp(0.25rem, 0.6vh, 0.45rem);
+}
+
+.hub-cards-grid .card-type-daily .card-desc {
+  font-size: clamp(0.76rem, 1.2vh, 0.84rem);
+  line-height: 1.38;
+  margin-bottom: clamp(0.45rem, 1vh, 0.75rem);
+}
+
+.hub-cards-grid .card-type-daily .card-footer {
+  padding-top: clamp(0.4rem, 0.85vh, 0.65rem);
+  gap: 0.35rem;
+}
+
+.hub-cards-grid .card-type-daily .card-status {
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-cards-grid .card-type-daily .card-btn {
+  font-size: 0.8rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hub-cards-grid .card-type-daily .card-bg-icon {
+  width: clamp(84px, 12vh, 122px);
+  height: clamp(84px, 12vh, 122px);
+  right: -6px;
+  bottom: -8px;
+}
+
+/* Tablet & Mobile Responsive Fallback */
+@media (max-width: 900px) {
+  .hub-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: auto;
+    height: auto;
+    gap: 1rem;
+  }
+
+  .hub-cards-grid .game-card {
+    height: auto;
+  }
+
+  .hub-cards-grid #cardStudere {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .hub-cards-grid #cardParty {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .hub-cards-grid #cardKattfisking,
+  .hub-cards-grid #cardMerMindre {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 190px;
+  }
+}
+
+@media (max-width: 560px) {
+  .hub-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   DISTINCT CARD IDENTITIES (DAILY vs STUDY vs PARTY)
+   ========================================================================== */
+
+/* 1. Daily Puzzle Cards (Kattfisking & Mer eller Mindre) – Editorial / Tear-off Daily Grid */
+.game-card.card-type-daily {
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 209, 102, 0.28);
+  background-image:
+    radial-gradient(circle at 88% 80%, rgba(255, 209, 102, 0.14) 0%, transparent 56%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 26px 26px, 26px 26px;
+  background-color: rgba(20, 26, 42, 0.92);
+}
+
+.game-card.card-type-daily::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #ffd166 0%, #fbbf24 55%, rgba(255, 209, 102, 0.18) 100%);
+  z-index: 3;
+}
+
+.game-card.card-type-daily.card-daily-gold:hover {
+  border-color: var(--accent-gold);
+  background-color: rgba(24, 32, 52, 0.96);
+  background-image:
+    radial-gradient(circle at 88% 80%, rgba(255, 209, 102, 0.24) 0%, transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48), 0 0 26px rgba(255, 209, 102, 0.22);
+}
+
+.game-card.card-type-daily.card-daily-green {
+  border-color: rgba(6, 214, 160, 0.28);
+  background-image:
+    radial-gradient(circle at 88% 80%, rgba(6, 214, 160, 0.15) 0%, transparent 56%),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 26px 26px, 26px 26px;
+  background-color: rgba(16, 28, 38, 0.92);
+}
+
+.game-card.card-type-daily.card-daily-green::before {
+  background: linear-gradient(90deg, #06d6a0 0%, #34d399 55%, rgba(6, 214, 160, 0.18) 100%);
+}
+
+.game-card.card-type-daily.card-daily-green:hover {
+  border-color: var(--accent-green);
+  background-color: rgba(18, 35, 48, 0.96);
+  background-image:
+    radial-gradient(circle at 88% 80%, rgba(6, 214, 160, 0.24) 0%, transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48), 0 0 26px rgba(6, 214, 160, 0.22);
+}
+
+.tag-daily-green {
+  background: rgba(6, 214, 160, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(6, 214, 160, 0.45);
+}
+
+.tag-solo {
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* 2. Study Card (Studere) – Calm Academic Notebook with Left Spine & Dot Matrix */
+.game-card.card-type-study {
+  border-radius: 12px;
+  border: 1.5px solid rgba(56, 189, 248, 0.28);
+  background-image:
+    radial-gradient(circle at 90% 18%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 18% 88%, rgba(99, 102, 241, 0.12) 0%, transparent 52%),
+    radial-gradient(rgba(148, 163, 184, 0.13) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 18px 18px;
+  background-color: rgba(14, 21, 39, 0.95);
+  padding-left: clamp(1.5rem, 2.5vw, 1.95rem);
+}
+
+.game-card.card-type-study::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 5px;
+  background: linear-gradient(180deg, #38bdf8 0%, #6366f1 100%);
+  z-index: 3;
+}
+
+.game-card.card-type-study:hover {
+  transform: translateY(-4px);
+  border-color: #38bdf8;
+  background-color: rgba(17, 27, 50, 0.97);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48), 0 0 26px rgba(56, 189, 248, 0.2);
+}
+
+.game-card.card-type-study .card-bg-icon {
+  opacity: 0.15;
+}
+
+.game-card.card-type-study:hover .card-bg-icon {
+  opacity: 0.28;
+}
+
+.game-card.card-type-study .card-tag {
+  font-family: var(--font-main);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border-radius: 999px;
+  padding: 0.24rem 0.65rem;
+}
+
+.tag-study-primary {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.tag-study-subtle {
+  background: rgba(148, 163, 184, 0.1);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.card-btn-study {
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #e0f2fe;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 0.32rem 0.78rem;
+  border-radius: 999px;
+  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.game-card.card-type-study:hover .card-btn-study {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+/* 3. Party Card (Partyspill / Pause Lounge) – High-Energy Retro Pixel Arcade Vibe */
+.game-card.card-type-party {
+  border-radius: 14px;
+  border: 2.5px solid rgba(251, 133, 0, 0.58);
+  background-image:
+    radial-gradient(circle at 86% 78%, rgba(251, 133, 0, 0.26) 0%, transparent 54%),
+    radial-gradient(circle at 14% 16%, rgba(131, 56, 236, 0.24) 0%, transparent 52%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.022) 0px,
+      rgba(255, 255, 255, 0.022) 2px,
+      transparent 2px,
+      transparent 6px
+    );
+  background-color: rgba(26, 20, 44, 0.94);
+  box-shadow: 0 6px 0 rgba(251, 133, 0, 0.26), 0 16px 36px rgba(0, 0, 0, 0.5);
+}
+
+.game-card.card-type-party::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 9px;
+  border: 1px dashed rgba(255, 209, 102, 0.2);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.game-card.card-type-party:hover {
+  transform: translateY(-5px);
+  border-color: #fb8500;
+  background-color: rgba(34, 24, 56, 0.96);
+  box-shadow: 0 9px 0 rgba(251, 133, 0, 0.36), 0 22px 44px rgba(0, 0, 0, 0.55), 0 0 32px rgba(251, 133, 0, 0.3);
+}
+
+.game-card.card-type-party .card-title {
+  font-family: var(--font-pixel);
+  font-size: clamp(1.3rem, 2.1vw, 1.55rem);
+  letter-spacing: 0.03em;
+  color: #fff7ed;
+  text-shadow: 2px 2px 0 rgba(251, 133, 0, 0.45), 0 3px 12px rgba(0, 0, 0, 0.95);
+}
+
+.game-card.card-type-party .card-subtitle {
+  color: #fdba74;
+}
+
+.game-card.card-type-party .card-bg-icon {
+  opacity: 0.34;
+}
+
+.game-card.card-type-party:hover .card-bg-icon {
+  opacity: 0.56;
+  transform: scale(1.1) translate(-6px, -6px);
+}
+
+.tag-party-arcade {
+  background: linear-gradient(135deg, rgba(251, 133, 0, 0.28), rgba(131, 56, 236, 0.28));
+  color: #ffd166;
+  border: 1px solid rgba(251, 133, 0, 0.65);
+  box-shadow: 0 0 12px rgba(251, 133, 0, 0.2);
+}
+
+.card-btn-party {
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+  color: #fff7ed;
+  background: linear-gradient(135deg, #fb8500 0%, #f97316 100%);
+  padding: 0.34rem 0.85rem;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 rgba(154, 52, 18, 0.85), 0 6px 16px rgba(251, 133, 0, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.game-card.card-type-party:hover .card-btn-party {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 0 rgba(154, 52, 18, 0.9), 0 8px 22px rgba(251, 133, 0, 0.45);
+}
+
 /* Footer */
 .hub-footer {
   text-align: center;
   border-top: 1px solid var(--border);
-  padding-top: 2rem;
+  margin-top: clamp(0.55rem, 1.2vh, 0.95rem);
+  padding-top: clamp(0.55rem, 1.1vh, 0.85rem);
   color: var(--text-muted);
-  font-size: 0.85rem;
-  line-height: 1.6;
+  font-size: 0.78rem;
+  line-height: 1.45;
 }
 
 .hub-footer a {
@@ -945,5 +1391,5 @@ body {
 }
 
 .hub-footer a:hover {
-  color: var(--accent);
+  color: var(--accent-gold);
 }
