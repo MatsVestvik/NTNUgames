@@ -1129,6 +1129,60 @@
   user-select: none;
 }
 
+.tr-countdown-stage {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  background: rgba(2, 6, 23, 0.62);
+}
+
+.tr-countdown-bar {
+  padding: 0.72rem 1.15rem 0.82rem;
+  background: rgba(56, 189, 248, 0.13);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.tr-countdown-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.tr-countdown-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.tr-countdown-pill {
+  padding: 0.26rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+  font-size: 0.92rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tr-countdown-pill strong {
+  color: #f8fafc;
+  font-size: 1.08rem;
+}
+
+.tr-passage-preview {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #e2e8f0;
+}
+
 .tr-w-done { color: #6ee7b7; }
 .tr-w-cur {
   background: rgba(56, 189, 248, 0.14);

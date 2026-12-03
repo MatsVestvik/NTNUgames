@@ -267,9 +267,13 @@
   function updateLiveReadingState(container, state) {
     const g = state.game;
     const players = state.players || [];
-    const readClock = container.querySelector("[data-read-clock]");
-    if (readClock && g.timeRemaining !== null && g.timeRemaining !== undefined) {
-      readClock.textContent = `${Math.max(0, Math.ceil(g.timeRemaining))}s`;
+    const remSec = Math.max(0, Math.ceil(g.timeRemaining ?? 0));
+    container.querySelectorAll("[data-read-clock]").forEach((el) => {
+      el.textContent = el.dataset.readClock === "plain" ? String(remSec) : `${remSec}s`;
+    });
+    const waitInput = container.querySelector("[data-tr-wait-input]");
+    if (waitInput) {
+      waitInput.placeholder = remSec > 0 ? `Starter om ${remSec}s...` : "Gjør deg klar...";
     }
     updateLiveTimerDom(container, g);
 
@@ -544,15 +548,69 @@
       const remSec = Math.max(0, Math.ceil(g.timeRemaining ?? 10));
       const readySet = new Set(g.readyReadIds || []);
       const myReady = Boolean(g.myReadyRead);
-      const readHint = gm === "typeracer"
-        ? "Les oppgaven og teksten godt – skriveracet starter straks!"
-        : (gm === "kombo"
-          ? "Les oppgaven og fasiten – først typeracer du fasiten, så skjules den og du testes på hva du fikk med deg (minuspoeng for dårlig svar!)."
-          : "Les spørsmålet godt før skrivetiden starter.");
+      const pct = Math.max(0, Math.min(100, ((g.timeRemaining ?? 10) / (g.readingTotal || 10)) * 100));
 
-      const passagePreviewHtml = ((gm === "typeracer" || gm === "kombo") && q.raceText)
-        ? `<div class="ft-reading-preview"><div class="qz-label" style="margin-bottom:0.4rem;">${gm === "kombo" ? "Fasit du skal typerace" : "Tekst du skal skrive"} (${q.raceWordCount || 0} ord)</div>${esc(q.raceText)}</div>`
-        : "";
+      if (gm === "typeracer" || gm === "kombo") {
+        const subHint = gm === "kombo"
+          ? "Les fasiten – så snart du er ferdig å skrive den skjules den, og du testes på hva du husker!"
+          : "Les teksten godt før skriveracet starter!";
+
+        container.innerHTML = `
+          <div class="qz-stage-card ft-stage">
+            <div class="ft-top-meta">
+              <div class="ft-meta-line">
+                <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+                <span class="ft-sep">&bull;</span>
+                <span>${esc(q.categoryName || q.category || "")}</span>
+                <span class="ft-sep">&bull;</span>
+                <span class="ft-diff-text is-${esc(q.difficulty || "medium")}">${esc(diffLabel)}</span>
+              </div>
+              ${gm === "kombo" ? `<span class="kombo-warn-pill">Dårlig svar = minuspoeng</span>` : `<span class="qz-muted">${q.raceWordCount || 0} ord</span>`}
+            </div>
+
+            <div class="tr-lanes" data-tr-lanes></div>
+
+            <div class="ft-prompt-box" style="padding:0.9rem 1.15rem;">
+              <div class="ft-prompt-source">${esc(q.source || "")}</div>
+              <div style="font-weight:700;color:#e2e8f0;">${esc(q.prompt || "")}</div>
+            </div>
+
+            <div class="tr-countdown-stage">
+              <div class="tr-countdown-bar">
+                <div class="tr-countdown-bar-top">
+                  <span class="tr-countdown-label">${esc(subHint)}</span>
+                  <span class="tr-countdown-pill">Starter om <strong data-read-clock="plain">${remSec}</strong>s</span>
+                </div>
+                <div class="qz-timer-track">
+                  <div class="qz-timer-fill" data-timer-fill style="width: ${pct}%"></div>
+                </div>
+              </div>
+              <div class="tr-passage-box tr-passage-preview">${esc(q.raceText || "")}</div>
+            </div>
+
+            <input
+              type="text"
+              class="tr-input"
+              data-tr-wait-input
+              placeholder="Starter om ${remSec}s..."
+              disabled
+            />
+
+            <div class="ft-reveal-footer">
+              ${players.length > 1 ? `<span class="qz-muted" data-read-ready-count>${readySet.size} / ${players.length} klar</span>` : `<span></span>`}
+              <button type="button" class="${myReady ? "qz-ghost-btn is-ready" : "qz-primary-btn"}" data-read-ready-btn>
+                ${myReady ? "Klar (venter på andre)" : (players.length > 1 ? "Jeg har lest (klar)" : "Start nå")}
+              </button>
+            </div>
+          </div>
+        `;
+
+        updateRaceLanesDom(container, g, myPlayerId);
+        container.querySelector("[data-read-ready-btn]")?.addEventListener("click", () => {
+          sendAction("ready_read", {});
+        });
+        return;
+      }
 
       container.innerHTML = `
         <div class="qz-stage-card ft-stage">
@@ -569,8 +627,8 @@
 
           <div class="ft-reading-banner">
             <div>
-              <div class="ft-reading-title">Les oppgaven før start</div>
-              <div class="qz-muted" style="font-size:0.84rem;">${esc(readHint)}</div>
+              <div class="ft-reading-title">Les spørsmålet før skrivetiden starter</div>
+              <div class="qz-muted" style="font-size:0.84rem;">Svarfeltet åpner automatisk når nedtellingen er ferdig.</div>
             </div>
             <span class="ft-reading-clock" data-read-clock>${remSec}s</span>
           </div>
@@ -581,8 +639,6 @@
             <div class="ft-prompt-source">${esc(q.source || "")}</div>
             <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
           </div>
-
-          ${passagePreviewHtml}
 
           <div class="ft-reveal-footer">
             ${players.length > 1 ? `<span class="qz-muted" data-read-ready-count>${readySet.size} / ${players.length} klar</span>` : `<span></span>`}
