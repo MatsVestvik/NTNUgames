@@ -41,6 +41,14 @@ PLAYER_PALETTE = [
     {"color": "#22c55e", "name": "Militærgrønn"},
 ]
 
+VALID_MODES = ("ffa", "tdm", "elim")
+
+BOT_NAMES = [
+    "Bot-Panzer", "Bot-Tiger", "Bot-Leopard", "Bot-Skjold",
+    "Bot-Torden", "Bot-Valkyrie", "Bot-Kanon", "Bot-Falk",
+]
+BOT_TANKS = ("medium", "light", "heavy")
+
 TANK_SPECS = {
     "light": {
         "id": "light",
@@ -237,7 +245,7 @@ class KuleregnRoom:
         map_id: str = "rust",
         score_limit: int = 15,
         time_limit: int = 300,
-        bot_count: int = 4,
+        bot_count: int = 0,
         mode: str = "ffa",
         host_avatar: str = "",
         host_tank: str = "medium",
@@ -253,7 +261,7 @@ class KuleregnRoom:
         self.match_start: Optional[float] = None
         self.race_end_time: Optional[float] = None
 
-        self.mode: str = mode if mode in ("ffa", "tdm") else "ffa"
+        self.mode: str = mode if mode in VALID_MODES else "ffa"
         self.map_id: str = map_id if map_id in MAP_CONFIGS else "rust"
         self.score_limit: int = max(5, min(50, score_limit))
         self.time_limit: int = max(60, min(900, time_limit))
@@ -268,8 +276,9 @@ class KuleregnRoom:
         self.recent_events: List[Dict[str, Any]] = []
         self.recent_shots: List[Dict[str, Any]] = []
 
-        # Add Host Player
+        # Add Host Player and sync configured bots
         self._add_host(host_name, host_color, host_avatar, host_tank)
+        self._sync_bots()
 
     def bump(self) -> None:
         self.version += 1
@@ -422,6 +431,7 @@ class KuleregnRoom:
                     # Reset stats for fresh match
                     for pl in self.players.values():
                         t_spec = TANK_SPECS.get(pl.get("tank", "medium"), TANK_SPECS["medium"])
+                        pl["isReady"] = True
                         pl["maxHealth"] = t_spec["maxHealth"]
                         pl["maxShield"] = t_spec["maxShield"]
                         pl["health"] = t_spec["maxHealth"]
@@ -431,6 +441,8 @@ class KuleregnRoom:
                         pl["score"] = 0
                         pl["streak"] = 0
                         pl["isDead"] = False
+                        pl["respawnTime"] = 0
+                        pl["lastKilledAt"] = 0.0
                         pl["weapon"] = "cannon"
                     self.kill_feed = []
                     self.recent_events = []
@@ -458,6 +470,8 @@ class KuleregnRoom:
 
             if team and team.lower() in ("red", "blue"):
                 p["team"] = team.lower()
+                if self.status == "lobby":
+                    self._sync_bots()
 
             if color:
                 clean_hex = color.strip().lower()
@@ -496,6 +510,89 @@ class KuleregnRoom:
             self.bump()
             return True
 
+    def _sync_bots(self) -> None:
+        """Ensure bot_1..bot_{bot_count} exist in self.players with balanced TDM teams."""
+        for pid in list(self.players.keys()):
+            if pid.startswith("bot_"):
+                try:
+                    idx = int(pid.split("_", 1)[1])
+                except (ValueError, IndexError):
+                    idx = 999
+                if idx < 1 or idx > self.bot_count:
+                    del self.players[pid]
+
+        human_players = [
+            p for p in self.players.values()
+            if not p.get("isBot") and not p.get("left")
+        ]
+        red_count = sum(1 for p in human_players if p.get("team", "red") == "red")
+        blue_count = sum(1 for p in human_players if p.get("team", "red") == "blue")
+        used_colors = {
+            p.get("color") for pid, p in self.players.items() if not pid.startswith("bot_")
+        }
+
+        for i in range(1, self.bot_count + 1):
+            bot_id = f"bot_{i}"
+            tank_type = BOT_TANKS[(i - 1) % len(BOT_TANKS)]
+            t_spec = TANK_SPECS[tank_type]
+            if red_count <= blue_count:
+                team = "red"
+                red_count += 1
+            else:
+                team = "blue"
+                blue_count += 1
+
+            existing = self.players.get(bot_id)
+            if existing:
+                existing["team"] = team
+                existing["isReady"] = True
+                existing["left"] = False
+                continue
+
+            pal_idx = (i * 3) % len(PLAYER_PALETTE)
+            color = PLAYER_PALETTE[pal_idx]["color"]
+            for pal in PLAYER_PALETTE:
+                if pal["color"] not in used_colors:
+                    color = pal["color"]
+                    break
+            used_colors.add(color)
+
+            self.players[bot_id] = {
+                "id": bot_id,
+                "name": BOT_NAMES[(i - 1) % len(BOT_NAMES)],
+                "color": color,
+                "avatar": "",
+                "tank": tank_type,
+                "team": team,
+                "isHost": False,
+                "isReady": True,
+                "isBot": True,
+                "slot": 100 + i,
+                "x": 550.0 + ((i - 1) % 4) * 350.0,
+                "y": 550.0 + ((i - 1) // 4) * 900.0,
+                "angle": 0.0,
+                "hullAngle": 0.0,
+                "trackFrame": 0,
+                "vx": 0.0,
+                "vy": 0.0,
+                "speed": 0.0,
+                "maxHealth": t_spec["maxHealth"],
+                "maxShield": t_spec["maxShield"],
+                "health": t_spec["maxHealth"],
+                "shield": t_spec["maxShield"],
+                "weapon": "cannon",
+                "kills": 0,
+                "deaths": 0,
+                "score": 0,
+                "streak": 0,
+                "highestStreak": 0,
+                "lastSeen": time.time(),
+                "isDead": False,
+                "respawnTime": 0,
+                "lastKilledAt": 0.0,
+                "left": False,
+            }
+
     def update_settings(self, player_id: str, settings: Dict[str, Any]) -> bool:
         with self.lock:
             p = self.players.get(player_id)
@@ -506,7 +603,7 @@ class KuleregnRoom:
 
             if "mapId" in settings and settings["mapId"] in MAP_CONFIGS:
                 self.map_id = settings["mapId"]
-            if "mode" in settings and settings["mode"] in ("ffa", "tdm"):
+            if "mode" in settings and settings["mode"] in VALID_MODES:
                 self.mode = settings["mode"]
             if "scoreLimit" in settings:
                 self.score_limit = max(5, min(50, int(settings["scoreLimit"])))
@@ -515,6 +612,7 @@ class KuleregnRoom:
             if "botCount" in settings:
                 self.bot_count = max(0, min(8, int(settings["botCount"])))
 
+            self._sync_bots()
             self.bump()
             return True
 
@@ -543,6 +641,8 @@ class KuleregnRoom:
                 pl["score"] = 0
                 pl["streak"] = 0
                 pl["isDead"] = False
+                pl["respawnTime"] = 0
+                pl["lastKilledAt"] = 0.0
                 pl["weapon"] = "cannon"
             self.kill_feed = []
             self.recent_events = []
@@ -572,6 +672,8 @@ class KuleregnRoom:
                 pl["score"] = 0
                 pl["streak"] = 0
                 pl["isDead"] = False
+                pl["respawnTime"] = 0
+                pl["lastKilledAt"] = 0.0
                 pl["weapon"] = "cannon"
             self.kill_feed = []
             self.recent_events = []
@@ -587,7 +689,7 @@ class KuleregnRoom:
             self.race_end_time = None
             for pl in self.players.values():
                 t_spec = TANK_SPECS.get(pl.get("tank", "medium"), TANK_SPECS["medium"])
-                pl["isReady"] = False
+                pl["isReady"] = bool(pl.get("isBot", False))
                 pl["maxHealth"] = t_spec["maxHealth"]
                 pl["maxShield"] = t_spec["maxShield"]
                 pl["health"] = t_spec["maxHealth"]
@@ -597,6 +699,8 @@ class KuleregnRoom:
                 pl["score"] = 0
                 pl["streak"] = 0
                 pl["isDead"] = False
+                pl["respawnTime"] = 0
+                pl["lastKilledAt"] = 0.0
                 pl["weapon"] = "cannon"
             self.kill_feed = []
             self.recent_events = []
@@ -615,16 +719,20 @@ class KuleregnRoom:
                 self.bump()
 
         elif self.status == "playing":
-            # Check victory condition (score limit reached or time ran out)
-            if self.mode == "tdm":
-                red_kills = sum(p.get("kills", 0) for p in self.players.values() if p.get("team") == "red" and not p.get("left"))
-                blue_kills = sum(p.get("kills", 0) for p in self.players.values() if p.get("team") == "blue" and not p.get("left"))
-                max_kills = max(red_kills, blue_kills)
-            else:
-                max_kills = max((p.get("kills", 0) for p in self.players.values() if not p.get("left")), default=0)
             time_expired = (self.match_start is not None) and (now - self.match_start >= self.time_limit)
-
-            is_match_over = (max_kills >= self.score_limit) or time_expired
+            if self.mode == "elim":
+                active_all = [p for p in self.players.values() if not p.get("left")]
+                alive_all = [p for p in active_all if not p.get("isDead")]
+                is_match_over = (len(active_all) >= 2 and len(alive_all) <= 1) or time_expired
+            else:
+                # Check victory condition (score limit reached or time ran out)
+                if self.mode == "tdm":
+                    red_kills = sum(p.get("kills", 0) for p in self.players.values() if p.get("team") == "red" and not p.get("left"))
+                    blue_kills = sum(p.get("kills", 0) for p in self.players.values() if p.get("team") == "blue" and not p.get("left"))
+                    max_kills = max(red_kills, blue_kills)
+                else:
+                    max_kills = max((p.get("kills", 0) for p in self.players.values() if not p.get("left")), default=0)
+                is_match_over = (max_kills >= self.score_limit) or time_expired
 
             if is_match_over:
                 if not self.race_end_time:
@@ -700,6 +808,7 @@ class KuleregnRoom:
         telemetry: Dict[str, Any],
         events: Optional[List[Dict[str, Any]]] = None,
         shots: Optional[List[Dict[str, Any]]] = None,
+        bot_states: Optional[List[Dict[str, Any]]] = None,
     ) -> None:
         with self.lock:
             p = self.players.get(player_id)
@@ -719,6 +828,19 @@ class KuleregnRoom:
                         if self.status == "lobby":
                             p["health"] = t_spec["maxHealth"]
                             p["shield"] = t_spec["maxShield"]
+
+            # Host-authoritative bot movement telemetry sync (apply before lethal events of this tick)
+            if p.get("isHost") and isinstance(bot_states, list):
+                for bs in bot_states:
+                    if not isinstance(bs, dict):
+                        continue
+                    b_id = str(bs.get("id", "")).strip()
+                    bot = self.players.get(b_id)
+                    if not bot or not bot.get("isBot") or bot.get("isDead"):
+                        continue
+                    for key in ("x", "y", "angle", "hullAngle", "trackFrame", "vx", "vy", "speed", "weapon"):
+                        if key in bs and bs[key] is not None:
+                            bot[key] = bs[key]
 
             # Ingest combat events first (damage, hits, kills, pickups, respawns)
             effective_events = events if events is not None else telemetry.get("events", [])
@@ -753,7 +875,7 @@ class KuleregnRoom:
                             if target["health"] <= 0:
                                 target["health"] = 0
                                 target["isDead"] = True
-                                target["respawnTime"] = now + 2.5
+                                target["respawnTime"] = 0 if self.mode == "elim" else (now + 2.5)
                                 client_kill_id = ev.get("clientKillId")
                                 self.register_kill(attacker_id, target_id, weapon_id, event_id=client_kill_id)
 
@@ -770,7 +892,7 @@ class KuleregnRoom:
                         if not target.get("isDead", False) and (now - target.get("lastKilledAt", 0.0) >= 3.5):
                             target["health"] = 0
                             target["isDead"] = True
-                            target["respawnTime"] = now + 2.5
+                            target["respawnTime"] = 0 if self.mode == "elim" else (now + 2.5)
                             client_kill_id = ev.get("clientKillId")
                             self.register_kill(attacker_id, target_id, weapon_id, event_id=client_kill_id)
 
@@ -792,7 +914,7 @@ class KuleregnRoom:
                     p["isDead"] = True
                     p["health"] = 0
                     p["shield"] = 0
-                    if not p.get("respawnTime"):
+                    if not p.get("respawnTime") and self.mode != "elim":
                         p["respawnTime"] = now + 2.5
                     last_attacker = p.get("lastAttackerId") or player_id
                     weapon = p.get("lastAttackerWeapon", "cannon")
@@ -803,20 +925,24 @@ class KuleregnRoom:
                     if p["health"] <= 0 and (now - p.get("lastKilledAt", 0.0) >= 3.5):
                         p["isDead"] = True
                         p["shield"] = 0
-                        if not p.get("respawnTime"):
+                        if not p.get("respawnTime") and self.mode != "elim":
                             p["respawnTime"] = now + 2.5
                         last_attacker = p.get("lastAttackerId") or player_id
                         weapon = p.get("lastAttackerWeapon", "cannon")
                         self.register_kill(last_attacker, player_id, weapon)
                 p["shield"] = 0
 
-            # Ingest shots fired by this player
+            # Ingest shots fired by this player (or host-controlled bots)
             if shots:
                 for s in shots:
                     s_id = s.get("id") or f"s_{uuid.uuid4().hex[:6]}"
+                    shot_pid = player_id
+                    req_pid = s.get("playerId")
+                    if p.get("isHost") and req_pid and req_pid in self.players and self.players[req_pid].get("isBot"):
+                        shot_pid = req_pid
                     self.recent_shots.append({
                         "id": s_id,
-                        "playerId": player_id,
+                        "playerId": shot_pid,
                         "x": s.get("x", p.get("x", 0)),
                         "y": s.get("y", p.get("y", 0)),
                         "angle": s.get("angle", p.get("angle", 0)),
@@ -826,15 +952,16 @@ class KuleregnRoom:
                 if len(self.recent_shots) > 50:
                     self.recent_shots = self.recent_shots[-50:]
 
-            # Process respawns for dead players
-            for pl in self.players.values():
-                if pl.get("isDead") and pl.get("respawnTime") and now >= pl["respawnTime"]:
-                    t_spec = TANK_SPECS.get(pl.get("tank", "medium"), TANK_SPECS["medium"])
-                    pl["isDead"] = False
-                    pl["health"] = t_spec["maxHealth"]
-                    pl["shield"] = 0
-                    pl["respawnTime"] = 0
-                    pl["invulnerableUntil"] = now + 0.5
+            # Process respawns for dead players (disabled in elim / Siste stridsvogn)
+            if self.mode != "elim":
+                for pl in self.players.values():
+                    if pl.get("isDead") and pl.get("respawnTime") and now >= pl["respawnTime"]:
+                        t_spec = TANK_SPECS.get(pl.get("tank", "medium"), TANK_SPECS["medium"])
+                        pl["isDead"] = False
+                        pl["health"] = t_spec["maxHealth"]
+                        pl["shield"] = 0
+                        pl["respawnTime"] = 0
+                        pl["invulnerableUntil"] = now + 0.5
 
             if len(self.recent_events) > 30:
                 self.recent_events = self.recent_events[-30:]
@@ -1043,7 +1170,7 @@ class KuleregnAPI:
             map_id = str(body.get("mapId", "rust")).strip()
             score_limit = int(body.get("scoreLimit", 15))
             time_limit = int(body.get("timeLimit", 300))
-            bot_count = int(body.get("botCount", 4))
+            bot_count = int(body.get("botCount", 0))
             mode = str(body.get("mode", "ffa")).strip()
 
             code = KuleregnAPI._generate_room_code()
@@ -1177,13 +1304,14 @@ class KuleregnAPI:
             telemetry = body.get("telemetry", {})
             events = body.get("events", [])
             shots = body.get("shots", [])
+            bot_states = body.get("botStates")
 
             with _rooms_lock:
                 room = _rooms.get(code)
             if not room:
                 return 404, {"error": "Fant ikke rommet."}
 
-            room.update_telemetry(player_id, telemetry, events=events, shots=shots)
+            room.update_telemetry(player_id, telemetry, events=events, shots=shots, bot_states=bot_states)
             return 200, room.get_public_state(player_id)
 
         # 8. Restart Match (Host only)

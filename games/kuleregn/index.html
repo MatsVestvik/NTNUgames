@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Verden av Stridsvogn • 2D Stridsvognkamp</title>
+  <title>Stridsvogn • 2D Stridsvognkamp</title>
 
   <link rel="icon" type="image/png" href="assets/icon.png?v=4.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/game-lobby.css" />
   <link rel="stylesheet" href="/parallax-bg.css" />
   <link rel="stylesheet" href="/character/character-creator.css" />
-  <link rel="stylesheet" href="styles.css?v=3.7" />
+  <link rel="stylesheet" href="styles.css?v=3.8" />
 </head>
 
 <body class="kuleregn-page">
@@ -36,9 +36,9 @@
           <span class="back-arrow" aria-hidden="true">←</span> <span id="backBtnText">Lounge</span>
         </a>
         <div class="header-branding">
-          <img src="assets/icon.png?v=4.0" class="header-game-icon" alt="Verden av Stridsvogn" aria-hidden="true" style="image-rendering: pixelated; object-fit: contain;" />
+          <img src="assets/icon.png?v=4.0" class="header-game-icon" alt="Stridsvogn" aria-hidden="true" style="image-rendering: pixelated; object-fit: contain;" />
           <div>
-            <h1 class="header-title">VERDEN AV STRIDSVOGN</h1>
+            <h1 class="header-title">STRIDSVOGN</h1>
             <span class="header-badge">2D Stridsvognkamp</span>
           </div>
         </div>
@@ -81,9 +81,9 @@
           <!-- Hero Header -->
           <div class="lobby-hero">
             <div class="hero-icon-wrap">
-              <img src="assets/icon.png?v=4.0" alt="Verden av Stridsvogn" class="hero-icon" />
+              <img src="assets/icon.png?v=4.0" alt="Stridsvogn" class="hero-icon" />
             </div>
-            <h2 class="hero-title">Verden av Stridsvogn</h2>
+            <h2 class="hero-title">Stridsvogn</h2>
             <p class="hero-desc">
               Kjør stridsvogn med WASD, roter tårnet med piltastene og skyt med mellomrom!
             </p>
@@ -177,14 +177,41 @@
       <!-- ================================================================= -->
       <section class="view-panel hidden" id="viewWaitingRoom">
         <div class="lobby-card wr-card">
-          <!-- Top Config Bar: Map Selector -->
+          <!-- Top Config Bar: Mode, Map, Score Limit & Bots Selector -->
           <div class="wr-config-bar" id="wrConfigBar">
+            <div class="wr-config-group">
+              <span class="wr-config-title">MODUS:</span>
+              <select class="wr-pixel-select" id="wrSelectMode" aria-label="Velg spillmodus">
+                <option value="ffa" selected>DEATHMATCH</option>
+                <option value="tdm">LAGKAMP</option>
+                <option value="elim">SISTE STRIDSVOGN</option>
+              </select>
+            </div>
             <div class="wr-config-group">
               <span class="wr-config-title">BANE:</span>
               <select class="wr-pixel-select" id="wrSelectMap" aria-label="Velg arena">
                 <option value="rust">RUST (SCRAPYARD)</option>
                 <option value="gloshaugen_arena">GLØSHAUGEN ARENA</option>
                 <option value="cyber_hangar">CYBER HANGAR</option>
+              </select>
+            </div>
+            <div class="wr-config-group" id="wrScoreLimitGroup">
+              <span class="wr-config-title">MÅL:</span>
+              <select class="wr-pixel-select" id="wrSelectScoreLimit" aria-label="Velg drap for seier">
+                <option value="5">5 DRAP</option>
+                <option value="10">10 DRAP</option>
+                <option value="15" selected>15 DRAP</option>
+                <option value="25">25 DRAP</option>
+              </select>
+            </div>
+            <div class="wr-config-group">
+              <span class="wr-config-title">BOTS:</span>
+              <select class="wr-pixel-select" id="wrSelectBots" aria-label="Velg antall bots">
+                <option value="0" selected>0 BOTS</option>
+                <option value="2">2 BOTS</option>
+                <option value="4">4 BOTS</option>
+                <option value="6">6 BOTS</option>
+                <option value="8">8 BOTS</option>
               </select>
             </div>
           </div>
@@ -410,7 +437,7 @@
   <script src="/parallax-bg.js?v=2.1"></script>
   <script src="/character/character-creator.js"></script>
   <script src="/game-lobby.js"></script>
-  <script src="app.js?v=4.6"></script>
+  <script src="app.js?v=5.0"></script>
 </body>
 
 </html>

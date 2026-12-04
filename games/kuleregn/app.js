@@ -662,7 +662,7 @@
 
   const state = {
     view: "lobby", // "lobby" | "game"
-    mode: "ffa",   // "ffa" | "tdm"
+    mode: "ffa",   // "ffa" | "tdm" | "elim"
     playerTeam: "red", // "red" | "blue"
     roomCode: null,
     playerId: null,
@@ -677,6 +677,8 @@
     mapId: "rust",
     currentMap: buildRustMap(),
     scoreLimit: 15,
+    botCount: 0,
+    soloBotConfigured: false,
     timeLimit: 300,
     timeRemaining: 300,
     selectedTank: localStorage.getItem("kuleregn_tank") || "medium",
@@ -810,9 +812,13 @@
     ttFillRate: document.getElementById("ttFillRate"),
     // Waiting Room Config Bar & Teams
     wrConfigBar: document.getElementById("wrConfigBar"),
+    wrSelectMode: document.getElementById("wrSelectMode"),
+    wrSelectMap: document.getElementById("wrSelectMap"),
+    wrScoreLimitGroup: document.getElementById("wrScoreLimitGroup"),
+    wrSelectScoreLimit: document.getElementById("wrSelectScoreLimit"),
+    wrSelectBots: document.getElementById("wrSelectBots"),
     btnModeFFA: document.getElementById("btnModeFFA"),
     btnModeTDM: document.getElementById("btnModeTDM"),
-    wrSelectMap: document.getElementById("wrSelectMap"),
     wrRosterTitle: document.getElementById("wrRosterTitle"),
     waitingTeamSplit: document.getElementById("waitingTeamSplit"),
     gridTeamRed: document.getElementById("gridTeamRed"),
@@ -1322,7 +1328,8 @@
     card.innerHTML = `
       <div class="wpc-player-duo">
         <canvas class="wpc-vehicle-canvas" width="148" height="118" data-tank="${escapeHtml(tankKey)}" data-color="${escapeHtml(pColor)}"></canvas>
-        <canvas class="wpc-avatar-canvas" width="36" height="36" title="${escapeHtml(pName)}"></canvas>
+        ${p.isBot ? '<span class="wpc-bot-badge">BOT</span>' : ''}
+        ${p.avatar ? `<canvas class="wpc-avatar-canvas" width="36" height="36" title="${escapeHtml(pName)}"></canvas>` : ''}
       </div>
     `;
 
@@ -1352,6 +1359,7 @@
 
   function updateModeAndTeamUI() {
     const isTDM = state.mode === "tdm";
+    const isElim = state.mode === "elim";
     if (el.btnModeFFA) el.btnModeFFA.classList.toggle("active", !isTDM);
     if (el.btnModeTDM) el.btnModeTDM.classList.toggle("active", isTDM);
 
@@ -1359,15 +1367,33 @@
       el.btnSwapTeam.title = state.playerTeam === "blue" ? "Bytt til Rødt lag" : "Bytt til Blått lag";
     }
 
+    if (el.wrSelectMode && el.wrSelectMode.value !== state.mode) {
+      el.wrSelectMode.value = state.mode;
+    }
     if (el.wrSelectMap && el.wrSelectMap.value !== state.mapId) {
       el.wrSelectMap.value = state.mapId;
+    }
+    if (el.wrSelectScoreLimit && el.wrSelectScoreLimit.value !== String(state.scoreLimit)) {
+      el.wrSelectScoreLimit.value = String(state.scoreLimit);
+    }
+    if (el.wrScoreLimitGroup) {
+      el.wrScoreLimitGroup.classList.toggle("hidden", isElim);
+    }
+    if (el.wrSelectBots && el.wrSelectBots.value !== String(state.botCount || 0)) {
+      el.wrSelectBots.value = String(state.botCount || 0);
+    }
+    if (el.displayWaitingTarget) {
+      el.displayWaitingTarget.textContent = isElim ? "Siste stridsvogn" : `${state.scoreLimit} drap`;
     }
 
     // Host controls permission
     const canConfigure = state.isSolo || state.isHost;
     if (el.btnModeFFA) el.btnModeFFA.disabled = !canConfigure;
     if (el.btnModeTDM) el.btnModeTDM.disabled = !canConfigure;
+    if (el.wrSelectMode) el.wrSelectMode.disabled = !canConfigure;
     if (el.wrSelectMap) el.wrSelectMap.disabled = !canConfigure;
+    if (el.wrSelectScoreLimit) el.wrSelectScoreLimit.disabled = !canConfigure;
+    if (el.wrSelectBots) el.wrSelectBots.disabled = !canConfigure;
   }
 
   async function swapTeam() {
@@ -1376,8 +1402,26 @@
     playTone(360, 0.08, "triangle", 0.3);
   }
 
+  async function sendHostSettingUpdate(settingsObj) {
+    if (state.isSolo || !state.roomCode || !state.playerId) return;
+    try {
+      await fetch("/api/kuleregn/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+          settings: settingsObj,
+        }),
+      });
+      pollLobbyState();
+    } catch (e) {
+      console.warn("sendHostSettingUpdate err:", e);
+    }
+  }
+
   async function setWaitingMode(mode) {
-    if (state.mode === mode) return;
+    if (!["ffa", "tdm", "elim"].includes(mode) || state.mode === mode) return;
     state.mode = mode;
     if (state.mode === "tdm") {
       state.player.team = state.playerTeam || "red";
@@ -1394,21 +1438,27 @@
       return;
     }
 
-    if (!state.roomCode || !state.playerId) return;
-    try {
-      await fetch("/api/kuleregn/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          roomCode: state.roomCode,
-          playerId: state.playerId,
-          mode: state.mode,
-        }),
-      });
-      pollLobbyState();
-    } catch (e) {
-      console.warn("setWaitingMode err:", e);
+    await sendHostSettingUpdate({ mode: state.mode });
+  }
+
+  async function setWaitingScoreLimit(limitVal) {
+    const num = Math.max(5, Math.min(50, parseInt(limitVal, 10) || 15));
+    state.scoreLimit = num;
+    updateModeAndTeamUI();
+    if (state.isSolo) return;
+    await sendHostSettingUpdate({ scoreLimit: num });
+  }
+
+  async function setWaitingBots(botVal) {
+    const count = Math.max(0, Math.min(8, parseInt(botVal, 10) || 0));
+    state.botCount = count;
+    state.soloBotConfigured = true;
+    updateModeAndTeamUI();
+    if (state.isSolo) {
+      renderSoloWaitingRoom();
+      return;
     }
+    await sendHostSettingUpdate({ botCount: count });
   }
 
   async function setPlayerTeam(team) {
@@ -1476,16 +1526,15 @@
       const mapObj = getMapById(data.mapId || state.mapId);
       el.displayWaitingMap.textContent = mapObj.name;
     }
-    if (el.displayWaitingTarget) {
-      el.displayWaitingTarget.textContent = `${data.scoreLimit || state.scoreLimit} drap`;
-    }
 
-    // Sync mode and map
+    // Sync mode, map, scoreLimit, and botCount
     if (data.mode) state.mode = data.mode;
     if (data.mapId) {
       state.mapId = data.mapId;
       state.currentMap = getMapById(data.mapId);
     }
+    if (typeof data.scoreLimit === "number") state.scoreLimit = data.scoreLimit;
+    if (typeof data.botCount === "number") state.botCount = data.botCount;
 
     const players = data.players || [];
     const active = players.filter(p => !p.left);
@@ -1529,16 +1578,17 @@
       el.btnHostStartMatch.classList.toggle("hidden", !state.isHost);
     }
 
-    // Status Pill
-    const readyCount = active.filter(p => p.isReady).length;
-    const allReady = active.length > 0 && readyCount === active.length;
+    // Status Pill (count real players for readiness; bots are always ready)
+    const humanPlayers = active.filter(p => !p.isBot);
+    const readyCount = humanPlayers.filter(p => p.isReady).length;
+    const allReady = humanPlayers.length > 0 && readyCount === humanPlayers.length;
     if (el.waitingRoomStatusPill) {
       if (allReady) {
         el.waitingRoomStatusPill.textContent = "Alle er klare! Kampen starter straks...";
         el.waitingRoomStatusPill.classList.add("ready");
       } else {
-        const notReadyCount = active.length - readyCount;
-        el.waitingRoomStatusPill.textContent = `Venter på at ${notReadyCount} spiller${notReadyCount > 1 ? "e" : ""} velger tank... (${readyCount}/${active.length})`;
+        const notReadyCount = humanPlayers.length - readyCount;
+        el.waitingRoomStatusPill.textContent = `Venter på at ${notReadyCount} spiller${notReadyCount > 1 ? "e" : ""} velger tank... (${readyCount}/${humanPlayers.length})`;
         el.waitingRoomStatusPill.classList.remove("ready");
       }
     }
@@ -1583,6 +1633,44 @@
     }
   }
 
+  const BOT_ROSTER_NAMES = [
+    "Bot-Panzer", "Bot-Tiger", "Bot-Leopard", "Bot-Skjold",
+    "Bot-Torden", "Bot-Valkyrie", "Bot-Kanon", "Bot-Falk",
+  ];
+  const BOT_ROSTER_TANKS = ["medium", "light", "heavy"];
+  const BOT_ROSTER_COLORS = ["#f43f5e", "#38bdf8", "#a855f7", "#10b981", "#f97316", "#ec4899", "#eab308", "#14b8a6"];
+
+  function buildSoloBotSpecs() {
+    const count = Math.max(0, Math.min(8, state.botCount || 0));
+    const myTeam = state.playerTeam || "red";
+    let redCount = myTeam === "red" ? 1 : 0;
+    let blueCount = myTeam === "blue" ? 1 : 0;
+    const specs = [];
+    for (let i = 0; i < count; i++) {
+      let team = "red";
+      if (state.mode === "tdm") {
+        if (redCount <= blueCount) {
+          team = "red";
+          redCount++;
+        } else {
+          team = "blue";
+          blueCount++;
+        }
+      }
+      specs.push({
+        id: `bot_${i + 1}`,
+        name: BOT_ROSTER_NAMES[i % BOT_ROSTER_NAMES.length],
+        tank: BOT_ROSTER_TANKS[i % BOT_ROSTER_TANKS.length],
+        color: state.mode === "tdm" ? (team === "blue" ? "#38bdf8" : "#f43f5e") : BOT_ROSTER_COLORS[i % BOT_ROSTER_COLORS.length],
+        avatar: "",
+        team: state.mode === "tdm" ? team : null,
+        isBot: true,
+        isReady: true,
+      });
+    }
+    return specs;
+  }
+
   function openSoloTankSelection() {
     state.isSolo = true;
     state.roomCode = null;
@@ -1590,7 +1678,11 @@
     const selectedMapId = el.wrSelectMap ? el.wrSelectMap.value : (state.mapId || "rust");
     state.mapId = selectedMapId;
     state.currentMap = getMapById(selectedMapId);
-    state.scoreLimit = state.mode === "tdm" ? 15 : 10;
+    if (!state.soloBotConfigured) {
+      state.botCount = 4;
+      state.soloBotConfigured = true;
+    }
+    state.scoreLimit = parseInt(el.wrSelectScoreLimit?.value || String(state.scoreLimit || 15), 10) || 15;
     state.timeLimit = 3600;
     state.timeRemaining = 3600;
     state.roomStatus = "lobby";
@@ -1617,7 +1709,6 @@
 
     const isTDM = state.mode === "tdm";
     const myTeam = state.playerTeam || "red";
-    const oppTeam = myTeam === "red" ? "blue" : "red";
 
     const meCard = {
       id: "solo_player",
@@ -1629,6 +1720,14 @@
       isReady: true,
     };
 
+    const bots = buildSoloBotSpecs();
+    if (el.waitingRoomStatusPill) {
+      el.waitingRoomStatusPill.textContent = bots.length > 0
+        ? `Solo mot ${bots.length} bots – klar til start!`
+        : "Solo øvingsmodus – legg til bots i BOTS-menyen!";
+      el.waitingRoomStatusPill.classList.add("ready");
+    }
+
     if (isTDM) {
       if (el.waitingPlayersGrid) el.waitingPlayersGrid.classList.add("hidden");
       if (el.waitingTeamSplit) el.waitingTeamSplit.classList.remove("hidden");
@@ -1636,71 +1735,33 @@
       if (el.gridTeamRed) el.gridTeamRed.innerHTML = "";
       if (el.gridTeamBlue) el.gridTeamBlue.innerHTML = "";
 
-      const allyCard = {
-        id: "solo_ally",
-        name: "Alliert-Alfa",
-        tank: "medium",
-        color: myTeam === "red" ? "#f43f5e" : "#38bdf8",
-        avatar: "char:h2:c_38bdf8:r2:e2:m2",
-        team: myTeam,
-        isReady: true,
-      };
+      const redCards = [];
+      const blueCards = [];
+      if (myTeam === "red") redCards.push({ card: meCard, isMe: true });
+      else blueCards.push({ card: meCard, isMe: true });
 
-      const enemy1 = {
-        id: "solo_enemy1",
-        name: "Fiende-Alfa",
-        tank: "heavy",
-        color: oppTeam === "red" ? "#f43f5e" : "#38bdf8",
-        avatar: "char:h1:c_f43f5e:r1:e1:m1",
-        team: oppTeam,
-        isReady: true,
-      };
+      bots.forEach(b => {
+        if (b.team === "blue") blueCards.push({ card: b, isMe: false });
+        else redCards.push({ card: b, isMe: false });
+      });
 
-      const enemy2 = {
-        id: "solo_enemy2",
-        name: "Fiende-Bravo",
-        tank: "light",
-        color: oppTeam === "red" ? "#f43f5e" : "#38bdf8",
-        avatar: "char:h3:c_a855f7:r3:e3:m3",
-        team: oppTeam,
-        isReady: true,
-      };
+      redCards.forEach(({ card, isMe }) => el.gridTeamRed.appendChild(createPlayerRosterCard(card, isMe)));
+      blueCards.forEach(({ card, isMe }) => el.gridTeamBlue.appendChild(createPlayerRosterCard(card, isMe)));
 
-      if (myTeam === "red") {
-        el.gridTeamRed.appendChild(createPlayerRosterCard(meCard, true));
-        el.gridTeamRed.appendChild(createPlayerRosterCard(allyCard, false));
-        el.gridTeamBlue.appendChild(createPlayerRosterCard(enemy1, false));
-        el.gridTeamBlue.appendChild(createPlayerRosterCard(enemy2, false));
-      } else {
-        el.gridTeamBlue.appendChild(createPlayerRosterCard(meCard, true));
-        el.gridTeamBlue.appendChild(createPlayerRosterCard(allyCard, false));
-        el.gridTeamRed.appendChild(createPlayerRosterCard(enemy1, false));
-        el.gridTeamRed.appendChild(createPlayerRosterCard(enemy2, false));
-      }
-
-      if (el.countTeamRed) el.countTeamRed.textContent = "(2)";
-      if (el.countTeamBlue) el.countTeamBlue.textContent = "(2)";
-      if (el.waitingPlayerCount) el.waitingPlayerCount.textContent = "4/16";
+      if (el.countTeamRed) el.countTeamRed.textContent = `(${redCards.length})`;
+      if (el.countTeamBlue) el.countTeamBlue.textContent = `(${blueCards.length})`;
+      if (el.waitingPlayerCount) el.waitingPlayerCount.textContent = `${1 + bots.length}/16`;
     } else {
-      // FFA Solo
       if (el.waitingTeamSplit) el.waitingTeamSplit.classList.add("hidden");
       if (el.waitingPlayersGrid) {
         el.waitingPlayersGrid.classList.remove("hidden");
         el.waitingPlayersGrid.innerHTML = "";
         el.waitingPlayersGrid.appendChild(createPlayerRosterCard(meCard, true));
-
-        const botTargets = [
-          { id: "solo_b1", name: "Panser-Alfa", tank: "heavy", color: "#f43f5e", avatar: "char:h1:c_f43f5e:r1:e1:m1", isReady: true },
-          { id: "solo_b2", name: "Panser-Bravo", tank: "light", color: "#38bdf8", avatar: "char:h2:c_38bdf8:r2:e2:m2", isReady: true },
-          { id: "solo_b3", name: "Panser-Charlie", tank: "medium", color: "#a855f7", avatar: "char:h3:c_a855f7:r3:e3:m3", isReady: true },
-          { id: "solo_b4", name: "Panser-Delta", tank: "heavy", color: "#10b981", avatar: "char:h4:c_10b981:r1:e2:m1", isReady: true },
-        ];
-
-        botTargets.forEach(b => {
+        bots.forEach(b => {
           el.waitingPlayersGrid.appendChild(createPlayerRosterCard(b, false));
         });
       }
-      if (el.waitingPlayerCount) el.waitingPlayerCount.textContent = "5/16";
+      if (el.waitingPlayerCount) el.waitingPlayerCount.textContent = `${1 + bots.length}/16`;
     }
 
     updateHeroWaitingPreview();
@@ -2033,10 +2094,11 @@
     // Check Death
     if (victim.health <= 0) {
       victim.isDead = true;
+      victim.lastShotAt = 0;
       victim.lastKilledAt = Date.now();
       victim.deaths = (victim.deaths || 0) + 1;
       victim.streak = 0;
-      victim.respawnTimer = 2.5;
+      victim.respawnTimer = state.mode === "elim" ? 99999 : 2.5;
 
       addDeathExplosion(victim.x, victim.y, victim.color);
 
@@ -2078,8 +2140,8 @@
 
       const victimId = (victim === state.player) ? (state.playerId || "player_local") : (victim.id || "victim_unknown");
 
-      // Report event to server if online match and we are involved (attacker OR victim!)
-      if (!state.isSolo && (actualKiller === state.player || victim === state.player)) {
+      // Report event to server if online match and we own the outcome (player hit/killed, or host simulating bot-vs-bot)
+      if (!state.isSolo && (actualKiller === state.player || victim === state.player || (state.isHost && actualKiller && actualKiller.isBot && victim && victim.isBot))) {
         state.recentEvents.push({
           type: "kill",
           clientKillId: killEventId,
@@ -2093,7 +2155,7 @@
     } else {
       // Victim took damage but survived - report hit to server
       const victimId = (victim === state.player) ? (state.playerId || "player_local") : (victim.id || "victim_unknown");
-      if (!state.isSolo && (actualKiller === state.player || victim === state.player)) {
+      if (!state.isSolo && (actualKiller === state.player || victim === state.player || (state.isHost && actualKiller && actualKiller.isBot && victim && victim.isBot))) {
         const attackerId = actualKiller === state.player ? (state.playerId || "player_local") : (actualKiller ? actualKiller.id : state.playerId);
         state.recentEvents.push({
           type: "hit",
@@ -2210,6 +2272,14 @@
       return;
     }
 
+    if (state.mode === "elim") {
+      const alive = allCombatants.filter(c => !c.isDead);
+      if (allCombatants.length >= 2 && alive.length <= 1) {
+        endMatch(alive[0] || allCombatants.slice().sort((a, b) => (b.kills || 0) - (a.kills || 0))[0]);
+      }
+      return;
+    }
+
     const topCombatant = allCombatants.slice().sort((a, b) => (b.kills || 0) - (a.kills || 0))[0];
 
     if (topCombatant && topCombatant.kills >= state.scoreLimit) {
@@ -2280,9 +2350,15 @@
       el.podiumTitle.textContent = isMe ? "DU VANT KAMPEN!" : `${winner ? winner.name : 'Vinner'} VANT!`;
     }
     if (el.podiumDesc) {
-      el.podiumDesc.textContent = isMe
-        ? `Gratulerer! Du dominerte Verden av Stridsvogn med ${winner.kills} drap.`
-        : `${winner ? winner.name : 'Motstanderen'} nådde målet først med ${winner ? winner.kills : 0} drap.`;
+      if (state.mode === "elim") {
+        el.podiumDesc.textContent = isMe
+          ? `Gratulerer! Du overlevde som siste stridsvogn med ${winner ? winner.kills : 0} drap.`
+          : `${winner ? winner.name : "Motstanderen"} sto igjen som siste stridsvogn (${winner ? winner.kills : 0} drap).`;
+      } else {
+        el.podiumDesc.textContent = isMe
+          ? `Gratulerer! Du dominerte Stridsvogn med ${winner.kills} drap.`
+          : `${winner ? winner.name : "Motstanderen"} nådde målet først med ${winner ? winner.kills : 0} drap.`;
+      }
     }
 
     if (el.podiumStandings) {
@@ -2629,12 +2705,247 @@
     updateWeaponHUD();
   }
 
+  function segmentIntersectsRect(x1, y1, x2, y2, rect) {
+    let t0 = 0;
+    let t1 = 1;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const checks = [
+      [-dx, x1 - rect.x],
+      [dx, (rect.x + rect.w) - x1],
+      [-dy, y1 - rect.y],
+      [dy, (rect.y + rect.h) - y1],
+    ];
+    for (let i = 0; i < 4; i++) {
+      const p = checks[i][0];
+      const q = checks[i][1];
+      if (Math.abs(p) < 1e-8) {
+        if (q < 0) return false;
+      } else {
+        const r = q / p;
+        if (p < 0) {
+          if (r > t1) return false;
+          if (r > t0) t0 = r;
+        } else {
+          if (r < t0) return false;
+          if (r < t1) t1 = r;
+        }
+      }
+    }
+    return t0 <= t1;
+  }
+
+  function hasLineOfSight(x1, y1, x2, y2, obstacles) {
+    if (!obstacles) return true;
+    const minX = Math.min(x1, x2);
+    const maxX = Math.max(x1, x2);
+    const minY = Math.min(y1, y2);
+    const maxY = Math.max(y1, y2);
+    for (let i = 0; i < obstacles.length; i++) {
+      const o = obstacles[i];
+      if (o.x + o.w < minX || o.x > maxX || o.y + o.h < minY || o.y > maxY) continue;
+      if (segmentIntersectsRect(x1, y1, x2, y2, o)) return false;
+    }
+    return true;
+  }
+
+  function isBotPointBlocked(px, py, map, radius) {
+    const pad = 42 + radius;
+    const w = map ? (map.width || 2200) : 2200;
+    const h = map ? (map.height || 2200) : 2200;
+    if (px < pad || px > w - pad || py < pad || py > h - pad) return true;
+    if (!map || !map.obstacles) return false;
+    for (let i = 0; i < map.obstacles.length; i++) {
+      const o = map.obstacles[i];
+      if (px + radius > o.x && px - radius < o.x + o.w && py + radius > o.y && py - radius < o.y + o.h) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function fireBotWeapon(bot) {
+    const tConf = TANK_CONFIGS[bot.tank || "medium"] || TANK_CONFIGS.medium;
+    const w = tConf.weapon;
+    bot.fireTimer = Math.max(0.55, w.fireRate * 1.45);
+    bot.lastShotAt = performance.now();
+
+    const barrelDist = 28.5;
+    const barrelX = bot.x + Math.cos(bot.angle) * barrelDist;
+    const barrelY = bot.y + Math.sin(bot.angle) * barrelDist;
+    const spreadAngle = (Math.random() - 0.5) * Math.max(0.035, (w.spread || 0.005) * 4);
+    const bAngle = bot.angle + spreadAngle;
+    const bColor = state.mode === "tdm" ? (bot.team === "blue" ? "#38bdf8" : "#f43f5e") : (w.color || bot.color);
+    const shotId = `bs_${bot.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+    state.bullets.push({
+      id: `p_${shotId}`,
+      ownerId: bot.id,
+      ownerName: bot.name,
+      ownerColor: bot.color,
+      weapon: bot.tank || "cannon",
+      x: barrelX,
+      y: barrelY,
+      vx: Math.cos(bAngle) * w.bulletSpeed,
+      vy: Math.sin(bAngle) * w.bulletSpeed,
+      damage: w.damage,
+      life: (w.bulletRange || 1300) / w.bulletSpeed,
+      maxLife: (w.bulletRange || 1300) / w.bulletSpeed,
+      color: bColor,
+      isRocket: false,
+    });
+
+    addMuzzleParticles(barrelX, barrelY, bot.angle, w.color);
+
+    if (!state.isSolo && state.isHost) {
+      state.seenShotIds.add(shotId);
+      if (state.seenShotIds.size > 200) {
+        const first = state.seenShotIds.values().next().value;
+        state.seenShotIds.delete(first);
+      }
+      state.recentShots.push({
+        id: shotId,
+        playerId: bot.id,
+        x: barrelX,
+        y: barrelY,
+        angle: bAngle,
+        weapon: bot.tank || "cannon",
+      });
+    }
+  }
+
+  function updateBots(dt, map) {
+    if (state.roomStatus !== "playing") return;
+    if (!state.isSolo && !state.isHost) return;
+
+    const allCombatants = [state.player, ...Object.values(state.opponents)];
+
+    for (const bot of Object.values(state.opponents)) {
+      if (!bot.isBot) continue;
+
+      if (bot.isDead) {
+        if (state.isSolo && state.mode !== "elim" && bot.respawnTimer > 0) {
+          bot.respawnTimer = Math.max(0, bot.respawnTimer - dt);
+          if (bot.respawnTimer <= 0) {
+            spawnPlayer(bot, map);
+          }
+        }
+        continue;
+      }
+
+      if (bot.fireTimer > 0) bot.fireTimer = Math.max(0, bot.fireTimer - dt);
+      if (bot.hullAngle === undefined) bot.hullAngle = bot.angle || 0;
+      if (bot.angle === undefined) bot.angle = bot.hullAngle;
+      if (!bot.aiStrafeDir) bot.aiStrafeDir = Math.random() < 0.5 ? 1 : -1;
+      if (bot.aiDecisionTimer === undefined) bot.aiDecisionTimer = 0;
+      bot.aiDecisionTimer -= dt;
+      if (bot.aiDecisionTimer <= 0) {
+        bot.aiDecisionTimer = 1.4 + Math.random() * 1.6;
+        if (Math.random() < 0.35) bot.aiStrafeDir *= -1;
+      }
+
+      let target = null;
+      let bestDist = Infinity;
+      for (const c of allCombatants) {
+        if (c === bot || c.isDead) continue;
+        if (state.mode === "tdm") {
+          const bTeam = bot.team || "red";
+          const cTeam = c.team || (c === state.player ? (state.player.team || state.playerTeam) : "red");
+          if (bTeam === cTeam) continue;
+        }
+        const d = Math.hypot(c.x - bot.x, c.y - bot.y);
+        if (d < bestDist) {
+          bestDist = d;
+          target = c;
+        }
+      }
+
+      const tConf = TANK_CONFIGS[bot.tank || "medium"] || TANK_CONFIGS.medium;
+      const r = tConf.radius || 22;
+
+      if (target) {
+        const angleToTarget = Math.atan2(target.y - bot.y, target.x - bot.x);
+        const los = hasLineOfSight(bot.x, bot.y, target.x, target.y, map ? map.obstacles : null);
+
+        let desiredHullAngle = angleToTarget;
+        if (los && bestDist < 140) {
+          desiredHullAngle = angleToTarget + Math.PI;
+        } else if (los && bestDist < 340) {
+          desiredHullAngle = angleToTarget + bot.aiStrafeDir * (Math.PI * 0.45);
+        }
+
+        const probeDist = 72;
+        const aheadBlocked = isBotPointBlocked(
+          bot.x + Math.cos(desiredHullAngle) * probeDist,
+          bot.y + Math.sin(desiredHullAngle) * probeDist,
+          map,
+          r
+        );
+        if (aheadBlocked) {
+          const leftBlocked = isBotPointBlocked(
+            bot.x + Math.cos(desiredHullAngle - 0.85) * probeDist,
+            bot.y + Math.sin(desiredHullAngle - 0.85) * probeDist,
+            map,
+            r
+          );
+          const rightBlocked = isBotPointBlocked(
+            bot.x + Math.cos(desiredHullAngle + 0.85) * probeDist,
+            bot.y + Math.sin(desiredHullAngle + 0.85) * probeDist,
+            map,
+            r
+          );
+          if (!leftBlocked && rightBlocked) {
+            desiredHullAngle -= 1.05;
+          } else if (!rightBlocked && leftBlocked) {
+            desiredHullAngle += 1.05;
+          } else {
+            desiredHullAngle += bot.aiStrafeDir * 1.35;
+          }
+        }
+
+        let hDiff = desiredHullAngle - bot.hullAngle;
+        while (hDiff < -Math.PI) hDiff += Math.PI * 2;
+        while (hDiff > Math.PI) hDiff -= Math.PI * 2;
+        const maxHullStep = tConf.hullTurnSpeed * 1.2 * dt;
+        bot.hullAngle += Math.max(-maxHullStep, Math.min(maxHullStep, hDiff));
+        while (bot.hullAngle > Math.PI) bot.hullAngle -= Math.PI * 2;
+        while (bot.hullAngle < -Math.PI) bot.hullAngle += Math.PI * 2;
+
+        const targetSpeed = Math.abs(hDiff) > 1.35 ? tConf.forwardSpeed * 0.35 : tConf.forwardSpeed * 0.82;
+        bot.vx = Math.cos(bot.hullAngle) * targetSpeed;
+        bot.vy = Math.sin(bot.hullAngle) * targetSpeed;
+        bot.speed = targetSpeed;
+
+        applyCombatantMovement(bot, map, dt);
+        bot.trackDistance = (bot.trackDistance || 0) + Math.abs(targetSpeed) * dt;
+        bot.trackFrame = Math.floor(bot.trackDistance / 16) % 2;
+
+        let tDiff = angleToTarget - bot.angle;
+        while (tDiff < -Math.PI) tDiff += Math.PI * 2;
+        while (tDiff > Math.PI) tDiff -= Math.PI * 2;
+        const maxTurretStep = tConf.turretTurnSpeed * 1.15 * dt;
+        bot.angle += Math.max(-maxTurretStep, Math.min(maxTurretStep, tDiff));
+        while (bot.angle > Math.PI) bot.angle -= Math.PI * 2;
+        while (bot.angle < -Math.PI) bot.angle += Math.PI * 2;
+
+        if (los && bestDist < 880 && Math.abs(tDiff) < 0.2 && bot.fireTimer <= 0) {
+          fireBotWeapon(bot);
+        }
+      } else {
+        bot.vx = 0;
+        bot.vy = 0;
+        bot.speed = 0;
+      }
+    }
+  }
+
   function updateOpponents(dt, map) {
     for (const opp of Object.values(state.opponents)) {
+      if ((state.isSolo || state.isHost) && opp.isBot) continue;
       if (opp.isDead) {
         if (opp.respawnTimer > 0) {
           opp.respawnTimer = Math.max(0, opp.respawnTimer - dt);
-          if (state.isSolo && opp.respawnTimer <= 0) {
+          if (state.isSolo && state.mode !== "elim" && opp.respawnTimer <= 0) {
             spawnPlayer(opp, map);
           }
         }
@@ -2717,6 +3028,9 @@
       // 2. Update Local Player Physics & Aiming
       updatePlayer(dt, map);
 
+      // 2a. Update AI Bots (when Solo or Multiplayer Host)
+      updateBots(dt, map);
+
       // 2b. Smooth 60 FPS Opponent Interpolation & Chassis Rotation Tracking
       updateOpponents(dt, map);
 
@@ -2771,6 +3085,7 @@
     const p = state.player;
 
     if (p.isDead) {
+      if (state.mode === "elim") return;
       p.respawnTimer -= dt;
       if (p.respawnTimer <= 0) {
         spawnPlayer(p, map);
@@ -3763,6 +4078,11 @@
       if (el.hudPosNum) el.hudPosNum.textContent = leading ? "1." : "2.";
       if (el.hudKillsText) el.hudKillsText.textContent = `🔴 ${redKills} • 🔵 ${blueKills}`;
       if (el.headTargetScore) el.headTargetScore.textContent = `MÅL: ${state.scoreLimit} DRAP`;
+    } else if (state.mode === "elim") {
+      const aliveCount = all.filter(c => !c.isDead).length;
+      if (el.hudPosNum) el.hudPosNum.textContent = `${aliveCount}/${all.length}`;
+      if (el.hudKillsText) el.hudKillsText.textContent = `${p.kills} drap • ${aliveCount} igjen`;
+      if (el.headTargetScore) el.headTargetScore.textContent = "SISTE STRIDSVOGN";
     } else {
       all.sort((a, b) => (b.kills || 0) - (a.kills || 0));
       const myRank = all.findIndex(c => c === state.player) + 1;
@@ -3837,11 +4157,29 @@
     isSyncing = true;
 
     try {
+      const botStates = state.isHost
+        ? Object.values(state.opponents)
+            .filter(o => o.isBot && !o.isDead)
+            .map(o => ({
+              id: o.id,
+              x: o.x,
+              y: o.y,
+              angle: o.angle,
+              hullAngle: o.hullAngle,
+              trackFrame: o.trackFrame || 0,
+              vx: o.vx || 0,
+              vy: o.vy || 0,
+              speed: o.speed || 0,
+              weapon: o.weapon || "cannon",
+            }))
+        : undefined;
+
       const payload = {
         roomCode: state.roomCode,
         playerId: state.playerId,
         events: state.recentEvents.slice(),
         shots: state.recentShots.slice(),
+        botStates,
         telemetry: {
           x: state.player.x,
           y: state.player.y,
@@ -3955,13 +4293,22 @@
       updateVitalsHUD();
     }
 
-    // Ingest opponent players
+    // Remove stale opponents / bots no longer present
+    const activeIds = new Set((data.players || []).map(p => p.id));
+    Object.keys(state.opponents).forEach(oppId => {
+      if (!activeIds.has(oppId)) {
+        delete state.opponents[oppId];
+      }
+    });
+
+    // Ingest opponent players & bots
     (data.players || []).forEach(p => {
-      if (p.id !== state.playerId && !p.isBot) {
+      if (p.id !== state.playerId) {
         if (!state.opponents[p.id]) {
-          state.opponents[p.id] = {
+          const opp = {
             id: p.id,
             name: p.name,
+            isBot: Boolean(p.isBot),
             team: p.team || "red",
             color: p.color,
             avatar: p.avatar || "",
@@ -3983,38 +4330,45 @@
             maxShield: 0,
             health: p.health || 100,
             shield: 0,
+            fireTimer: p.isBot ? (0.6 + Math.random() * 0.8) : 0,
             kills: p.kills || 0,
             deaths: p.deaths || 0,
             score: p.score || 0,
             lastShotAt: 0,
             isDead: Boolean(p.isDead || (p.health || 100) <= 0),
           };
+          if (state.isHost && opp.isBot && state.currentMap) {
+            spawnPlayer(opp, state.currentMap);
+          }
+          state.opponents[p.id] = opp;
         } else {
           const opp = state.opponents[p.id];
+          opp.isBot = Boolean(p.isBot);
           if (p.team) opp.team = p.team;
           if (p.avatar && p.avatar !== opp.avatar) opp.avatar = p.avatar;
           if (p.tank && p.tank !== opp.tank) opp.tank = p.tank;
           opp.color = p.color || opp.color;
 
-          // Target authoritative coordinates for smooth continuous 60fps lerping
-          opp.targetX = p.x;
-          opp.targetY = p.y;
-          opp.targetAngle = p.angle;
-          opp.targetHullAngle = p.hullAngle !== undefined ? p.hullAngle : p.angle;
-          opp.vx = p.vx || 0;
-          opp.vy = p.vy || 0;
-          opp.speed = p.speed || 0;
+          // Host owns authoritative 60 FPS bot physics; clients interpolate all opponents
+          if (!(state.isHost && opp.isBot)) {
+            opp.targetX = p.x;
+            opp.targetY = p.y;
+            opp.targetAngle = p.angle;
+            opp.targetHullAngle = p.hullAngle !== undefined ? p.hullAngle : p.angle;
+            opp.vx = p.vx || 0;
+            opp.vy = p.vy || 0;
+            opp.speed = p.speed || 0;
 
-          // If snap distance is huge (e.g. teleport / respawn)
-          if (Math.hypot(p.x - opp.x, p.y - opp.y) > 250) {
-            opp.x = p.x;
-            opp.y = p.y;
-            opp.angle = p.angle;
-            opp.hullAngle = opp.targetHullAngle;
-          }
+            if (Math.hypot(p.x - opp.x, p.y - opp.y) > 250) {
+              opp.x = p.x;
+              opp.y = p.y;
+              opp.angle = p.angle;
+              opp.hullAngle = opp.targetHullAngle;
+            }
 
-          if (p.trackFrame !== undefined) {
-            opp.trackFrame = p.trackFrame;
+            if (p.trackFrame !== undefined) {
+              opp.trackFrame = p.trackFrame;
+            }
           }
 
           opp.weapon = p.weapon || opp.weapon;
@@ -4029,18 +4383,19 @@
             opp.lastShotAt = 0;
             opp.lastKilledAt = Date.now();
             opp.health = 0;
-            opp.respawnTimer = 2.5;
+            opp.respawnTimer = state.mode === "elim" ? 99999 : 2.5;
             addDeathExplosion(opp.x, opp.y, opp.color);
-          } else if (!serverDead && opp.isDead) {
-            // Only resurrect if respawn timer has actually run its course (prevents in-flight packet resurrection)
+          } else if (!serverDead && opp.isDead && state.mode !== "elim") {
             if (!opp.respawnTimer || opp.respawnTimer <= 0.2) {
+              if (state.isHost && opp.isBot && state.currentMap) {
+                spawnPlayer(opp, state.currentMap);
+              }
               opp.isDead = false;
               opp.health = p.health || 100;
               opp.shield = 0;
               opp.invulnerableUntil = performance.now() + 500;
             }
           } else if (!opp.isDead) {
-            // Opponent is ALIVE: health can ONLY decrease while alive (no rubber-banding back up!)
             if (typeof p.health === "number" && p.health < opp.health) {
               opp.health = p.health;
             }
@@ -4151,25 +4506,19 @@
 
   function spawnSoloDummies(map) {
     state.opponents = {};
-    const center = { x: map.width / 2, y: map.height / 2 };
-
-    if (state.mode === "tdm") {
-      const myTeam = state.playerTeam || "red";
-      const oppTeam = myTeam === "red" ? "blue" : "red";
-      state.player.team = myTeam;
-      state.player.color = myTeam === "red" ? "#f43f5e" : "#38bdf8";
-
-      // 1 ally on my team
-      const allyColor = myTeam === "red" ? "#f43f5e" : "#38bdf8";
-      state.opponents["solo_ally"] = {
-        id: "solo_ally",
-        name: "Alliert-Alfa",
-        team: myTeam,
-        color: allyColor,
-        avatar: "char:h2:c_38bdf8:r2:e2:m2",
-        tank: "medium",
-        x: center.x + (myTeam === "red" ? -180 : 180),
-        y: center.y - 120,
+    const specs = buildSoloBotSpecs();
+    specs.forEach(spec => {
+      const tConf = TANK_CONFIGS[spec.tank || "medium"] || TANK_CONFIGS.medium;
+      const bot = {
+        id: spec.id,
+        name: spec.name,
+        isBot: true,
+        team: state.mode === "tdm" ? spec.team : null,
+        color: spec.color,
+        avatar: "",
+        tank: spec.tank,
+        x: 0,
+        y: 0,
         angle: 0,
         hullAngle: 0,
         trackFrame: 0,
@@ -4178,11 +4527,12 @@
         vx: 0,
         vy: 0,
         speed: 0,
-        health: 100,
+        health: tConf.maxHealth,
         shield: 0,
-        maxHealth: 100,
+        maxHealth: tConf.maxHealth,
         maxShield: 0,
-        weapon: "cannon_medium",
+        weapon: "cannon",
+        fireTimer: 0.7 + Math.random() * 0.9,
         kills: 0,
         deaths: 0,
         score: 0,
@@ -4190,93 +4540,12 @@
         highestStreak: 0,
         isDead: false,
         respawnTimer: 0,
+        lastShotAt: 0,
         invulnerableUntil: 0,
       };
-
-      // 2 enemies on opposite team
-      const enemyColor = oppTeam === "red" ? "#f43f5e" : "#38bdf8";
-      const enemies = [
-        { id: "solo_enemy1", name: "Fiende-Alfa", offset: { x: (oppTeam === "red" ? -420 : 420), y: -60 }, tank: "heavy", weapon: "cannon_heavy" },
-        { id: "solo_enemy2", name: "Fiende-Bravo", offset: { x: (oppTeam === "red" ? -350 : 350), y: 220 }, tank: "light", weapon: "cannon_light" },
-      ];
-
-      enemies.forEach(e => {
-        state.opponents[e.id] = {
-          id: e.id,
-          name: e.name,
-          team: oppTeam,
-          color: enemyColor,
-          avatar: "char:h1:c_f43f5e:r1:e1:m1",
-          tank: e.tank,
-          x: center.x + e.offset.x,
-          y: center.y + e.offset.y,
-          angle: oppTeam === "red" ? 0 : Math.PI,
-          hullAngle: oppTeam === "red" ? 0 : Math.PI,
-          trackFrame: 0,
-          trackDistance: 0,
-          recoilOffset: 0,
-          vx: 0,
-          vy: 0,
-          speed: 0,
-          health: 100,
-          shield: 0,
-          maxHealth: 100,
-          maxShield: 0,
-          weapon: e.weapon,
-          kills: 0,
-          deaths: 0,
-          score: 0,
-          streak: 0,
-          highestStreak: 0,
-          isDead: false,
-          respawnTimer: 0,
-          invulnerableUntil: 0,
-        };
-      });
-    } else {
-      // FFA mode: 4 target tanks
-      state.player.team = null;
-      const dummyConfigs = [
-        { id: "dummy_1", name: "Panser-Alfa", color: "#f43f5e", avatar: "char:h1:c_f43f5e:r1:e1:m1", offset: { x: -500, y: -60 }, tank: "heavy", weapon: "cannon_heavy", hullAngle: 0.5 },
-        { id: "dummy_2", name: "Panser-Bravo", color: "#38bdf8", avatar: "char:h2:c_38bdf8:r2:e2:m2", offset: { x: 480, y: -100 }, tank: "light", weapon: "cannon_light", hullAngle: 2.2 },
-        { id: "dummy_3", name: "Panser-Charlie", color: "#a855f7", avatar: "char:h3:c_a855f7:r3:e3:m3", offset: { x: 0, y: -450 }, tank: "medium", weapon: "cannon_medium", hullAngle: -1.2 },
-        { id: "dummy_4", name: "Panser-Delta", color: "#10b981", avatar: "char:h4:c_10b981:r1:e2:m1", offset: { x: -220, y: 320 }, tank: "heavy", weapon: "cannon_heavy", hullAngle: -2.8 },
-      ];
-
-      dummyConfigs.forEach(d => {
-        state.opponents[d.id] = {
-          id: d.id,
-          name: d.name,
-          team: null,
-          color: d.color,
-          avatar: d.avatar,
-          tank: d.tank || "medium",
-          x: center.x + d.offset.x,
-          y: center.y + d.offset.y,
-          angle: d.hullAngle || 0,
-          hullAngle: d.hullAngle || 0,
-          trackFrame: 0,
-          trackDistance: 0,
-          recoilOffset: 0,
-          vx: 0,
-          vy: 0,
-          speed: 0,
-          health: 100,
-          shield: 0,
-          maxHealth: 100,
-          maxShield: 0,
-          weapon: d.weapon || "cannon_medium",
-          kills: 0,
-          deaths: 0,
-          score: 0,
-          streak: 0,
-          highestStreak: 0,
-          isDead: false,
-          respawnTimer: 0,
-          invulnerableUntil: 0,
-        };
-      });
-    }
+      spawnPlayer(bot, map);
+      state.opponents[bot.id] = bot;
+    });
   }
 
   function launchSoloPractice() {
@@ -4286,7 +4555,7 @@
     const selectedMapId = el.wrSelectMap ? el.wrSelectMap.value : (state.mapId || "rust");
     state.mapId = selectedMapId;
     state.currentMap = getMapById(selectedMapId);
-    state.scoreLimit = state.mode === "tdm" ? 15 : 10;
+    state.scoreLimit = parseInt(el.wrSelectScoreLimit?.value || String(state.scoreLimit || 15), 10) || 15;
     state.timeLimit = 3600;
     state.timeRemaining = 3600;
     state.roomStatus = "playing";
@@ -4632,9 +4901,18 @@
       swapTeam();
     });
 
-    // Waiting Room: Map Selector
+    // Waiting Room: Mode, Map, Score Limit & Bots Selectors
+    el.wrSelectMode?.addEventListener("change", (e) => {
+      setWaitingMode(e.target.value);
+    });
     el.wrSelectMap?.addEventListener("change", (e) => {
       setWaitingMap(e.target.value);
+    });
+    el.wrSelectScoreLimit?.addEventListener("change", (e) => {
+      setWaitingScoreLimit(e.target.value);
+    });
+    el.wrSelectBots?.addEventListener("change", (e) => {
+      setWaitingBots(e.target.value);
     });
 
     // Waiting Room: Toggle Ready

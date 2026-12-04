@@ -573,7 +573,7 @@ def main() -> None:
     print(f"   • Sjakk:        http://{HOST}:{PORT}/sjakk/ (2 spillere)")
     print(f"   • Korridorer:   http://{HOST}:{PORT}/korridorer/ (2-4 spillere)")
     print(f"   • Turbosladd:   http://{HOST}:{PORT}/turbosladd/ (1-16 spillere)")
-    print(f"   • Verden av Stridsvogn: http://{HOST}:{PORT}/kuleregn/ (1-16 spillere)")
+    print(f"   • Stridsvogn:   http://{HOST}:{PORT}/kuleregn/ (1-16 spillere)")
     print(f"   • Verdenskart:  http://{HOST}:{PORT}/verdenskart/ (1-16 spillere)")
     print(f"   • Studere:      http://{HOST}:{PORT}/studere/ (Quiz, Skriverace & Kombo)")
     print(f"   • NTNU guesser: http://{HOST}:{PORT}/geoguesser/ (under utvikling)\n")

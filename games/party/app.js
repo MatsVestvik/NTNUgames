@@ -118,9 +118,6 @@
     selectTrackTurbosladd: document.getElementById("selectTrackTurbosladd"),
     selectLapsTurbosladd: document.getElementById("selectLapsTurbosladd"),
     btnStartKuleregn: document.getElementById("btnStartKuleregn"),
-    selectMapKuleregn: document.getElementById("selectMapKuleregn"),
-    selectScoreLimitKuleregn: document.getElementById("selectScoreLimitKuleregn"),
-    selectBotsKuleregn: document.getElementById("selectBotsKuleregn"),
     selectModeVerdenskart: document.getElementById("selectModeVerdenskart"),
     selectTimeLimitVerdenskart: document.getElementById("selectTimeLimitVerdenskart"),
     selectRegionVerdenskart: document.getElementById("selectRegionVerdenskart"),
@@ -962,9 +959,10 @@
       cardId: "gameCardKuleregn",
       id: "kuleregn",
       settings: () => ({
-        mapId: el.selectMapKuleregn?.value || "rust",
-        scoreLimit: parseInt(el.selectScoreLimitKuleregn?.value || "15", 10) || 15,
+        mapId: "rust",
+        scoreLimit: 15,
         mode: "ffa",
+        botCount: 0,
       }),
     },
     {

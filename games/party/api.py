@@ -166,7 +166,7 @@ PARTY_REGISTRY: Dict[str, Dict[str, Any]] = {
         "is_internal": False,
     },
     "kuleregn": {
-        "name": "Verden av Stridsvogn",
+        "name": "Stridsvogn",
         "url_path": "/kuleregn/",
         "min_players": 1,
         "max_players": 16,
@@ -2262,8 +2262,8 @@ class PartyAPI:
                     },
                     {
                         "id": "kuleregn",
-                        "title": "Verden av Stridsvogn",
-                        "subtitle": "2D Stridsvognkamp (WASD + Piltaster)",
+                        "title": "Stridsvogn",
+                        "subtitle": "2D Stridsvognkamp (Deathmatch, Lagkamp & Bots)",
                         "desc": "Intens panserkamp på Rust-arenaen! Styr stridsvognen med WASD, sikt med piltastene og skyt med mellomrom.",
                         "status": "ready",
                         "badge": "Klar til å spilles",
@@ -2886,7 +2886,7 @@ class PartyAPI:
                         from games.kuleregn.api import _rooms as kr_rooms, KuleregnRoom, PLAYER_PALETTE
                         with _rooms_lock:
                             host_player = room.players.get(room.host_id, {})
-                            map_id = str(settings.get("mapId", "gloshaugen_arena"))
+                            map_id = str(settings.get("mapId", "rust"))
                             score_limit = int(settings.get("scoreLimit", 15))
                             time_limit = int(settings.get("timeLimit", 300))
                             bot_count = int(settings.get("botCount", 0))
@@ -2917,6 +2917,7 @@ class PartyAPI:
                                 "color": host_color,
                                 "avatar": host_player.get("avatar", ""),
                                 "tank": "medium",
+                                "team": "red",
                                 "isHost": True,
                                 "isReady": False,
                                 "isBot": False,
@@ -2951,6 +2952,7 @@ class PartyAPI:
                                         "color": p_color,
                                         "avatar": pdata.get("avatar", ""),
                                         "tank": "medium",
+                                        "team": "red" if slot % 2 == 0 else "blue",
                                         "isHost": False,
                                         "isReady": False,
                                         "isBot": False,
@@ -2974,6 +2976,7 @@ class PartyAPI:
                                         "lastSeen": time.time(),
                                     }
                                     slot += 1
+                            k_room._sync_bots()
                             kr_rooms[code] = k_room
                     except Exception as err:
                         print("Error creating kuleregn party room bridge:", err)
