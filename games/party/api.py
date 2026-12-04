@@ -166,7 +166,7 @@ PARTY_REGISTRY: Dict[str, Dict[str, Any]] = {
         "is_internal": False,
     },
     "kuleregn": {
-        "name": "Kuleregn",
+        "name": "Verden av Stridsvogn",
         "url_path": "/kuleregn/",
         "min_players": 1,
         "max_players": 16,
@@ -2262,7 +2262,7 @@ class PartyAPI:
                     },
                     {
                         "id": "kuleregn",
-                        "title": "Kuleregn",
+                        "title": "Verden av Stridsvogn",
                         "subtitle": "2D Stridsvognkamp (WASD + Piltaster)",
                         "desc": "Intens panserkamp på Rust-arenaen! Styr stridsvognen med WASD, sikt med piltastene og skyt med mellomrom.",
                         "status": "ready",

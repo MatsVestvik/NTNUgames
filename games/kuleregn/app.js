@@ -237,6 +237,8 @@
   const FOV_MAX_DIST = 1350;   // maximum reach of flashlight / sight
   const FOV_CLOSE_RADIUS = 100;// 360° close proximity awareness circle
   const FOV_DARKNESS = "rgba(7, 9, 15, 0.68)"; // Ambient shadow overlay (unseen areas are clearly visible but shaded)
+  const RADAR_SHOT_REVEAL_MS = 1200; // Opponents stay revealed on minimap briefly after firing
+  const RADAR_SHOT_FADE_MS = 400;
 
   // =========================================================================
   // ARENA MAPS GENERATION (RUST / GLØSHAUGEN / CYBER HANGAR)
@@ -708,6 +710,7 @@
       weapon: "cannon",
       ammo: Infinity,
       fireTimer: 0,
+      lastShotAt: 0,
       kills: 0,
       deaths: 0,
       score: 0,
@@ -1780,6 +1783,7 @@
     combatant.shield = 0;
     combatant.isDead = false;
     combatant.respawnTimer = 0;
+    combatant.lastShotAt = 0;
     combatant.weapon = "cannon";
     combatant.ammo = Infinity;
     combatant.invulnerableUntil = performance.now() + 500; // 0.5s brief spawn grace
@@ -2277,7 +2281,7 @@
     }
     if (el.podiumDesc) {
       el.podiumDesc.textContent = isMe
-        ? `Gratulerer! Du dominerte Kuleregn med ${winner.kills} drap.`
+        ? `Gratulerer! Du dominerte Verden av Stridsvogn med ${winner.kills} drap.`
         : `${winner ? winner.name : 'Motstanderen'} nådde målet først med ${winner ? winner.kills : 0} drap.`;
     }
 
@@ -2549,6 +2553,7 @@
     // Tactical loadout weapons have unlimited combat ammo
     p.ammo = Infinity;
     p.fireTimer = w.fireRate;
+    p.lastShotAt = performance.now();
 
     const myId = state.playerId || p.id || "player_local";
     p.id = myId;
@@ -3505,23 +3510,52 @@
       );
     }
 
-    // Alive Opponents
+    const now = performance.now();
+    const myTeam = state.player.team || state.playerTeam;
+
+    // Alive Opponents (only visible on radar while shooting, or always for TDM teammates)
     for (const opp of Object.values(state.opponents)) {
       if (opp.isDead) continue;
+      const isTeammate = state.mode === "tdm" && opp.team && myTeam && opp.team === myTeam;
+      const shotAge = opp.lastShotAt ? (now - opp.lastShotAt) : Infinity;
+      if (!isTeammate && shotAge > RADAR_SHOT_REVEAL_MS) continue;
+
+      const alpha = isTeammate
+        ? 1
+        : (shotAge > RADAR_SHOT_REVEAL_MS - RADAR_SHOT_FADE_MS
+          ? Math.max(0, (RADAR_SHOT_REVEAL_MS - shotAge) / RADAR_SHOT_FADE_MS)
+          : 1);
+      if (alpha <= 0.01) continue;
+
       const ox = offsetX + opp.x * scale;
       const oy = offsetY + opp.y * scale;
+      const dotColor = state.mode === "tdm"
+        ? (opp.team === "blue" ? "#38bdf8" : "#f43f5e")
+        : (opp.color || "#f43f5e");
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Expanding radar ping ring while firing
+      if (shotAge < 500) {
+        const pingProgress = shotAge / 500;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 4 + pingProgress * 10, 0, Math.PI * 2);
+        ctx.strokeStyle = dotColor;
+        ctx.globalAlpha = alpha * Math.max(0, 0.85 * (1 - pingProgress));
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.globalAlpha = alpha;
+      }
 
       ctx.beginPath();
       ctx.arc(ox, oy, 3.5, 0, Math.PI * 2);
-      if (state.mode === "tdm") {
-        ctx.fillStyle = opp.team === "blue" ? "#38bdf8" : "#f43f5e";
-      } else {
-        ctx.fillStyle = opp.color || "#f43f5e";
-      }
+      ctx.fillStyle = dotColor;
       ctx.fill();
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 0.8;
       ctx.stroke();
+      ctx.restore();
     }
 
     // Local Player Tank
@@ -3529,6 +3563,30 @@
     if (!p.isDead) {
       const px = offsetX + p.x * scale;
       const py = offsetY + p.y * scale;
+      const myShotAge = p.lastShotAt ? (now - p.lastShotAt) : Infinity;
+
+      // Visual feedback showing when you are revealed on enemy radar after shooting
+      if (myShotAge < RADAR_SHOT_REVEAL_MS) {
+        const revealFade = myShotAge > RADAR_SHOT_REVEAL_MS - RADAR_SHOT_FADE_MS
+          ? Math.max(0, (RADAR_SHOT_REVEAL_MS - myShotAge) / RADAR_SHOT_FADE_MS)
+          : 1;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(249, 115, 22, ${0.55 * revealFade})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        if (myShotAge < 550) {
+          const pulse = myShotAge / 550;
+          ctx.beginPath();
+          ctx.arc(px, py, 5 + pulse * 11, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${0.85 * (1 - pulse)})`;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
 
       // Turret aim vector
       const dirAngle = p.angle !== undefined ? p.angle : p.hullAngle;
@@ -3928,6 +3986,7 @@
             kills: p.kills || 0,
             deaths: p.deaths || 0,
             score: p.score || 0,
+            lastShotAt: 0,
             isDead: Boolean(p.isDead || (p.health || 100) <= 0),
           };
         } else {
@@ -3967,6 +4026,7 @@
 
           if ((serverDead || opp.health <= 0) && !opp.isDead && (!opp.lastKilledAt || Date.now() - opp.lastKilledAt > 3000)) {
             opp.isDead = true;
+            opp.lastShotAt = 0;
             opp.lastKilledAt = Date.now();
             opp.health = 0;
             opp.respawnTimer = 2.5;
@@ -3999,6 +4059,7 @@
             state.seenShotIds.delete(first);
           }
           const opp = state.opponents[s.playerId];
+          if (opp) opp.lastShotAt = performance.now();
           const oppName = opp ? opp.name : "Motstander";
           const oppColor = state.mode === "tdm"
             ? (opp && opp.team === "blue" ? "#38bdf8" : "#f43f5e")
