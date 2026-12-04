@@ -70,9 +70,9 @@
       },
       stats: { speed: 82, armor: 35, damage: 45, fireRate: 85 },
       assets: {
-        body: "/games/kuleregn/assets/light/body.png",
-        turret: "/games/kuleregn/assets/light/turret.png",
-        tracks: "/games/kuleregn/assets/light/tracks_0001.png",
+        body: "/kuleregn/assets/light/body.png",
+        turret: "/kuleregn/assets/light/turret.png",
+        tracks: "/kuleregn/assets/light/tracks_0001.png",
       },
     },
     medium: {
@@ -101,9 +101,9 @@
       },
       stats: { speed: 65, armor: 60, damage: 65, fireRate: 65 },
       assets: {
-        body: "/games/kuleregn/assets/tank/body.png",
-        turret: "/games/kuleregn/assets/tank/turret.png",
-        tracks: "/games/kuleregn/assets/tank/tracks_0001.png",
+        body: "/kuleregn/assets/tank/body.png",
+        turret: "/kuleregn/assets/tank/turret.png",
+        tracks: "/kuleregn/assets/tank/tracks_0001.png",
       },
     },
     heavy: {
@@ -133,9 +133,9 @@
       },
       stats: { speed: 40, armor: 100, damage: 100, fireRate: 25 },
       assets: {
-        body: "/games/kuleregn/assets/heavy/body.png",
-        turret: "/games/kuleregn/assets/heavy/turret.png",
-        tracks: "/games/kuleregn/assets/heavy/tracks_0001.png",
+        body: "/kuleregn/assets/heavy/body.png",
+        turret: "/kuleregn/assets/heavy/turret.png",
+        tracks: "/kuleregn/assets/heavy/tracks_0001.png",
       },
     },
   };
@@ -158,6 +158,8 @@
   // =========================================================================
   // TANK SPRITE ASSETS & DYNAMIC COLOR TINTING
   // =========================================================================
+
+  const tintCache = new Map();
 
   const TANK_SPRITES = {};
   for (const [tKey, tConf] of Object.entries(TANK_CONFIGS)) {
@@ -184,8 +186,6 @@
 
   // Backward compatibility alias
   const TANK_ASSETS = TANK_SPRITES.medium;
-
-  const tintCache = new Map();
 
   function getTintedSprite(img, hexColor) {
     if (!img || !img.complete || img.naturalWidth === 0) return null;
