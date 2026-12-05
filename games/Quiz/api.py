@@ -123,6 +123,7 @@ def list_subjects() -> List[Dict[str, Any]]:
             begrep_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "begrep")
             drofting_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "drofting")
             flervalg_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "flervalg")
+            eksempel_kortsvar_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "eksempel_kortsvar")
             short_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "kort")
             results.append({
                 "id": data.get("id", sid),
@@ -136,6 +137,7 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "shortCount": short_cnt,
                 "droftingCount": drofting_cnt,
                 "flervalgCount": flervalg_cnt,
+                "eksempelKortsvarCount": eksempel_kortsvar_cnt,
                 "categories": data.get("categories", []),
             })
         else:
@@ -152,6 +154,7 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "shortCount": 0,
                 "droftingCount": 0,
                 "flervalgCount": 0,
+                "eksempelKortsvarCount": 0,
                 "categories": [],
             })
 
@@ -315,7 +318,7 @@ class QuizRoom:
                 self.settings["gamemode"] = gm
 
             qtype = str(new_settings.get("questionType", self.settings.get("questionType", "all"))).strip().lower()
-            if qtype in ("all", "begrep", "kort", "drofting", "flervalg"):
+            if qtype in ("all", "begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar"):
                 self.settings["questionType"] = qtype
 
             if "categories" in new_settings and isinstance(new_settings["categories"], list):

@@ -53,14 +53,6 @@
       "module": "Kompendium (Modul 2 & 4)",
       "color": "#06b6d4",
       "icon": ""
-    },
-    {
-      "id": "eksempler_kortsvar",
-      "name": "Eksempler på kortsvarsoppgaver",
-      "shortName": "Eksempler på kortsvarsoppgaver",
-      "module": "Eksamensøving",
-      "color": "#ec4899",
-      "icon": ""
     }
   ],
   "questions": [

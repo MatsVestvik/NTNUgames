@@ -782,6 +782,18 @@
   border: 1px solid rgba(245, 158, 11, 0.42);
 }
 
+.ft-eksempel-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(236, 72, 153, 0.16);
+  color: #f9a8d4;
+  border: 1px solid rgba(236, 72, 153, 0.42);
+}
+
 /* Timer */
 .qz-timer-wrap {
   display: flex;

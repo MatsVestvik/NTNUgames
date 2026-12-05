@@ -536,7 +536,11 @@
       ? `<span class="ft-drofting-badge">Drøftingsoppgave</span>`
       : (q.type === "begrep"
         ? `<span class="ft-begrep-badge">Begrepsoppgave</span>`
-        : (q.type === "flervalg" ? `<span class="ft-flervalg-badge">Flervalg &bull; Kompleksitet</span>` : ""));
+        : (q.type === "flervalg"
+          ? `<span class="ft-flervalg-badge">Flervalg &bull; Kompleksitet</span>`
+          : (q.type === "eksempel_kortsvar"
+            ? `<span class="ft-eksempel-badge">Eksempel &bull; Kortsvar</span>`
+            : "")));
 
     if (g.phase === "writing" && q.type === "flervalg") {
       activeMcCtx = {

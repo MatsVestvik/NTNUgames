@@ -130,7 +130,7 @@ class FritekstEngine:
         if self.difficulty not in ("easy", "medium", "hard", "mixed"):
             self.difficulty = "medium"
         qt = str(settings.get("questionType", "all")).lower().strip()
-        self.question_type = qt if qt in ("all", "begrep", "kort", "drofting", "flervalg") else "all"
+        self.question_type = qt if qt in ("all", "begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar") else "all"
         self.timer_sec = max(30, min(600, int(settings.get("timer", 120))))
 
         all_cats = self.subject_data.get("categories", [])
@@ -177,11 +177,11 @@ class FritekstEngine:
             prose_pool = [q for q in base_pool if (q.get("type") or "kort") != "flervalg"]
             if prose_pool:
                 base_pool = prose_pool
-            if self.question_type in ("begrep", "kort", "drofting"):
+            if self.question_type in ("begrep", "kort", "drofting", "eksempel_kortsvar"):
                 typed = [q for q in base_pool if (q.get("type") or "kort") == self.question_type]
                 if typed:
                     base_pool = typed
-        elif self.question_type in ("begrep", "kort", "drofting", "flervalg"):
+        elif self.question_type in ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar"):
             typed = [q for q in base_pool if (q.get("type") or "kort") == self.question_type]
             if typed:
                 base_pool = typed

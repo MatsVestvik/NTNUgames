@@ -23,6 +23,7 @@
     kort: "Redegjørelse",
     drofting: "Kun drøfting",
     flervalg: "Kompleksitet (flervalg)",
+    eksempel_kortsvar: "Eksempler på kortsvarsoppgaver",
   };
 
   function esc(str) {
@@ -188,7 +189,8 @@
         if (
           (app.settings.questionType === "drofting" && !subj.droftingCount) ||
           (app.settings.questionType === "begrep" && !subj.begrepCount) ||
-          (app.settings.questionType === "flervalg" && !subj.flervalgCount)
+          (app.settings.questionType === "flervalg" && !subj.flervalgCount) ||
+          (app.settings.questionType === "eksempel_kortsvar" && !subj.eksempelKortsvarCount)
         ) {
           app.settings.questionType = "all";
         }
@@ -205,12 +207,13 @@
     const begrepCount = subj ? (subj.begrepCount || 0) : 0;
     const droftingCount = subj ? (subj.droftingCount || 0) : 0;
     const shortCount = subj ? (subj.shortCount || 0) : 0;
+    const eksempelKortsvarCount = subj ? (subj.eksempelKortsvarCount || 0) : 0;
     const flervalgCount = (subj && app.settings.gamemode === "fritekst") ? (subj.flervalgCount || 0) : 0;
     const totalCount = app.settings.gamemode === "fritekst"
       ? (subj ? (subj.questionCount || 0) : 0)
       : (subj ? Math.max(0, (subj.questionCount || 0) - (subj.flervalgCount || 0)) : 0);
 
-    const hasSubtypes = begrepCount > 0 || droftingCount > 0 || flervalgCount > 0;
+    const hasSubtypes = begrepCount > 0 || droftingCount > 0 || flervalgCount > 0 || eksempelKortsvarCount > 0;
     el.fieldQuestionType.classList.toggle("hidden", !hasSubtypes);
     if (!hasSubtypes) {
       app.settings.questionType = "all";
@@ -219,6 +222,7 @@
 
     const opts = [{ id: "all", label: `Alle (${totalCount})` }];
     if (flervalgCount > 0) opts.push({ id: "flervalg", label: `Flervalg (${flervalgCount})` });
+    if (eksempelKortsvarCount > 0) opts.push({ id: "eksempel_kortsvar", label: `Eksempler på kortsvarsoppgaver (${eksempelKortsvarCount})` });
     if (begrepCount > 0) opts.push({ id: "begrep", label: `Begrep (${begrepCount})` });
     if (shortCount > 0) opts.push({ id: "kort", label: `Redegjørelse (${shortCount})` });
     if (droftingCount > 0) opts.push({ id: "drofting", label: `Drøfting (${droftingCount})` });
