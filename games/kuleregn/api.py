@@ -755,8 +755,8 @@ class KuleregnRoom:
                     return
 
             now = time.time()
-            # Prevent double kill registration on the same victim within 3.5 seconds
-            if now - victim.get("lastKilledAt", 0.0) < 3.5:
+            # Prevent double kill registration on the same victim within 1.8 seconds
+            if now - victim.get("lastKilledAt", 0.0) < 1.8:
                 return
             victim["lastKilledAt"] = now
 
@@ -857,7 +857,7 @@ class KuleregnRoom:
                     if target:
                         target["lastAttackerId"] = attacker_id
                         target["lastAttackerWeapon"] = weapon_id
-                        if not target.get("isDead", False):
+                        if not target.get("isDead", False) and now >= target.get("invulnerableUntil", 0.0):
                             target_max_hp = target.get("maxHealth", 100)
                             target["health"] = max(0, target.get("health", target_max_hp) - damage)
                             target["shield"] = 0
@@ -889,7 +889,7 @@ class KuleregnRoom:
                     if target:
                         target["lastAttackerId"] = attacker_id
                         target["lastAttackerWeapon"] = weapon_id
-                        if not target.get("isDead", False) and (now - target.get("lastKilledAt", 0.0) >= 3.5):
+                        if not target.get("isDead", False) and now >= target.get("invulnerableUntil", 0.0) and (now - target.get("lastKilledAt", 0.0) >= 1.8):
                             target["health"] = 0
                             target["isDead"] = True
                             target["respawnTime"] = 0 if self.mode == "elim" else (now + 2.5)
@@ -900,37 +900,46 @@ class KuleregnRoom:
                     pass # Pickups disabled
 
                 elif ev_type == "respawn":
-                    t_spec = TANK_SPECS.get(p.get("tank", "medium"), TANK_SPECS["medium"])
-                    p["isDead"] = False
-                    p["health"] = t_spec["maxHealth"]
-                    p["shield"] = 0
-                    p["respawnTime"] = 0
-                    p["invulnerableUntil"] = now + 1.0
+                    if self.mode == "elim":
+                        continue
+                    respawn_target = p
+                    req_tid = str(ev.get("targetId", "")).strip()
+                    if req_tid and p.get("isHost"):
+                        cand = self.players.get(req_tid)
+                        if cand and cand.get("isBot"):
+                            respawn_target = cand
+                    t_spec = TANK_SPECS.get(respawn_target.get("tank", "medium"), TANK_SPECS["medium"])
+                    respawn_target["isDead"] = False
+                    respawn_target["health"] = t_spec["maxHealth"]
+                    respawn_target["shield"] = 0
+                    respawn_target["respawnTime"] = 0
+                    respawn_target["invulnerableUntil"] = now + 1.2
 
             # Direct telemetry sync of health, shield, and isDead (fallback if events missed)
-            # Only register kill from telemetry if the player was NOT already killed recently
-            if telemetry.get("isDead") or (telemetry.get("health") is not None and int(telemetry.get("health", 100)) <= 0):
-                if not p.get("isDead") and (now - p.get("lastKilledAt", 0.0) >= 3.5):
-                    p["isDead"] = True
-                    p["health"] = 0
-                    p["shield"] = 0
-                    if not p.get("respawnTime") and self.mode != "elim":
-                        p["respawnTime"] = now + 2.5
-                    last_attacker = p.get("lastAttackerId") or player_id
-                    weapon = p.get("lastAttackerWeapon", "cannon")
-                    self.register_kill(last_attacker, player_id, weapon)
-            elif not p.get("isDead"):
-                if "health" in telemetry and telemetry["health"] is not None:
-                    p["health"] = max(0, min(p.get("maxHealth", 100), int(telemetry["health"])))
-                    if p["health"] <= 0 and (now - p.get("lastKilledAt", 0.0) >= 3.5):
+            # Only register kill from telemetry if the player was NOT already killed recently or freshly spawned
+            if now >= p.get("invulnerableUntil", 0.0):
+                if telemetry.get("isDead") or (telemetry.get("health") is not None and int(telemetry.get("health", 100)) <= 0):
+                    if not p.get("isDead") and (now - p.get("lastKilledAt", 0.0) >= 1.8):
                         p["isDead"] = True
+                        p["health"] = 0
                         p["shield"] = 0
                         if not p.get("respawnTime") and self.mode != "elim":
                             p["respawnTime"] = now + 2.5
                         last_attacker = p.get("lastAttackerId") or player_id
                         weapon = p.get("lastAttackerWeapon", "cannon")
                         self.register_kill(last_attacker, player_id, weapon)
-                p["shield"] = 0
+                elif not p.get("isDead"):
+                    if "health" in telemetry and telemetry["health"] is not None:
+                        p["health"] = max(0, min(p.get("maxHealth", 100), int(telemetry["health"])))
+                        if p["health"] <= 0 and (now - p.get("lastKilledAt", 0.0) >= 1.8):
+                            p["isDead"] = True
+                            p["shield"] = 0
+                            if not p.get("respawnTime") and self.mode != "elim":
+                                p["respawnTime"] = now + 2.5
+                            last_attacker = p.get("lastAttackerId") or player_id
+                            weapon = p.get("lastAttackerWeapon", "cannon")
+                            self.register_kill(last_attacker, player_id, weapon)
+                    p["shield"] = 0
 
             # Ingest shots fired by this player (or host-controlled bots)
             if shots:
@@ -961,7 +970,7 @@ class KuleregnRoom:
                         pl["health"] = t_spec["maxHealth"]
                         pl["shield"] = 0
                         pl["respawnTime"] = 0
-                        pl["invulnerableUntil"] = now + 0.5
+                        pl["invulnerableUntil"] = now + 1.2
 
             if len(self.recent_events) > 30:
                 self.recent_events = self.recent_events[-30:]

@@ -2434,14 +2434,27 @@
     return canvas;
   }
 
+  const TURBOSLADD_REF_W = 1600;
+  const TURBOSLADD_REF_H = 900;
+
+  function getViewportScale(cw, ch, refW = TURBOSLADD_REF_W, refH = TURBOSLADD_REF_H) {
+    return Math.max(cw / refW, ch / refH);
+  }
+
   function resizeCanvas() {
     const canvas = el.raceCanvas;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
-      if (canvas.width !== rect.width || canvas.height !== rect.height) {
-        canvas.width = rect.width;
-        canvas.height = rect.height;
+      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 0.1), 2);
+      let targetW = Math.max(320, Math.round(rect.width * dpr));
+      let targetH = Math.max(200, Math.round(rect.height * dpr));
+      const cap = Math.min(1, 2560 / targetW, 1440 / targetH);
+      targetW = Math.round(targetW * cap);
+      targetH = Math.round(targetH * cap);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
       }
     }
   }
@@ -2702,14 +2715,18 @@
 
   let lastTime = 0;
 
-  function drawSplitscreenHUD(ctx, vx, vy, vw, vh, car, name, color, playerNum, totalLaps) {
+  function drawSplitscreenHUD(ctx, vx, vy, vw, vh, car, name, color, playerNum, totalLaps, hudScale = 1) {
     ctx.save();
+    ctx.translate(vx, vy);
+    ctx.scale(hudScale, hudScale);
+    const lvw = vw / hudScale;
+    const lvh = vh / hudScale;
 
     // Symmetrical outer corner badge (P1 on far-left, P2 on far-right)
-    const badgeW = Math.min(210, Math.max(140, vw - 32));
+    const badgeW = Math.min(210, Math.max(140, lvw - 32));
     const badgeH = 34;
-    const badgeX = playerNum === 1 ? vx + 16 : vx + vw - badgeW - 16;
-    const badgeY = vy + 14;
+    const badgeX = playerNum === 1 ? 16 : lvw - badgeW - 16;
+    const badgeY = 14;
 
     ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
     ctx.beginPath();
@@ -2747,10 +2764,10 @@
     }
 
     // Bottom-center Drift Boost Meter (sleek, minimal bar)
-    const barW = Math.min(180, Math.max(110, vw * 0.32));
+    const barW = Math.min(180, Math.max(110, lvw * 0.32));
     const barH = 6;
-    const barX = vx + (vw - barW) / 2;
-    const barY = vy + vh - 18;
+    const barX = (lvw - barW) / 2;
+    const barY = lvh - 18;
 
     ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
     ctx.beginPath();
@@ -2779,22 +2796,22 @@
     if (car.finished) {
       ctx.save();
       const bannerH = 74;
-      const bannerY = vy + (vh - bannerH) / 2;
+      const bannerY = (lvh - bannerH) / 2;
       ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-      ctx.fillRect(vx, bannerY, vw, bannerH);
+      ctx.fillRect(0, bannerY, lvw, bannerH);
       ctx.strokeStyle = color;
       ctx.lineWidth = 2;
-      ctx.strokeRect(vx, bannerY, vw, bannerH);
+      ctx.strokeRect(0, bannerY, lvw, bannerH);
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "16px 'Press Start 2P', monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("MÅLGANG!", vx + vw / 2, bannerY + 24);
+      ctx.fillText("MÅLGANG!", lvw / 2, bannerY + 24);
 
       ctx.font = "8px 'Press Start 2P', monospace";
       ctx.fillStyle = "#38bdf8";
-      ctx.fillText(`TID: ${formatTime(car.finishTime)}   BESTE: ${formatTime(car.bestLap)}`, vx + vw / 2, bannerY + 52);
+      ctx.fillText(`TID: ${formatTime(car.finishTime)}   BESTE: ${formatTime(car.bestLap)}`, lvw / 2, bannerY + 52);
       ctx.restore();
     }
 
@@ -2858,6 +2875,7 @@
           const w = canvas.width;
           const h = canvas.height;
           const halfW = Math.floor(w / 2);
+          const splitViewScale = getViewportScale(halfW, h, 800, 900);
 
           // Splitscreen zoom: zoomed in during pre-race car customization, zooming out when ready
           const splitGarageActive = Boolean(el.inGameSplitGarage && !el.inGameSplitGarage.classList.contains("hidden"));
@@ -2886,7 +2904,7 @@
 
           ctx.save();
           ctx.translate(halfW / 2, h / 2);
-          ctx.scale(state.cam1.zoom, state.cam1.zoom);
+          ctx.scale(state.cam1.zoom * splitViewScale, state.cam1.zoom * splitViewScale);
           ctx.translate(-state.cam1.x, -state.cam1.y);
 
           drawTexturedTrack(ctx, track);
@@ -2898,7 +2916,7 @@
           drawTreeCanopies(ctx, track); // Bilene kjører under tretoppene!
           ctx.restore();
 
-          drawSplitscreenHUD(ctx, 0, 0, halfW, h, state.car1, state.splitP1.name, state.splitP1.color, 1, state.laps);
+          drawSplitscreenHUD(ctx, 0, 0, halfW, h, state.car1, state.splitP1.name, state.splitP1.color, 1, state.laps, splitViewScale);
           ctx.restore();
 
           // --- VIEWPORT 2 (PLAYER 2 - HØYRE HALVDEL) ---
@@ -2911,7 +2929,7 @@
 
           ctx.save();
           ctx.translate(halfW + (w - halfW) / 2, h / 2);
-          ctx.scale(state.cam2.zoom, state.cam2.zoom);
+          ctx.scale(state.cam2.zoom * splitViewScale, state.cam2.zoom * splitViewScale);
           ctx.translate(-state.cam2.x, -state.cam2.y);
 
           drawTexturedTrack(ctx, track);
@@ -2923,7 +2941,7 @@
           drawTreeCanopies(ctx, track); // Bilene kjører under tretoppene!
           ctx.restore();
 
-          drawSplitscreenHUD(ctx, halfW, 0, w - halfW, h, state.car2, state.splitP2.name, state.splitP2.color, 2, state.laps);
+          drawSplitscreenHUD(ctx, halfW, 0, w - halfW, h, state.car2, state.splitP2.name, state.splitP2.color, 2, state.laps, splitViewScale);
           ctx.restore();
 
           // --- VERTIKAL NEON DELELINJE (MIDTEN) ---
@@ -2931,7 +2949,8 @@
           ctx.fillStyle = "#38bdf8";
           ctx.shadowColor = "#38bdf8";
           ctx.shadowBlur = 10;
-          ctx.fillRect(halfW - 2, 0, 4, h);
+          const divW = Math.max(2, Math.round(4 * splitViewScale));
+          ctx.fillRect(halfW - Math.floor(divW / 2), 0, divW, h);
           ctx.shadowBlur = 0;
           ctx.restore();
 
@@ -3040,6 +3059,9 @@
             targetZoom = NORMAL_ZOOM;
           }
 
+          const viewScale = getViewportScale(canvas.width, canvas.height);
+          const effectiveZoom = state.camera.zoom * viewScale;
+
           // Smooth zoom interpolation: slightly gentler rate during countdown for cinematic reveal
           const zoomLerp = state.roomStatus === "countdown" ? 0.045 : 0.09;
           state.camera.zoom += (targetZoom - state.camera.zoom) * zoomLerp;
@@ -3058,8 +3080,11 @@
             const sideMenuOpen = el.inGameGarage && !el.inGameGarage.classList.contains("hidden");
             if (sideMenuOpen) {
               const sidebarW = el.inGameGarage.offsetWidth || 350;
-              if (canvas.width - sidebarW >= 250) {
-                targetCamX += (sidebarW * 0.5) / Math.max(0.5, state.camera.zoom);
+              const rect = canvas.getBoundingClientRect();
+              const pxPerCss = rect.width > 0 ? (canvas.width / rect.width) : 1;
+              const sidebarPx = sidebarW * pxPerCss;
+              if (canvas.width - sidebarPx >= 250 * pxPerCss) {
+                targetCamX += (sidebarPx * 0.5) / Math.max(0.5, effectiveZoom);
               }
             }
           }
@@ -3069,7 +3094,7 @@
 
           ctx.save();
           ctx.translate(canvas.width / 2, canvas.height / 2);
-          ctx.scale(state.camera.zoom, state.camera.zoom);
+          ctx.scale(effectiveZoom, effectiveZoom);
           ctx.translate(-state.camera.x, -state.camera.y);
 
           drawTexturedTrack(ctx, track);
@@ -3095,23 +3120,26 @@
           // Finish banner overlay for Solo / Online mode
           if (state.myCar.finished) {
             ctx.save();
+            ctx.scale(viewScale, viewScale);
+            const lcw = canvas.width / viewScale;
+            const lch = canvas.height / viewScale;
             const bannerH = 76;
-            const bannerY = (canvas.height - bannerH) / 2;
+            const bannerY = (lch - bannerH) / 2;
             ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-            ctx.fillRect(0, bannerY, canvas.width, bannerH);
+            ctx.fillRect(0, bannerY, lcw, bannerH);
             ctx.strokeStyle = state.driverColor || "#38bdf8";
             ctx.lineWidth = 2;
-            ctx.strokeRect(0, bannerY, canvas.width, bannerH);
+            ctx.strokeRect(0, bannerY, lcw, bannerH);
 
             ctx.fillStyle = "#ffffff";
             ctx.font = "18px 'Press Start 2P', monospace";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillText("FINISH!", canvas.width / 2, bannerY + 26);
+            ctx.fillText("FINISH!", lcw / 2, bannerY + 26);
 
             ctx.font = "8px 'Press Start 2P', monospace";
             ctx.fillStyle = "#38bdf8";
-            ctx.fillText(`TID: ${formatTime(state.myCar.finishTime)}   BESTE: ${formatTime(state.myCar.bestLap)}`, canvas.width / 2, bannerY + 54);
+            ctx.fillText(`TID: ${formatTime(state.myCar.finishTime)}   BESTE: ${formatTime(state.myCar.bestLap)}`, lcw / 2, bannerY + 54);
             ctx.restore();
           }
         }

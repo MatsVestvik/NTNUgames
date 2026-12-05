@@ -1847,7 +1847,9 @@
     combatant.lastShotAt = 0;
     combatant.weapon = "cannon";
     combatant.ammo = Infinity;
-    combatant.invulnerableUntil = performance.now() + 500; // 0.5s brief spawn grace
+    combatant.lastRespawnAt = performance.now();
+    combatant.invulnerableUntil = combatant.lastRespawnAt + 1000;
+    combatant._sentRespawnAt = 0;
     if (combatant === state.player) {
       combatant.id = state.playerId || combatant.id || "player_local";
       combatant.name = state.playerName || combatant.name || "Soldat";
@@ -2063,6 +2065,7 @@
 
   function damageCombatant(victim, damage, killer, weaponId) {
     if (victim.isDead || (victim.lastKilledAt && Date.now() - victim.lastKilledAt < 3000)) return;
+    if (victim.invulnerableUntil && performance.now() < victim.invulnerableUntil) return;
 
     // Resolve killer if missing
     let actualKiller = killer;
@@ -2824,10 +2827,18 @@
       if (!bot.isBot) continue;
 
       if (bot.isDead) {
-        if (state.isSolo && state.mode !== "elim" && bot.respawnTimer > 0) {
-          bot.respawnTimer = Math.max(0, bot.respawnTimer - dt);
+        if (state.mode !== "elim") {
+          bot.respawnTimer = Math.max(0, (bot.respawnTimer || 0) - dt);
           if (bot.respawnTimer <= 0) {
-            spawnPlayer(bot, map);
+            if (state.isSolo) {
+              spawnPlayer(bot, map);
+            } else if (state.isHost) {
+              const nowPerf = performance.now();
+              if (!bot._sentRespawnAt || (nowPerf - bot._sentRespawnAt > 1200)) {
+                bot._sentRespawnAt = nowPerf;
+                state.recentEvents.push({ type: "respawn", targetId: bot.id });
+              }
+            }
           }
         }
         continue;
@@ -3399,22 +3410,32 @@
     return points;
   }
 
+  const KULEREGN_REF_W = 1600;
+  const KULEREGN_REF_H = 900;
+
+  function getViewportScale(cw, ch) {
+    return Math.max(cw / KULEREGN_REF_W, ch / KULEREGN_REF_H);
+  }
+
   function renderArena(map) {
+    resizeCanvas();
     const canvas = el.combatCanvas;
     if (!canvas || canvas.width === 0 || canvas.height === 0) return;
     const ctx = canvas.getContext("2d");
     const cw = canvas.width;
     const ch = canvas.height;
+    const viewScale = getViewportScale(cw, ch);
+    const effectiveZoom = state.camera.zoom * viewScale;
 
     ctx.clearRect(0, 0, cw, ch);
 
     // Apply Camera translation and screen shake
     ctx.save();
-    const shakeX = (Math.random() - 0.5) * state.camera.shake;
-    const shakeY = (Math.random() - 0.5) * state.camera.shake;
+    const shakeX = (Math.random() - 0.5) * state.camera.shake * viewScale;
+    const shakeY = (Math.random() - 0.5) * state.camera.shake * viewScale;
 
     ctx.translate(cw / 2 + shakeX, ch / 2 + shakeY);
-    ctx.scale(state.camera.zoom, state.camera.zoom);
+    ctx.scale(effectiveZoom, effectiveZoom);
     ctx.translate(-state.camera.x, -state.camera.y);
 
     // 1. Arena Floor
@@ -3774,12 +3795,12 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#ef4444";
-      ctx.font = "bold 32px sans-serif";
-      ctx.fillText("STRIDSVOGN ØDELAGT!", canvas.width / 2, canvas.height / 2 - 24);
+      ctx.font = `bold ${Math.max(14, Math.round(32 * viewScale))}px sans-serif`;
+      ctx.fillText("STRIDSVOGN ØDELAGT!", canvas.width / 2, canvas.height / 2 - 24 * viewScale);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 20px sans-serif";
+      ctx.font = `bold ${Math.max(11, Math.round(20 * viewScale))}px sans-serif`;
       const rem = Math.max(0.1, state.player.respawnTimer || 0).toFixed(1);
-      ctx.fillText(`Gjenoppstår om ${rem}s...`, canvas.width / 2, canvas.height / 2 + 20);
+      ctx.fillText(`Gjenoppstår om ${rem}s...`, canvas.width / 2, canvas.height / 2 + 20 * viewScale);
       ctx.restore();
     }
 
@@ -4268,21 +4289,22 @@
       state.player.score = me.score || 0;
 
       const serverDead = Boolean(me.isDead || (typeof me.health === "number" && me.health <= 0));
+      const justRespawned = Boolean(state.player.lastRespawnAt && (performance.now() - state.player.lastRespawnAt < 1000));
 
-      if (serverDead && !state.player.isDead && (!state.player.lastKilledAt || Date.now() - state.player.lastKilledAt > 3000)) {
+      if (serverDead && !state.player.isDead && !justRespawned && (!state.player.lastKilledAt || Date.now() - state.player.lastKilledAt > 3000)) {
         state.player.isDead = true;
         state.player.lastKilledAt = Date.now();
         state.player.health = 0;
-        state.player.respawnTimer = 2.5;
+        state.player.respawnTimer = state.mode === "elim" ? 99999 : 2.5;
         addDeathExplosion(state.player.x, state.player.y, state.player.color);
         playTone(120, 0.35, "sawtooth", 0.5);
-      } else if (!serverDead && state.player.isDead && state.player.respawnTimer <= 0.2) {
+      } else if (!serverDead && state.player.isDead && state.mode !== "elim" && state.player.respawnTimer <= 0.2) {
         spawnPlayer(state.player, state.currentMap);
-        state.player.health = me.health || 100;
+        state.player.health = (typeof me.health === "number" && me.health > 0) ? me.health : (state.player.maxHealth || 100);
         state.player.shield = 0;
-      } else if (!state.player.isDead) {
-        // Local player is ALIVE: health can ONLY decrease while alive (no rubber-banding back up!)
-        if (typeof me.health === "number" && me.health < state.player.health) {
+      } else if (!state.player.isDead && !serverDead && !justRespawned) {
+        // Local player is ALIVE: health can ONLY decrease while alive (and ignore stale 0 HP packets)
+        if (typeof me.health === "number" && me.health > 0 && me.health < state.player.health) {
           state.camera.shake = Math.min(18, state.camera.shake + 6);
           playTone(160, 0.1, "sawtooth", 0.35);
           showDamageFeedback();
@@ -4377,8 +4399,9 @@
           opp.score = p.score || opp.score;
 
           const serverDead = Boolean(p.isDead || (typeof p.health === "number" && p.health <= 0));
+          const oppJustRespawned = Boolean(opp.lastRespawnAt && (performance.now() - opp.lastRespawnAt < 1000));
 
-          if ((serverDead || opp.health <= 0) && !opp.isDead && (!opp.lastKilledAt || Date.now() - opp.lastKilledAt > 3000)) {
+          if ((serverDead || opp.health <= 0) && !opp.isDead && !oppJustRespawned && (!opp.lastKilledAt || Date.now() - opp.lastKilledAt > 3000)) {
             opp.isDead = true;
             opp.lastShotAt = 0;
             opp.lastKilledAt = Date.now();
@@ -4391,12 +4414,14 @@
                 spawnPlayer(opp, state.currentMap);
               }
               opp.isDead = false;
-              opp.health = p.health || 100;
+              opp.health = (typeof p.health === "number" && p.health > 0) ? p.health : (opp.maxHealth || 100);
               opp.shield = 0;
-              opp.invulnerableUntil = performance.now() + 500;
+              opp.lastRespawnAt = performance.now();
+              opp.invulnerableUntil = opp.lastRespawnAt + 1000;
+              opp._sentRespawnAt = 0;
             }
-          } else if (!opp.isDead) {
-            if (typeof p.health === "number" && p.health < opp.health) {
+          } else if (!opp.isDead && !serverDead && !oppJustRespawned) {
+            if (typeof p.health === "number" && p.health > 0 && p.health < opp.health) {
               opp.health = p.health;
             }
           }
@@ -4821,11 +4846,18 @@
   function resizeCanvas() {
     const canvas = el.combatCanvas;
     if (!canvas) return;
-    const w = window.innerWidth;
-    const h = window.innerHeight - 56; // Minus header
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
+    const rect = canvas.getBoundingClientRect();
+    const cssW = rect.width > 0 ? rect.width : window.innerWidth;
+    const cssH = rect.height > 0 ? rect.height : Math.max(200, window.innerHeight - 56);
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 0.1), 2);
+    let targetW = Math.max(320, Math.round(cssW * dpr));
+    let targetH = Math.max(200, Math.round(cssH * dpr));
+    const cap = Math.min(1, 2560 / targetW, 1440 / targetH);
+    targetW = Math.round(targetW * cap);
+    targetH = Math.round(targetH * cap);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
     }
   }
 

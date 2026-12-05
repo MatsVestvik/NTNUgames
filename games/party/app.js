@@ -95,35 +95,10 @@
     playersGrid: document.getElementById("playersGrid"),
     sectionGameSelector: document.getElementById("sectionGameSelector"),
     playerWaitingBox: document.getElementById("playerWaitingBox"),
-    btnStartOrdbombe: document.getElementById("btnStartOrdbombe"),
-    selectTimerParty: document.getElementById("selectTimerParty"),
-    selectDiffParty: document.getElementById("selectDiffParty"),
-    btnStartTegnOgGjett: document.getElementById("btnStartTegnOgGjett"),
-    selectTimerDraw: document.getElementById("selectTimerDraw"),
-    selectRoundsDraw: document.getElementById("selectRoundsDraw"),
-    btnStartSjakk: document.getElementById("btnStartSjakk"),
-    selectTimerSjakk: document.getElementById("selectTimerSjakk"),
-    selectColorSjakk: document.getElementById("selectColorSjakk"),
-    btnStartKorridorer: document.getElementById("btnStartKorridorer"),
-    selectBoardKorridorer: document.getElementById("selectBoardKorridorer"),
-    selectWallsKorridorer: document.getElementById("selectWallsKorridorer"),
-    selectTimeLimitKorridorer: document.getElementById("selectTimeLimitKorridorer"),
-    btnStartImposter: document.getElementById("btnStartImposter"),
-    selectTimerImposter: document.getElementById("selectTimerImposter"),
-    btnStartFargekoden: document.getElementById("btnStartFargekoden"),
-    selectRoundsFargekoden: document.getElementById("selectRoundsFargekoden"),
-    btnStartWavelength: document.getElementById("btnStartWavelength"),
-    selectRoundsWavelength: document.getElementById("selectRoundsWavelength"),
-    btnStartTurbosladd: document.getElementById("btnStartTurbosladd"),
-    selectTrackTurbosladd: document.getElementById("selectTrackTurbosladd"),
-    selectLapsTurbosladd: document.getElementById("selectLapsTurbosladd"),
-    btnStartKuleregn: document.getElementById("btnStartKuleregn"),
-    selectModeVerdenskart: document.getElementById("selectModeVerdenskart"),
-    selectTimeLimitVerdenskart: document.getElementById("selectTimeLimitVerdenskart"),
-    selectRegionVerdenskart: document.getElementById("selectRegionVerdenskart"),
     btnLeaveRoom: document.getElementById("btnLeaveRoom"),
     btnToggleReady: document.getElementById("btnToggleReady"),
     btnConfirmAvatar: document.getElementById("btnConfirmAvatar"),
+    connStatusPill: document.getElementById("connStatusPill"),
     connStatusText: document.getElementById("connStatusText"),
   };
 
@@ -216,6 +191,7 @@
     document.body.classList.remove("party-in-lobby");
     if (el.viewLobby) el.viewLobby.classList.add("hidden");
     if (el.viewEntry) el.viewEntry.classList.remove("hidden");
+    if (el.connStatusPill) el.connStatusPill.classList.add("hidden");
     updateHeaderBackButton();
 
     const deck = document.getElementById("partyEntryDeck");
@@ -241,6 +217,7 @@
     document.body.classList.add("party-in-lobby");
     if (el.viewEntry) el.viewEntry.classList.add("hidden");
     if (el.viewLobby) el.viewLobby.classList.remove("hidden");
+    if (el.connStatusPill) el.connStatusPill.classList.remove("hidden");
     updateHeaderBackButton();
 
     el.roomCodeDisplay.textContent = state.roomCode;
@@ -718,7 +695,6 @@
     cards.forEach((card) => {
       const minPlayers = parseInt(card.dataset.minPlayers || "2", 10);
       const badge = card.querySelector(".lg-card-badge");
-      const selects = card.querySelectorAll("select");
 
       if (badge && !badge.dataset.origText) {
         badge.dataset.origText = badge.textContent.trim();
@@ -743,7 +719,6 @@
           if (badge.textContent !== badgeMsg) badge.textContent = badgeMsg;
           if (badge.className !== "lg-card-badge badge-needed") badge.className = "lg-card-badge badge-needed";
         }
-        selects.forEach((s) => { if (!s.disabled) s.disabled = true; });
         disabledCards.push(card);
       } else {
         if (card.classList.contains("disabled-playable")) {
@@ -771,8 +746,6 @@
             if (card.title !== titleMsg) card.title = titleMsg;
           }
         }
-        const shouldDisable = !isHost || !allReady;
-        selects.forEach((s) => { if (s.disabled !== shouldDisable) s.disabled = shouldDisable; });
         enabledCards.push(card);
       }
     });
@@ -914,78 +887,20 @@
   }
 
   const GAME_LAUNCHERS = [
-    {
-      cardId: "gameCardOrdbombe",
-      id: "ordbombe",
-      settings: () => ({
-        turnDuration: parseFloat(el.selectTimerParty?.value) || 6.0,
-        difficulty: el.selectDiffParty?.value || "medium",
-      }),
-    },
-    {
-      cardId: "gameCardTegnOgGjett",
-      id: "tegn_og_gjett",
-      settings: () => ({
-        drawTime: parseInt(el.selectTimerDraw?.value || "80", 10),
-        rounds: parseInt(el.selectRoundsDraw?.value || "3", 10),
-      }),
-    },
-    {
-      cardId: "gameCardSjakk",
-      id: "sjakk",
-      settings: () => ({
-        timeControl: parseInt(el.selectTimerSjakk?.value || "300", 10),
-        colorPref: el.selectColorSjakk?.value || "random",
-      }),
-    },
-    {
-      cardId: "gameCardKorridorer",
-      id: "korridorer",
-      settings: () => ({
-        board: el.selectBoardKorridorer?.value || "9x9",
-        walls: el.selectWallsKorridorer?.value || "standard",
-        timeLimit: parseInt(el.selectTimeLimitKorridorer?.value || "30", 10),
-      }),
-    },
-    {
-      cardId: "gameCardTurbosladd",
-      id: "turbosladd",
-      settings: () => ({
-        laps: parseInt(el.selectLapsTurbosladd?.value || "3", 10) || 3,
-        trackId: el.selectTrackTurbosladd?.value || "grand_prix",
-      }),
-    },
-    {
-      cardId: "gameCardKuleregn",
-      id: "kuleregn",
-      settings: () => ({
-        mapId: "rust",
-        scoreLimit: 15,
-        mode: "ffa",
-        botCount: 0,
-      }),
-    },
-    {
-      cardId: "gameCardVerdenskart",
-      id: "verdenskart",
-      settings: () => ({
-        mode: el.selectModeVerdenskart?.value || "ffa",
-        timeLimit: 0,
-        region: el.selectRegionVerdenskart?.value || "all",
-      }),
-    },
+    { cardId: "gameCardOrdbombe", id: "ordbombe", settings: () => ({}) },
+    { cardId: "gameCardTegnOgGjett", id: "tegn_og_gjett", settings: () => ({}) },
+    { cardId: "gameCardSjakk", id: "sjakk", settings: () => ({}) },
+    { cardId: "gameCardKorridorer", id: "korridorer", settings: () => ({}) },
+    { cardId: "gameCardTurbosladd", id: "turbosladd", settings: () => ({}) },
+    { cardId: "gameCardKuleregn", id: "kuleregn", settings: () => ({}) },
+    { cardId: "gameCardVerdenskart", id: "verdenskart", settings: () => ({}) },
   ];
 
   GAME_LAUNCHERS.forEach(({ cardId, id, settings }) => {
     const card = document.getElementById(cardId);
     if (!card) return;
 
-    card.addEventListener("click", (e) => {
-      // Don't trigger game launch if clicking inside settings dropdowns or labels
-      if (e.target.closest(".lg-settings-inline") || e.target.closest("select") || e.target.closest("label")) {
-        return;
-      }
-
+    card.addEventListener("click", () => {
       if (!state.isHost) {
         showToast("Bare romverten kan starte et spill.");
         return;
@@ -1017,6 +932,18 @@
         setTimeout(() => el.btnCopyLink.textContent = originalText, 2000);
       } catch (e) {
         prompt("Kopier denne lenken:", joinUrl);
+      }
+    });
+  }
+
+  if (el.roomCodeDisplay) {
+    el.roomCodeDisplay.addEventListener("click", async () => {
+      if (!state.roomCode) return;
+      try {
+        await navigator.clipboard.writeText(state.roomCode);
+        showToast(`Romkode «${state.roomCode}» kopiert!`);
+      } catch (_) {
+        showToast(`Romkode: ${state.roomCode}`);
       }
     });
   }

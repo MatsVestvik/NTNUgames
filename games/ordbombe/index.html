@@ -3,12 +3,12 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ordbombe – Norsk Word Bomb Partyspill | NTNU Games</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" href="assets/icon.png?v=2.0" />
   <link rel="apple-touch-icon" href="assets/icon.png?v=2.0" />
-  <link rel="stylesheet" href="/ordbombe/styles.css?v=3.0" />
+  <link rel="stylesheet" href="/ordbombe/styles.css?v=3.1" />
   <link rel="stylesheet" href="/game-lobby.css" />
   <link rel="stylesheet" href="/character/character-creator.css" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.1" />
@@ -128,6 +128,53 @@
           <!-- TAB 2: Party Lounge Multiplayer Panel (Standardisert felles PartyConnect fane) -->
           <div class="tab-panel hidden" id="panelLobbyRoom" data-party-panel="ordbombe"></div>
 
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- VIEW 1.5: PARTY ROOM PRE-GAME SETUP            -->
+      <!-- ============================================== -->
+      <section class="view-panel hidden" id="viewRoomSetup">
+        <div class="lobby-card theme-orange">
+          <div class="lobby-hero">
+            <div class="hero-icon-wrap">
+              <img src="/hub/assets/icons/ordbombe.png" alt="Ordbombe logo" class="hero-icon" />
+            </div>
+            <h2 class="hero-title">Ordbombe • Rom <span class="setup-room-code" id="roomSetupCode">----</span></h2>
+            <p class="hero-desc">
+              Velg rundetid og vanskelighetsgrad før bomben begynner å tikke!
+            </p>
+          </div>
+
+          <div class="action-box single-box card-theme-orange">
+            <div class="setup-players-list" id="roomSetupPlayers"></div>
+
+            <div class="setup-settings-grid">
+              <div class="form-group">
+                <label for="selectRoomOrdbombeTimer">Tid per runde</label>
+                <select class="select-input" id="selectRoomOrdbombeTimer">
+                  <option value="6" selected>Standard (6 sekunder)</option>
+                  <option value="9">Rolig (9 sekunder)</option>
+                  <option value="12">Avslappet (12 sekunder)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="selectRoomOrdbombeDiff">Vanskelighetsgrad</label>
+                <select class="select-input" id="selectRoomOrdbombeDiff">
+                  <option value="easy">Lett</option>
+                  <option value="medium" selected>Middels</option>
+                  <option value="hard">Vanskelig</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn pulse-glow" id="btnRoomStartOrdbombe">
+              Start Ordbombe
+            </button>
+            <p class="setup-guest-wait hidden" id="ordbombeGuestWaitHint">
+              Venter på at verten velger innstillinger og starter spillet…
+            </p>
+          </div>
         </div>
       </section>
 
@@ -339,8 +386,8 @@
 
   <script src="/character/character-creator.js"></script>
   <script src="/game-lobby.js"></script>
-  <script src="/ordbombe/app.js?v=3.0"></script>
-  <script src="/parallax-bg.js?v=2.1"></script>
+  <script src="/ordbombe/app.js?v=3.1"></script>
+  <script src="/parallax-bg.js?v=2.3"></script>
 </body>
 
 </html>

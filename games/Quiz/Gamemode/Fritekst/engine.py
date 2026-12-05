@@ -130,7 +130,7 @@ class FritekstEngine:
         if self.difficulty not in ("easy", "medium", "hard", "mixed"):
             self.difficulty = "medium"
         qt = str(settings.get("questionType", "all")).lower().strip()
-        self.question_type = qt if qt in ("all", "begrep", "kort", "drofting") else "all"
+        self.question_type = qt if qt in ("all", "begrep", "kort", "drofting", "flervalg") else "all"
         self.timer_sec = max(30, min(600, int(settings.get("timer", 120))))
 
         all_cats = self.subject_data.get("categories", [])
@@ -148,6 +148,9 @@ class FritekstEngine:
         self.phase = "reading"  # reading | writing | racing | grading | reveal | finished
         self.active_question: Optional[Dict[str, Any]] = None
         self.active_race_text: str = ""
+        self.active_options: List[str] = []
+        self.active_correct_index: Optional[int] = None
+        self.mc_choices: Dict[str, int] = {}
         self.submissions: Dict[str, str] = {}
         self.locked_ids: set = set()
         self.ready_read_ids: set = set()
@@ -169,7 +172,16 @@ class FritekstEngine:
 
     def _pick_question(self) -> Optional[Dict[str, Any]]:
         base_pool = list(self.essay_pool)
-        if self.question_type in ("begrep", "kort", "drofting"):
+        if self.gamemode in ("typeracer", "kombo"):
+            # TypeRacer & Kombo require prose passages rather than multiple-choice options
+            prose_pool = [q for q in base_pool if (q.get("type") or "kort") != "flervalg"]
+            if prose_pool:
+                base_pool = prose_pool
+            if self.question_type in ("begrep", "kort", "drofting"):
+                typed = [q for q in base_pool if (q.get("type") or "kort") == self.question_type]
+                if typed:
+                    base_pool = typed
+        elif self.question_type in ("begrep", "kort", "drofting", "flervalg"):
             typed = [q for q in base_pool if (q.get("type") or "kort") == self.question_type]
             if typed:
                 base_pool = typed
@@ -228,6 +240,10 @@ class FritekstEngine:
             return
 
         self.active_question = q
+        self.active_options = []
+        self.active_correct_index = None
+        self.mc_choices = {}
+
         if self.gamemode in ("typeracer", "kombo"):
             self.active_race_text = normalize_typing_text(q.get("modelAnswer") or "")
         else:
@@ -241,6 +257,23 @@ class FritekstEngine:
         self._init_race_progress()
 
         now = time.time()
+        if (q.get("type") or "kort") == "flervalg" and self.gamemode == "fritekst":
+            raw_opts = list(q.get("options") or [])
+            orig_correct = int(q.get("correctIndex", 0))
+            indexed = list(enumerate(raw_opts))
+            random.shuffle(indexed)
+            self.active_options = [txt for _, txt in indexed]
+            self.active_correct_index = next(
+                (i for i, (orig_i, _) in enumerate(indexed) if orig_i == orig_correct),
+                0,
+            )
+            self.phase = "writing"
+            self.phase_started_at = now
+            self.phase_deadline = now + self.timer_sec
+            self.race_started_at = 0.0
+            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – analyser koden og velg riktig kompleksitet!"
+            return
+
         self.phase = "reading"
         self.phase_started_at = now
         self.phase_deadline = now + READING_SECONDS
@@ -324,7 +357,10 @@ class FritekstEngine:
 
         c_name = self.cat_by_id.get(question.get("category", ""), {}).get("name", question.get("category", ""))
         self.history.append({
+            "round": self.current_round,
+            "type": question.get("type", "kort"),
             "question": question.get("prompt", ""),
+            "code": question.get("code", ""),
             "category": c_name,
             "source": question.get("source", ""),
             "correctAnswer": "Skriverace-tekst",
@@ -339,6 +375,78 @@ class FritekstEngine:
         self.phase_started_at = time.time()
         self.phase_deadline = None
         self.last_event = f"Løp {self.current_round} fullført!"
+
+    def _grade_mc_round(self) -> None:
+        if self.phase != "writing" or not self.active_question:
+            return
+        question = dict(self.active_question)
+        cidx = self.active_correct_index if self.active_correct_index is not None else 0
+        correct_text = (
+            self.active_options[cidx]
+            if 0 <= cidx < len(self.active_options)
+            else ""
+        )
+
+        self.round_grades = {}
+        results_map: Dict[str, bool] = {}
+        for pid in self.player_order:
+            choice = self.mc_choices.get(pid)
+            is_correct = choice is not None and choice == cidx
+            score = 1000 if is_correct else 0
+            choice_text = (
+                self.active_options[choice]
+                if (choice is not None and 0 <= choice < len(self.active_options))
+                else ""
+            )
+
+            if pid in self.players:
+                self.players[pid]["score"] += score
+                self.players[pid]["answeredCount"] = self.players[pid].get("answeredCount", 0) + 1
+                if is_correct:
+                    self.players[pid]["correctCount"] = self.players[pid].get("correctCount", 0) + 1
+            results_map[pid] = is_correct
+
+            if is_correct:
+                fb = f"Riktig! Kjøretiden er {correct_text}."
+            elif choice_text:
+                fb = f"Ikke helt. Du valgte {choice_text}, riktig svar er {correct_text}."
+            else:
+                fb = f"Ingen svar avgitt. Riktig svar er {correct_text}."
+
+            self.round_grades[pid] = {
+                "score": score,
+                "isCorrect": is_correct,
+                "choiceIndex": choice,
+                "choiceText": choice_text,
+                "correctIndex": cidx,
+                "correctText": correct_text,
+                "feedback": fb,
+                "strengths": [],
+                "missing": [],
+                "errors": [],
+            }
+
+        c_name = self.cat_by_id.get(question.get("category", ""), {}).get("name", question.get("category", ""))
+        self.history.append({
+            "round": self.current_round,
+            "type": "flervalg",
+            "category": c_name,
+            "difficulty": question.get("difficulty", "medium"),
+            "source": question.get("source", ""),
+            "question": question.get("prompt", ""),
+            "code": question.get("code", ""),
+            "correctAnswer": correct_text,
+            "explanation": question.get("modelAnswer", ""),
+            "value": f"Runde {self.current_round}",
+            "results": results_map,
+        })
+
+        self.grader_label = "Flervalg (fasit)"
+        self.phase = "reveal"
+        self.ready_next_ids = set()
+        self.phase_started_at = time.time()
+        self.phase_deadline = None
+        self.last_event = f"Fasit klar – riktig svar: {correct_text}"
 
     def _start_grading(self) -> None:
         with self._grade_lock:
@@ -418,10 +526,13 @@ class FritekstEngine:
 
             c_name = self.cat_by_id.get(question.get("category", ""), {}).get("name", question.get("category", ""))
             self.history.append({
+                "round": self.current_round,
+                "type": question.get("type", "kort"),
                 "question": question.get("prompt", ""),
+                "code": question.get("code", ""),
                 "category": c_name,
                 "source": question.get("source", ""),
-                "correctAnswer": f"Mønstersvar ({question.get('difficulty', 'medium')})",
+                "correctAnswer": f"Løsningsforslag ({question.get('difficulty', 'medium')})",
                 "explanation": question.get("modelAnswer", ""),
                 "value": f"Runde {self.current_round}",
                 "results": results_map,
@@ -446,7 +557,10 @@ class FritekstEngine:
                 self._begin_active_phase()
                 return True
             if self.phase == "writing":
-                self._start_grading()
+                if (self.active_question or {}).get("type") == "flervalg":
+                    self._grade_mc_round()
+                else:
+                    self._start_grading()
                 return True
             if self.phase == "racing":
                 if self.gamemode == "typeracer":
@@ -529,7 +643,29 @@ class FritekstEngine:
             self.submissions[player_id] = text
             return {"ok": True, "silent": True}
 
+        if action == "submit_choice":
+            if self.phase != "writing" or (self.active_question or {}).get("type") != "flervalg":
+                return {"ok": False, "error": "Kan bare velge alternativ i flervalgsrunden."}
+            if player_id not in self.players:
+                return {"ok": False, "error": "Ugyldig spiller."}
+            choice_idx = payload.get("choiceIndex")
+            if isinstance(choice_idx, bool) or not isinstance(choice_idx, int) or not (0 <= choice_idx < len(self.active_options)):
+                return {"ok": False, "error": "Ugyldig svaralternativ."}
+            self.mc_choices[player_id] = choice_idx
+            self.locked_ids.add(player_id)
+            if self.player_order and all(pid in self.locked_ids for pid in self.player_order):
+                self._grade_mc_round()
+            return {"ok": True}
+
         if action == "submit_answer":
+            if (self.active_question or {}).get("type") == "flervalg" and self.phase == "writing":
+                choice_idx = payload.get("choiceIndex")
+                if not isinstance(choice_idx, bool) and isinstance(choice_idx, int) and 0 <= choice_idx < len(self.active_options):
+                    self.mc_choices[player_id] = choice_idx
+                    self.locked_ids.add(player_id)
+                    if self.player_order and all(pid in self.locked_ids for pid in self.player_order):
+                        self._grade_mc_round()
+                    return {"ok": True}
             can_write = (self.phase == "writing") or (
                 self.phase == "racing"
                 and self.gamemode == "kombo"
@@ -551,10 +687,15 @@ class FritekstEngine:
             self.locked_ids.discard(player_id)
             return {"ok": True}
 
-        if action == "force_grade":
+        if action in ("force_grade", "force_finish_writing"):
             if not is_host:
                 return {"ok": False, "error": "Bare verten kan avslutte runden tidlig."}
-            if self.phase == "writing" or (self.phase == "racing" and self.gamemode == "kombo"):
+            if self.phase == "writing":
+                if (self.active_question or {}).get("type") == "flervalg":
+                    self._grade_mc_round()
+                else:
+                    self._start_grading()
+            elif self.phase == "racing" and self.gamemode == "kombo":
                 self._start_grading()
             elif self.phase == "racing" and self.gamemode == "typeracer":
                 self._finish_typeracer_round()
@@ -599,7 +740,14 @@ class FritekstEngine:
                 "difficulty": q.get("difficulty", "medium"),
                 "source": q.get("source", ""),
                 "prompt": q.get("prompt", ""),
+                "code": q.get("code", ""),
             }
+            if q.get("type") == "flervalg":
+                pub_question["options"] = list(self.active_options)
+                if reveal and self.active_correct_index is not None:
+                    pub_question["correctIndex"] = self.active_correct_index
+                    if 0 <= self.active_correct_index < len(self.active_options):
+                        pub_question["correctText"] = self.active_options[self.active_correct_index]
             if self.gamemode == "typeracer":
                 pub_question["raceText"] = self.active_race_text
                 pub_question["raceWordCount"] = len(self.active_race_text.split())
@@ -652,6 +800,11 @@ class FritekstEngine:
                     "raceRank": g.get("raceRank"),
                     "finishTime": g.get("finishTime"),
                     "mistakes": g.get("mistakes", 0),
+                    "isCorrect": g.get("isCorrect"),
+                    "choiceIndex": g.get("choiceIndex"),
+                    "choiceText": g.get("choiceText"),
+                    "correctIndex": g.get("correctIndex"),
+                    "correctText": g.get("correctText"),
                     "feedback": g.get("feedback", ""),
                     "strengths": g.get("strengths", []),
                     "missing": g.get("missing", []),
@@ -691,6 +844,7 @@ class FritekstEngine:
             "readyNextIds": list(self.ready_next_ids),
             "myReadyNext": bool(viewer_id and viewer_id in self.ready_next_ids),
             "mySubmission": self.submissions.get(viewer_id, "") if viewer_id else "",
+            "myChoice": self.mc_choices.get(viewer_id) if viewer_id else None,
             "myLocked": bool(viewer_id and viewer_id in self.locked_ids),
             "roundResults": round_results,
             "graderLabel": self.grader_label,

@@ -347,7 +347,7 @@ def validate_wall_placement(r: int, c: int, orientation: str, walls: List[Dict[s
 
 
 class KorridorerRoom:
-    def __init__(self, code: str, host_name: str, host_avatar: str, max_players: int = 16, turn_time_limit: int = 30):
+    def __init__(self, code: str, host_name: str, host_avatar: str, max_players: int = 16, turn_time_limit: int = 30, wall_setting: str = "standard"):
         self.code = code
         self.created_at = time.time()
         self.last_active = time.time()
@@ -360,6 +360,7 @@ class KorridorerRoom:
         self.winner: Optional[Dict[str, Any]] = None
         self.win_reason: Optional[str] = None
         self.turn_time_limit: int = max(0, int(turn_time_limit if turn_time_limit is not None else 30))
+        self.wall_setting: str = wall_setting if wall_setting in ("fewer", "standard", "more") else "standard"
         self.turn_start_time: float = time.time()
 
         self.host_id = f"p_{uuid.uuid4().hex[:8]}"
@@ -577,6 +578,33 @@ class KorridorerRoom:
 
             return True, f"{player_name} ga opp partiet."
 
+    def _wall_count_for_players(self) -> int:
+        base = 5 if self.wall_setting == "fewer" else (15 if self.wall_setting == "more" else 10)
+        return base if len(self.players) <= 2 else max(3, (base + 1) // 2)
+
+    def update_settings(self, player_id: str, walls: Optional[str] = None, time_limit: Optional[int] = None) -> Tuple[bool, str]:
+        with self.lock:
+            if player_id != self.host_id:
+                return False, "Kun romverten kan endre innstillinger."
+            if self.status != "waiting":
+                return False, "Innstillinger kan bare endres før spillet starter."
+            if walls is not None:
+                w = str(walls).strip().lower()
+                if w in ("fewer", "standard", "more"):
+                    self.wall_setting = w
+            if time_limit is not None:
+                try:
+                    t = int(time_limit)
+                    if t in (0, 15, 30, 45, 60):
+                        self.turn_time_limit = t
+                except (TypeError, ValueError):
+                    pass
+            w_count = self._wall_count_for_players()
+            for p in self.players:
+                p["walls"] = w_count
+            self.bump()
+            return True, "Innstillinger oppdatert."
+
     def start_game(self) -> Tuple[bool, str]:
         with self.lock:
             # If only host is in room, automatically add a bot so game can start immediately!
@@ -586,6 +614,7 @@ class KorridorerRoom:
             board_size = self.get_board_size()
             is_multi = len(self.players) > 2
             mid = board_size // 2
+            walls_per_player = self._wall_count_for_players()
 
             starts_multi = get_multi_start_positions(board_size)
             starts_2p = [(8, 4), (0, 4)]
@@ -596,7 +625,7 @@ class KorridorerRoom:
                 p["color"] = p.get("color") or extract_color_from_avatar(p.get("avatar"), cfg["color"])
                 p["colorName"] = p.get("colorName") or cfg["colorName"]
                 p["pos"] = list(starts_multi[idx % len(starts_multi)] if is_multi else starts_2p[idx])
-                p["walls"] = 999
+                p["walls"] = walls_per_player
                 p["goalDesc"] = f"Nå sentrum (rute {mid}, {mid})" if is_multi else cfg["goalDesc"]
                 p["eliminated"] = False
 
@@ -662,14 +691,18 @@ class KorridorerRoom:
             if current_player["id"] != player_id:
                 return False, "Det er ikke din tur."
 
+            if current_player.get("walls", 0) <= 0:
+                return False, "Du har ingen vegger igjen."
+
             board_size = self.get_board_size()
             active_players = [p for p in self.players if not p.get("eliminated")]
             ok, msg = validate_wall_placement(r, c, orientation, self.walls, active_players, board_size)
             if not ok:
                 return False, msg
 
-            # Record placed wall (unlimited walls allowed)
             current_player["lastSeen"] = time.time()
+            if current_player.get("walls", 0) < 999:
+                current_player["walls"] = max(0, current_player["walls"] - 1)
             self.walls.append({
                 "r": r,
                 "c": c,
@@ -759,6 +792,8 @@ class KorridorerRoom:
                 "status": self.status,
                 "version": self.version,
                 "maxPlayers": self.max_players,
+                "isHost": bool(player_id and player_id == self.host_id),
+                "wallSetting": self.wall_setting,
                 "turnTimeLimit": self.turn_time_limit,
                 "turnTimeRemaining": round(time_rem, 1),
                 "winReason": self.win_reason,
@@ -824,12 +859,14 @@ class KorridorerAPI:
                         if p_room:
                             host_player = p_room.players.get(p_room.host_id, {})
                             turn_time_limit = int(p_room.game_state.get("settings", {}).get("timeLimit", 30))
+                            wall_setting = str(p_room.game_state.get("settings", {}).get("walls", "standard"))
                             room = KorridorerRoom(
                                 code=room_code,
                                 host_name=host_player.get("name", "Spiller 1"),
                                 host_avatar=host_player.get("avatar", "charbear"),
                                 max_players=16,
                                 turn_time_limit=turn_time_limit,
+                                wall_setting=wall_setting,
                             )
                             room.host_id = p_room.host_id
                             room.players[0]["id"] = p_room.host_id
@@ -847,14 +884,15 @@ class KorridorerAPI:
                                         "color": p_color,
                                         "colorName": pdata.get("colorName", cfg["colorName"]),
                                         "pos": list(cfg["start"]),
-                                        "walls": 10 if len(p_room.players) == 2 else 5,
+                                        "walls": room._wall_count_for_players(),
                                         "goalDesc": cfg["goalDesc"],
                                         "isHost": False,
                                         "eliminated": False,
                                         "lastSeen": time.time(),
                                     })
-                            if len(room.players) >= 2:
-                                room.start_game()
+                            w_cnt = room._wall_count_for_players()
+                            for p in room.players:
+                                p["walls"] = w_cnt
                             _rooms[room_code] = room
                     except Exception as err:
                         print("Korridorer auto-bridge error:", err)
@@ -879,13 +917,12 @@ class KorridorerAPI:
                                 "color": p_color,
                                 "colorName": pdata.get("colorName", cfg["colorName"]),
                                 "pos": list(cfg["start"]),
-                                "walls": 5,
+                                "walls": room._wall_count_for_players(),
                                 "goalDesc": cfg["goalDesc"],
                                 "isHost": False,
+                                "eliminated": False,
                                 "lastSeen": time.time(),
                             })
-                            if len(room.players) >= 2 and room.status == "waiting":
-                                room.start_game()
                 except Exception:
                     pass
 
@@ -1013,6 +1050,23 @@ class KorridorerAPI:
 
             return 200, {"ok": True, "state": room.get_public_state(player_id)}
 
+        elif path == "/api/korridorer/settings":
+            code = str(body.get("roomCode") or body.get("code") or "").strip().upper()
+            player_id = str(body.get("playerId") or body.get("player") or "").strip()
+
+            with _rooms_lock:
+                room = _rooms.get(code)
+
+            if not room:
+                return 404, {"ok": False, "error": "Rommet finnes ikke."}
+
+            ok, msg = room.update_settings(player_id, body.get("walls"), body.get("timeLimit"))
+            if not ok:
+                status_code = 403 if "romvert" in msg.lower() else 400
+                return status_code, {"ok": False, "error": msg}
+
+            return 200, {"ok": True, "message": msg, "state": room.get_public_state(player_id)}
+
         elif path == "/api/korridorer/start":
             code = str(body.get("roomCode") or body.get("code") or "").strip().upper()
             player_id = str(body.get("playerId") or body.get("player") or "").strip()
@@ -1025,6 +1079,9 @@ class KorridorerAPI:
 
             if room.host_id != player_id:
                 return 403, {"ok": False, "error": "Kun romverten kan starte spillet."}
+
+            if "walls" in body or "timeLimit" in body:
+                room.update_settings(player_id, body.get("walls"), body.get("timeLimit"))
 
             ok, msg = room.start_game()
             if not ok:

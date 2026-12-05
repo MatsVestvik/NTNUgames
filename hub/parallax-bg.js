@@ -6,6 +6,48 @@
 (() => {
   "use strict";
 
+  function installGameZoomGuard() {
+    if (window.__ntnuZoomGuardInstalled) return;
+    window.__ntnuZoomGuardInstalled = true;
+
+    try {
+      document.documentElement.style.touchAction = "manipulation";
+    } catch (_) {}
+
+    window.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    window.addEventListener("keydown", (e) => {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        (
+          e.key === "+" || e.key === "-" || e.key === "=" || e.key === "_" || e.key === "0" ||
+          e.code === "Equal" || e.code === "Minus" || e.code === "Digit0" ||
+          e.code === "NumpadAdd" || e.code === "NumpadSubtract" || e.code === "Numpad0"
+        )
+      ) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    ["gesturestart", "gesturechange", "gestureend"].forEach((evtName) => {
+      window.addEventListener(evtName, (e) => {
+        e.preventDefault();
+      }, { passive: false });
+    });
+
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches.length > 1) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  }
+
+  installGameZoomGuard();
+
   // Check if reduced motion is requested
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -108,8 +150,12 @@
 
   function resizeCanvas() {
     if (!canvas) return;
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 0.1), 2);
+    let targetW = Math.max(320, Math.round(window.innerWidth * dpr));
+    let targetH = Math.max(200, Math.round(window.innerHeight * dpr));
+    const cap = Math.min(1, 1920 / targetW, 1080 / targetH);
+    canvas.width = Math.round(targetW * cap);
+    canvas.height = Math.round(targetH * cap);
   }
 
   if (canvas && !prefersReducedMotion) {

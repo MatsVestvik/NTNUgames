@@ -1,7 +1,7 @@
 {
   "id": "EXPHIL",
   "code": "EXPH0600",
-  "name": "Exphil",
+  "name": "EXPH0600",
   "fullName": "Examen Philosophicum (NTNU)",
   "description": "Komplett eksamensquiz fra Tenk! (kap. 1–22) og kompendium: argumentasjon, etikk, natur/teknologi, vitenskapsfilosofi, politisk filosofi og ingeniøretikk.",
   "icon": "",
@@ -52,6 +52,14 @@
       "shortName": "Ingeniør/Bær.",
       "module": "Kompendium (Modul 2 & 4)",
       "color": "#06b6d4",
+      "icon": ""
+    },
+    {
+      "id": "eksempler_kortsvar",
+      "name": "Eksempler på kortsvarsoppgaver",
+      "shortName": "Eksempler på kortsvarsoppgaver",
+      "module": "Eksamensøving",
+      "color": "#ec4899",
       "icon": ""
     }
   ],

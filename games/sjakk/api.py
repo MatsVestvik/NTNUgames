@@ -36,6 +36,7 @@ class SjakkRoom:
 
         self.time_control = time_control
         self.increment = increment
+        self.color_pref = "random"
 
         # Players: white, black, spectators
         self.white_player: Optional[Dict[str, Any]] = None
@@ -145,7 +146,8 @@ class SjakkRoom:
                     "lastSeen": time.time(),
                 }
                 my_role = "b"
-                self.start_game_if_ready()
+                if not self._is_party_room():
+                    self.start_game_if_ready()
 
             return {
                 "ok": True,
@@ -157,7 +159,9 @@ class SjakkRoom:
                 "resultReason": self.result_reason,
                 "returnedToLounge": self.returned_to_lounge,
                 "isPartyRoom": self._is_party_room(),
+                "isHost": bool(player_id and player_id == self.host_id),
                 "timeControl": self.time_control,
+                "colorPref": self.color_pref,
                 "whitePlayer": self.white_player,
                 "blackPlayer": self.black_player,
                 "spectatorCount": len(self.spectators),
@@ -168,6 +172,80 @@ class SjakkRoom:
                 "drawOfferedBy": self.draw_offered_by,
                 "rematchRequestedBy": self.rematch_requested_by,
             }
+
+    def update_settings(
+        self,
+        player_id: str,
+        time_control: Optional[int] = None,
+        color_pref: Optional[str] = None,
+    ) -> Tuple[bool, str]:
+        with self.lock:
+            if player_id != self.host_id:
+                return False, "Kun romverten kan endre innstillinger."
+            if self.status != "waiting":
+                return False, "Innstillinger kan bare endres før partiet starter."
+            if time_control is not None:
+                try:
+                    tc = int(time_control)
+                    if tc in (0, 60, 180, 300, 600):
+                        self.time_control = tc
+                        self.white_time = float(tc) if tc > 0 else 0.0
+                        self.black_time = float(tc) if tc > 0 else 0.0
+                except (TypeError, ValueError):
+                    pass
+            if color_pref is not None:
+                cp = str(color_pref).strip()
+                if cp in ("random", "host_white", "host_black"):
+                    self.color_pref = cp
+            self.bump()
+            return True, "Innstillinger oppdatert."
+
+    def host_start_game(
+        self,
+        player_id: str,
+        time_control: Optional[int] = None,
+        color_pref: Optional[str] = None,
+    ) -> Tuple[bool, str]:
+        with self.lock:
+            if player_id != self.host_id:
+                return False, "Kun romverten kan starte partiet."
+            if time_control is not None or color_pref is not None:
+                self.update_settings(player_id, time_control=time_control, color_pref=color_pref)
+            if not self.white_player or not self.black_player:
+                return False, "Venter på at en motspiller blir med i rommet."
+
+            players_pair = [self.white_player, self.black_player]
+            host_p = next((p for p in players_pair if p and p.get("id") == self.host_id), self.white_player)
+            guest_p = next((p for p in players_pair if p and p.get("id") != self.host_id), self.black_player)
+
+            if self.color_pref == "host_white":
+                host_is_white = True
+            elif self.color_pref == "host_black":
+                host_is_white = False
+            else:
+                host_is_white = random.random() < 0.5
+
+            if host_is_white:
+                self.white_player = dict(host_p, color="w", isHost=True)
+                self.black_player = dict(guest_p, color="b", isHost=False)
+            else:
+                self.white_player = dict(guest_p, color="w", isHost=False)
+                self.black_player = dict(host_p, color="b", isHost=True)
+
+            self.moves = []
+            self.result = None
+            self.result_reason = None
+            self.returned_to_lounge = False
+            self.draw_offered_by = None
+            self.rematch_requested_by = None
+            self.turn = "w"
+            self.white_time = float(self.time_control) if self.time_control > 0 else 0.0
+            self.black_time = float(self.time_control) if self.time_control > 0 else 0.0
+            self.turn_start_time = time.time() if self.time_control > 0 else None
+            self.status = "active"
+            self._notify_party_active()
+            self.bump()
+            return True, "Sjakkpartiet er startet!"
 
     def start_game_if_ready(self) -> None:
         if self.white_player and self.black_player and self.status == "waiting":
@@ -419,7 +497,6 @@ class SjakkAPI:
                                     "isHost": False,
                                     "lastSeen": time.time(),
                                 }
-                                room.start_game_if_ready()
                             _rooms[room_code] = room
                     except Exception as err:
                         print("Sjakk auto-bridge error:", err)
@@ -442,7 +519,6 @@ class SjakkAPI:
                                 "isHost": False,
                                 "lastSeen": time.time(),
                             }
-                            room.start_game_if_ready()
                 except Exception:
                     pass
 
@@ -529,6 +605,46 @@ class SjakkAPI:
                 "playerId": player_id,
                 "playerColor": role,
             }
+
+        elif path == "/api/sjakk/settings":
+            code = str(body.get("roomCode") or body.get("code") or "").strip().upper()
+            player_id = str(body.get("playerId") or body.get("player") or "").strip()
+
+            with _rooms_lock:
+                room = _rooms.get(code)
+            if not room:
+                return 404, {"ok": False, "error": "Rommet finnes ikke."}
+
+            ok, msg = room.update_settings(
+                player_id,
+                time_control=body.get("timeControl"),
+                color_pref=body.get("colorPref"),
+            )
+            if not ok:
+                status_code = 403 if "romvert" in msg.lower() else 400
+                return status_code, {"ok": False, "error": msg}
+
+            return 200, {"ok": True, "message": msg, "state": room.get_public_state(player_id)}
+
+        elif path == "/api/sjakk/start":
+            code = str(body.get("roomCode") or body.get("code") or "").strip().upper()
+            player_id = str(body.get("playerId") or body.get("player") or "").strip()
+
+            with _rooms_lock:
+                room = _rooms.get(code)
+            if not room:
+                return 404, {"ok": False, "error": "Rommet finnes ikke."}
+
+            ok, msg = room.host_start_game(
+                player_id,
+                time_control=body.get("timeControl"),
+                color_pref=body.get("colorPref"),
+            )
+            if not ok:
+                status_code = 403 if "romvert" in msg.lower() else 400
+                return status_code, {"ok": False, "error": msg}
+
+            return 200, {"ok": True, "message": msg, "state": room.get_public_state(player_id)}
 
         elif path == "/api/sjakk/move":
             code = str(body.get("roomCode", "")).strip().upper()

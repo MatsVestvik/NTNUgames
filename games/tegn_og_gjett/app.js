@@ -92,7 +92,14 @@
   const el = {
     // Views & Lobby
     viewLobby: document.getElementById("viewLobby"),
+    viewRoomSetup: document.getElementById("viewRoomSetup"),
     viewGame: document.getElementById("viewGame"),
+    roomSetupCode: document.getElementById("roomSetupCode"),
+    roomSetupPlayers: document.getElementById("roomSetupPlayers"),
+    selectRoomDrawTimer: document.getElementById("selectRoomDrawTimer"),
+    selectRoomDrawRounds: document.getElementById("selectRoomDrawRounds"),
+    btnRoomStartDraw: document.getElementById("btnRoomStartDraw"),
+    drawGuestWaitHint: document.getElementById("drawGuestWaitHint"),
     btnLeaveRoom: document.getElementById("btnLeaveRoom"),
 
     tabLobbyRoom: document.getElementById("tabLobbyRoom"),
@@ -937,8 +944,113 @@
   let lastChoiceKey = "";
   let lastTurnIdx = -1;
 
+  function renderRoomSetup(room, gs) {
+    if (el.roomSetupCode) {
+      el.roomSetupCode.textContent = state.roomCode || "----";
+    }
+    if (el.roomSetupPlayers) {
+      el.roomSetupPlayers.innerHTML = (room.players || []).map((p) => `
+        <div class="setup-player-chip">
+          <div class="setup-player-avatar">${renderAvatarHtml(p.avatar)}</div>
+          <div class="setup-player-meta">
+            <span class="setup-player-name">${escapeHtml(p.name || "Spiller")}</span>
+            <span class="setup-player-role">${p.isHost ? "Romvert" : "Spiller"}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+    if (el.selectRoomDrawTimer) {
+      if (gs && gs.draw_time) el.selectRoomDrawTimer.value = String(gs.draw_time);
+      el.selectRoomDrawTimer.disabled = !state.isHost;
+    }
+    if (el.selectRoomDrawRounds) {
+      if (gs && gs.total_rounds) el.selectRoomDrawRounds.value = String(gs.total_rounds);
+      el.selectRoomDrawRounds.disabled = !state.isHost;
+    }
+    if (el.btnRoomStartDraw) {
+      el.btnRoomStartDraw.classList.toggle("hidden", !state.isHost);
+      el.btnRoomStartDraw.disabled = false;
+      el.btnRoomStartDraw.textContent = "Start Tegn & Gjett";
+    }
+    if (el.drawGuestWaitHint) {
+      el.drawGuestWaitHint.classList.toggle("hidden", state.isHost);
+    }
+  }
+
+  async function updateRoomDrawSettings() {
+    if (!state.isHost || !state.roomCode) return;
+    const hostToken = sessionStorage.getItem("party_host_token") || "";
+    try {
+      await fetch("/api/party/tegn-og-gjett/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+          hostToken: hostToken,
+          action: "update_settings",
+          settings: {
+            drawTime: el.selectRoomDrawTimer ? parseInt(el.selectRoomDrawTimer.value, 10) : 75,
+            rounds: el.selectRoomDrawRounds ? parseInt(el.selectRoomDrawRounds.value, 10) : 3,
+          },
+        }),
+      });
+    } catch (err) {
+      console.warn("Kunne ikke oppdatere Tegn & Gjett-innstillinger:", err);
+    }
+  }
+
+  async function startRoomDrawMatch() {
+    if (!state.isHost || !state.roomCode || !el.btnRoomStartDraw) return;
+    el.btnRoomStartDraw.disabled = true;
+    el.btnRoomStartDraw.textContent = "Starter…";
+    const hostToken = sessionStorage.getItem("party_host_token") || "";
+    try {
+      const resp = await fetch("/api/party/tegn-og-gjett/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+          hostToken: hostToken,
+          action: "start_match",
+          settings: {
+            drawTime: el.selectRoomDrawTimer ? parseInt(el.selectRoomDrawTimer.value, 10) : 75,
+            rounds: el.selectRoomDrawRounds ? parseInt(el.selectRoomDrawRounds.value, 10) : 3,
+          },
+        }),
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        alert(data.error || "Kunne ikke starte Tegn & Gjett.");
+        el.btnRoomStartDraw.disabled = false;
+        el.btnRoomStartDraw.textContent = "Start Tegn & Gjett";
+      }
+    } catch (err) {
+      alert("Nettverksfeil ved start av Tegn & Gjett.");
+      el.btnRoomStartDraw.disabled = false;
+      el.btnRoomStartDraw.textContent = "Start Tegn & Gjett";
+    }
+  }
+
   function updateMultiplayerUI(room) {
     const gs = room.gameState || {};
+    if (gs.status === "setup") {
+      state.turnState = "setup";
+      state.totalRounds = gs.total_rounds || 3;
+      state.timeRemaining = Math.max(0, Math.round(gs.time_remaining || gs.draw_time || 75));
+      hideWordChoiceModal();
+      showView("setup");
+      renderRoomSetup(room, gs);
+      return;
+    }
+
+    const wasSetup = state.turnState === "setup";
+    showView("game");
+    if (wasSetup) {
+      window.dispatchEvent(new Event("resize"));
+    }
+
     const oldTurnState = state.turnState;
     const oldDrawerId = state.activeDrawerId;
     const newTurnIdx = gs.turn_idx !== undefined ? gs.turn_idx : 0;
@@ -1419,16 +1531,24 @@
 
   function showView(viewName) {
     if (!el.viewLobby || !el.viewGame) return;
+    el.viewLobby.classList.add("hidden");
+    if (el.viewRoomSetup) el.viewRoomSetup.classList.add("hidden");
+    el.viewGame.classList.add("hidden");
+
     if (viewName === "lobby") {
       el.viewLobby.classList.remove("hidden");
-      el.viewGame.classList.add("hidden");
       if (el.btnLeaveRoom) el.btnLeaveRoom.classList.add("hidden");
       if (state.pollTimer) {
         clearInterval(state.pollTimer);
         state.pollTimer = null;
       }
+    } else if (viewName === "setup") {
+      if (el.viewRoomSetup) el.viewRoomSetup.classList.remove("hidden");
+      if (el.btnLeaveRoom) el.btnLeaveRoom.classList.remove("hidden");
+      if (el.wordStatusLabel) el.wordStatusLabel.textContent = "Tegn & Gjett";
+      if (el.maskedWordText) el.maskedWordText.textContent = "Lobby";
+      if (el.wordLengthHint) el.wordLengthHint.textContent = "Gjør klar innstillinger";
     } else if (viewName === "game") {
-      el.viewLobby.classList.add("hidden");
       el.viewGame.classList.remove("hidden");
       if (el.btnLeaveRoom) el.btnLeaveRoom.classList.remove("hidden");
     }
@@ -1488,6 +1608,15 @@
     if (el.btnLeaveRoom) {
       el.btnLeaveRoom.addEventListener("click", onBackToLounge);
     }
+    if (el.selectRoomDrawTimer) {
+      el.selectRoomDrawTimer.addEventListener("change", updateRoomDrawSettings);
+    }
+    if (el.selectRoomDrawRounds) {
+      el.selectRoomDrawRounds.addEventListener("change", updateRoomDrawSettings);
+    }
+    if (el.btnRoomStartDraw) {
+      el.btnRoomStartDraw.addEventListener("click", startRoomDrawMatch);
+    }
   }
 
   // =========================================================================
@@ -1497,7 +1626,7 @@
   initLobbyTabs();
 
   if (roomCodeParam && playerIdParam) {
-    showView("game");
+    showView("setup");
     initMultiplayer();
   } else {
     showView("lobby");

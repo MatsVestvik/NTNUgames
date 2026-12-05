@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="/game-lobby.css" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.2" />
   <link rel="stylesheet" href="/character/character-creator.css" />
-  <link rel="stylesheet" href="styles.css?v=2.5" />
+  <link rel="stylesheet" href="styles.css?v=2.6" />
 </head>
 
 <body class="korridorer-page" data-game-id="korridorer">
@@ -243,6 +243,28 @@
           <!-- 4 Player Slots Grid -->
           <div class="player-slots-grid" id="containerWaitingSlots">
             <!-- Rendered via JS -->
+          </div>
+
+          <!-- Pre-game Settings -->
+          <div class="waiting-settings-box" id="waitingSettingsBox">
+            <div class="form-group">
+              <label for="selectWaitingWalls">Vegger per spiller</label>
+              <select class="select-input" id="selectWaitingWalls">
+                <option value="standard" selected>Standard (10 / 5 vegger)</option>
+                <option value="fewer">Færre (5 / 3 vegger)</option>
+                <option value="more">Ekstra (15 / 8 vegger)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="selectWaitingTimeLimit">Turtid</label>
+              <select class="select-input" id="selectWaitingTimeLimit">
+                <option value="15">15 sekunder</option>
+                <option value="30" selected>30 sekunder</option>
+                <option value="45">45 sekunder</option>
+                <option value="60">60 sekunder</option>
+                <option value="0">Ingen tidsgrense</option>
+              </select>
+            </div>
           </div>
 
           <!-- Host controls -->
@@ -496,12 +518,12 @@
   </div>
 
   <!-- Background Parallax Logic -->
-  <script src="/parallax-bg.js?v=2.2"></script>
+  <script src="/parallax-bg.js?v=2.3"></script>
   <!-- Character Creator & Compositor -->
   <script src="/character/character-creator.js?v=2.7"></script>
   <script src="/game-lobby.js"></script>
   <!-- Main Game App Script -->
-  <script src="/korridorer/app.js?v=2.7"></script>
+  <script src="/korridorer/app.js?v=2.8"></script>
 </body>
 
 </html>

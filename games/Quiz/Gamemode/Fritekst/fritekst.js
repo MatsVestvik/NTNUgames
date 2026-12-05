@@ -47,6 +47,13 @@
     return n > 0 ? `+${n}` : String(n);
   }
 
+  function renderCodeBlock(code) {
+    if (!code) return "";
+    return `<pre class="ft-code-block"><code>${esc(code)}</code></pre>`;
+  }
+
+  const MC_LETTERS = ["A", "B", "C", "D"];
+
   // Subtle Web Audio feedback
   let audioCtx = null;
   function beep(freq, dur = 0.1, gainVal = 0.08, type = "triangle") {
@@ -96,6 +103,24 @@
   let trFinished = false;
   let trLastSyncMs = 0;
   let trLastSentChar = -1;
+  let activeMcCtx = null;
+
+  document.addEventListener("keydown", (e) => {
+    if (!activeMcCtx) return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    let idx = -1;
+    if (k === "1" || k === "a") idx = 0;
+    else if (k === "2" || k === "b") idx = 1;
+    else if (k === "3" || k === "c") idx = 2;
+    else if (k === "4" || k === "d") idx = 3;
+    if (idx >= 0 && idx < activeMcCtx.optCount && !activeMcCtx.locked) {
+      e.preventDefault();
+      activeMcCtx.sendAction("submit_choice", { choiceIndex: idx });
+    }
+  });
 
   function initTypeRaceState(key, raceText) {
     trKey = key;
@@ -301,7 +326,12 @@
     const statusEl = container.querySelector("[data-ft-submit-status]");
     if (statusEl) {
       const locked = (g.lockedIds || []).length;
-      statusEl.textContent = `${locked} / ${players.length} levert`;
+      const isMc = g.question && g.question.type === "flervalg";
+      statusEl.textContent = `${locked} / ${players.length} ${isMc ? "svart" : "levert"}`;
+    }
+
+    if (g.question && g.question.type === "flervalg") {
+      return;
     }
 
     if ((g.phase === "writing" || (g.phase === "racing" && g.gamemode === "kombo" && g.myRaceFinished)) &&
@@ -504,7 +534,19 @@
     const diffLabel = DIFF_LABELS[q.difficulty] || DIFF_LABELS[g.difficulty] || "Middels";
     const droftingBadgeHtml = q.type === "drofting"
       ? `<span class="ft-drofting-badge">Drøftingsoppgave</span>`
-      : (q.type === "begrep" ? `<span class="ft-begrep-badge">Begrepsoppgave</span>` : "");
+      : (q.type === "begrep"
+        ? `<span class="ft-begrep-badge">Begrepsoppgave</span>`
+        : (q.type === "flervalg" ? `<span class="ft-flervalg-badge">Flervalg &bull; Kompleksitet</span>` : ""));
+
+    if (g.phase === "writing" && q.type === "flervalg") {
+      activeMcCtx = {
+        optCount: (q.options || []).length,
+        locked: Boolean(g.myLocked),
+        sendAction,
+      };
+    } else {
+      activeMcCtx = null;
+    }
 
     if (draftRound !== g.currentRound) {
       draftRound = g.currentRound;
@@ -524,7 +566,7 @@
     if (g.phase === "reading") {
       renderKey = `reading:${gm}:${g.currentRound}:${players.length > 1}`;
     } else if (g.phase === "writing") {
-      renderKey = `writing:${g.currentRound}:${g.myLocked}:${isHost}:${players.length > 1}`;
+      renderKey = `writing:${q.type || "kort"}:${g.currentRound}:${g.myLocked}:${g.myChoice ?? "none"}:${isHost}:${players.length > 1}`;
     } else if (g.phase === "racing") {
       renderKey = `racing:${gm}:${g.currentRound}:${myRaceDone}:${g.myLocked}:${isHost}:${players.length > 1}`;
     } else if (g.phase === "reveal") {
@@ -577,6 +619,7 @@
             <div class="ft-prompt-box" style="padding:0.9rem 1.15rem;">
               <div class="ft-prompt-source">${esc(q.source || "")}</div>
               <div style="font-weight:700;color:#e2e8f0;">${esc(q.prompt || "")}</div>
+              ${renderCodeBlock(q.code)}
             </div>
 
             <div class="tr-countdown-stage">
@@ -643,6 +686,7 @@
           <div class="ft-prompt-box">
             <div class="ft-prompt-source">${esc(q.source || "")}</div>
             <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
+            ${renderCodeBlock(q.code)}
           </div>
 
           <div class="ft-reveal-footer">
@@ -661,11 +705,86 @@
     }
 
     // -----------------------------------------------------------------------
-    // PHASE 1A: WRITING (PURE QUIZ)
+    // PHASE 1A: WRITING / MULTIPLE CHOICE (PURE QUIZ)
     // -----------------------------------------------------------------------
     if (g.phase === "writing") {
       const lockedCount = (g.lockedIds || []).length;
       const isLocked = Boolean(g.myLocked);
+
+      if (q.type === "flervalg") {
+        const opts = q.options || [];
+        const myChoice = (g.myChoice !== null && g.myChoice !== undefined) ? Number(g.myChoice) : -1;
+
+        container.innerHTML = `
+          <div class="qz-stage-card ft-stage">
+            <div class="ft-top-meta">
+              <div class="ft-meta-line">
+                <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+                <span class="ft-sep">&bull;</span>
+                <span>${esc(q.categoryName || q.category || "")}</span>
+                <span class="ft-sep">&bull;</span>
+                <span class="ft-diff-text is-${esc(q.difficulty || "medium")}">${esc(diffLabel)}</span>
+                ${droftingBadgeHtml}
+              </div>
+              ${players.length > 1 ? `<span class="qz-muted" data-ft-submit-status>${lockedCount} / ${players.length} svart</span>` : ""}
+            </div>
+
+            ${renderTimerHtml(g.timeRemaining, g.timerTotal)}
+
+            <div class="ft-prompt-box">
+              <div class="ft-prompt-source">${esc(q.source || "")}</div>
+              <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
+              ${renderCodeBlock(q.code)}
+            </div>
+
+            <div class="mc-options-grid">
+              ${opts.map((opt, idx) => {
+                const isSel = idx === myChoice;
+                const key = MC_LETTERS[idx] || String(idx + 1);
+                return `
+                  <button
+                    type="button"
+                    class="mc-option-btn ${isSel ? "is-selected" : ""}"
+                    data-mc-idx="${idx}"
+                    ${isLocked ? "disabled" : ""}
+                  >
+                    <span class="mc-opt-key">${key}</span>
+                    <span class="mc-opt-label">${esc(opt)}</span>
+                    ${isSel ? `<span class="mc-opt-tag">Valgt</span>` : ""}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="ft-editor-bar">
+              <span class="qz-muted">${isLocked ? "Svar registrert." : "Klikk på et alternativ (eller trykk A–D / 1–4)"}</span>
+              <div class="ft-editor-actions">
+                ${isLocked ? `<button type="button" class="qz-ghost-btn" id="btnFtUnlock">Endre svar</button>` : ""}
+                ${(isHost && players.length > 1) ? `<button type="button" class="qz-ghost-btn" id="btnFtForceGrade">Avslutt runde</button>` : ""}
+              </div>
+            </div>
+
+            ${isLocked && players.length > 1 ? `<div class="ft-locked-note">Ditt valg er registrert. Venter på resten av rommet...</div>` : ""}
+          </div>
+        `;
+
+        container.querySelectorAll("[data-mc-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (isLocked) return;
+            const idx = parseInt(btn.dataset.mcIdx, 10);
+            if (!Number.isNaN(idx)) {
+              sendAction("submit_choice", { choiceIndex: idx });
+            }
+          });
+        });
+        container.querySelector("#btnFtUnlock")?.addEventListener("click", () => {
+          sendAction("unlock_answer", {});
+        });
+        container.querySelector("#btnFtForceGrade")?.addEventListener("click", () => {
+          sendAction("force_finish_writing", {});
+        });
+        return;
+      }
 
       container.innerHTML = `
         <div class="qz-stage-card ft-stage">
@@ -686,6 +805,7 @@
           <div class="ft-prompt-box">
             <div class="ft-prompt-source">${esc(q.source || "")}</div>
             <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
+            ${renderCodeBlock(q.code)}
           </div>
 
           <div class="ft-editor-wrap">
@@ -770,6 +890,7 @@
             <div class="ft-prompt-box">
               <div class="ft-prompt-source">Steg 2: Svar fra hukommelsen &bull; ${esc(q.source || "")}</div>
               <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
+              ${renderCodeBlock(q.code)}
             </div>
             <div class="ft-editor-wrap">
               <textarea
@@ -816,7 +937,7 @@
           <div class="tr-lanes" data-tr-lanes></div>
 
           ${(gm === "typeracer" || (gm === "kombo" && !myRaceDone))
-            ? `<div class="ft-prompt-box" style="padding:0.9rem 1.15rem;"><div class="ft-prompt-source">${esc(q.source || "")}</div><div style="font-weight:700;color:#e2e8f0;">${esc(q.prompt || "")}</div></div>`
+            ? `<div class="ft-prompt-box" style="padding:0.9rem 1.15rem;"><div class="ft-prompt-source">${esc(q.source || "")}</div><div style="font-weight:700;color:#e2e8f0;">${esc(q.prompt || "")}</div>${renderCodeBlock(q.code)}</div>`
             : ""}
 
           ${typingBlockHtml}
@@ -886,6 +1007,16 @@
               ${r.finishTime != null ? `<span class="kombo-chip">⏱ ${Number(r.finishTime).toFixed(1)}s</span>` : ""}
             </div>
           `;
+        } else if (q.type === "flervalg") {
+          const okCls = r.isCorrect ? "is-high" : "is-very-low";
+          scoreBadgeHtml = `
+            <div class="ft-score-badge ${okCls}">
+              <span class="ft-score-num">${r.score}</span>
+              <span class="ft-score-max">/ 1000</span>
+            </div>
+          `;
+          const pct = r.isCorrect ? 100 : 0;
+          barHtml = `<div class="ft-score-bar-track"><div class="ft-score-bar-fill ${okCls}" style="width: ${pct}%;"></div></div>`;
         } else if (gm === "kombo") {
           const qp = Number(r.quizPoints || 0);
           const rp = Number(r.racePoints || 0);
@@ -925,14 +1056,16 @@
           ? `<div class="ft-tags-row">${r.missing.map((m) => `<span class="ft-tag is-miss">- ${esc(m)}</span>`).join("")}</div>`
           : "";
 
-        const answerDetailsHtml = gm !== "typeracer"
-          ? `
+        const answerDetailsHtml = gm === "typeracer"
+          ? ""
+          : (q.type === "flervalg"
+            ? `<div class="mc-player-choice-line">${r.choiceText ? `Valgte: <strong>${esc(r.choiceText)}</strong>` : "<span class='qz-muted'>Ingen svar valgt</span>"}</div>`
+            : `
             <details class="ft-answer-details" ${isMe ? "open" : ""}>
               <summary>Besvarelse (${countWords(r.answer)} ord)</summary>
               <div class="ft-answer-body">${r.answer ? esc(r.answer) : "<span class='qz-muted'>Ingen besvarelse levert.</span>"}</div>
             </details>
-          `
-          : "";
+          `);
 
         return `
           <div class="ft-result-card ${isMe ? "is-me" : ""}">
@@ -961,6 +1094,44 @@
         ? `<ul class="ft-kp-list">${q.keyPoints.map((kp) => `<li>${esc(kp)}</li>`).join("")}</ul>`
         : "";
 
+      const mcRevealGridHtml = (q.type === "flervalg" && Array.isArray(q.options) && q.options.length)
+        ? `
+          <div class="mc-options-grid is-reveal">
+            ${q.options.map((opt, idx) => {
+              const isCorrectOpt = idx === q.correctIndex;
+              const isMyPick = idx === g.myChoice;
+              let cls = "is-dimmed";
+              let tag = "";
+              if (isCorrectOpt) {
+                cls = "is-correct";
+                tag = isMyPick ? "✓ Riktig (Ditt valg)" : "✓ Riktig svar";
+              } else if (isMyPick) {
+                cls = "is-wrong";
+                tag = "✕ Ditt valg";
+              }
+              const key = MC_LETTERS[idx] || String(idx + 1);
+              return `
+                <div class="mc-option-btn ${cls}">
+                  <span class="mc-opt-key">${key}</span>
+                  <span class="mc-opt-label">${esc(opt)}</span>
+                  ${tag ? `<span class="mc-opt-tag">${esc(tag)}</span>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `
+        : "";
+
+      const revealPromptHtml = (q.code || q.type === "flervalg")
+        ? `
+          <div class="ft-prompt-box">
+            <div class="ft-prompt-source">${esc(q.source || "")}</div>
+            <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
+            ${renderCodeBlock(q.code)}
+          </div>
+        `
+        : "";
+
       const readyBtnClass = myReady ? "qz-ghost-btn is-ready" : "qz-primary-btn";
       const readyBtnLabel = myReady
         ? "Klar (venter på andre)"
@@ -978,10 +1149,13 @@
             <span class="qz-muted">${esc(g.graderLabel || "Vurdering")}</span>
           </div>
 
+          ${revealPromptHtml}
+          ${mcRevealGridHtml}
+
           <div class="ft-results-list">${cardsHtml}</div>
 
-          <div class="qz-fasit-box">
-            <div class="qz-fasit-title">${gm === "typeracer" ? "Husk dette fra pensum" : "Mønstersvar"} &bull; ${esc(q.source || "")}</div>
+          <div class="qz-fasit-box is-solution">
+            <div class="qz-fasit-title">${gm === "typeracer" ? "Husk dette fra pensum" : "Løsningsforslag"}${q.source ? ` &bull; ${esc(q.source)}` : ""}</div>
             <p class="qz-fasit-text">${esc(q.modelAnswer || "")}</p>
             ${kpHtml}
           </div>
@@ -1024,6 +1198,7 @@
     trTotalKeys = 0;
     trMistakeKeys = 0;
     trFinished = false;
+    activeMcCtx = null;
   }
 
   window.FritekstMode = { render, reset };

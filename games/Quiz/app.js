@@ -22,6 +22,7 @@
     begrep: "Kun begrep",
     kort: "Redegjørelse",
     drofting: "Kun drøfting",
+    flervalg: "Kompleksitet (flervalg)",
   };
 
   function esc(str) {
@@ -159,6 +160,10 @@
     if (el.fieldTimer) {
       el.fieldTimer.classList.toggle("hidden", app.settings.gamemode === "typeracer");
     }
+    if (app.settings.gamemode !== "fritekst" && app.settings.questionType === "flervalg") {
+      app.settings.questionType = "all";
+    }
+    renderQuestionTypePills();
   }
 
   function renderSubjects() {
@@ -182,7 +187,8 @@
         app.settings.categories = (subj.categories || []).map((c) => c.id);
         if (
           (app.settings.questionType === "drofting" && !subj.droftingCount) ||
-          (app.settings.questionType === "begrep" && !subj.begrepCount)
+          (app.settings.questionType === "begrep" && !subj.begrepCount) ||
+          (app.settings.questionType === "flervalg" && !subj.flervalgCount)
         ) {
           app.settings.questionType = "all";
         }
@@ -199,9 +205,12 @@
     const begrepCount = subj ? (subj.begrepCount || 0) : 0;
     const droftingCount = subj ? (subj.droftingCount || 0) : 0;
     const shortCount = subj ? (subj.shortCount || 0) : 0;
-    const totalCount = subj ? (subj.questionCount || 0) : 0;
+    const flervalgCount = (subj && app.settings.gamemode === "fritekst") ? (subj.flervalgCount || 0) : 0;
+    const totalCount = app.settings.gamemode === "fritekst"
+      ? (subj ? (subj.questionCount || 0) : 0)
+      : (subj ? Math.max(0, (subj.questionCount || 0) - (subj.flervalgCount || 0)) : 0);
 
-    const hasSubtypes = begrepCount > 0 || droftingCount > 0;
+    const hasSubtypes = begrepCount > 0 || droftingCount > 0 || flervalgCount > 0;
     el.fieldQuestionType.classList.toggle("hidden", !hasSubtypes);
     if (!hasSubtypes) {
       app.settings.questionType = "all";
@@ -209,6 +218,7 @@
     }
 
     const opts = [{ id: "all", label: `Alle (${totalCount})` }];
+    if (flervalgCount > 0) opts.push({ id: "flervalg", label: `Flervalg (${flervalgCount})` });
     if (begrepCount > 0) opts.push({ id: "begrep", label: `Begrep (${begrepCount})` });
     if (shortCount > 0) opts.push({ id: "kort", label: `Redegjørelse (${shortCount})` });
     if (droftingCount > 0) opts.push({ id: "drofting", label: `Drøfting (${droftingCount})` });
@@ -391,9 +401,10 @@
           ? `<span class="qz-lb-status is-done">Klar</span>`
           : `<span class="qz-lb-status">Leser...</span>`;
       } else if (g.phase === "writing") {
+        const isMc = g.question && g.question.type === "flervalg";
         statusHtml = lockedSet.has(p.id)
-          ? `<span class="qz-lb-status is-done">Levert</span>`
-          : `<span class="qz-lb-status">Skriver...</span>`;
+          ? `<span class="qz-lb-status is-done">${isMc ? "Svart" : "Levert"}</span>`
+          : `<span class="qz-lb-status">${isMc ? "Velger..." : "Skriver..."}</span>`;
       } else if (g.phase === "racing") {
         const lane = raceMap[p.id];
         if (g.gamemode === "kombo") {
@@ -486,6 +497,9 @@
           <span>${esc(item.source || "")}</span>
         </div>
         <div class="qz-review-q">${esc(item.question)}</div>
+        ${item.code ? `<pre class="ft-code-block is-compact"><code>${esc(item.code)}</code></pre>` : ""}
+        ${item.correctAnswer ? `<div class="qz-review-ans">Riktig svar / vurdering: <strong>${esc(item.correctAnswer)}</strong></div>` : ""}
+        <div class="qz-review-exp-label">Løsningsforslag</div>
         <p class="qz-review-exp">${esc(item.explanation)}</p>
       </div>
     `).join("");

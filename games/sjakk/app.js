@@ -856,7 +856,14 @@
   // DOM Elements
   const el = {
     viewLobby: document.getElementById("viewLobby"),
+    viewRoomSetup: document.getElementById("viewRoomSetup"),
     viewGame: document.getElementById("viewGame"),
+    setupRoomCode: document.getElementById("setupRoomCode"),
+    setupPlayersList: document.getElementById("setupPlayersList"),
+    selectRoomSjakkTime: document.getElementById("selectRoomSjakkTime"),
+    selectRoomSjakkColor: document.getElementById("selectRoomSjakkColor"),
+    btnRoomStartSjakk: document.getElementById("btnRoomStartSjakk"),
+    sjakkGuestWaitHint: document.getElementById("sjakkGuestWaitHint"),
     btnLeaveRoom: document.getElementById("btnLeaveRoom"),
 
     tabLobbyLocal: document.getElementById("tabLobbyLocal"),
@@ -1886,8 +1893,25 @@
         }
 
         // Sync host status
-        if (data.whitePlayer && state.playerId) {
+        if (typeof data.isHost === "boolean") {
+          state.isHost = data.isHost;
+        } else if (data.whitePlayer && state.playerId) {
           state.isHost = (data.whitePlayer.id === state.playerId);
+        }
+
+        // Pre-game waiting room & settings menu
+        if (data.status === "waiting") {
+          state.gameStatus = "waiting";
+          stopTimer();
+          showView("setup");
+          renderRoomSetup(data);
+          return;
+        }
+
+        if (state.mode === "room" && (data.status === "active" || data.status === "finished")) {
+          if (el.viewRoomSetup && !el.viewRoomSetup.classList.contains("hidden")) {
+            showView("game");
+          }
         }
 
         // Sync player labels
@@ -2056,6 +2080,101 @@
 
     state.pollTimer = setInterval(poll, 400);
     poll();
+  }
+
+  function renderRoomSetup(data) {
+    if (el.setupRoomCode) {
+      el.setupRoomCode.textContent = data.roomCode || state.roomCode || "----";
+    }
+    if (el.setupPlayersList) {
+      const players = [data.whitePlayer, data.blackPlayer].filter(Boolean);
+      const cards = players.map((p, idx) => {
+        const roleLabel = p.isHost ? "Romvert" : `Spiller ${idx + 1}`;
+        return `
+          <div class="setup-player-chip">
+            <div class="setup-player-avatar">${renderAvatarHtml(p.avatar)}</div>
+            <div class="setup-player-meta">
+              <span class="setup-player-name">${p.name || "Spiller"}</span>
+              <span class="setup-player-role">${roleLabel}</span>
+            </div>
+          </div>
+        `;
+      });
+      if (players.length < 2) {
+        cards.push(`
+          <div class="setup-player-chip">
+            <div class="setup-player-meta">
+              <span class="setup-player-name" style="color: var(--text-muted);">Ledig plass</span>
+              <span class="setup-player-role">Venter på motspiller…</span>
+            </div>
+          </div>
+        `);
+      }
+      el.setupPlayersList.innerHTML = cards.join("");
+    }
+    if (el.selectRoomSjakkTime) {
+      if (typeof data.timeControl === "number") el.selectRoomSjakkTime.value = String(data.timeControl);
+      el.selectRoomSjakkTime.disabled = !state.isHost;
+    }
+    if (el.selectRoomSjakkColor) {
+      if (data.colorPref) el.selectRoomSjakkColor.value = data.colorPref;
+      el.selectRoomSjakkColor.disabled = !state.isHost;
+    }
+    const readyToStart = Boolean(data.whitePlayer && data.blackPlayer);
+    if (el.btnRoomStartSjakk) {
+      el.btnRoomStartSjakk.classList.toggle("hidden", !state.isHost);
+      el.btnRoomStartSjakk.disabled = !readyToStart;
+      el.btnRoomStartSjakk.textContent = readyToStart ? "Start sjakkparti" : "Venter på motspiller…";
+    }
+    if (el.sjakkGuestWaitHint) {
+      el.sjakkGuestWaitHint.classList.toggle("hidden", state.isHost);
+    }
+  }
+
+  async function updateRoomSjakkSettings() {
+    if (!state.isHost || !state.roomCode) return;
+    try {
+      await fetch("/api/sjakk/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+          timeControl: el.selectRoomSjakkTime ? parseInt(el.selectRoomSjakkTime.value, 10) : 300,
+          colorPref: el.selectRoomSjakkColor ? el.selectRoomSjakkColor.value : "random",
+        }),
+      });
+    } catch (err) {
+      console.warn("Kunne ikke oppdatere sjakk-innstillinger:", err);
+    }
+  }
+
+  async function startRoomSjakkMatch() {
+    if (!state.isHost || !state.roomCode || !el.btnRoomStartSjakk) return;
+    el.btnRoomStartSjakk.disabled = true;
+    el.btnRoomStartSjakk.textContent = "Starter parti…";
+    try {
+      const resp = await fetch("/api/sjakk/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+          timeControl: el.selectRoomSjakkTime ? parseInt(el.selectRoomSjakkTime.value, 10) : 300,
+          colorPref: el.selectRoomSjakkColor ? el.selectRoomSjakkColor.value : "random",
+        }),
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        alert(data.error || "Kunne ikke starte sjakkpartiet.");
+        el.btnRoomStartSjakk.disabled = false;
+        el.btnRoomStartSjakk.textContent = "Start sjakkparti";
+      }
+    } catch (err) {
+      alert("Nettverksfeil ved start av sjakkparti.");
+      el.btnRoomStartSjakk.disabled = false;
+      el.btnRoomStartSjakk.textContent = "Start sjakkparti";
+    }
   }
 
   function applyRemoteMoves(serverMoves) {
@@ -2544,6 +2663,15 @@
     if (el.btnBack) {
       el.btnBack.addEventListener("click", returnToLounge);
     }
+    if (el.selectRoomSjakkTime) {
+      el.selectRoomSjakkTime.addEventListener("change", updateRoomSjakkSettings);
+    }
+    if (el.selectRoomSjakkColor) {
+      el.selectRoomSjakkColor.addEventListener("change", updateRoomSjakkSettings);
+    }
+    if (el.btnRoomStartSjakk) {
+      el.btnRoomStartSjakk.addEventListener("click", startRoomSjakkMatch);
+    }
 
     // Time Control Change
     if (el.selectTimeControl) {
@@ -2594,7 +2722,7 @@
         if (el.labelAutoFlip) el.labelAutoFlip.classList.add("hidden");
         updateExitButtonsLabels();
         if (el.modalRoomSetup && el.modalRoomSetup.open) el.modalRoomSetup.close();
-        showView("game");
+        showView("setup");
         startRoomPolling();
       } else {
         showView("lobby");
@@ -2606,14 +2734,19 @@
 
   function showView(viewName) {
     if (!el.viewLobby || !el.viewGame) return;
+    el.viewLobby.classList.add("hidden");
+    if (el.viewRoomSetup) el.viewRoomSetup.classList.add("hidden");
+    el.viewGame.classList.add("hidden");
+
     if (viewName === "lobby") {
       el.viewLobby.classList.remove("hidden");
-      el.viewGame.classList.add("hidden");
       if (el.btnLeaveRoom) el.btnLeaveRoom.classList.add("hidden");
       stopTimer();
       stopRoomPolling();
+    } else if (viewName === "setup") {
+      if (el.viewRoomSetup) el.viewRoomSetup.classList.remove("hidden");
+      if (el.btnLeaveRoom) el.btnLeaveRoom.classList.remove("hidden");
     } else if (viewName === "game") {
-      el.viewLobby.classList.add("hidden");
       el.viewGame.classList.remove("hidden");
       if (el.btnLeaveRoom) el.btnLeaveRoom.classList.remove("hidden");
     }

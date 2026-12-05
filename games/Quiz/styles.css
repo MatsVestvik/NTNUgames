@@ -770,6 +770,18 @@
   border: 1px solid rgba(20, 184, 166, 0.42);
 }
 
+.ft-flervalg-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.42);
+}
+
 /* Timer */
 .qz-timer-wrap {
   display: flex;
@@ -834,6 +846,140 @@
   font-weight: 750;
   line-height: 1.45;
   color: #f8fafc;
+  white-space: pre-line;
+}
+
+.ft-code-block {
+  margin: 0.95rem 0 0;
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.95rem;
+  line-height: 1.58;
+  color: #e2e8f0;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.ft-code-block.is-compact {
+  margin: 0.55rem 0 0.7rem;
+  padding: 0.75rem 0.95rem;
+  font-size: 0.86rem;
+}
+
+.mc-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.mc-option-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.95rem 1.1rem;
+  border-radius: 12px;
+  border: 1.5px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 1.02rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.mc-option-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(56, 189, 248, 0.75);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.mc-option-btn:disabled {
+  cursor: default;
+}
+
+.mc-opt-key {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.86rem;
+  font-weight: 900;
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+}
+
+.mc-opt-label {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.98rem;
+  word-break: break-word;
+}
+
+.mc-opt-tag {
+  flex-shrink: 0;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.7);
+}
+
+.mc-option-btn.is-selected {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.mc-option-btn.is-selected .mc-opt-key,
+.mc-option-btn.is-selected .mc-opt-tag {
+  background: rgba(56, 189, 248, 0.24);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.mc-option-btn.is-correct {
+  border-color: rgba(16, 185, 129, 0.8);
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.mc-option-btn.is-correct .mc-opt-key,
+.mc-option-btn.is-correct .mc-opt-tag {
+  background: rgba(16, 185, 129, 0.24);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
+.mc-option-btn.is-wrong {
+  border-color: rgba(239, 68, 68, 0.8);
+  background: rgba(239, 68, 68, 0.16);
+}
+
+.mc-option-btn.is-wrong .mc-opt-key,
+.mc-option-btn.is-wrong .mc-opt-tag {
+  background: rgba(239, 68, 68, 0.24);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.55);
+}
+
+.mc-option-btn.is-dimmed {
+  opacity: 0.58;
+}
+
+.mc-player-choice-line {
+  font-size: 0.88rem;
+  color: #cbd5e1;
+  padding-top: 0.25rem;
 }
 
 .ft-editor-wrap {
@@ -1393,6 +1539,11 @@
   border: 1px solid rgba(148, 163, 184, 0.16);
 }
 
+.qz-fasit-box.is-solution {
+  border-left: 4px solid #38bdf8;
+  background: rgba(15, 23, 42, 0.72);
+}
+
 .qz-fasit-title {
   font-size: 0.82rem;
   font-weight: 800;
@@ -1405,8 +1556,9 @@
 .qz-fasit-text {
   margin: 0;
   font-size: 0.96rem;
-  line-height: 1.6;
+  line-height: 1.65;
   color: #e2e8f0;
+  white-space: pre-line;
 }
 
 .ft-kp-list {
@@ -1539,6 +1691,22 @@
   color: #f8fafc;
   margin-bottom: 0.45rem;
   line-height: 1.4;
+  white-space: pre-line;
+}
+
+.qz-review-ans {
+  font-size: 0.9rem;
+  color: #6ee7b7;
+  margin-bottom: 0.45rem;
+}
+
+.qz-review-exp-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #7dd3fc;
+  margin-bottom: 0.22rem;
 }
 
 .qz-review-exp {
@@ -1546,6 +1714,7 @@
   font-size: 0.92rem;
   line-height: 1.55;
   color: #cbd5e1;
+  white-space: pre-line;
 }
 
 /* --- Responsive --- */
@@ -1579,7 +1748,8 @@
 
   .qz-setup-top-row,
   .qz-settings-grid,
-  .qz-mode-grid {
+  .qz-mode-grid,
+  .mc-options-grid {
     grid-template-columns: 1fr;
   }
 

@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="/game-lobby.css" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.1" />
   <link rel="stylesheet" href="/character/character-creator.css" />
-  <link rel="stylesheet" href="/tegn-og-gjett/styles.css?v=1.0" />
+  <link rel="stylesheet" href="/tegn-og-gjett/styles.css?v=1.1" />
 </head>
 
 <body>
@@ -127,6 +127,53 @@
           </div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- VIEW 1.5: PARTY ROOM PRE-GAME SETUP            -->
+    <!-- ============================================== -->
+    <section class="view-panel hidden" id="viewRoomSetup">
+      <div class="lobby-card theme-cyan">
+        <div class="lobby-hero">
+          <div class="hero-icon-wrap">
+            <img src="/hub/assets/icons/tegn_og_gjett.png" alt="Tegn & Gjett logo" class="hero-icon" />
+          </div>
+          <h2 class="hero-title">Tegn &amp; Gjett • Rom <span class="setup-room-code" id="roomSetupCode">----</span></h2>
+          <p class="hero-desc">
+            Velg tegnetid og antall runder før første tegner får velge ord!
+          </p>
+        </div>
+
+        <div class="action-box single-box card-theme-cyan">
+          <div class="setup-players-list" id="roomSetupPlayers"></div>
+
+          <div class="setup-settings-grid">
+            <div class="form-group">
+              <label for="selectRoomDrawTimer">Tid per tegner</label>
+              <select class="select-input" id="selectRoomDrawTimer">
+                <option value="60">60 sekunder</option>
+                <option value="75" selected>75 sekunder</option>
+                <option value="90">90 sekunder</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="selectRoomDrawRounds">Antall runder</label>
+              <select class="select-input" id="selectRoomDrawRounds">
+                <option value="2">2 runder</option>
+                <option value="3" selected>3 runder</option>
+                <option value="4">4 runder</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="primary-btn pulse-glow" id="btnRoomStartDraw">
+            Start Tegn &amp; Gjett
+          </button>
+          <p class="setup-guest-wait hidden" id="drawGuestWaitHint">
+            Venter på at verten velger innstillinger og starter spillet…
+          </p>
+        </div>
       </div>
     </section>
 
@@ -294,10 +341,10 @@
     </div>
   </div>
 
-  <script src="/parallax-bg.js?v=2.1"></script>
+  <script src="/parallax-bg.js?v=2.3"></script>
   <script src="/character/character-creator.js"></script>
   <script src="/game-lobby.js"></script>
-  <script src="/tegn-og-gjett/app.js?v=1.1"></script>
+  <script src="/tegn-og-gjett/app.js?v=1.2"></script>
 </body>
 
 </html>

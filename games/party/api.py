@@ -481,6 +481,37 @@ class PartyRoom:
 
     # --- ORDBOMBE ENGINE ---
 
+    def prepare_ordbombe(self, settings: Dict[str, Any]) -> None:
+        with self.lock:
+            self.current_game = "ordbombe"
+            diff = str(settings.get("difficulty") or "medium").lower()
+            if diff not in ("easy", "medium", "hard"):
+                diff = "medium"
+            try:
+                turn_sec = float(settings.get("turnDuration") or 6.0)
+            except (TypeError, ValueError):
+                turn_sec = 6.0
+            if turn_sec not in (6.0, 9.0, 12.0):
+                turn_sec = 6.0
+
+            self.game_state = {
+                "status": "setup",
+                "difficulty": diff,
+                "turn_duration": turn_sec,
+                "active_player_ids": list(self.players.keys()),
+                "current_player_idx": 0,
+                "active_player_id": None,
+                "active_player_name": "",
+                "prompt": "",
+                "current_typing": "",
+                "used_words": [],
+                "time_remaining": turn_sec,
+                "round_number": 1,
+                "last_event": None,
+                "winner": None,
+            }
+            self.bump()
+
     def start_ordbombe(self, settings: Dict[str, Any]) -> None:
         with self.lock:
             self.current_game = "ordbombe"
@@ -756,6 +787,47 @@ class PartyRoom:
             return True
 
     # --- TEGN & GJETT ENGINE (skribbl.io style) ---
+
+    def prepare_tegn_og_gjett(self, settings: Dict[str, Any]) -> None:
+        with self.lock:
+            self.current_game = "tegn_og_gjett"
+            try:
+                draw_time = int(settings.get("drawTime") or 75)
+            except (TypeError, ValueError):
+                draw_time = 75
+            if draw_time not in (60, 75, 90):
+                draw_time = 75
+            try:
+                rounds = int(settings.get("rounds") or 3)
+            except (TypeError, ValueError):
+                rounds = 3
+            if rounds not in (2, 3, 4):
+                rounds = 3
+
+            self.game_state = {
+                "status": "setup",
+                "turn_state": "setup",
+                "total_rounds": rounds,
+                "current_round": 1,
+                "turn_order": list(self.players.keys()),
+                "turn_idx": 0,
+                "active_drawer_id": None,
+                "active_drawer_name": "",
+                "draw_time": draw_time,
+                "time_remaining": float(draw_time),
+                "word_choices": [],
+                "secret_word": "",
+                "category": "",
+                "revealed_indices": [],
+                "draw_actions": [],
+                "next_action_id": 1,
+                "guessed_player_ids": [],
+                "chat_messages": [],
+                "next_msg_id": 1,
+                "winner": None,
+                "podium": [],
+            }
+            self.bump()
 
     def start_tegn_og_gjett(self, settings: Dict[str, Any]) -> None:
         with self.lock:
@@ -1075,6 +1147,45 @@ class PartyRoom:
             player = self.players.get(player_id)
             if not player:
                 return 403, {"ok": False, "error": "Spiller ikke funnet i rommet"}
+
+            if action == "update_settings":
+                host_token = str(body.get("hostToken") or "").strip()
+                is_host_req = (player_id == self.host_id) or (host_token and host_token == self.host_token)
+                if not is_host_req:
+                    return 403, {"ok": False, "error": "Kun verten kan endre innstillinger"}
+                if gs.get("status") != "setup":
+                    return 400, {"ok": False, "error": "Innstillinger kan bare endres før spillet starter"}
+                incoming = body.get("settings") or {}
+                if "drawTime" in incoming:
+                    try:
+                        dt = int(incoming.get("drawTime"))
+                        if dt in (60, 75, 90):
+                            gs["draw_time"] = dt
+                            gs["time_remaining"] = float(dt)
+                    except (TypeError, ValueError):
+                        pass
+                if "rounds" in incoming:
+                    try:
+                        rd = int(incoming.get("rounds"))
+                        if rd in (2, 3, 4):
+                            gs["total_rounds"] = rd
+                    except (TypeError, ValueError):
+                        pass
+                self.bump()
+                return 200, {"ok": True}
+
+            elif action == "start_match":
+                host_token = str(body.get("hostToken") or "").strip()
+                is_host_req = (player_id == self.host_id) or (host_token and host_token == self.host_token)
+                if not is_host_req:
+                    return 403, {"ok": False, "error": "Kun verten kan starte spillet"}
+                incoming = body.get("settings") or {}
+                merged = {
+                    "drawTime": incoming.get("drawTime") or gs.get("draw_time") or 75,
+                    "rounds": incoming.get("rounds") or gs.get("total_rounds") or 3,
+                }
+                self.start_tegn_og_gjett(merged)
+                return 200, {"ok": True}
 
             if action == "choose_word":
                 if gs.get("turn_state") != "choosing":
@@ -2636,27 +2747,22 @@ class PartyAPI:
                     p["in_game"] = True
 
                 if game_id == "ordbombe":
-                    room.start_ordbombe(settings)
+                    room.prepare_ordbombe(settings)
                 elif game_id == "tegn_og_gjett":
-                    room.start_tegn_og_gjett(settings)
+                    room.prepare_tegn_og_gjett(settings)
                 elif game_id == "imposter":
                     room.start_imposter(settings)
                 elif game_id == "fargekoden":
                     room.start_fargekoden(settings)
                 elif game_id == "sjakk":
                     room.current_game = "sjakk"
-                    room.game_state = {"settings": settings, "status": "active"}
+                    room.game_state = {"settings": settings, "status": "waiting"}
                     try:
                         from games.sjakk.api import _rooms as sjakk_rooms, SjakkRoom
                         with _rooms_lock:
                             host_player = room.players.get(room.host_id, {})
                             time_ctrl = int(settings.get("timeControl", 300))
-                            color_pref = settings.get("colorPref", "random")
-                            host_is_white = True
-                            if color_pref == "host_black":
-                                host_is_white = False
-                            elif color_pref == "random":
-                                host_is_white = (random.random() < 0.5)
+                            color_pref = str(settings.get("colorPref", "random"))
 
                             s_room = SjakkRoom(
                                 code=code,
@@ -2665,73 +2771,49 @@ class PartyAPI:
                                 time_control=time_ctrl
                             )
                             s_room.host_id = room.host_id
+                            s_room.color_pref = color_pref if color_pref in ("random", "host_white", "host_black") else "random"
+                            s_room.white_player["id"] = room.host_id
+                            s_room.white_player["name"] = host_player.get("name", "Hvit")
+                            s_room.white_player["avatar"] = host_player.get("avatar", "charbear")
+                            s_room.white_player["isHost"] = True
 
                             other_players = [p for pid, p in room.players.items() if pid != room.host_id]
-                            if host_is_white:
-                                s_room.white_player["id"] = room.host_id
-                                s_room.white_player["name"] = host_player.get("name", "Hvit")
-                                s_room.white_player["avatar"] = host_player.get("avatar", "charbear")
-                                if other_players:
-                                    p2 = other_players[0]
-                                    s_room.black_player = {
-                                        "id": p2["id"],
-                                        "name": p2["name"],
-                                        "avatar": p2["avatar"],
-                                        "color": "b",
-                                        "isHost": False,
-                                        "lastSeen": time.time(),
-                                    }
-                                    s_room.start_game_if_ready()
-                            else:
-                                if other_players:
-                                    p2 = other_players[0]
-                                    s_room.white_player = {
-                                        "id": p2["id"],
-                                        "name": p2["name"],
-                                        "avatar": p2["avatar"],
-                                        "color": "w",
-                                        "isHost": False,
-                                        "lastSeen": time.time(),
-                                    }
-                                    s_room.black_player = {
-                                        "id": room.host_id,
-                                        "name": host_player.get("name", "Svart"),
-                                        "avatar": host_player.get("avatar", "charbear"),
-                                        "color": "b",
-                                        "isHost": True,
-                                        "lastSeen": time.time(),
-                                    }
-                                    s_room.start_game_if_ready()
-                                else:
-                                    s_room.white_player["id"] = room.host_id
+                            if other_players:
+                                p2 = other_players[0]
+                                s_room.black_player = {
+                                    "id": p2["id"],
+                                    "name": p2["name"],
+                                    "avatar": p2["avatar"],
+                                    "color": "b",
+                                    "isHost": False,
+                                    "lastSeen": time.time(),
+                                }
                             sjakk_rooms[code] = s_room
                     except Exception as err:
                         print("Error creating sjakk party room bridge:", err)
                     room.bump()
                 elif game_id == "korridorer":
                     room.current_game = "korridorer"
-                    room.game_state = {"settings": settings, "status": "active"}
+                    room.game_state = {"settings": settings, "status": "waiting"}
                     try:
                         from games.korridorer.api import _rooms as korridorer_rooms, KorridorerRoom, PLAYER_CONFIGS
                         with _rooms_lock:
                             host_player = room.players.get(room.host_id, {})
                             time_limit_setting = int(settings.get("timeLimit", 30))
+                            wall_setting = str(settings.get("walls", "standard"))
                             k_room = KorridorerRoom(
                                 code=code,
                                 host_name=host_player.get("name", "Spiller 1"),
                                 host_avatar=host_player.get("avatar", "charbear"),
                                 max_players=16,
                                 turn_time_limit=time_limit_setting,
+                                wall_setting=wall_setting,
                             )
                             k_room.host_id = room.host_id
                             k_room.players[0]["id"] = room.host_id
                             k_room.players[0]["avatar"] = host_player.get("avatar", "charbear")
                             k_room.players[0]["color"] = host_player.get("color") or extract_color_from_avatar(host_player.get("avatar"), PLAYER_CONFIGS[0]["color"])
                             k_room.players[0]["eliminated"] = False
-                            wall_setting = settings.get("walls", "standard")
-                            base_walls = 5 if wall_setting == "fewer" else (15 if wall_setting == "more" else 10)
-                            p_walls = base_walls if len(room.players) == 2 else max(3, base_walls // 2)
-                            k_room.players[0]["walls"] = p_walls
                             for pid, pdata in room.players.items():
                                 if pid != room.host_id and len(k_room.players) < 16:
                                     idx = len(k_room.players)
@@ -2744,14 +2826,15 @@ class PartyAPI:
                                         "color": p_color,
                                         "colorName": pdata.get("colorName", cfg["colorName"]),
                                         "pos": list(cfg["start"]),
-                                        "walls": p_walls,
+                                        "walls": k_room._wall_count_for_players(),
                                         "goalDesc": cfg["goalDesc"],
                                         "isHost": False,
                                         "eliminated": False,
                                         "lastSeen": time.time(),
                                     })
-                            if len(k_room.players) >= 2:
-                                k_room.start_game()
+                            p_walls = k_room._wall_count_for_players()
+                            for p in k_room.players:
+                                p["walls"] = p_walls
                             korridorer_rooms[code] = k_room
                     except Exception as err:
                         print("Error creating korridorer party room bridge:", err)
@@ -2983,7 +3066,7 @@ class PartyAPI:
                     room.bump()
                 elif game_id == "verdenskart":
                     room.current_game = "verdenskart"
-                    room.game_state = {"settings": settings, "status": "active"}
+                    room.game_state = {"settings": settings, "status": "lobby"}
                     try:
                         from games.verdenskart.api import _rooms as vk_rooms, _rooms_lock as vk_lock, VerdenskartRoom, PLAYER_PALETTE
                         with vk_lock:
@@ -3047,7 +3130,6 @@ class PartyAPI:
                                     }
                                     slot += 1
 
-                            vk_room.start_game(mode=mode, time_limit=time_limit, region=region)
                             vk_rooms[code] = vk_room
                     except Exception as err:
                         print("Error creating verdenskart party room bridge:", err)
@@ -3088,6 +3170,43 @@ class PartyAPI:
                 word = str(body.get("word") or "")
                 res = room.submit_ordbombe_word(player_id, word)
                 return 200, res
+
+            if action == "update_settings":
+                host_token = str(body.get("hostToken") or "").strip()
+                is_host = (player_id and room.host_id == player_id) or (host_token and room.host_token == host_token)
+                if not is_host:
+                    return 403, {"ok": False, "error": "Kun verten kan endre innstillinger"}
+                with room.lock:
+                    if room.current_game != "ordbombe" or room.game_state.get("status") != "setup":
+                        return 400, {"ok": False, "error": "Innstillinger kan bare endres før spillet starter"}
+                    incoming = body.get("settings") or {}
+                    diff = str(incoming.get("difficulty") or room.game_state.get("difficulty") or "medium").lower()
+                    if diff in ("easy", "medium", "hard"):
+                        room.game_state["difficulty"] = diff
+                    if "turnDuration" in incoming:
+                        try:
+                            td = float(incoming.get("turnDuration"))
+                            if td in (6.0, 9.0, 12.0):
+                                room.game_state["turn_duration"] = td
+                                room.game_state["time_remaining"] = td
+                        except (TypeError, ValueError):
+                            pass
+                    room.bump()
+                return 200, {"ok": True}
+
+            if action == "start_match":
+                host_token = str(body.get("hostToken") or "").strip()
+                is_host = (player_id and room.host_id == player_id) or (host_token and room.host_token == host_token)
+                if not is_host:
+                    return 403, {"ok": False, "error": "Kun verten kan starte spillet"}
+                with room.lock:
+                    incoming = body.get("settings") or {}
+                    merged = {
+                        "difficulty": incoming.get("difficulty") or room.game_state.get("difficulty") or "medium",
+                        "turnDuration": incoming.get("turnDuration") or room.game_state.get("turn_duration") or 6.0,
+                    }
+                    room.start_ordbombe(merged)
+                return 200, {"ok": True}
 
             if action == "restart":
                 host_token = str(body.get("hostToken") or "").strip()

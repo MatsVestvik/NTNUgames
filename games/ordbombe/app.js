@@ -350,7 +350,14 @@
 
     // Views & Lobby
     viewLobby: document.getElementById("viewLobby"),
+    viewRoomSetup: document.getElementById("viewRoomSetup"),
     viewGame: document.getElementById("viewGame"),
+    roomSetupCode: document.getElementById("roomSetupCode"),
+    roomSetupPlayers: document.getElementById("roomSetupPlayers"),
+    selectRoomOrdbombeTimer: document.getElementById("selectRoomOrdbombeTimer"),
+    selectRoomOrdbombeDiff: document.getElementById("selectRoomOrdbombeDiff"),
+    btnRoomStartOrdbombe: document.getElementById("btnRoomStartOrdbombe"),
+    ordbombeGuestWaitHint: document.getElementById("ordbombeGuestWaitHint"),
     btnLeaveRoom: document.getElementById("btnLeaveRoom"),
 
     tabLobbySolo: document.getElementById("tabLobbySolo"),
@@ -1421,11 +1428,111 @@
     state.roomPollTimer = setTimeout(pollRoomState, pollInterval);
   }
 
+  function renderRoomSetup(data, gs) {
+    if (el.roomSetupCode) {
+      el.roomSetupCode.textContent = state.roomCode || "----";
+    }
+    if (el.roomSetupPlayers) {
+      el.roomSetupPlayers.innerHTML = (data.players || []).map((p) => `
+        <div class="setup-player-chip">
+          <div class="setup-player-avatar">${renderAvatarHtml(p.avatar)}</div>
+          <div class="setup-player-meta">
+            <span class="setup-player-name">${p.name || "Spiller"}</span>
+            <span class="setup-player-role">${p.isHost ? "Romvert" : "Spiller"}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+    if (el.selectRoomOrdbombeTimer) {
+      if (gs && gs.turn_duration) el.selectRoomOrdbombeTimer.value = String(Math.round(gs.turn_duration));
+      el.selectRoomOrdbombeTimer.disabled = !state.isHost;
+    }
+    if (el.selectRoomOrdbombeDiff) {
+      if (gs && gs.difficulty) el.selectRoomOrdbombeDiff.value = gs.difficulty;
+      el.selectRoomOrdbombeDiff.disabled = !state.isHost;
+    }
+    if (el.btnRoomStartOrdbombe) {
+      el.btnRoomStartOrdbombe.classList.toggle("hidden", !state.isHost);
+      el.btnRoomStartOrdbombe.disabled = false;
+      el.btnRoomStartOrdbombe.textContent = "Start Ordbombe";
+    }
+    if (el.ordbombeGuestWaitHint) {
+      el.ordbombeGuestWaitHint.classList.toggle("hidden", state.isHost);
+    }
+  }
+
+  async function updateRoomOrdbombeSettings() {
+    if (!state.isHost || !state.roomCode) return;
+    try {
+      await fetch("/api/party/ordbombe/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+          hostToken: state.hostToken || sessionStorage.getItem("party_host_token") || "",
+          action: "update_settings",
+          settings: {
+            turnDuration: el.selectRoomOrdbombeTimer ? parseFloat(el.selectRoomOrdbombeTimer.value) : 6.0,
+            difficulty: el.selectRoomOrdbombeDiff ? el.selectRoomOrdbombeDiff.value : "medium",
+          },
+        }),
+      });
+    } catch (err) {
+      console.warn("Kunne ikke oppdatere Ordbombe-innstillinger:", err);
+    }
+  }
+
+  async function startRoomOrdbombeMatch() {
+    if (!state.isHost || !state.roomCode || !el.btnRoomStartOrdbombe) return;
+    el.btnRoomStartOrdbombe.disabled = true;
+    el.btnRoomStartOrdbombe.textContent = "Starter…";
+    try {
+      const resp = await fetch("/api/party/ordbombe/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+          hostToken: state.hostToken || sessionStorage.getItem("party_host_token") || "",
+          action: "start_match",
+          settings: {
+            turnDuration: el.selectRoomOrdbombeTimer ? parseFloat(el.selectRoomOrdbombeTimer.value) : 6.0,
+            difficulty: el.selectRoomOrdbombeDiff ? el.selectRoomOrdbombeDiff.value : "medium",
+          },
+        }),
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        alert(data.error || "Kunne ikke starte Ordbombe.");
+        el.btnRoomStartOrdbombe.disabled = false;
+        el.btnRoomStartOrdbombe.textContent = "Start Ordbombe";
+      } else {
+        pollRoomState();
+      }
+    } catch (err) {
+      alert("Nettverksfeil ved start av Ordbombe.");
+      el.btnRoomStartOrdbombe.disabled = false;
+      el.btnRoomStartOrdbombe.textContent = "Start Ordbombe";
+    }
+  }
+
   function syncRoomGameState(data) {
     const gs = data.gameState;
     if (!gs) return;
 
+    if (gs.status === "setup") {
+      state.currentRoomStatus = "setup";
+      state.isPlaying = false;
+      state.lastRoomState = gs;
+      state.lastRoomPlayers = data.players || [];
+      showView("setup");
+      renderRoomSetup(data, gs);
+      return;
+    }
+
     // Ensure arena is visible
+    showView("game");
     el.setupCard.classList.add("hidden");
     el.gameArena.classList.remove("hidden");
 
@@ -1612,9 +1719,12 @@
 
   function showView(viewName) {
     if (!el.viewLobby || !el.viewGame) return;
+    el.viewLobby.classList.add("hidden");
+    if (el.viewRoomSetup) el.viewRoomSetup.classList.add("hidden");
+    el.viewGame.classList.add("hidden");
+
     if (viewName === "lobby") {
       el.viewLobby.classList.remove("hidden");
-      el.viewGame.classList.add("hidden");
       if (el.headerBackLink) {
         el.headerBackLink.classList.remove("hidden");
         el.headerBackLink.href = "/";
@@ -1624,8 +1734,14 @@
       state.isPlaying = false;
       state.isLeaving = false;
       stopTimer();
+    } else if (viewName === "setup") {
+      if (el.viewRoomSetup) el.viewRoomSetup.classList.remove("hidden");
+      if (el.headerBackLink) el.headerBackLink.classList.add("hidden");
+      if (el.btnLeaveRoom) {
+        el.btnLeaveRoom.classList.remove("hidden");
+        el.btnLeaveRoom.textContent = (state.isRoomMode && state.isHost) ? "Avslutt spill (Vert)" : "Forlat spill";
+      }
     } else if (viewName === "game") {
-      el.viewLobby.classList.add("hidden");
       el.viewGame.classList.remove("hidden");
       // Keep only 1 clear exit button in header: hide left back link
       if (el.headerBackLink) el.headerBackLink.classList.add("hidden");
@@ -1770,6 +1886,16 @@
     bindLeave(el.headerBackLink);
     bindLeave(el.btnBackToLobby);
 
+    if (el.selectRoomOrdbombeTimer) {
+      el.selectRoomOrdbombeTimer.addEventListener("change", updateRoomOrdbombeSettings);
+    }
+    if (el.selectRoomOrdbombeDiff) {
+      el.selectRoomOrdbombeDiff.addEventListener("change", updateRoomOrdbombeSettings);
+    }
+    if (el.btnRoomStartOrdbombe) {
+      el.btnRoomStartOrdbombe.addEventListener("click", startRoomOrdbombeMatch);
+    }
+
     const params = new URLSearchParams(window.location.search);
     const roomCode = (params.get("room") || params.get("code") || "").trim().toUpperCase();
     const playerId = (params.get("player") || sessionStorage.getItem("party_player_id") || "").trim();
@@ -1789,9 +1915,8 @@
         el.headerRoomBadge.textContent = `💣 Rom: ${roomCode}`;
       }
 
-      showView("game");
+      showView("setup");
       el.gameOverCard.classList.add("hidden");
-      el.gameArena.classList.remove("hidden");
 
       pollRoomState();
     } else {

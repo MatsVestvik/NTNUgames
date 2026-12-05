@@ -545,6 +545,8 @@
     containerWaitingSlots: document.getElementById("containerWaitingSlots"),
     btnHostStartOnline: document.getElementById("btnHostStartOnline"),
     btnAddBotOnline: document.getElementById("btnAddBotOnline"),
+    selectWaitingWalls: document.getElementById("selectWaitingWalls"),
+    selectWaitingTimeLimit: document.getElementById("selectWaitingTimeLimit"),
     dispHostHint: document.getElementById("dispHostHint"),
     btnCopyInviteLink: document.getElementById("btnCopyInviteLink"),
 
@@ -1064,6 +1066,12 @@
     if (el.btnAddBotOnline) {
       el.btnAddBotOnline.addEventListener("click", handleAddBotOnline);
     }
+    if (el.selectWaitingWalls) {
+      el.selectWaitingWalls.addEventListener("change", handleWaitingSettingsChange);
+    }
+    if (el.selectWaitingTimeLimit) {
+      el.selectWaitingTimeLimit.addEventListener("change", handleWaitingSettingsChange);
+    }
 
     if (window.PartyConnect) {
       window.PartyConnect.init({
@@ -1419,6 +1427,28 @@
       .catch(() => alert(`Kopier denne lenken: ${joinUrl}`));
   }
 
+  async function handleWaitingSettingsChange() {
+    if (!state.isHost || !state.roomCode) return;
+    try {
+      const resp = await fetch("/api/korridorer/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+          walls: el.selectWaitingWalls ? el.selectWaitingWalls.value : "standard",
+          timeLimit: el.selectWaitingTimeLimit ? parseInt(el.selectWaitingTimeLimit.value, 10) : 30,
+        }),
+      });
+      const data = await resp.json();
+      if (data.ok && data.state) {
+        syncOnlineState(data.state);
+      }
+    } catch (err) {
+      console.error("Failed updating Korridorer settings:", err);
+    }
+  }
+
   async function handleHostStartOnline() {
     if (!state.isHost || !state.roomCode) return;
     el.btnHostStartOnline.disabled = true;
@@ -1431,6 +1461,8 @@
         body: JSON.stringify({
           roomCode: state.roomCode,
           playerId: state.playerId,
+          walls: el.selectWaitingWalls ? el.selectWaitingWalls.value : "standard",
+          timeLimit: el.selectWaitingTimeLimit ? parseInt(el.selectWaitingTimeLimit.value, 10) : 30,
         }),
       });
       const data = await resp.json();
@@ -1516,6 +1548,12 @@
     state.winner = data.winner;
     state.role = data.myRole || "spectator";
     state.playerIndex = typeof data.myIndex === "number" ? data.myIndex : 0;
+    const mePlayer = state.players.find(p => p.id === state.playerId);
+    if (typeof data.isHost === "boolean") {
+      state.isHost = data.isHost;
+    } else if (mePlayer) {
+      state.isHost = Boolean(mePlayer.isHost);
+    }
     if (data.boardSize) state.boardSize = data.boardSize;
     if (typeof data.turnTimeLimit === "number") state.turnTimeLimit = data.turnTimeLimit;
     if (typeof data.turnTimeRemaining === "number") state.turnTimeRemaining = data.turnTimeRemaining;
@@ -1586,6 +1624,14 @@
     }
 
     // Host Start Button state
+    if (el.selectWaitingWalls) {
+      if (data.wallSetting) el.selectWaitingWalls.value = data.wallSetting;
+      el.selectWaitingWalls.disabled = !state.isHost;
+    }
+    if (el.selectWaitingTimeLimit) {
+      if (typeof data.turnTimeLimit === "number") el.selectWaitingTimeLimit.value = String(data.turnTimeLimit);
+      el.selectWaitingTimeLimit.disabled = !state.isHost;
+    }
     if (state.isHost) {
       el.btnHostStartOnline.style.display = "block";
       el.dispHostHint.style.display = "block";
@@ -2206,6 +2252,12 @@
     const curPlayer = state.players[state.currentTurn];
     if (!curPlayer) return;
 
+    if (typeof curPlayer.walls === "number" && curPlayer.walls <= 0) {
+      soundEngine.playInvalid();
+      showGhostWallTooltip("Du har ingen vegger igjen.", r, c, orientation, false);
+      return;
+    }
+
     // If clicking own pawn: ensure pawn move mode and clear staged wall
     if (curPlayer.pos[0] === r && curPlayer.pos[1] === c) {
       clearStagedWall();
@@ -2245,6 +2297,12 @@
 
     const curPlayer = state.players[state.currentTurn];
     if (!curPlayer) return;
+
+    if (typeof curPlayer.walls === "number" && curPlayer.walls <= 0) {
+      soundEngine.playInvalid();
+      showGhostWallTooltip("Du har ingen vegger igjen.", r, c, orientation, false);
+      return;
+    }
 
     renderGhostWall(r, c, orientation, false);
 
@@ -2286,6 +2344,12 @@
 
     const curPlayer = state.players[state.currentTurn];
     if (!curPlayer) return;
+
+    if (typeof curPlayer.walls === "number" && curPlayer.walls <= 0) {
+      soundEngine.playInvalid();
+      showGhostWallTooltip("Du har ingen vegger igjen.", r, c, orientation, false);
+      return;
+    }
 
     // Direct placement on border!
     const val = validateWallPlacement(r, c, orientation, state.walls, state.players);
@@ -2433,6 +2497,12 @@
   function renderTopStatusBar() {
     const curPlayer = state.players[state.currentTurn];
     if (!curPlayer) return;
+
+    if (typeof curPlayer.walls === "number" && curPlayer.walls <= 0) {
+      soundEngine.playInvalid();
+      showGhostWallTooltip("Du har ingen vegger igjen.", r, c, orientation, false);
+      return;
+    }
 
     el.turnPawnImg.src = getMonImg(curPlayer.avatar);
     if (el.btnWallsCount) el.btnWallsCount.textContent = curPlayer.walls;

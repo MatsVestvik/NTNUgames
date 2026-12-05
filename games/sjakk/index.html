@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="apple-touch-icon" href="assets/icon.png" />
 
-  <link rel="stylesheet" href="/sjakk/styles.css?v=1.1" />
+  <link rel="stylesheet" href="/sjakk/styles.css?v=1.2" />
   <link rel="stylesheet" href="/game-lobby.css" />
   <link rel="stylesheet" href="/character/character-creator.css" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.1" />
@@ -177,6 +177,54 @@
           </div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- VIEW 1.5: ONLINE PRE-GAME SETUP / WAITING ROOM -->
+    <!-- ============================================== -->
+    <section class="view-panel hidden" id="viewRoomSetup">
+      <div class="lobby-card theme-purple">
+        <div class="lobby-hero">
+          <div class="hero-icon-wrap">
+            <img src="/hub/assets/icons/sjakk.png" alt="Sjakk ikon" class="hero-icon" />
+          </div>
+          <h2 class="hero-title">Sjakklobby • Rom <span class="setup-room-code" id="setupRoomCode">----</span></h2>
+          <p class="hero-desc">
+            Velg tidskontroll og fargefordeling før sjakkpartiet starter.
+          </p>
+        </div>
+
+        <div class="action-box single-box card-theme-purple">
+          <div class="setup-players-list" id="setupPlayersList"></div>
+
+          <div class="setup-settings-grid">
+            <div class="form-group">
+              <label for="selectRoomSjakkTime">Tidskontroll</label>
+              <select id="selectRoomSjakkTime" class="select-input">
+                <option value="180">3 min (Lyn)</option>
+                <option value="300" selected>5 min (Blitz)</option>
+                <option value="600">10 min (Hurtig)</option>
+                <option value="0">Ubegrenset</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="selectRoomSjakkColor">Fargefordeling</label>
+              <select id="selectRoomSjakkColor" class="select-input">
+                <option value="random" selected>Tilfeldig farge</option>
+                <option value="host_white">Vert er Hvit</option>
+                <option value="host_black">Vert er Svart</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="primary-btn pulse-glow" id="btnRoomStartSjakk">
+            Start sjakkparti
+          </button>
+          <p class="setup-guest-wait hidden" id="sjakkGuestWaitHint">
+            Venter på at verten velger innstillinger og starter partiet…
+          </p>
+        </div>
       </div>
     </section>
 
@@ -408,8 +456,8 @@
 
   <script src="/character/character-creator.js"></script>
   <script src="/game-lobby.js"></script>
-  <script src="/sjakk/app.js?v=1.3"></script>
-  <script src="/parallax-bg.js?v=2.1"></script>
+  <script src="/sjakk/app.js?v=1.4"></script>
+  <script src="/parallax-bg.js?v=2.3"></script>
 </body>
 
 </html>

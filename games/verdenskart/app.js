@@ -1,6 +1,48 @@
 (() => {
   "use strict";
 
+  function installGameZoomGuard() {
+    if (window.__ntnuZoomGuardInstalled) return;
+    window.__ntnuZoomGuardInstalled = true;
+
+    try {
+      document.documentElement.style.touchAction = "manipulation";
+    } catch (_) {}
+
+    window.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    window.addEventListener("keydown", (e) => {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        (
+          e.key === "+" || e.key === "-" || e.key === "=" || e.key === "_" || e.key === "0" ||
+          e.code === "Equal" || e.code === "Minus" || e.code === "Digit0" ||
+          e.code === "NumpadAdd" || e.code === "NumpadSubtract" || e.code === "Numpad0"
+        )
+      ) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    ["gesturestart", "gesturechange", "gestureend"].forEach((evtName) => {
+      window.addEventListener(evtName, (e) => {
+        e.preventDefault();
+      }, { passive: false });
+    });
+
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches.length > 1) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  }
+
+  installGameZoomGuard();
+
   // =========================================================================
   // AUDIO SYNTHESIZER (WEB AUDIO API - ZERO DEPENDENCY)
   // =========================================================================
@@ -138,6 +180,7 @@
     el.selectMode = document.getElementById("selectMode");
     el.selectRegion = document.getElementById("selectRegion");
     el.btnStartGame = document.getElementById("btnStartGame");
+    el.lobbyGuestWaitHint = document.getElementById("lobbyGuestWaitHint");
 
     // Game
     el.inputCountry = document.getElementById("inputCountry");
@@ -1208,10 +1251,17 @@
     }
 
     if (el.lobbySettingsPanel) {
-      el.lobbySettingsPanel.style.display = state.isHost ? "grid" : "none";
+      el.lobbySettingsPanel.style.display = "flex";
+    }
+    if (el.selectRegion) {
+      if (data.region) el.selectRegion.value = data.region;
+      el.selectRegion.disabled = !state.isHost;
     }
     if (el.btnStartGame) {
       el.btnStartGame.style.display = state.isHost ? "block" : "none";
+    }
+    if (el.lobbyGuestWaitHint) {
+      el.lobbyGuestWaitHint.classList.toggle("hidden", state.isHost);
     }
   }
 

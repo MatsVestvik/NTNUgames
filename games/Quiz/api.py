@@ -33,13 +33,13 @@ QUIZ_ROOM_CODES = [
 KNOWN_SUBJECT_META: Dict[str, Dict[str, str]] = {
     "ALGDAT": {
         "code": "IDATT2101",
-        "name": "AlgDat",
+        "name": "IDATT2101",
         "fullName": "Algoritmer og datastrukturer (IDATT2101)",
         "description": "Kompleksitet, sortering, trær & heaper, hashtabeller, grafer, kompresjon og NP-teori.",
     },
     "EXPHIL": {
         "code": "EXPH0600",
-        "name": "Exphil",
+        "name": "EXPH0600",
         "fullName": "Examen Philosophicum (NTNU)",
         "description": "Argumentasjon, etikk, natur & teknologi, vitenskapsfilosofi, politikk og ingeniøretikk.",
     },
@@ -122,7 +122,8 @@ def list_subjects() -> List[Dict[str, Any]]:
             essay_qs = load_essay_questions(sid, data)
             begrep_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "begrep")
             drofting_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "drofting")
-            short_cnt = len(essay_qs) - begrep_cnt - drofting_cnt
+            flervalg_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "flervalg")
+            short_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "kort")
             results.append({
                 "id": data.get("id", sid),
                 "code": data.get("code", sid),
@@ -134,6 +135,7 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "begrepCount": begrep_cnt,
                 "shortCount": short_cnt,
                 "droftingCount": drofting_cnt,
+                "flervalgCount": flervalg_cnt,
                 "categories": data.get("categories", []),
             })
         else:
@@ -149,6 +151,7 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "begrepCount": 0,
                 "shortCount": 0,
                 "droftingCount": 0,
+                "flervalgCount": 0,
                 "categories": [],
             })
 
@@ -312,7 +315,7 @@ class QuizRoom:
                 self.settings["gamemode"] = gm
 
             qtype = str(new_settings.get("questionType", self.settings.get("questionType", "all"))).strip().lower()
-            if qtype in ("all", "begrep", "kort", "drofting"):
+            if qtype in ("all", "begrep", "kort", "drofting", "flervalg"):
                 self.settings["questionType"] = qtype
 
             if "categories" in new_settings and isinstance(new_settings["categories"], list):

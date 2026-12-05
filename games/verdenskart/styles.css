@@ -388,6 +388,14 @@ body.vk-body {
   color: #000;
 }
 
+.vk-guest-wait-hint {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin: 0.25rem 0 0;
+}
+
 /* VIEW: ACTIVE GAME */
 .vk-view-game {
   flex: 1;
