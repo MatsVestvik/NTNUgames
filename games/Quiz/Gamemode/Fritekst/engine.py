@@ -366,6 +366,7 @@ class FritekstEngine:
         on_round_recorded: Optional[
             Callable[[str, Dict[str, Any], str, Dict[str, Dict[str, Any]], str], None]
         ] = None,
+        excluded_question_ids: Optional[set] = None,
     ) -> None:
         self.subject_data = subject_data
         self.players = players
@@ -409,6 +410,9 @@ class FritekstEngine:
         subj_id = str(settings.get("subject", "EXPHIL")).upper()
         self.subject_id = subj_id
         self.essay_pool = load_essay_questions(subj_id, subject_data)
+        self.only_unanswered: bool = bool(settings.get("onlyUnanswered"))
+        self.excluded_ids: set = set(excluded_question_ids or ())
+        self.no_unanswered_left: bool = False
         self.used_ids: set = set()
 
         self.current_round = 0
@@ -436,9 +440,17 @@ class FritekstEngine:
         self.last_event: str = ""
         self.history: List[Dict[str, Any]] = []
 
+        if self.only_unanswered:
+            eligible = self._get_eligible_pool()
+            if not eligible:
+                self.no_unanswered_left = True
+                self.phase = "finished"
+                return
+            self.total_rounds = min(self.total_rounds, len(eligible))
+
         self._start_next_round()
 
-    def _pick_question(self) -> Optional[Dict[str, Any]]:
+    def _get_eligible_pool(self) -> List[Dict[str, Any]]:
         base_pool = list(self.essay_pool)
         if self.gamemode in ("typeracer", "kombo"):
             # TypeRacer & Kombo require prose passages rather than multiple-choice options
@@ -459,6 +471,13 @@ class FritekstEngine:
         in_cats = [q for q in base_pool if q.get("category") in selected_cat_ids]
         if not in_cats:
             in_cats = base_pool
+
+        if self.only_unanswered and self.excluded_ids:
+            in_cats = [q for q in in_cats if q.get("id") not in self.excluded_ids]
+        return in_cats
+
+    def _pick_question(self) -> Optional[Dict[str, Any]]:
+        in_cats = self._get_eligible_pool()
         if not in_cats:
             return None
 
@@ -466,12 +485,14 @@ class FritekstEngine:
             pool = [q for q in in_cats if q.get("difficulty") == self.difficulty and q["id"] not in self.used_ids]
             if not pool:
                 pool = [q for q in in_cats if q["id"] not in self.used_ids]
-            if not pool:
+            if not pool and not self.only_unanswered:
                 pool = [q for q in in_cats if q.get("difficulty") == self.difficulty]
         else:
             pool = [q for q in in_cats if q["id"] not in self.used_ids]
 
         if not pool:
+            if self.only_unanswered:
+                return None
             pool = in_cats
 
         chosen = random.choice(pool)

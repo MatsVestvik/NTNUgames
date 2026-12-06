@@ -374,3 +374,23 @@ def get_user_attempts_map(
 
     return by_subj
 
+
+def get_answered_question_ids(user_id: int, subject_id: str) -> set[str]:
+    """Return the set of distinct question IDs answered by user_id in subject_id."""
+    if not user_id:
+        return set()
+    with _db_lock:
+        conn = _get_conn()
+        try:
+            rows = conn.execute(
+                """
+                SELECT DISTINCT question_id
+                FROM question_attempts
+                WHERE user_id = ? AND subject_id = ?
+                """,
+                (int(user_id), str(subject_id or "").strip().upper()),
+            ).fetchall()
+            return {str(r["question_id"]) for r in rows if r["question_id"]}
+        finally:
+            conn.close()
+

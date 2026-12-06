@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from games.Quiz.Gamemode.Fritekst.engine import FritekstEngine, load_essay_questions, normalize_timer_preset
 from games.Quiz.progress_store import (
+    get_answered_question_ids,
     get_user_attempts_map,
     get_user_by_token,
     login_user,
@@ -208,6 +209,7 @@ def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
         "essayRounds": 3,
         "difficulty": "medium",
         "timer": "normal",
+        "onlyUnanswered": False,
     }
 
 
@@ -446,6 +448,9 @@ class QuizRoom:
             if new_settings.get("difficulty") in ("easy", "medium", "hard", "mixed"):
                 self.settings["difficulty"] = new_settings["difficulty"]
 
+            if "onlyUnanswered" in new_settings:
+                self.settings["onlyUnanswered"] = bool(new_settings["onlyUnanswered"])
+
             self.ready_start_ids.clear()
             self.bump()
             return {"ok": True, "settings": self.settings}
@@ -470,6 +475,33 @@ class QuizRoom:
             if not subj:
                 return {"ok": False, "error": "Fant ikke valgt fag."}
 
+            only_unanswered = bool(self.settings.get("onlyUnanswered")) and len(self.player_order) == 1
+            if only_unanswered:
+                uid = self.player_user_ids.get(self.player_order[0])
+                if not uid:
+                    return {"ok": False, "error": "Logg inn for å bruke «Kun ubesvarte spørsmål»."}
+                excluded_ids = get_answered_question_ids(uid, self.settings["subject"])
+            else:
+                excluded_ids = set()
+
+            engine_settings = dict(self.settings)
+            engine_settings["onlyUnanswered"] = only_unanswered
+
+            candidate_engine = FritekstEngine(
+                subj,
+                self.players,
+                self.player_order,
+                engine_settings,
+                on_async_update=self._on_engine_async_update,
+                on_round_recorded=self._on_round_recorded,
+                excluded_question_ids=excluded_ids,
+            )
+            if getattr(candidate_engine, "no_unanswered_left", False):
+                return {
+                    "ok": False,
+                    "error": "Du har allerede besvart alle oppgavene som matcher valgte filtre!",
+                }
+
             for p in self.players.values():
                 p["score"] = 0
                 p["correctCount"] = 0
@@ -477,14 +509,7 @@ class QuizRoom:
 
             self.ready_start_ids.clear()
             self.returned_to_lobby.clear()
-            self.engine = FritekstEngine(
-                subj,
-                self.players,
-                self.player_order,
-                self.settings,
-                on_async_update=self._on_engine_async_update,
-                on_round_recorded=self._on_round_recorded,
-            )
+            self.engine = candidate_engine
             self.status = "playing"
             self.bump()
             return {"ok": True}

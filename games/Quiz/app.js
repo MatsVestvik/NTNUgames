@@ -79,6 +79,9 @@
     setFtDifficulty: document.getElementById("setFtDifficulty"),
     fieldTimer: document.getElementById("fieldTimer"),
     setFtTimer: document.getElementById("setFtTimer"),
+    fieldOnlyUnanswered: document.getElementById("fieldOnlyUnanswered"),
+    toggleOnlyUnanswered: document.getElementById("toggleOnlyUnanswered"),
+    onlyUnansweredHint: document.getElementById("onlyUnansweredHint"),
     btnStartQuiz: document.getElementById("btnStartQuiz"),
 
     formQuickJoin: document.getElementById("formQuickJoin"),
@@ -151,6 +154,7 @@
       essayRounds: 3,
       difficulty: "medium",
       timer: "normal",
+      onlyUnanswered: false,
     },
     roomState: null,
     pollTimer: null,
@@ -160,6 +164,7 @@
       user: null,
       mode: "login",
       afterLoginOpenProgress: false,
+      afterLoginEnableUnanswered: false,
     },
     progress: {
       data: null,
@@ -227,6 +232,27 @@
     if (el.progressUsername) {
       el.progressUsername.textContent = user ? user.username : "-";
     }
+    syncOnlyUnansweredUI();
+  }
+
+  function syncOnlyUnansweredUI() {
+    const showRow = app.setupTab === "solo" && !(app.roomCode && app.isHost);
+    el.fieldOnlyUnanswered?.classList.toggle("hidden", !showRow);
+    const loggedIn = Boolean(app.auth.user);
+    if (!loggedIn) {
+      app.settings.onlyUnanswered = false;
+      if (el.toggleOnlyUnanswered) el.toggleOnlyUnanswered.checked = false;
+      if (el.onlyUnansweredHint) {
+        el.onlyUnansweredHint.textContent = "Krever innlogging – trykk for å logge inn.";
+      }
+    } else {
+      if (el.toggleOnlyUnanswered) {
+        el.toggleOnlyUnanswered.checked = Boolean(app.settings.onlyUnanswered);
+      }
+      if (el.onlyUnansweredHint) {
+        el.onlyUnansweredHint.textContent = "Trekker kun oppgaver du ikke har besvart enda i valgt fag.";
+      }
+    }
   }
 
   function switchSetupTab(tab) {
@@ -282,6 +308,7 @@
       el.authError.classList.add("hidden");
     }
     app.auth.afterLoginOpenProgress = false;
+    app.auth.afterLoginEnableUnanswered = false;
   }
 
   function showAuthError(msg) {
@@ -375,6 +402,9 @@
       if (el.inputQuickName && !el.inputQuickName.value) {
         el.inputQuickName.value = data.user.username;
       }
+      if (app.auth.afterLoginEnableUnanswered) {
+        app.settings.onlyUnanswered = true;
+      }
       updateAuthHeaderUI();
       const shouldOpenProg = app.auth.afterLoginOpenProgress;
       closeAuthModal();
@@ -405,6 +435,7 @@
     }
     app.auth.token = null;
     app.auth.user = null;
+    app.settings.onlyUnanswered = false;
     app.progress.data = null;
     try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
     if (el.progressQuestionList) el.progressQuestionList.innerHTML = "";
@@ -823,6 +854,7 @@
     el.setFtTimer.value = TIMER_LABELS[app.settings.timer] ? app.settings.timer : "normal";
     renderGamemodeCards();
     renderQuestionTypePills();
+    syncOnlyUnansweredUI();
 
     el.btnStartQuiz.disabled = false;
     if (app.roomCode && app.isHost) {
@@ -853,9 +885,10 @@
       qtypePart = ` • ${QTYPE_LABELS[s.questionType] || s.questionType}`;
     }
     const timePart = s.gamemode === "typeracer" ? "" : ` • ${TIMER_LABELS[s.timer] || "Normal tid"}`;
+    const unansweredPart = s.onlyUnanswered ? " • Kun ubesvarte" : "";
 
     el.lobbyCode.textContent = state.roomCode || "----";
-    el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject}${qtypePart} • ${s.essayRounds || 3} runder • ${diffLabel}${timePart}`;
+    el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject}${qtypePart} • ${s.essayRounds || 3} runder • ${diffLabel}${timePart}${unansweredPart}`;
 
     const players = state.players || [];
     const readySet = new Set(state.readyStartIds || []);
@@ -1242,6 +1275,17 @@
     el.setFtRounds?.addEventListener("change", () => { app.settings.essayRounds = parseInt(el.setFtRounds.value, 10) || 3; });
     el.setFtDifficulty?.addEventListener("change", () => { app.settings.difficulty = el.setFtDifficulty.value || "medium"; });
     el.setFtTimer?.addEventListener("change", () => { app.settings.timer = el.setFtTimer.value || "normal"; });
+    el.toggleOnlyUnanswered?.addEventListener("change", () => {
+      const want = Boolean(el.toggleOnlyUnanswered.checked);
+      if (want && !app.auth.user) {
+        el.toggleOnlyUnanswered.checked = false;
+        app.settings.onlyUnanswered = false;
+        app.auth.afterLoginEnableUnanswered = true;
+        openAuthModal("login", false);
+        return;
+      }
+      app.settings.onlyUnanswered = want;
+    });
 
     el.btnStartQuiz?.addEventListener("click", async () => {
       const isSolo = app.setupTab === "solo" && !(app.roomCode && app.isHost);
@@ -1256,6 +1300,11 @@
         try { localStorage.setItem("spillhjornet_player_name", rawName); } catch (_) {}
       }
 
+      const payloadSettings = {
+        ...app.settings,
+        onlyUnanswered: isSolo ? Boolean(app.settings.onlyUnanswered) : false,
+      };
+
       el.btnStartQuiz.disabled = true;
       el.btnStartQuiz.textContent = "Starter...";
 
@@ -1268,7 +1317,7 @@
               roomCode: app.roomCode,
               hostToken: app.hostToken || "",
               playerId: app.playerId || "",
-              settings: app.settings,
+              settings: payloadSettings,
             }),
           });
           const data = await resp.json();
@@ -1282,7 +1331,7 @@
           method: "POST",
           headers: authHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({
-            settings: app.settings,
+            settings: payloadSettings,
             origin: window.location.origin,
             playerName: name,
             autoStart: isSolo,
