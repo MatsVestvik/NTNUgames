@@ -162,13 +162,17 @@ def list_subjects() -> List[Dict[str, Any]]:
     return results
 
 
+VALID_QUESTION_TYPES = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar")
+
+
 def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
     subj = load_subject(subject_id)
     cats = [c["id"] for c in subj.get("categories", [])] if subj else []
     return {
         "subject": subject_id,
         "gamemode": "fritekst",
-        "questionType": "all",  # all | kort | drofting
+        "questionType": "all",
+        "questionTypes": [],
         "categories": cats,
         "essayRounds": 3,
         "difficulty": "medium",
@@ -312,14 +316,28 @@ class QuizRoom:
                 self.settings["subject"] = subj_id
                 self.settings["categories"] = [c["id"] for c in subj.get("categories", [])]
                 self.settings["questionType"] = "all"
+                self.settings["questionTypes"] = []
 
             gm = str(new_settings.get("gamemode", self.settings.get("gamemode", "fritekst"))).strip().lower()
             if gm in ("fritekst", "typeracer", "kombo"):
                 self.settings["gamemode"] = gm
 
-            qtype = str(new_settings.get("questionType", self.settings.get("questionType", "all"))).strip().lower()
-            if qtype in ("all", "begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar"):
-                self.settings["questionType"] = qtype
+            if "questionTypes" in new_settings and isinstance(new_settings["questionTypes"], list):
+                filtered_qt = []
+                for qt in new_settings["questionTypes"]:
+                    norm = str(qt).strip().lower()
+                    if norm in VALID_QUESTION_TYPES and norm not in filtered_qt:
+                        filtered_qt.append(norm)
+                self.settings["questionTypes"] = filtered_qt
+                self.settings["questionType"] = filtered_qt[0] if len(filtered_qt) == 1 else "all"
+            elif "questionType" in new_settings:
+                qtype = str(new_settings.get("questionType", "all")).strip().lower()
+                if qtype == "all":
+                    self.settings["questionType"] = "all"
+                    self.settings["questionTypes"] = []
+                elif qtype in VALID_QUESTION_TYPES:
+                    self.settings["questionType"] = qtype
+                    self.settings["questionTypes"] = [qtype]
 
             if "categories" in new_settings and isinstance(new_settings["categories"], list):
                 valid_ids = {c["id"] for c in subj.get("categories", [])}

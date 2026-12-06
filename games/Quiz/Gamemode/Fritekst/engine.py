@@ -365,8 +365,17 @@ class FritekstEngine:
         self.difficulty = str(settings.get("difficulty", "medium")).lower()
         if self.difficulty not in ("easy", "medium", "hard", "mixed"):
             self.difficulty = "medium"
-        qt = str(settings.get("questionType", "all")).lower().strip()
-        self.question_type = qt if qt in ("all", "begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar") else "all"
+        valid_qtypes = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar")
+        raw_qtypes = settings.get("questionTypes")
+        selected_qtypes: set = set()
+        if isinstance(raw_qtypes, list) and raw_qtypes:
+            selected_qtypes = {str(x).lower().strip() for x in raw_qtypes if str(x).lower().strip() in valid_qtypes}
+        if not selected_qtypes:
+            qt = str(settings.get("questionType", "all")).lower().strip()
+            if qt in valid_qtypes:
+                selected_qtypes = {qt}
+        self.question_types = selected_qtypes
+        self.question_type = next(iter(selected_qtypes)) if len(selected_qtypes) == 1 else "all"
         self.timer_preset = normalize_timer_preset(settings.get("timer", "normal"))
         self.active_timer_sec: int = 120
 
@@ -415,12 +424,13 @@ class FritekstEngine:
             prose_pool = [q for q in base_pool if (q.get("type") or "kort") != "flervalg"]
             if prose_pool:
                 base_pool = prose_pool
-            if self.question_type in ("begrep", "kort", "drofting", "eksempel_kortsvar"):
-                typed = [q for q in base_pool if (q.get("type") or "kort") == self.question_type]
+            allowed = {qt for qt in self.question_types if qt != "flervalg"}
+            if allowed:
+                typed = [q for q in base_pool if (q.get("type") or "kort") in allowed]
                 if typed:
                     base_pool = typed
-        elif self.question_type in ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar"):
-            typed = [q for q in base_pool if (q.get("type") or "kort") == self.question_type]
+        elif self.question_types:
+            typed = [q for q in base_pool if (q.get("type") or "kort") in self.question_types]
             if typed:
                 base_pool = typed
 

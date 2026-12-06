@@ -69,6 +69,7 @@
     btnToggleAllCats: document.getElementById("btnToggleAllCats"),
     categoryChips: document.getElementById("categoryChips"),
     fieldQuestionType: document.getElementById("fieldQuestionType"),
+    btnToggleAllQTypes: document.getElementById("btnToggleAllQTypes"),
     questionTypeGrid: document.getElementById("questionTypeGrid"),
     setFtRounds: document.getElementById("setFtRounds"),
     setFtDifficulty: document.getElementById("setFtDifficulty"),
@@ -109,6 +110,7 @@
     settings: {
       gamemode: "fritekst",
       questionType: "all",
+      questionTypes: [],
       subject: "EXPHIL",
       categories: [],
       essayRounds: 3,
@@ -192,14 +194,8 @@
         if (!subj) return;
         app.settings.subject = sid;
         app.settings.categories = (subj.categories || []).map((c) => c.id);
-        if (
-          (app.settings.questionType === "drofting" && !subj.droftingCount) ||
-          (app.settings.questionType === "begrep" && !subj.begrepCount) ||
-          (app.settings.questionType === "flervalg" && !subj.flervalgCount) ||
-          (app.settings.questionType === "eksempel_kortsvar" && !subj.eksempelKortsvarCount)
-        ) {
-          app.settings.questionType = "all";
-        }
+        app.settings.questionType = "all";
+        app.settings.questionTypes = [];
         renderSubjects();
         renderCategoryChips();
         renderQuestionTypePills();
@@ -207,45 +203,69 @@
     });
   }
 
-  function renderQuestionTypePills() {
-    if (!el.fieldQuestionType || !el.questionTypeGrid) return;
-    const subj = getSelectedSubjectObj();
-    const begrepCount = subj ? (subj.begrepCount || 0) : 0;
-    const droftingCount = subj ? (subj.droftingCount || 0) : 0;
-    const shortCount = subj ? (subj.shortCount || 0) : 0;
-    const eksempelKortsvarCount = subj ? (subj.eksempelKortsvarCount || 0) : 0;
-    const flervalgCount = (subj && app.settings.gamemode === "fritekst") ? (subj.flervalgCount || 0) : 0;
-    const totalCount = app.settings.gamemode === "fritekst"
-      ? (subj ? (subj.questionCount || 0) : 0)
-      : (subj ? Math.max(0, (subj.questionCount || 0) - (subj.flervalgCount || 0)) : 0);
+  function getAvailableQuestionTypes(subj) {
+    if (!subj) return [];
+    const opts = [];
+    const begrepCount = subj.begrepCount || 0;
+    const droftingCount = subj.droftingCount || 0;
+    const shortCount = subj.shortCount || 0;
+    const eksempelKortsvarCount = subj.eksempelKortsvarCount || 0;
+    const flervalgCount = app.settings.gamemode === "fritekst" ? (subj.flervalgCount || 0) : 0;
 
-    const hasSubtypes = begrepCount > 0 || droftingCount > 0 || flervalgCount > 0 || eksempelKortsvarCount > 0;
-    el.fieldQuestionType.classList.toggle("hidden", !hasSubtypes);
-    if (!hasSubtypes) {
-      app.settings.questionType = "all";
-      return;
-    }
-
-    const opts = [{ id: "all", label: `Alle (${totalCount})` }];
     if (flervalgCount > 0) opts.push({ id: "flervalg", label: `Flervalg (${flervalgCount})` });
-    if (eksempelKortsvarCount > 0) opts.push({ id: "eksempel_kortsvar", label: `Eksempler på kortsvarsoppgaver (${eksempelKortsvarCount})` });
+    if (eksempelKortsvarCount > 0) opts.push({ id: "eksempel_kortsvar", label: `Eksempler på kortsvar (${eksempelKortsvarCount})` });
     if (begrepCount > 0) opts.push({ id: "begrep", label: `Begrep (${begrepCount})` });
     if (shortCount > 0) opts.push({ id: "kort", label: `Redegjørelse (${shortCount})` });
     if (droftingCount > 0) opts.push({ id: "drofting", label: `Drøfting (${droftingCount})` });
+    return opts;
+  }
 
-    if (!opts.some((o) => o.id === app.settings.questionType)) {
+  function renderQuestionTypePills() {
+    if (!el.fieldQuestionType || !el.questionTypeGrid) return;
+    const subj = getSelectedSubjectObj();
+    const opts = getAvailableQuestionTypes(subj);
+
+    el.fieldQuestionType.classList.toggle("hidden", opts.length <= 1);
+    if (opts.length <= 1) {
       app.settings.questionType = "all";
+      app.settings.questionTypes = opts.map((o) => o.id);
+      return;
     }
 
-    el.questionTypeGrid.innerHTML = opts.map((o) => `
-      <button type="button" class="qz-choice-pill ${app.settings.questionType === o.id ? "active" : ""}" data-qtype="${o.id}">
-        ${esc(o.label)}
-      </button>
-    `).join("");
+    const validIds = new Set(opts.map((o) => o.id));
+    let selected = Array.isArray(app.settings.questionTypes)
+      ? app.settings.questionTypes.filter((id) => validIds.has(id))
+      : [];
+    if (!selected.length) {
+      if (app.settings.questionType && validIds.has(app.settings.questionType)) {
+        selected = [app.settings.questionType];
+      } else {
+        selected = opts.map((o) => o.id);
+      }
+    }
+    app.settings.questionTypes = selected;
+    app.settings.questionType = selected.length === 1 ? selected[0] : "all";
+
+    el.questionTypeGrid.innerHTML = opts.map((o) => {
+      const isSel = selected.includes(o.id);
+      return `
+        <button type="button" class="qz-cat-chip ${isSel ? "selected" : ""}" data-qtype="${o.id}">
+          ${esc(o.label)}
+        </button>
+      `;
+    }).join("");
 
     el.questionTypeGrid.querySelectorAll("[data-qtype]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        app.settings.questionType = btn.dataset.qtype || "all";
+        const qid = btn.dataset.qtype;
+        if (!qid) return;
+        const idx = app.settings.questionTypes.indexOf(qid);
+        if (idx >= 0) {
+          if (app.settings.questionTypes.length <= 1) return;
+          app.settings.questionTypes.splice(idx, 1);
+        } else {
+          app.settings.questionTypes.push(qid);
+        }
         renderQuestionTypePills();
       });
     });
@@ -311,7 +331,16 @@
     const s = state.settings || {};
     const modeLabel = MODE_LABELS[s.gamemode] || "Quiz";
     const diffLabel = DIFF_LABELS[s.difficulty] || "Middels";
-    const qtypePart = s.questionType && s.questionType !== "all" ? ` • ${QTYPE_LABELS[s.questionType] || s.questionType}` : "";
+    const selTypes = Array.isArray(s.questionTypes) ? s.questionTypes : [];
+    const availTypes = getAvailableQuestionTypes(app.subjects.find((x) => x.id === s.subject) || subj);
+    let qtypePart = "";
+    if (selTypes.length > 0 && (!availTypes.length || selTypes.length < availTypes.length)) {
+      qtypePart = selTypes.length <= 2
+        ? ` • ${selTypes.map((t) => QTYPE_LABELS[t] || t).join(", ")}`
+        : ` • ${selTypes.length} oppgavetyper`;
+    } else if (s.questionType && s.questionType !== "all") {
+      qtypePart = ` • ${QTYPE_LABELS[s.questionType] || s.questionType}`;
+    }
     const timePart = s.gamemode === "typeracer" ? "" : ` • ${TIMER_LABELS[s.timer] || "Normal tid"}`;
 
     el.lobbyCode.textContent = state.roomCode || "----";
@@ -691,6 +720,12 @@
       if (!subj) return;
       app.settings.categories = (subj.categories || []).map((c) => c.id);
       renderCategoryChips();
+    });
+
+    el.btnToggleAllQTypes?.addEventListener("click", () => {
+      const subj = getSelectedSubjectObj();
+      app.settings.questionTypes = getAvailableQuestionTypes(subj).map((o) => o.id);
+      renderQuestionTypePills();
     });
 
     el.setFtRounds?.addEventListener("change", () => { app.settings.essayRounds = parseInt(el.setFtRounds.value, 10) || 3; });
