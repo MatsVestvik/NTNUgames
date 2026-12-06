@@ -7,7 +7,7 @@
   <title>Studere – Quiz, Skriverace &amp; Kombo | NTNU Games</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="stylesheet" href="/hub.css?v=3.0" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=6.2" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=6.4" />
 </head>
 
 <body class="qz-body">
@@ -100,6 +100,7 @@
                 <option value="3" selected>3 runder</option>
                 <option value="5">5 runder</option>
                 <option value="8">8 runder</option>
+                <option value="15">15 runder</option>
               </select>
             </label>
 
@@ -114,14 +115,11 @@
             </label>
 
             <label class="qz-select-field" id="fieldTimer">
-              <span class="qz-label">Skrivetid</span>
+              <span class="qz-label">Tidsgrense</span>
               <select id="setFtTimer" class="qz-select">
-                <option value="60">1 min</option>
-                <option value="120" selected>2 min</option>
-                <option value="180">3 min</option>
-                <option value="300">5 min</option>
-                <option value="480">8 min</option>
-                <option value="600">10 min</option>
+                <option value="kort">Kort</option>
+                <option value="normal" selected>Normal</option>
+                <option value="lang">Lang</option>
               </select>
             </label>
           </div>
@@ -224,8 +222,8 @@
     </main>
   </div>
 
-  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=6.2"></script>
-  <script src="/quiz/app.js?v=6.2"></script>
+  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=6.4"></script>
+  <script src="/quiz/app.js?v=6.4"></script>
 </body>
 
 </html>

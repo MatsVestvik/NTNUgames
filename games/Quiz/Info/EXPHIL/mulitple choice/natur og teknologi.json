@@ -1,0 +1,162 @@
+{
+  "quizTitle": "Vitenskapsfilosofi, bevissthet og teknologi",
+  "totalQuestions": 17,
+  "questions": [
+    {
+      "id": 1,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": null,
+      "question": "Hva kjennetegner et teleologisk (Aristotelisk) natursyn?",
+      "options": [
+        {
+          "id": "a",
+          "text": "At vitenskapen bør ha som mål å avdekke lovmessighet i naturen."
+        },
+        {
+          "id": "b",
+          "text": "At all bevegelse vi observerer skyldes mekaniske krefter som virker på materie."
+        },
+        {
+          "id": "c",
+          "text": "At prosesser i naturen beskrives som å realisere visse mål."
+        },
+        {
+          "id": "d",
+          "text": "At Gud har skapt naturen og naturens lover."
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 2,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Se for deg at Inga resonnerer på følgende måte: «Alle hendelser er fullt ut årsaksbestemte. Det betyr for eksempel at Utøya-terroristen ikke kunne ha valgt å handle annerledes enn han gjorde, gitt sine gener, oppvekst og andre faktorer som lå utenfor terroristens kontroll. Men terroristen må likevel sies å ha handlet av fri vilje. I alle fall fram til han ble stoppet av politiet handlet han uhindret helt i tråd med i sine ønsker og sin oppfatning av situasjonen».",
+      "question": "Hvordan er det mest nærliggende å beskrive synet til Inga?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Inga har et kommunitaristisk syn."
+        },
+        {
+          "id": "b",
+          "text": "Inga har et libertariansk syn."
+        },
+        {
+          "id": "c",
+          "text": "Inga har et hardt deterministisk syn."
+        },
+        {
+          "id": "d",
+          "text": "Inga har et kompatibilistisk syn."
+        }
+      ],
+      "correctAnswerId": "d"
+    },
+    {
+      "id": 3,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Fysikalistiske syn på bevissthet hevder at bevisste opplevelser, som det å føle smerte eller å se noe rødt, ikke er noe annet enn en spesiell type fysiske hendelser, tilstander og prosesser i nervesystemet etc. Dermed, hevdes det videre, vil bevissthet kunne gis en fullstendig beskrivelse og forklaring i rent naturvitenskapelige termer, på linje med slike andre fysiske fenomener som varme, elektrisitet etc. Mot dette synet har den australske filosofen Frank Jackson reist en velkjent innvending.",
+      "question": "Hva vil være en rimelig framstilling av Jacksons innvending mot fysikalismen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Det å være bevisst på noe, eller å oppleve noe, er ikke en rent mental tilstand, men noe som fordrer at vi tar hele kroppen i bruk, i et komplekst, aktivt samspill med omgivelsene våre; hjernetilstander utgjør altså bare én blant flere faktorer i denne helheten."
+        },
+        {
+          "id": "b",
+          "text": "De følelsene eller opplevelsene som noen påføres har ofte stor etisk betydning, noe som bl.a. kommer til uttrykk i vår plikt til ikke å påføre folk unødvendig smerte; fysiske forskjeller i eller mellom folk har ikke den samme etiske eller verdimessige betydningen."
+        },
+        {
+          "id": "c",
+          "text": "Selv om man har naturvitenskapelig kunnskap om alle fysiske, kjemiske, biologiske, etc. fakta om en person som ser en bestemt fargenyanse, så trenger man ikke dermed vite hvordan denne fargenyansen ser ut for denne personen."
+        },
+        {
+          "id": "d",
+          "text": "Våre bevisste opplevelser er typisk behagelige eller ubehagelige, lystbetonte eller ulystbetonte, osv., men det gir liten mening å omtale en hjernetilstand som behagelig eller ubehagelig, lystbetont eller ulystbetont."
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 4,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "I filmen Ex Machina er den kunstig intelligente roboten Ava en sentral skikkelse. Hun opptrer på en slik måte at den andre av filmens hovedpersoner får sympati med henne, og bestemmer seg for å sette henne fri fra fangenskapet hun befinner seg i. Lars har nettopp sett filmen, og resonnerer på følgende måte: «På den ene siden er Ava en maskin. Hun består ikke av biologisk materiale. På den andre siden kan Ava stille spørsmål og gi svar som om hun var et menneske. Ytre stimuli forårsaker indre tilstander hos henne, og disse tilstandene har de samme virkningene som for eksempel ønsker og oppfatninger har hos oss. Hun kan gi uttrykk for sorg, eller for glede, når slike følelser er passende. Hun kan oppføre seg flørtende, og manipulerende. Det er derfor rimelig å anta at Ava har bevissthet og er intelligent på samme måte som oss mennesker».",
+      "question": "Hvilket syn på bevissthet er det mest nærliggende å si at Lars' resonnement reflekterer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Det reflekterer et identitetsteoretisk syn."
+        },
+        {
+          "id": "b",
+          "text": "Det reflekterer et funksjonalistisk syn."
+        },
+        {
+          "id": "c",
+          "text": "Det reflekterer et enaktivistisk syn."
+        },
+        {
+          "id": "d",
+          "text": "Det reflekterer et dualistisk syn."
+        }
+      ],
+      "correctAnswerId": "b"
+    },
+    {
+      "id": 5,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "I et leserbrev i en avis svarer en student på kritikk en universitetsprofessor har fremsatt i en kronikk. Kritikken fra professoren går på studenters bruk av sosiale medier. «De er ikke bare forstyrrende for undervisningen, de er også ødeleggende for studenters sosiale engasjement. For de forhindrer dem i å danne reelle sosiale nettverk», hevder professoren. Studenten svarer at sosiale medier kan være et problem for eldre brukere som ikke er vokst opp med en slik teknologi. Men unge mennesker som har brukt dem siden de var små er «digitalt innfødte». Derfor har de langt bedre forutsetninger for å bruke dem på en positiv måte.",
+      "question": "Med utgangspunkt i filosofen Bernard Stiegler, hvilke argumenter kunne man brukt som støtte for studenten?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Professorens innvending bygger på et illegitimt skråplansargument. For han antar at vi ikke kan overskue de mulige konsekvensene av et teknologisk tiltak, og at vi derfor bør holde oss fra å bruke det."
+        },
+        {
+          "id": "b",
+          "text": "Teknologier former mye av det vi tenker på som menneskelig da de muliggjør vår kultur. Vennskap og sosiale nettverk er knyttet til kultur og vi har grunn til å anta at sosiale teknologier, når vi først lærer å mestre dem, vil ha positiv innvirkning på dem."
+        },
+        {
+          "id": "c",
+          "text": "Det er feil å hevde at en teknologi i seg selv er negativ, da all teknologi i utgangspunktet er nøytral. Det er kun vår individuelle bruk av teknologiske midler som kan vurderes som positiv eller negativ."
+        },
+        {
+          "id": "d",
+          "text": "Mennesket er et vesen som kompenserer for begrensede naturlige evner gjennom utvikling av ny teknologi. Slik teknologi kan veie opp for manglende evner til f.eks. å kommunisere meningsfylt med en større krets av mennesker."
+        }
+      ],
+      "correctAnswerId": "b"
+    },
+    {
+      "id": 6,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Hanne er teknologisk determinist. Hun diskuterer kunstig intelligens med vennegjengen.",
+      "question": "Hvilket utsagn representerer best Hannes posisjon som teknologisk determinist?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Kunstig intelligens er bare et verktøy som all annen teknologi. Vi velger selv om vi vil bruke en tørketrommel eller fremdeles bruke et gammeldags tørkestativ, og slik er det med KI også; vil kan bruke det hvis vi vil, men må ikke."
+        },
+        {
+          "id": "b",
+          "text": "Kunstig intelligens kan komme til å ta over jobbene til svært mange i fremtiden. Men selv om enkeltbedrifter kan ha en økonomisk interesse av å erstatte mennesker med KI kan vi som samfunn i alle fall i noen grad regulere dette og styre utviklingen dit vi vil."
+        },
+        {
+          "id": "c",
+          "text": "Kunstig intelligens kommer aldri til å erstatte mennesker i de fleste jobber, ettersom de fleste jobber krever noen grad av kreativitet, spontanitet og evne til å samhandle med andre mennesker, noe KI aldri kan klare ettersom KI mangler bevissthet."
+        },
+        {
+          "id": "d",
+          "text": "Kunstig intelligens kommer til å ta over jobbene til svært mange i fremtiden. KI vil gjøre jobber så mye mer effektivt enn mennesker at bedrifter blir nødt til å benytte KI hvis de vil henge med i konkurransen."
+        }
+      ],
+      "correctAnswerId": "d"
+    }
+  ]
+}

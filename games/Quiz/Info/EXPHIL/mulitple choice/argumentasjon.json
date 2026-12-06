@@ -1,0 +1,396 @@
+{
+  "quizTitle": "Argumentasjon og logikk",
+  "totalQuestions": 15,
+  "questions": [
+    {
+      "id": 1,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Det følgende er standpunktet S i et resonnement: \"Den norske styringsrenten vil fortsette å øke i neste kvartal.\" Det følgende argumentet A er et standpunktargument for S: \"Det er fremdeles høy inflasjon i Norge.\"",
+      "question": "Hvilket av alternativene nedenfor er et indirekte argument i denne argumentasjonen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"Ifølge SSB var kjerneinflasjonen i Norge 4,5 prosent i oktober.\""
+        },
+        {
+          "id": "b",
+          "text": "\"Styringsrenten ble nylig satt opp i både Sverige og Danmark.\""
+        },
+        {
+          "id": "c",
+          "text": "\"Hvis rentene blir for høye, vil det føre til at mange ikke klarer å betjene boliggjelden sin.\""
+        },
+        {
+          "id": "d",
+          "text": "\"Økte renter bidrar til å dempe inflasjonen.»"
+        }
+      ],
+      "correctAnswerId": "a"
+    },
+    {
+      "id": 2,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Det følgende er standpunktet S i et resonnement: \"Den industrielle revolusjonen hadde en avgjørende innvirkning på samfunnsstrukturen.\" Det følgende argumentet A er et standpunktargument for S: \"I løpet av den industrielle revolusjon opplevde samfunnet en betydelig overgang fra håndverksbasert produksjon til mekanisert masseproduksjon.\"",
+      "question": "Hvilket av alternativene nedenfor er et indirekte argument i denne argumentasjonen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"I dag regnes den industrielle revolusjonen som starten på den moderne økonomiske utviklingen.\""
+        },
+        {
+          "id": "b",
+          "text": "\"Mange fra arbeiderklassen begynte å organisere seg i fagforeninger for å kjempe for bedre arbeidsvilkår.\""
+        },
+        {
+          "id": "c",
+          "text": "\"Flere oppfinnelser, som dampmaskinen og spinning jenny, bidro til å automatisere produksjonsprosesser.\""
+        },
+        {
+          "id": "d",
+          "text": "\"Den industrielle revolusjonen førte til økt urbanisering, med en betydelig migrasjon fra landsbygda til byene.\""
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 3,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Det følgende er standpunktet S i et resonnement: \"Vi bør ikke gi tillatelse til å felle ulv i Norge.\" Det følgende argumentet A1 er et standpunktargument for S: \"Bernkonvensjonen slår fast at ulv er en strengt beskyttet art.\"",
+      "question": "Hvilken rolle har det følgende argumentet, A2, i resonnementet over? A2: \"Norge har forpliktet seg til å følge Bernkonvensjonen.\"",
+      "options": [
+        {
+          "id": "a",
+          "text": "A2 er et uavhengig standpunktargument for S."
+        },
+        {
+          "id": "b",
+          "text": "A2 er et indirekte argument som underbygger at A1 er riktig."
+        },
+        {
+          "id": "c",
+          "text": "A2 er et sammensatt standpunktargument, sammen med A1."
+        },
+        {
+          "id": "d",
+          "text": "A2 er et indirekte motargument, som svekker at A1 er riktig."
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 4,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Det følgende er standpunktet (S) i et resonnement: «Det finnes utenomjordisk liv på jorda.»",
+      "question": "Hvordan skal vi vurdere påstanden «Norge er et konstitusjonelt monarki.» i relasjon til S?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Påstanden har høy relevans, men er uriktig."
+        },
+        {
+          "id": "b",
+          "text": "Påstanden er verken riktig eller relevant."
+        },
+        {
+          "id": "c",
+          "text": "Påstanden er riktig, men har lav relevans."
+        },
+        {
+          "id": "d",
+          "text": "Påstanden er både riktig og relevant."
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 5,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Det følgende er standpunktet (S) i et resonnement: «Det finnes utenomjordisk liv på jorda.» Det følgende argumentet (A1) er et standpunktargument for S: «Det amerikanske flyvåpenet har gjort observasjoner av fenomener som de ikke har noen god forklaring på.» Les det følgende argumentet: (A2) «Selv om flyvåpenet ikke har funnet noen god forklaring på observasjonene, kan de likevel skyldes vanlige optiske fenomener.»",
+      "question": "Hvordan kan vi best karakterisere argument A2 i forbindelse S og A1?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A2 er et argument mot at A1 er relevant."
+        },
+        {
+          "id": "b",
+          "text": "A2 er et argument for at S er riktig."
+        },
+        {
+          "id": "c",
+          "text": "A2 er et argument mot at S er relevant."
+        },
+        {
+          "id": "d",
+          "text": "A2 er et argument for at A1 er riktig."
+        }
+      ],
+      "correctAnswerId": "a"
+    },
+    {
+      "id": 6,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Det følgende er standpunktet (S) i et resonnement: «Det finnes utenomjordisk liv på jorda.» Det følgende argumentet (A1) er et standpunktargument for S: «Det amerikanske flyvåpenet har observert flyvende innretninger med avansert, ukjent teknologi.» Les det følgende argumentet (A2): «Den beste forklaringen på observasjoner av teknologi som ikke er kjent for menneskeheten, er utenomjordisk liv.»",
+      "question": "Hvordan kan vi best karakterisere argument A2 i forbindelse S og A1?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A2 er et argument for at A1 er riktig."
+        },
+        {
+          "id": "b",
+          "text": "A2 er et argument mot at A1 er riktig."
+        },
+        {
+          "id": "c",
+          "text": "A2 er et argument for at A1 er relevant."
+        },
+        {
+          "id": "d",
+          "text": "A2 er et argument mot at A1 er relevant."
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 7,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "I en debatt fremsettes følgende argument for militær støtte til Ukraina: «Jagerfly vil øke sjansen for luftherredømme og styrke den ukrainske kampstyrken.» Argumentet blir møtt med følgende innvending: «Det er frastøtende å mene at økt militær støtte skal føre til fred. Denne type holdninger vil bare føre til at det blir mer krig i verden.»",
+      "question": "Hvordan kan denne innvendingen best karakteriseres?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stråmannsargumentasjon"
+        },
+        {
+          "id": "b",
+          "text": "Bekreftelsesbias"
+        },
+        {
+          "id": "c",
+          "text": "Personargumentasjon"
+        },
+        {
+          "id": "d",
+          "text": "Induktiv generalisering"
+        }
+      ],
+      "correctAnswerId": "a"
+    },
+    {
+      "id": 8,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Sett at to venninner, Mathilde og Sonja, er på kino sammen for å se filmen Oppenheimer, om den amerikanske fysikeren som gjennom sin rolle i Manhattan-prosjektet sto sentralt i utviklingen av atombomben. På vei ut fra filmen utbryter Mathilde «Dette må være en av årets aller beste filmer». Hun begrunner dette standpunktet med følgende standpunktargument: «Skuespillerprestasjonene var ypperlige, karakterskildringene sjeldent nyanserte, og kameraføringen var utsøkt». Til dette svarer så Sonja: «Men Mission Impossible-filmen vi så i forrige uke var en mer vellykket film enn denne».",
+      "question": "Hvilken rolle har Sonjas påstand i samtalen mellom de to venninnene?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Påstanden er et motargument mot relevansen av Mathildes standpunktargument for sitt standpunkt."
+        },
+        {
+          "id": "b",
+          "text": "Påstanden er et nytt standpunkt."
+        },
+        {
+          "id": "c",
+          "text": "Påstanden er et indirekte argument som er ment å reise tvil om riktigheten i Mathildes standpunktargument for sitt standpunkt."
+        },
+        {
+          "id": "d",
+          "text": "Påstanden er et standpunktargument mot Mathildes standpunkt."
+        }
+      ],
+      "correctAnswerId": "b"
+    },
+    {
+      "id": 9,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Sett at en politiker hevder følgende standpunkt i en debatt om utdanningspolitikk: «Skolen burde vært mer opptatt av å utvikle elevenes fantasi enn at de skal tilegne seg kunnskap». Til støtte for dette standpunktet anfører hen følgende argument: «Albert Einstein, en av de største vitenskapsmennene gjennom tidene, skal nemlig ha sagt at fantasi er viktigere enn kunnskap».",
+      "question": "Hva er problematisk med dette argumentet?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Argumentet følger ikke deduktivt fra standpunktet."
+        },
+        {
+          "id": "b",
+          "text": "Argumentet er ikke riktig."
+        },
+        {
+          "id": "c",
+          "text": "Argumentet er en stråmann."
+        },
+        {
+          "id": "d",
+          "text": "Argumentet har lav relevans."
+        }
+      ],
+      "correctAnswerId": "d"
+    },
+    {
+      "id": 10,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": null,
+      "question": "Hva er den logiske funksjonen til et argument?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Funksjonen er å vise i hvilken grad en påstand er relevant for et standpunkt."
+        },
+        {
+          "id": "b",
+          "text": "Funksjonen er å vise den innbyrdes sammenhengen mellom påstandene i en argumentasjon."
+        },
+        {
+          "id": "c",
+          "text": "Funksjonen er å støtte eller svekke en påstand."
+        },
+        {
+          "id": "d",
+          "text": "Funksjonen er å overbevise publikum om at en påstand er riktig (eller gal)."
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 11,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Det følgende er standpunktet S i en argumentasjon: \"Staten bør ikke utstede flere lisenser for oljeleting på norsk sokkel.\" I argumentasjonen påstås følgende: A1: \"Det er uansvarlig å tillate ytterligere klimautslipp.\" A2: \"Oljeproduksjon vil ikke være samfunnsøkonomisk lønnsom på sikt.\"",
+      "question": "Hvilken rolle har påstandene A1 og A2 i argumentasjonen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A1 og A2 er uavhengige standpunktargumenter."
+        },
+        {
+          "id": "b",
+          "text": "A1 er et standpunktargument, og A2 er et indirekte argument."
+        },
+        {
+          "id": "c",
+          "text": "A1 og A2 er et sammensatt standpunktargument."
+        },
+        {
+          "id": "d",
+          "text": "A2 er et standpunktargument, og A1 er et indirekte argument."
+        }
+      ],
+      "correctAnswerId": "a"
+    },
+    {
+      "id": 12,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Identifiser standpunkt. Se på følgende argumentasjon: Tall fra SSB viser at barns deltagelse i fritidsaktiviteter i stor grad avhenger av foreldres økonomi. I enkelte familier har foreldrene rett og slett ikke råd til å la barna sine delta på fotball eller svømming. Regjeringen bør øke støtten til breddeidretten. Fysisk aktivitet bidrar til barns trivsel og helse.",
+      "question": "Hva er standpunkt i argumentasjonen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tall fra SSB viser at barns deltagelse i fritidsaktiviteter i stor grad avhenger av foreldres økonomi."
+        },
+        {
+          "id": "b",
+          "text": "Fysisk aktivitet bidrar til barns trivsel og helse."
+        },
+        {
+          "id": "c",
+          "text": "Regjeringen bør øke støtten til breddeidretten."
+        },
+        {
+          "id": "d",
+          "text": "I enkelte familier har foreldrene rett og slett ikke råd til å la barna sine delta på fotball eller svømming."
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 13,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Det følgende er standpunkt S i en argumentasjon: «Alle konjakkglass har stett». Standpunktet begrunnes på denne måten: «Jeg har bare sett folk drikke konjakk av glass med stett».",
+      "question": "Hvilken type argument er det mest nærliggende å si at dette er eksempel på?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Det er et abduktivt argument."
+        },
+        {
+          "id": "b",
+          "text": "Det er et analogiargument."
+        },
+        {
+          "id": "c",
+          "text": "Det er en induktiv syllogisme."
+        },
+        {
+          "id": "d",
+          "text": "Det er en induktiv generalisering."
+        }
+      ],
+      "correctAnswerId": "d"
+    },
+    {
+      "id": 14,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Det følgende er standpunkt S i en argumentasjon: «De ulike artene i naturen har fått sine egenskaper gjennom naturlig seleksjon». Standpunktet begrunnes på følgende måte: «Det er mulig å påvirke hvilke egenskaper som videreføres hos husdyr gjennom avl, og avl er en type utvalg som ligner på naturlig seleksjon».",
+      "question": "Hvilken type argument er det mest nærliggende å si at dette er eksempel på?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Det er en induktiv syllogisme."
+        },
+        {
+          "id": "b",
+          "text": "Det er et analogiargument."
+        },
+        {
+          "id": "c",
+          "text": "Det er en induktiv generalisering."
+        },
+        {
+          "id": "d",
+          "text": "Det er et abduktivt argument."
+        }
+      ],
+      "correctAnswerId": "b"
+    },
+    {
+      "id": 15,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Det følgende er standpunkt i et resonnement: «Reidun er dement». Standpunktet begrunnes på følgende måte: «Nå har jeg snakket med Reidun fem dager på rad, og hver gang tok hun flere ganger opp samme tema som om vi ikke hadde snakket om det før».",
+      "question": "Hvilken type argument er det mest nærliggende å si at dette er eksempel på?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Det er et abduktivt argument."
+        },
+        {
+          "id": "b",
+          "text": "Det er en induktiv syllogisme."
+        },
+        {
+          "id": "c",
+          "text": "Det er en induktiv generalisering."
+        },
+        {
+          "id": "d",
+          "text": "Det er et analogiargument."
+        }
+      ],
+      "correctAnswerId": "a"
+    }
+  ]
+}

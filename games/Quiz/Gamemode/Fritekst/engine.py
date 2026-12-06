@@ -58,17 +58,253 @@ def normalize_typing_text(raw: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def normalize_timer_preset(raw: Any) -> str:
+    """Normalize timer setting to 'kort', 'normal', or 'lang' (supporting legacy seconds)."""
+    if raw is None:
+        return "normal"
+    s = str(raw).strip().lower()
+    if s in ("kort", "normal", "lang"):
+        return s
+    try:
+        sec = int(float(raw))
+        if sec <= 90:
+            return "kort"
+        if sec <= 180:
+            return "normal"
+        return "lang"
+    except (TypeError, ValueError):
+        return "normal"
+
+
+TIMER_SECONDS_BY_TYPE: Dict[str, Dict[str, int]] = {
+    "flervalg_text": {"kort": 25, "normal": 45, "lang": 75},
+    "flervalg_code": {"kort": 40, "normal": 65, "lang": 105},
+    "begrep": {"kort": 60, "normal": 90, "lang": 150},
+    "kort": {"kort": 90, "normal": 150, "lang": 240},
+    "eksempel_kortsvar": {"kort": 120, "normal": 180, "lang": 300},
+    "drofting": {"kort": 180, "normal": 300, "lang": 480},
+}
+
+
+def compute_question_timer_sec(question: Dict[str, Any], preset: str) -> int:
+    """Pick round timer seconds based on question type (and code presence) and preset."""
+    p = normalize_timer_preset(preset)
+    qtype = str((question or {}).get("type") or "kort").lower().strip()
+    if qtype == "flervalg":
+        key = "flervalg_code" if str((question or {}).get("code") or "").strip() else "flervalg_text"
+    elif qtype in TIMER_SECONDS_BY_TYPE:
+        key = qtype
+    else:
+        key = "kort"
+    return TIMER_SECONDS_BY_TYPE[key][p]
+
+
+def _parse_json_lenient(text: str) -> Optional[Dict[str, Any]]:
+    """Parse JSON object cleanly, recovering complete questions even if truncated mid-file."""
+    start = text.find("{")
+    if start < 0:
+        return None
+    decoder = json.JSONDecoder()
+    try:
+        obj, _ = decoder.raw_decode(text, start)
+        if isinstance(obj, dict):
+            return obj
+    except Exception:
+        pass
+
+    # Fallback: recover complete question objects if trailing file was truncated
+    q_match = re.search(r'"questions"\s*:\s*\[', text)
+    if not q_match:
+        return None
+    title_m = re.search(r'"quizTitle"\s*:\s*"([^"]*)"', text)
+    cat_m = re.search(r'"category"\s*:\s*"([^"]*)"', text)
+    recovered: List[Dict[str, Any]] = []
+    pos = q_match.end()
+    length = len(text)
+    while pos < length:
+        while pos < length and text[pos] in " \t\r\n,":
+            pos += 1
+        if pos >= length or text[pos] != "{":
+            break
+        try:
+            q_obj, next_pos = decoder.raw_decode(text, pos)
+            if isinstance(q_obj, dict):
+                recovered.append(q_obj)
+            pos = next_pos
+        except Exception:
+            break
+    if not recovered:
+        return None
+    return {
+        "quizTitle": title_m.group(1) if title_m else "",
+        "category": cat_m.group(1) if cat_m else "",
+        "questions": recovered,
+    }
+
+
+def _infer_mc_category(stem: str, data: Dict[str, Any], subject_data: Dict[str, Any]) -> str:
+    """Resolve module category matching filename stem first, then quizTitle."""
+    cats = subject_data.get("categories", []) or []
+    cat_ids = [c["id"] for c in cats if c.get("id")]
+    raw_cat = str(data.get("category") or "").strip().lower()
+    if raw_cat in cat_ids:
+        return raw_cat
+
+    aliases = {
+        "argumentasjon": "argumentasjon",
+        "logikk": "argumentasjon",
+        "modul1": "argumentasjon",
+        "etikk": "etikk",
+        "moral": "etikk",
+        "modul2": "etikk",
+        "natur": "natur_teknologi",
+        "teknologi": "natur_teknologi",
+        "menneske": "natur_teknologi",
+        "modul3": "natur_teknologi",
+        "vitenskap": "vitenskap",
+        "modul4": "vitenskap",
+        "politikk": "politikk",
+        "politisk": "politikk",
+        "politsik": "politikk",
+        "modul5": "politikk",
+        "kompendium": "kompendium",
+        "ingenior": "kompendium",
+        "ingeniør": "kompendium",
+        "baerekraft": "kompendium",
+        "bærekraft": "kompendium",
+    }
+
+    for source_text in (stem.lower(), str(data.get("quizTitle") or "").lower()):
+        for cid in cat_ids:
+            if cid.lower() in source_text:
+                return cid
+        for kw, target in aliases.items():
+            if kw in source_text and target in cat_ids:
+                return target
+    return cat_ids[0] if cat_ids else ""
+
+
+def load_multiple_choice_files(subject_id: str, subject_data: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Auto-load multiple-choice module JSON files from Info/<SUBJECT>/mulitple choice/ (or multiple choice/)."""
+    subj_dir = INFO_DIR / subject_id.upper()
+    if not subj_dir.is_dir():
+        return []
+
+    items: List[Dict[str, Any]] = []
+    seen_dirs = set()
+    for dirname in ("mulitple choice", "multiple choice", "multiple_choice"):
+        mc_dir = subj_dir / dirname
+        if not mc_dir.is_dir() or mc_dir in seen_dirs:
+            continue
+        seen_dirs.add(mc_dir)
+
+        for path in sorted(mc_dir.glob("*.json")):
+            try:
+                raw_text = path.read_text(encoding="utf-8")
+            except Exception:
+                continue
+            data = _parse_json_lenient(raw_text)
+            if not data:
+                continue
+
+            stem = re.sub(r"[^a-z0-9]+", "_", path.stem.lower()).strip("_") or "mc"
+            quiz_title = str(data.get("quizTitle") or "").strip()
+            default_cat = _infer_mc_category(path.stem, data, subject_data)
+            valid_cats = {c.get("id") for c in (subject_data.get("categories") or [])}
+
+            for idx, q in enumerate(data.get("questions") or []):
+                if not isinstance(q, dict):
+                    continue
+                raw_opts = q.get("options") or []
+                options: List[str] = []
+                correct_index: Optional[int] = None
+
+                if raw_opts and isinstance(raw_opts[0], dict):
+                    corr_id = str(q.get("correctAnswerId") or "").strip().lower()
+                    for opt_i, opt in enumerate(raw_opts):
+                        if not isinstance(opt, dict):
+                            continue
+                        txt = str(opt.get("text") or "").strip()
+                        oid = str(opt.get("id") or "").strip().lower()
+                        if txt:
+                            if corr_id and oid == corr_id:
+                                correct_index = len(options)
+                            options.append(txt)
+                else:
+                    options = [str(o).strip() for o in raw_opts if str(o).strip()]
+                    try:
+                        cidx = int(q.get("correctIndex"))
+                        if 0 <= cidx < len(options):
+                            correct_index = cidx
+                    except (TypeError, ValueError):
+                        correct_index = None
+
+                if len(options) < 2 or correct_index is None:
+                    continue
+
+                ctx = str(q.get("context") or "").strip()
+                q_text = str(q.get("question") or q.get("prompt") or "").strip()
+                if not q_text:
+                    continue
+                prompt = f"{ctx}\n\n{q_text}" if ctx else q_text
+
+                q_cat = str(q.get("category") or "").strip()
+                if q_cat not in valid_cats:
+                    q_cat = default_cat
+
+                diff = str(q.get("difficulty") or "medium").lower().strip()
+                if diff not in ("easy", "medium", "hard"):
+                    diff = "medium"
+
+                source = str(q.get("source") or "").strip()
+                if not source:
+                    source = f"Flervalg – {quiz_title}" if quiz_title else f"Flervalg – {path.stem}"
+
+                explanation = str(q.get("explanation") or q.get("modelAnswer") or "").strip()
+                raw_kps = q.get("keyPoints") or []
+                key_points = [str(kp).strip() for kp in raw_kps if str(kp).strip()]
+
+                items.append({
+                    "id": f"mc_{subject_id.lower()}_{stem}_{q.get('id', idx + 1)}",
+                    "type": "flervalg",
+                    "category": q_cat,
+                    "difficulty": diff,
+                    "source": source,
+                    "prompt": prompt,
+                    "code": str(q.get("code") or ""),
+                    "options": options,
+                    "correctIndex": correct_index,
+                    "modelAnswer": explanation,
+                    "keyPoints": key_points,
+                })
+    return items
+
+
 def load_essay_questions(subject_id: str, subject_data: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Load dedicated open-ended questions if present, otherwise synthesize from multiple-choice bank."""
+    """Load dedicated open-ended questions and multiple-choice module banks, or synthesize fallback."""
+    loaded: List[Dict[str, Any]] = []
+    seen_ids = set()
+
     essay_path = INFO_DIR / subject_id.upper() / "essay_questions.json"
     if essay_path.is_file():
         try:
             data = json.loads(essay_path.read_text(encoding="utf-8"))
             qs = data.get("questions", [])
-            if isinstance(qs, list) and qs:
-                return qs
+            if isinstance(qs, list):
+                for q in qs:
+                    if isinstance(q, dict) and q.get("id") not in seen_ids:
+                        seen_ids.add(q.get("id"))
+                        loaded.append(q)
         except Exception:
             pass
+
+    for mcq in load_multiple_choice_files(subject_id, subject_data):
+        if mcq["id"] not in seen_ids:
+            seen_ids.add(mcq["id"])
+            loaded.append(mcq)
+
+    if loaded:
+        return loaded
 
     synthesized: List[Dict[str, Any]] = []
     for q in subject_data.get("questions", []):
@@ -125,13 +361,14 @@ class FritekstEngine:
             gm = "fritekst"
         self.gamemode = gm
 
-        self.total_rounds = max(1, min(10, int(settings.get("essayRounds", 3))))
+        self.total_rounds = max(1, min(20, int(settings.get("essayRounds", 3))))
         self.difficulty = str(settings.get("difficulty", "medium")).lower()
         if self.difficulty not in ("easy", "medium", "hard", "mixed"):
             self.difficulty = "medium"
         qt = str(settings.get("questionType", "all")).lower().strip()
         self.question_type = qt if qt in ("all", "begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar") else "all"
-        self.timer_sec = max(30, min(600, int(settings.get("timer", 120))))
+        self.timer_preset = normalize_timer_preset(settings.get("timer", "normal"))
+        self.active_timer_sec: int = 120
 
         all_cats = self.subject_data.get("categories", [])
         selected_ids = settings.get("categories") or [c["id"] for c in all_cats]
@@ -151,6 +388,7 @@ class FritekstEngine:
         self.active_options: List[str] = []
         self.active_correct_index: Optional[int] = None
         self.mc_choices: Dict[str, int] = {}
+        self.mc_answer_times: Dict[str, float] = {}
         self.submissions: Dict[str, str] = {}
         self.locked_ids: set = set()
         self.ready_read_ids: set = set()
@@ -240,9 +478,11 @@ class FritekstEngine:
             return
 
         self.active_question = q
+        self.active_timer_sec = compute_question_timer_sec(q, self.timer_preset)
         self.active_options = []
         self.active_correct_index = None
         self.mc_choices = {}
+        self.mc_answer_times = {}
 
         if self.gamemode in ("typeracer", "kombo"):
             self.active_race_text = normalize_typing_text(q.get("modelAnswer") or "")
@@ -269,9 +509,9 @@ class FritekstEngine:
             )
             self.phase = "writing"
             self.phase_started_at = now
-            self.phase_deadline = now + self.timer_sec
+            self.phase_deadline = now + self.active_timer_sec
             self.race_started_at = 0.0
-            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – analyser koden og velg riktig kompleksitet!"
+            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – velg riktig svaralternativ!"
             return
 
         self.phase = "reading"
@@ -289,7 +529,7 @@ class FritekstEngine:
 
         if self.gamemode == "fritekst":
             self.phase = "writing"
-            self.phase_deadline = now + self.timer_sec
+            self.phase_deadline = now + self.active_timer_sec
             self.last_event = f"Runde {self.current_round}/{self.total_rounds} – skriv svaret ditt!"
         elif self.gamemode == "typeracer":
             self.phase = "racing"
@@ -299,7 +539,7 @@ class FritekstEngine:
         else:  # kombo
             self.phase = "racing"
             self.race_started_at = now
-            self.phase_deadline = now + self.timer_sec + KOMBO_TYPING_GRACE_SECONDS
+            self.phase_deadline = now + self.active_timer_sec + KOMBO_TYPING_GRACE_SECONDS
             self.last_event = f"Runde {self.current_round}/{self.total_rounds} – typerace fasiten og svar fra hukommelsen!"
 
     def _finish_typeracer_round(self) -> None:
@@ -387,12 +627,20 @@ class FritekstEngine:
             else ""
         )
 
+        total_time = max(1.0, float(self.active_timer_sec))
         self.round_grades = {}
         results_map: Dict[str, bool] = {}
         for pid in self.player_order:
             choice = self.mc_choices.get(pid)
             is_correct = choice is not None and choice == cidx
-            score = 1000 if is_correct else 0
+            elapsed = self.mc_answer_times.get(pid)
+            if is_correct:
+                used = elapsed if elapsed is not None else total_time
+                effective = max(0.0, used - 0.5)
+                ratio = min(1.0, effective / total_time)
+                score = max(500, min(1000, int(round(1000.0 * (1.0 - 0.5 * ratio)))))
+            else:
+                score = 0
             choice_text = (
                 self.active_options[choice]
                 if (choice is not None and 0 <= choice < len(self.active_options))
@@ -407,15 +655,18 @@ class FritekstEngine:
             results_map[pid] = is_correct
 
             if is_correct:
-                fb = f"Riktig! Kjøretiden er {correct_text}."
+                t_txt = f" på {elapsed:.1f}s" if elapsed is not None else ""
+                fb = f"Riktig{t_txt}! Svaret er {correct_text}."
             elif choice_text:
-                fb = f"Ikke helt. Du valgte {choice_text}, riktig svar er {correct_text}."
+                t_txt = f" ({elapsed:.1f}s)" if elapsed is not None else ""
+                fb = f"Ikke helt{t_txt}. Du valgte {choice_text}, riktig svar er {correct_text}."
             else:
-                fb = f"Ingen svar avgitt. Riktig svar er {correct_text}."
+                fb = f"Tiden rant ut. Riktig svar er {correct_text}."
 
             self.round_grades[pid] = {
                 "score": score,
                 "isCorrect": is_correct,
+                "responseTime": elapsed,
                 "choiceIndex": choice,
                 "choiceText": choice_text,
                 "correctIndex": cidx,
@@ -652,6 +903,7 @@ class FritekstEngine:
             if isinstance(choice_idx, bool) or not isinstance(choice_idx, int) or not (0 <= choice_idx < len(self.active_options)):
                 return {"ok": False, "error": "Ugyldig svaralternativ."}
             self.mc_choices[player_id] = choice_idx
+            self.mc_answer_times[player_id] = round(max(0.0, time.time() - self.phase_started_at), 2)
             self.locked_ids.add(player_id)
             if self.player_order and all(pid in self.locked_ids for pid in self.player_order):
                 self._grade_mc_round()
@@ -662,6 +914,7 @@ class FritekstEngine:
                 choice_idx = payload.get("choiceIndex")
                 if not isinstance(choice_idx, bool) and isinstance(choice_idx, int) and 0 <= choice_idx < len(self.active_options):
                     self.mc_choices[player_id] = choice_idx
+                    self.mc_answer_times[player_id] = round(max(0.0, time.time() - self.phase_started_at), 2)
                     self.locked_ids.add(player_id)
                     if self.player_order and all(pid in self.locked_ids for pid in self.player_order):
                         self._grade_mc_round()
@@ -801,6 +1054,7 @@ class FritekstEngine:
                     "finishTime": g.get("finishTime"),
                     "mistakes": g.get("mistakes", 0),
                     "isCorrect": g.get("isCorrect"),
+                    "responseTime": g.get("responseTime"),
                     "choiceIndex": g.get("choiceIndex"),
                     "choiceText": g.get("choiceText"),
                     "correctIndex": g.get("correctIndex"),
@@ -817,9 +1071,9 @@ class FritekstEngine:
         if self.phase == "reading":
             timer_total = READING_SECONDS
         elif self.phase == "writing":
-            timer_total = self.timer_sec
+            timer_total = self.active_timer_sec
         elif self.phase == "racing" and self.gamemode == "kombo":
-            timer_total = self.timer_sec + KOMBO_TYPING_GRACE_SECONDS
+            timer_total = self.active_timer_sec + KOMBO_TYPING_GRACE_SECONDS
         else:
             timer_total = 0
 

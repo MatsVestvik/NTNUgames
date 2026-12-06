@@ -1,0 +1,58 @@
+{
+  "quizTitle": "Politisk filosofi",
+  "totalQuestions": 13,
+  "questions": [
+    {
+      "id": 1,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": null,
+      "question": "Hva er paternalisme?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Å begrense noens handlefrihet med henvisning til guddommelig autoritet, eks. de ti bud ol."
+        },
+        {
+          "id": "b",
+          "text": "Å begrense noens handlefrihet med henvisning til at det er til deres eget beste."
+        },
+        {
+          "id": "c",
+          "text": "En ideologi som sier at far bør bestemme i hjemmet."
+        },
+        {
+          "id": "d",
+          "text": "En form for prestestyre som brukes i den katolske kirken."
+        }
+      ],
+      "correctAnswerId": "b"
+    },
+    {
+      "id": 2,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": null,
+      "question": "Hvilken påstand beskriver best innholdet i J. S. Mills såkalte skadeprinsipp?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Det er tillatt å bruke tvang mot myndige voksne kun for å hindre skade på andre."
+        },
+        {
+          "id": "b",
+          "text": "All straff bør ta sikte på å skade den som har begått en forbrytelse."
+        },
+        {
+          "id": "c",
+          "text": "Det er rettferdig å straffe en person med skade tilsvarende den skaden vedkommende har forvoldt på andre."
+        },
+        {
+          "id": "d",
+          "text": "Hvis man påfører noen skade, er det den forulempede parts ansvar å bevise skadens art og omfang."
+        }
+      ],
+      "correctAnswerId": "a"
+    }
+  ]
+}

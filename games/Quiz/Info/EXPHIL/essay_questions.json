@@ -2763,6 +2763,1140 @@
         "Nevner begrunnelsen: sannhetssøken og individuell autonomi/utvikling",
         "Vanskelig grense: uklart hva som teller som reell skade vs. å bli støtt, samt vurdering av indirekte/psykisk/kumulativ skade"
       ]
+    },
+    {
+      "id": "ex_arg_b8",
+      "category": "argumentasjon",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 1",
+      "prompt": "Forklar begrepet «argument» slik det brukes i argumentasjonsteorien.",
+      "modelAnswer": "Et argument er en eller flere påstander (premisser) som er ment å støtte eller svekke en annen påstand (standpunktet eller et annet argument). Et argument er altså ikke det samme som en krangel, men en begrunnelse.",
+      "keyPoints": [
+        "Består av én eller flere påstander (premisser)",
+        "Er ment å støtte eller svekke en annen påstand",
+        "Skilles fra selve standpunktet eller en personlig krangel"
+      ]
+    },
+    {
+      "id": "ex_arg_b9",
+      "category": "argumentasjon",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 2",
+      "prompt": "Forklar begrepet «argumentasjonsstruktur».",
+      "modelAnswer": "Argumentasjonsstruktur betegner sammenhengen mellom påstandene i en argumentasjon – altså hvordan standpunktargumenter (uavhengige eller sammensatte), indirekte argumenter og eventuelle motargumenter støtter eller svekker standpunktet og hverandre.",
+      "keyPoints": [
+        "Sammenhengen mellom argumentene og standpunktet i en tekst",
+        "Viser forholdet mellom uavhengige, sammensatte, indirekte argumenter og motargumenter",
+        "Kan fremstilles visuelt i et argumentasjonsdiagram"
+      ]
+    },
+    {
+      "id": "ex_arg_b10",
+      "category": "argumentasjon",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 2",
+      "prompt": "Forklar begrepene «deskriptivt utsagn» og «normativt utsagn».",
+      "modelAnswer": "Et deskriptivt utsagn beskriver hvordan virkeligheten faktisk er, og kan i prinsippet vurderes som sant eller usant. Et normativt utsagn er et vurderende eller foreskrivende utsagn om verdier, normer eller hva som bør eller skal gjøres.",
+      "keyPoints": [
+        "Deskriptivt utsagn beskriver fakta / hvordan verden er (sant eller usant)",
+        "Normativt utsagn uttrykker verdier eller hva man bør gjøre",
+        "Grunnleggende skille i argumentasjonsanalyse"
+      ]
+    },
+    {
+      "id": "ex_arg_b11",
+      "category": "argumentasjon",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 3",
+      "prompt": "Forklar begrepene «deduksjon» og «induksjon» i argumentasjonsteorien.",
+      "modelAnswer": "Deduktiv argumentasjon er en argumentasjonstype der standpunktet er ment å følge med logisk nødvendighet dersom premissene er sanne. Induktiv argumentasjon er en argumentasjonstype der premissene er ment å gjøre standpunktet mer sannsynlig, uten å garantere det med absolutt sikkerhet.",
+      "keyPoints": [
+        "Deduksjon: konklusjonen skal følge med logisk nødvendighet",
+        "Induksjon: argumentene skal sannsynliggjøre konklusjonen",
+        "Skiller mellom absolutt følge og gradert sannsynlighetsstøtte"
+      ]
+    },
+    {
+      "id": "ex_arg_b12",
+      "category": "argumentasjon",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 1 & 3",
+      "prompt": "Forklar begrepene «riktighet» og «relevans» ved vurdering av argumenter.",
+      "modelAnswer": "Riktighet handler om hvorvidt påstanden i et argument faktisk er sann eller akseptabel. Relevans handler om i hvilken grad argumentet – gitt at det er riktig – faktisk taler for eller mot påstanden det retter seg mot.",
+      "keyPoints": [
+        "Riktighet gjelder om argumentet i seg selv er sant eller sannsynlig",
+        "Relevans gjelder om argumentet støtter eller svekker standpunktet hvis det er sant",
+        "Et godt argument må både være riktig og relevant"
+      ]
+    },
+    {
+      "id": "ex_arg_b13",
+      "category": "argumentasjon",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 1",
+      "prompt": "Forklar begrepet «personargument» (ad hominem).",
+      "modelAnswer": "Et personargument er en påstand hvis funksjon er å svekke troverdigheten til en person eller gruppe ved negative karakteristikker eller motiver, i stedet for å diskutere riktigheten og relevansen til selve argumentene deres.",
+      "keyPoints": [
+        "Retter seg mot avsenderens person eller karakter i stedet for saken",
+        "Forsøker å undergrave motpartens troverdighet",
+        "Et typisk brudd på normen om relevans og saklighet"
+      ]
+    },
+    {
+      "id": "ex_arg_b14",
+      "category": "argumentasjon",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer",
+      "prompt": "Forklar begrepet «skråplansargument».",
+      "modelAnswer": "Et skråplansargument er en påstand om at en tilsynelatende liten eller akseptabel hendelse eller beslutning vil utløse en kjede av hendelser som til slutt fører til en svært negativ og uønsket konsekvens, uten at det nødvendigvis gis god begrunnelse for at kjeden vil skje.",
+      "keyPoints": [
+        "Hevder at ett lite første steg utløser en ustoppelig kjede av hendelser",
+        "Ender angivelig i en alvorlig negativ konsekvens",
+        "Ofte svakt dersom årsakssammenhengene i kjeden ikke sannsynliggjøres"
+      ]
+    },
+    {
+      "id": "ex_arg_b15",
+      "category": "argumentasjon",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 14",
+      "prompt": "Forklar begrepene «appell til det naturlige» og «naturalistisk feilslutning».",
+      "modelAnswer": "Appell til det naturlige er et argument eller retorisk knep som hevder at noe er godt fordi det er naturlig, eller dårlig fordi det er unaturlig. Naturalistisk feilslutning (G. E. Moore) betyr egentlig å definere eller slutte at noe er moralsk godt utelukkende fordi det har visse naturlige egenskaper (som nytelse), men brukes i dag ofte bredt om er–bør-slutninger og appell til det naturlige.",
+      "keyPoints": [
+        "Appell til det naturlige setter likhetstegn mellom naturlig og moralsk godt",
+        "Naturalistisk feilslutning (Moore): å utlede godt/normativt direkte fra naturlige fakta",
+        "Eksempel på uberettiget overgang fra er til bør"
+      ]
+    },
+    {
+      "id": "ex_arg_b16",
+      "category": "argumentasjon",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 3",
+      "prompt": "Forklar begrepene «induktiv generalisering» og «induktiv syllogisme».",
+      "modelAnswer": "En induktiv generalisering slutter fra egenskaper observert hos et begrenset utvalg til at alle (eller en stor andel) i hele populasjonen har egenskapen. En induktiv syllogisme går andre vei: fra at de fleste eller mange i en gruppe har en egenskap, til at et bestemt enkeltindivid i gruppen sannsynligvis også har den.",
+      "keyPoints": [
+        "Induktiv generalisering: fra utvalg til hele populasjonen («mange observerte svaner er hvite → alle svaner er hvite»)",
+        "Induktiv syllogisme: fra statistisk flertall til enkelttilfelle",
+        "Begge gir sannsynlighetsstøtte, ikke deduktiv sikkerhet"
+      ]
+    },
+    {
+      "id": "ex_arg_b17",
+      "category": "argumentasjon",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 3",
+      "prompt": "Forklar begrepet «analogiargument» og hva som avgjør om det er godt.",
+      "modelAnswer": "Et analogiargument sammenligner to fenomener som er like på kjente punkter, og slutter at de sannsynligvis også ligner på et nytt punkt. Styrken avhenger av antall relevante likheter og om det finnes avgjørende relevante forskjeller mellom fenomenene.",
+      "keyPoints": [
+        "Slutter fra kjente likheter mellom to ting til en ny likhet",
+        "Induktiv argumenttype (sannsynliggjørende)",
+        "Vurderes etter om likhetene er relevante og om relevante forskjeller svekker analogien"
+      ]
+    },
+    {
+      "id": "ex_arg_b18",
+      "category": "argumentasjon",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 2",
+      "prompt": "Forklar begrepet «indirekte argument» (premissargument).",
+      "modelAnswer": "Et indirekte argument (eller premissargument) er en påstand som ikke støtter hovedstandpunktet direkte på egen hånd, men som støtter (eller svekker) sannheten eller relevansen til et annet argument i argumentasjonsstrukturen.",
+      "keyPoints": [
+        "Støtter eller svekker et annet argument i kjeden",
+        "Støtter hovedstandpunktet via mellomledd, ikke direkte",
+        "Skilles fra et direkte standpunktargument"
+      ]
+    },
+    {
+      "id": "ex_arg_b19",
+      "category": "argumentasjon",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 4",
+      "prompt": "Forklar begrepene «bias» og «bekreftelsestendens» (confirmation bias).",
+      "modelAnswer": "Bias er generelle, ofte ubevisste tankemessige snarveier eller skjevheter i hvordan vi vurderer påstander og evidens. Bekreftelsestendens er en bestemt bias der vi ubevisst legger mer merke til og leter etter informasjon som bekrefter oppfatningene våre, mens vi overser eller bortforklarer motstridende informasjon.",
+      "keyPoints": [
+        "Bias: ubevisst systematiske skjevheter eller snarveier i tenkning og vurdering",
+        "Bekreftelsestendens: søker og vektlegger støttende evidens høyere enn motbevis",
+        "Kan motvirkes gjennom vitenskapelige metoder som blinding og organisert skepsis"
+      ]
+    },
+    {
+      "id": "ex_eti_b8",
+      "category": "etikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 15",
+      "prompt": "Forklar forskjellen mellom «handlingsorienterte» og «aktørorienterte» etiske teorier.",
+      "modelAnswer": "Handlingsorienterte etiske teorier (som utilitarisme og pliktetikk) søker å gi generelle prinsipper for hva som gjør en konkret handling moralsk riktig eller gal. Aktørorienterte etiske teorier (som dydsetikk) setter i stedet fokus på hva slags person og karaktertrekk man bør utvikle.",
+      "keyPoints": [
+        "Handlingsorienterte teorier fokuserer på prinsipper for rette handlinger (utilitarisme, pliktetikk)",
+        "Aktørorienterte teorier fokuserer på aktørens karakter og dyder (dydsetikk)",
+        "Ulike inngangsporter til normativ etikk"
+      ]
+    },
+    {
+      "id": "ex_eti_b9",
+      "category": "etikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 14",
+      "prompt": "Forklar begrepet «normativ etikk».",
+      "modelAnswer": "Normativ etikk er den delen av etikken som undersøker og formulerer bakenforliggende prinsipper for hvordan vi bør handle, leve våre liv og hva som er moralsk verdifullt eller prisverdig (til forskjell fra deskriptiv etikk og metaetikk).",
+      "keyPoints": [
+        "Handler om hvordan vi bør handle og hva som er moralsk rett eller verdifullt",
+        "Inkluderer teorier som utilitarisme, pliktetikk og dydsetikk",
+        "Skilles fra metaetikk (moralens grunnlag) og deskriptiv etikk (hvordan folk faktisk mener)"
+      ]
+    },
+    {
+      "id": "ex_eti_b10",
+      "category": "etikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 16",
+      "prompt": "Forklar begrepene «utilitarisme» og «nytteprinsippet».",
+      "modelAnswer": "Utilitarisme er en konsekvensetisk teori som sier at en handlings moralske verdi utelukkende bestemmes av konsekvensene den har for alles velferd. Nytteprinsippet slår fast at vi alltid bør velge det handlingsalternativet som maksimerer den samlede summen av gode konsekvenser minus vonde konsekvenser.",
+      "keyPoints": [
+        "Konsekvensetisk teori: kun følgene av handlingen teller",
+        "Nytteprinsippet: maksimere samlet velferd/lykke (minus lidelse) for alle berørte",
+        "Alle individers like interesser teller likt"
+      ]
+    },
+    {
+      "id": "ex_eti_b11",
+      "category": "etikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 16",
+      "prompt": "Forklar begrepet «preferanseutilitarisme».",
+      "modelAnswer": "Preferanseutilitarisme er en variant av utilitarismen (bl.a. forbundet med Peter Singer) der det gode som skal maksimeres ikke er subjektiv lykke eller nytelse (hedonisme), men i størst mulig grad å oppfylle berørte aktørers preferanser (ønsker og interesser).",
+      "keyPoints": [
+        "Variant av utilitarisme der oppfyllelse av preferanser/ønsker er den etiske verdien",
+        "Står i kontrast til hedonistisk utilitarisme (lykke/fravær av smerte)",
+        "Forsøker å unngå innvendinger mot ren lystmaksimering (f.eks. opplevelsesmaskinen)"
+      ]
+    },
+    {
+      "id": "ex_eti_b12",
+      "category": "etikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 16",
+      "prompt": "Forklar begrepene «avtakende grensenytte» og «forventet nytte» i utilitarismen.",
+      "modelAnswer": "Avtakende grensenytte betyr at én ekstra enhet av et gode (f.eks. penger) gir mindre velferdsøkning for en som allerede har mye enn for en som har lite – noe utilitarister bruker til å forsvare økonomisk omfordeling. Forventet nytte beregner en handlings sannsynlige verdi ved å vekte nytten av hvert mulig utfall med sannsynligheten for at utfallet skjer.",
+      "keyPoints": [
+        "Avtakende grensenytte: en krone gir større velferdsgevinst for en fattig enn en rik",
+        "Brukes til å argumentere for omfordeling ut fra utilitarisme",
+        "Forventet nytte = verdien av mulige utfall ganget med sannsynligheten for dem"
+      ]
+    },
+    {
+      "id": "ex_eti_b13",
+      "category": "etikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 16",
+      "prompt": "Forklar begrepet «artssjåvinisme» (artsisme / speciesism).",
+      "modelAnswer": "Artssjåvinisme (artsisme) er en fordom eller ubegrunnet favorisering av interessene til medlemmer av egen art (mennesker) på bekostning av medlemmer av andre dyrearter, selv når lidelsen eller interessene er sammenlignbare.",
+      "keyPoints": [
+        "Ubegrunnet forskjellsbehandling basert utelukkende på artstilhørighet",
+        "Begrep fremhevet av bl.a. Peter Singer analogt med rasisme og sexisme",
+        "Utilitarister krever lik hensyntaken til like interesser uavhengig av art"
+      ]
+    },
+    {
+      "id": "ex_eti_b14",
+      "category": "etikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 17",
+      "prompt": "Forklar begrepet «pliktetikk» (deontologi).",
+      "modelAnswer": "Pliktetikk (deontologi) er en gruppe etiske teorier som hevder at «det rette har forrang over det gode». Enkelte handlinger er i seg selv riktige eller gale av plikt eller respekt for regler og verdighet, uavhengig av om brudd på plikten kunne gitt bedre konsekvenser totalt sett.",
+      "keyPoints": [
+        "Det rette har forrang over det gode (konsekvensene)",
+        "Handlinger vurderes etter prinsipper, plikter og sinnelag",
+        "Immanuel Kant er den mest kjente pliktetikeren"
+      ]
+    },
+    {
+      "id": "ex_eti_b15",
+      "category": "etikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 17",
+      "prompt": "Forklar begrepet «hypotetisk imperativ» og hvordan det skiller seg fra et kategorisk imperativ.",
+      "modelAnswer": "Et hypotetisk imperativ er en betinget handlingsregel på formen «hvis du ønsker mål X, bør du gjøre Y» – den gjelder bare så lenge du har målet X. Et kategorisk imperativ gjelder derimot ubetinget for alle rasjonelle vesener uavhengig av personlige ønsker og mål.",
+      "keyPoints": [
+        "Hypotetisk imperativ er betinget av et ønske eller mål («hvis A, gjør B»)",
+        "Kategorisk imperativ gjelder ubetinget uansett ønsker",
+        "Ifølge Kant bygger moralen kun på kategoriske imperativer"
+      ]
+    },
+    {
+      "id": "ex_eti_b16",
+      "category": "etikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 17",
+      "prompt": "Forklar «universalitetsformuleringen» og «humanitetsformuleringen» av Kants kategoriske imperativ.",
+      "modelAnswer": "Universalitetsformuleringen sier at du bare skal handle etter den maksimen (handlingsregelen) som du samtidig kan ville at skal bli en allmenn lov for alle. Humanitetsformuleringen sier at du alltid skal behandle menneskeheten (i deg selv og andre) som et mål i seg selv, og aldri bare som et middel.",
+      "keyPoints": [
+        "Universalitetsformuleringen: kan alle følge din maksime som allmenn lov uten selvmotsigelse?",
+        "Humanitetsformuleringen: aldri behandle noen bare som middel, alltid samtidig som mål i seg selv",
+        "Begge uttrykker samme grunnlov for rasjonell autonomi"
+      ]
+    },
+    {
+      "id": "ex_eti_b17",
+      "category": "etikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 18",
+      "prompt": "Forklar begrepene «dyd» og «dydsetikk».",
+      "modelAnswer": "En dyd er et positivt, innøvd karaktertrekk (som mot, rettferdighet, ærlighet eller generøsitet) som disponerer oss til å handle, føle og bedømme godt. Dydsetikk er en normativ etisk teori som tar utgangspunkt i hva det vil si å være en god person og utvikle dydige karaktertrekk.",
+      "keyPoints": [
+        "Dyd: stabilt positivt karaktertrekk tilegnet gjennom vane og øvelse",
+        "Dydsetikk: aktørorientert etikk med fokus på karakter fremfor rene regler eller nytte",
+        "Knyttet til Aristoteles og målet om eudaimonia"
+      ]
+    },
+    {
+      "id": "ex_eti_b18",
+      "category": "etikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 18",
+      "prompt": "Forklar begrepet «fronesis» i Aristoteles' dydsetikk.",
+      "modelAnswer": "Fronesis (praktisk visdom / moralsk klokskap) er den intellektuelle dyden som utvikles gjennom livserfaring og gir oss evne til å utvise skjønn, lese den konkrete situasjonen og vurdere hva som er den rette, balanserte måten å handle på.",
+      "keyPoints": [
+        "Betyr praktisk visdom / moralsk skjønn",
+        "Kreves for å treffe den gylne middelvei i konkrete situasjoner",
+        "Utvikles gjennom erfaring og øvelse, ikke bare teoretisk kunnskap"
+      ]
+    },
+    {
+      "id": "ex_eti_b19",
+      "category": "etikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 14",
+      "prompt": "Forklar begrepene «kulturrelativisme» (metaetisk vs. normativ) og «moralsk nihilisme» (feilteori og ekspressivisme).",
+      "modelAnswer": "Kulturrelativisme hevder enten at det ikke finnes noen kulturuavhengig moralsk standard (metaetisk kulturrelativisme), eller at vi bør være tolerante overfor andre kulturers normer (normativ). Moralsk nihilisme hevder at det ikke finnes noe objektivt moralsk rett og galt – enten fordi alle moralutsagn er usanne (feilteori) eller fordi moralutsagn bare uttrykker følelser/smak (ekspressivisme).",
+      "keyPoints": [
+        "Metaetisk kulturrelativisme: sannheten til moralnormer er relativ til kultur",
+        "Normativ kulturrelativisme: bør utvise toleranse overfor andre kulturers normer",
+        "Moralsk nihilisme: ingen moralske fakta finnes (feilteori eller ekspressivisme)"
+      ]
+    },
+    {
+      "id": "ex_nat_b8",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 11",
+      "prompt": "Forklar begrepene «atomisme» og «organisme» i naturfilosofien.",
+      "modelAnswer": "Atomisme er læren om at den fysiske virkeligheten i bunn og grunn består av udelelige minstepartikler (atomer) i bevegelse og sammensetning. En organisme er en levende helhet som består av organer – spesialiserte, komplekse deler som fungerer sammen for å opprettholde helheten.",
+      "keyPoints": [
+        "Atomisme: virkeligheten forklart ut fra udelelige minstepartikler og deres bevegelse",
+        "Organisme: levende vesen av gjensidig avhengige deler/organer i en helhet",
+        "Sentralt skille mellom mekanisk sammensetning og levende organisering"
+      ]
+    },
+    {
+      "id": "ex_nat_b9",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 11",
+      "prompt": "Forklar begrepet «evolusjonsteori» og hvordan Darwin forklarte formålstjenlighet uten teleologi.",
+      "modelAnswer": "Evolusjonsteorien er teorien om hvordan biologiske arter endrer seg over generasjoner og hvordan nye arter oppstår gjennom arv, tilfeldige mutasjoner/variasjon og naturlig seleksjon. Den forklarer tilsynelatende «formålstjenlige» egenskaper i naturen uten at naturen har et bevisst mål (teleologi).",
+      "keyPoints": [
+        "Arter utvikler seg og oppstår gjennom variasjon og naturlig seleksjon",
+        "Naturlig utvalg favoriserer trekk som øker overlevelse og reproduksjon",
+        "Erstatter teleologiske formålsforklaringer i biologien"
+      ]
+    },
+    {
+      "id": "ex_nat_b10",
+      "category": "natur_teknologi",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 11",
+      "prompt": "Forklar begrepene «relativitetsteori» og «kvantemekanikk» i lys av natursyn.",
+      "modelAnswer": "Relativitetsteorien (Einstein) handler om forholdet mellom rom, tid og masse, der rom og tid viser seg å være relative til observatørens bevegelse og tyngdefelt i stedet for absolutte rammer. Kvantemekanikk beskriver virkeligheten på atomært og subatomært nivå og bryter med klassisk determinisme ved at måleutfall kun kan beskrives sannsynlighetsmessig.",
+      "keyPoints": [
+        "Relativitetsteori: tid og rom er ikke absolutte, og masse/energi henger sammen",
+        "Kvantemekanikk: subatomær fysikk styrt av sannsynligheter fremfor streng determinisme",
+        "Begge utfordret det klassiske newtonske, mekanistiske natursynet"
+      ]
+    },
+    {
+      "id": "ex_nat_b11",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 12",
+      "prompt": "Forklar begrepet «kropp/sinn-problemet».",
+      "modelAnswer": "Kropp/sinn-problemet er det filosofiske problemet med å forklare forholdet og sammenhengen mellom fysiske prosesser i kroppen/hjernen og mentale opplevelser som tanker og følelser – særlig hvordan noe ikke-fysisk eventuelt skal kunne påvirke det fysiske (og omvendt).",
+      "keyPoints": [
+        "Spørsmålet om hvordan det mentale (bevissthet) forholder seg til det fysiske (kropp/hjerne)",
+        "Særlig vanskelig i dualisme: hvordan kan sjel og kropp påvirke hverandre kausalt?",
+        "Utgangspunkt for teorier som dualisme, fysikalisme, funksjonalisme og enaktivisme"
+      ]
+    },
+    {
+      "id": "ex_nat_b12",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 12",
+      "prompt": "Forklar begrepet «fysikalisme» i sinnsfilosofien.",
+      "modelAnswer": "Fysikalisme er verdensbildet som hevder at alt som eksisterer, i siste instans er fysisk. For bevissthet betyr dette at mentale tilstander og opplevelser må være fysiske fenomener eller fullt ut avhenge av fysiske prosesser i kroppen og hjernen.",
+      "keyPoints": [
+        "Alt som eksisterer er fysisk",
+        "Avviser at det finnes en uavhengig, immateriell sjel",
+        "Mentale tilstander må forstås innenfor et naturvitenskapelig rammeverk"
+      ]
+    },
+    {
+      "id": "ex_nat_b13",
+      "category": "natur_teknologi",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 12",
+      "prompt": "Forklar begrepet «identitetsteori» i sinnsfilosofien.",
+      "modelAnswer": "Identitetsteorien er en form for fysikalisme som sier at mentale tilstander og prosesser (som smerte eller forelskelse) bokstavelig talt er identiske med bestemte nevrale tilstander og prosesser i hjernen (på samme måte som vann er identisk med H2O).",
+      "keyPoints": [
+        "Mentale tilstander er numerisk identiske med spesifikke hjernetilstander",
+        "En konkret versjon av fysikalisme (reduserer sinn til hjerne)",
+        "Kritiseres via multippel realiserbarhet (funksjonalisme) og kvalia (Jackson)"
+      ]
+    },
+    {
+      "id": "ex_nat_b14",
+      "category": "natur_teknologi",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 10 & 12",
+      "prompt": "Forklar begrepet «reduksjonisme» i filosofi og vitenskap.",
+      "modelAnswer": "Reduksjonisme betyr at alle sanne påstander og fenomener på ett nivå (X) uttømmende kan oversettes til eller forklares av et mer grunnleggende språk eller nivå (Y) – for eksempel påstanden om at kjemi kan reduseres til fysikk, eller at bevissthet kan reduseres til nevronaktivitet i hjernen.",
+      "keyPoints": [
+        "Forklaringer om et høyere nivå X kan oversettes helt til et lavere nivå Y",
+        "Brukes både i enhetsvitenskap (kjemi → fysikk) og sinnsfilosofi (sinn → hjerne)",
+        "Kritikere mener helheter og subjektiv opplevelse går tapt ved full reduksjon"
+      ]
+    },
+    {
+      "id": "ex_nat_b15",
+      "category": "natur_teknologi",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 12",
+      "prompt": "Forklar begrepene «enaktivisme» og «kroppsliggjøring» (embodiment) i sinnsfilosofien.",
+      "modelAnswer": "Kroppsliggjøring (embodiment) er en samlebetegnelse for teorier som hevder at hele kroppen – ikke bare hjernen – spiller en avgjørende rolle for kognisjon og bevissthet. Enaktivisme går spesifikt ut på at sinn og sanseoppfatning oppstår gjennom en levende organismes aktive handling og samspill med omgivelsene.",
+      "keyPoints": [
+        "Kroppsliggjøring: sinnet er dypt formet av kroppen, ikke bare av hjernen alene",
+        "Enaktivisme: bevissthet skapes gjennom aktiv handling og samspill med verden",
+        "Alternativ til både dualisme og ren hjerne-sentrert funksjonalisme/identitetsteori"
+      ]
+    },
+    {
+      "id": "ex_nat_b16",
+      "category": "natur_teknologi",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 12",
+      "prompt": "Forklar begrepene «determinisme», «inkompatibilisme» og «kompatibilisme» i debatten om fri vilje.",
+      "modelAnswer": "Determinisme hevder at alle hendelser – inkludert menneskelige valg – er fullt ut bestemt av tidligere årsaker og naturlover. Inkompatibilisme mener at fri vilje er uforenlig med determinisme (hard determinisme konkluderer at fri vilje ikke finnes). Kompatibilisme hevder derimot at vi kan ha fri vilje selv om universet er deterministisk, så lenge vi kan handle uhindret i tråd med egne ønsker.",
+      "keyPoints": [
+        "Determinisme: alle handlinger er årsaksbestemt av fortiden og naturlover",
+        "Inkompatibilisme: determinisme og fri vilje kan ikke begge være sanne",
+        "Kompatibilisme: fri vilje er forenlig med determinisme (å handle ut fra egne ønsker uten ytre tvang)"
+      ]
+    },
+    {
+      "id": "ex_nat_b17",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / Bøhn",
+      "prompt": "Forklar begrepet «Turingtesten».",
+      "modelAnswer": "Turingtesten (foreslått av Alan Turing) er en test for å avgjøre om en datamaskin kan regnes som tenkende/intelligent. En menneskelig dommer fører skriftlige samtaler med vekselvis et menneske og en maskin uten å se dem; hvis dommeren ikke pålitelig klarer å skille maskinen fra mennesket, består maskinen testen.",
+      "keyPoints": [
+        "Skriftlig imitasjonstest mellom menneske og datamaskin",
+        "Bestås hvis menneskelig testleder ikke kan skille maskinen fra et menneske",
+        "Bygger på en funksjonalistisk/atferdsmessig forståelse av intelligens"
+      ]
+    },
+    {
+      "id": "ex_nat_b18",
+      "category": "natur_teknologi",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 12 & Bøhn (Kompendium)",
+      "prompt": "Forklar John Searles tankeeksperiment «Det kinesiske rommet» og skillet mellom «svak KI» og «sterk KI».",
+      "modelAnswer": "Svak KI går ut på at datamaskiner kan simulere intelligent atferd og være nyttige verktøy for oppgaveløsning. Sterk KI hevder at en riktig programmert datamaskin faktisk har ekte forståelse, tanker og bevissthet. I Det kinesiske rommet følger en person som ikke kan kinesisk mekaniske regler (syntaks) for å gi perfekte kinesiske svar, noe Searle mener viser at symbolmanipulering alene ikke gir ekte forståelse (semantikk) – altså avviser han sterk KI.",
+      "keyPoints": [
+        "Svak KI: maskiner simulerer intelligens; Sterk KI: maskiner har ekte bevissthet og forståelse",
+        "Det kinesiske rommet: mekanisk regelfølging (syntaks) uten å forstå mening (semantikk)",
+        "Brukes som argument mot både Turingtesten og sterk KI"
+      ]
+    },
+    {
+      "id": "ex_nat_b19",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 13",
+      "prompt": "Forklar begrepene «kunstig intelligens», «maskinlæring» og «dyplæring».",
+      "modelAnswer": "Kunstig intelligens (KI) er informasjonsteknologi som utfører regelstyrte oppgaver vi vanligvis forbinder med kognitiv innsats. Maskinlæring er en form for KI der systemet lærer å gjenkjenne mønstre fra store datamengder fremfor å bli håndprogrammert. Dyplæring er maskinlæring basert på dype nevrale nettverk der systemet selv finner egne representasjoner og trekk i dataene.",
+      "keyPoints": [
+        "KI: datateknologi som løser oppgaver vi forbinder med menneskelig kognisjon",
+        "Maskinlæring: lærer statistiske mønstre fra store mengder treningsdata",
+        "Dyplæring: nevrale nettverk der systemet selv lærer relevante mønstre og egenskaper"
+      ]
+    },
+    {
+      "id": "ex_nat_b20",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 13",
+      "prompt": "Forklar begrepet «digitalisering».",
+      "modelAnswer": "Digitalisering betyr i vid forstand omforming av analog informasjon og prosesser til digitale formater, og brukes i samfunnsdebatten primært om at møteplasser, prosesser og tjenester i offentlig og privat sektor overføres til nettbaserte plattformer og apper.",
+      "keyPoints": [
+        "Overføring av tjenester, kommunikasjon og møteplasser til digitale plattformer",
+        "Konvertering fra analoge til datastyrte/nettbaserte prosesser",
+        "Endrer hvordan borgere og institusjoner samhandler og stiller nye krav til utstyr/kompetanse"
+      ]
+    },
+    {
+      "id": "ex_nat_b21",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 13",
+      "prompt": "Forklar begrepet «teknologisk instrumentalisme».",
+      "modelAnswer": "Teknologisk instrumentalisme er synet på teknologi som verdinøytrale, rene verktøy (instrumenter). Ifølge dette synet ligger årsaken til både positive og negative konsekvenser utelukkende i hvordan mennesker velger å bruke teknologien, og samfunnet kontrollerer teknologien gjennom lover, etikk og regulering.",
+      "keyPoints": [
+        "Teknologi ses som et verdinøytralt verktøy/redskap",
+        "Gode eller dårlige konsekvenser skyldes kun menneskelig bruk eller misbruk",
+        "Mennesket har full styring over teknologien"
+      ]
+    },
+    {
+      "id": "ex_nat_b22",
+      "category": "natur_teknologi",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 13",
+      "prompt": "Forklar begrepet «teknologisk determinisme» (optimistisk og dystopisk).",
+      "modelAnswer": "Teknologisk determinisme er synet om at teknologien selv – med sin indre logikk – legger premissene og i stor grad styrer samfunnsutviklingen, uavhengig av politiske valg. Den finnes i både en optimistisk variant (troen på at ny teknologi uunngåelig skaper et bedre samfunn) og en dystopisk variant (troen på at teknologien ødelegger menneskelige verdier).",
+      "keyPoints": [
+        "Teknologien driver og bestemmer samfunnsutviklingen på egne premisser",
+        "Menneskelig politikk og styring har liten reell kontroll",
+        "Finnes i både optimistisk (teknologioptimisme) og dystopisk form"
+      ]
+    },
+    {
+      "id": "ex_nat_b23",
+      "category": "natur_teknologi",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 13",
+      "prompt": "Forklar begrepet «relasjonelt teknologisyn».",
+      "modelAnswer": "Det relasjonelle teknologisynet avviser både at vi fritt kontrollerer nøytrale verktøy (instrumentalisme) og at teknologien styrer oss helt (determinisme). I stedet forstås teknologi og menneske/samfunn som gjensidig definerende: teknologier er verdiladete og åpner nye handlingsmuligheter, men hvordan de utvikles og brukes avhenger også av sosiale valg og relasjoner.",
+      "keyPoints": [
+        "Mellomposisjon mellom instrumentalisme og determinisme",
+        "Teknologi og menneske/samfunn former hverandre gjensidig",
+        "Teknologi er verdiladet og muliggjørende, uten at utfallet er fullt determinert"
+      ]
+    },
+    {
+      "id": "ex_nat_b24",
+      "category": "natur_teknologi",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 13",
+      "prompt": "Forklar begrepet «teknologiens verdiladethet».",
+      "modelAnswer": "Teknologiens verdiladethet innebærer at teknologier ikke bare er nøytrale midler, men har innebygde verdimessige, etiske og politiske konsekvenser (for eksempel for personvern, makt eller tilgjengelighet) som ikke alene kan spores tilbake til enkeltbrukerens intensjoner.",
+      "keyPoints": [
+        "Teknologi har innebygde etiske og politiske føringer og konsekvenser",
+        "Utfordrer det instrumentalistiske nøytralitetssynet",
+        "Kan gjelde både ved at teknologi styrer utviklingen (determinisme) eller former mulighetsrommet (relasjonelt syn)"
+      ]
+    },
+    {
+      "id": "ex_nat_b25",
+      "category": "natur_teknologi",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 13",
+      "prompt": "Forklar begrepene «teknologiens tosidighet» og «teknologibevissthet».",
+      "modelAnswer": "Teknologiens tosidighet viser til at teknologier både skaper nye muligheter for kunnskap og handling, og samtidig medfører risiko og nye krav eller begrensninger for brukeren. Teknologibevissthet er erkjennelsen av denne tosidigheten og verdiladetheten, og det å ta hensyn til at vi sjelden har full kontroll over alle konsekvensene.",
+      "keyPoints": [
+        "Tosidighet: nye muligheter for handling går hånd i hånd med ny risiko og nye krav",
+        "Teknologibevissthet: bevisst holdning til at teknologi er verdiladet og tosidig",
+        "Innebærer varsomhet fordi kontrollen sjelden er fullstendig"
+      ]
+    },
+    {
+      "id": "ex_nat_b26",
+      "category": "natur_teknologi",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 13",
+      "prompt": "Forklar begrepet «menneske–verden-relasjonen» i teknologifilosofien.",
+      "modelAnswer": "Menneske–verden-relasjonen uttrykker at måten mennesker oppfatter, forstår og handler i verden på formidles og formes av teknologiene vi bruker (for eksempel briller, mikroskop eller smarttelefoner). Den verden vi lever i og erfarer, fremstår dermed i tråd med teknologiene som omgir oss.",
+      "keyPoints": [
+        "Teknologi formidler (medierer) forholdet mellom mennesker og verden",
+        "Endrer både hvordan vi oppfatter verden (vitenskap/sansning) og hva vi kan gjøre",
+        "Knyttet til Don Ihdes postfenomenologi og det relasjonelle teknologisynet"
+      ]
+    },
+    {
+      "id": "ex_nat_b27",
+      "category": "natur_teknologi",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 13",
+      "prompt": "Forklar begrepene «teknologisk logikk» (Heidegger) og «samfunnsansvar» for teknologiprodusenter.",
+      "modelAnswer": "Teknologisk logikk (knyttet til Martin Heidegger) er en tenkemåte der alt vurderes etter maksimal nytteeffektivitet, slik at naturen og omgivelsene reduseres til rene ressurser for utnyttelse. Samfunnsansvar innebærer at fordi lover aldri kan forutse alle teknologiske følger, må utviklere og produsenter selv ta aktivt etisk ansvar allerede under utviklingen av teknologien.",
+      "keyPoints": [
+        "Teknologisk logikk (Heidegger): reduserer natur og mennesker til nyttige ressurser/effektivitet",
+        "Samfunnsansvar: produsenter har etisk ansvar for teknologiske konsekvenser under utviklingen",
+        "Nødvendig fordi jus og regulering alltid kommer på etterskudd"
+      ]
+    },
+    {
+      "id": "ex_vit_b8",
+      "category": "vitenskap",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 5",
+      "prompt": "Forklar begrepet «0-hypotese» (nullhypotese).",
+      "modelAnswer": "En 0-hypotese er hypotesen om at den effekten, forskjellen eller sammenhengen forskeren undersøker, faktisk ikke eksisterer (eller bare skyldes tilfeldigheter). I mange vitenskapelige studier er målet å samle nok evidens til å kunne forkaste eller falsifisere 0-hypotesen.",
+      "keyPoints": [
+        "Antar at det ikke finnes noen reell effekt eller sammenheng",
+        "Brukes som sammenligningsgrunnlag i statistisk og empirisk testing",
+        "Målet er ofte å undersøke om dataene gir grunn til å avkrefte 0-hypotesen"
+      ]
+    },
+    {
+      "id": "ex_vit_b9",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 6",
+      "prompt": "Forklar begrepet «ad hoc-hypotese».",
+      "modelAnswer": "En ad hoc-hypotese er en hjelpehypotese eller spesialforklaring som konstrueres i ettertid utelukkende for å redde en teori fra falsifikasjon når observasjoner taler imot den, uten at det finnes uavhengig evidens eller støtte for den nye hypotesen.",
+      "keyPoints": [
+        "Lages spesifikt for å redde en truet teori fra å bli motbevist",
+        "Mangler uavhengig støtte eller egne testbare prediksjoner",
+        "Karl Popper kritiserte bruk av ad hoc-hypoteser som uvitenskapelig immunisering"
+      ]
+    },
+    {
+      "id": "ex_vit_b10",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 6",
+      "prompt": "Forklar begrepet «tilleggshypotese / hjelpehypotese».",
+      "modelAnswer": "En tilleggshypotese (hjelpehypotese) er en antagelse som man egentlig ikke er ute etter å teste selv i et eksperiment, men som man må forutsette er sann for å kunne utlede en testbar prediksjon fra hovedhypotesen – for eksempel at måleinstrumentene virker som de skal.",
+      "keyPoints": [
+        "Bakgrunnsantagelse som må forutsettes for å gjennomføre en vitenskapelig test",
+        "F.eks. at instrumenter fungerer eller at ingen ukjente forstyrrelser virker inn",
+        "Sentral i Quine–Duhem-tesen fordi et negativt testresultat også kan skyldes en feil i hjelpehypotesen"
+      ]
+    },
+    {
+      "id": "ex_vit_b11",
+      "category": "vitenskap",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 5",
+      "prompt": "Forklar begrepene «hypotetisk-deduktiv metode» og «prediksjon».",
+      "modelAnswer": "Hypotetisk-deduktiv metode (HD-metoden) er et metodisk skjema der man (1) formulerer en hypotese, (2) deduserer en testbar konsekvens eller prediksjon om hva man bør observere dersom hypotesen stemmer, og (3) tester prediksjonen empirisk for å styrke eller svekke hypotesen.",
+      "keyPoints": [
+        "Steg 1: formulere hypotese på forhånd",
+        "Steg 2: utlede (dedusere) en testbar prediksjon om hva vi vil observere",
+        "Steg 3: teste prediksjonen mot observasjoner/eksperimenter for bekreftelse eller avkreftelse"
+      ]
+    },
+    {
+      "id": "ex_vit_b12",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 7",
+      "prompt": "Forklar begrepene «evidens» og «base rate» (grunnfrekvens) i vitenskapsteorien.",
+      "modelAnswer": "Evidens er enhver informasjon eller observasjon som gjør det mer eller mindre sannsynlig at en teori eller hypotese er korrekt. Base rate er den opprinnelige sannsynligheten for at en hypotese eller et fenomen er sant i utgangspunktet, før ny evidens fra en bestemt test kommer inn.",
+      "keyPoints": [
+        "Evidens: data som øker eller senker sannsynligheten for en hypotese",
+        "Base rate: utgangssannsynligheten (prior) før testen utføres",
+        "Å ignorere base rate (base rate fallacy) fører lett til feilaktige slutninger fra tester"
+      ]
+    },
+    {
+      "id": "ex_vit_b13",
+      "category": "vitenskap",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 6",
+      "prompt": "Forklar begrepene «falsifikasjonisme» og «falsifiserbarhet».",
+      "modelAnswer": "Falsifiserbarhet betyr at det prinsipielt må være mulig å tenke seg observasjoner som kan motbevise (falsifisere) en hypotese dersom den er usann. Falsifikasjonisme er Karl Poppers syn om at vitenskap ikke kan eller bør prøve å bevise teorier som sanne, men hele tiden utsette dristige hypoteser for strenge forsøk på falsifikasjon.",
+      "keyPoints": [
+        "Falsifiserbar: mulig i prinsippet å bli motbevist av empiriske observasjoner",
+        "Falsifikasjonisme (Popper): vitenskap utvikler seg ved å luke ut falske hypoteser",
+        "Bygger på asymmetrien mellom induktiv bekreftelse og deduktiv avkreftelse"
+      ]
+    },
+    {
+      "id": "ex_vit_b14",
+      "category": "vitenskap",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 6",
+      "prompt": "Forklar begrepet «pseudovitenskap».",
+      "modelAnswer": "Pseudovitenskap er teorier, praksiser eller systemer (som astrologi eller visse konspirasjonsteorier) som gir seg ut for å være vitenskapelige og bruker vitenskapelig sjargong, men som ikke oppfyller vitenskapelige krav til testbarhet, falsifiserbarhet og pålitelig evidens.",
+      "keyPoints": [
+        "Fremstår som vitenskapelig uten å oppfylle vitenskapelige standarder",
+        "Mangler reell testbarhet / falsifiserbarhet ifølge Popper",
+        "Bruker gjerne immunisering og ad hoc-bortforklaringer mot kritikk"
+      ]
+    },
+    {
+      "id": "ex_vit_b15",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 6",
+      "prompt": "Forklar begrepet «induksjonsproblemet» (David Hume).",
+      "modelAnswer": "Induksjonsproblemet (formulert av David Hume) handler om at det ikke finnes noe sikkert rasjonelt eller deduktivt grunnlag for å slutte fra tidligere observasjoner til allmenne lover eller fremtiden. Å begrunne induksjon med at «det har virket hittil» er selv en induktiv slutning og dermed sirkulært.",
+      "keyPoints": [
+        "Kan ikke logisk rettferdiggjøre at fremtiden må ligne fortiden",
+        "Forsøk på å rettferdiggjøre induksjon med tidligere suksess er sirkulært",
+        "Motiverte Poppers overgang til deduktiv falsifikasjonisme"
+      ]
+    },
+    {
+      "id": "ex_vit_b16",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 7",
+      "prompt": "Forklar begrepet «overraskelsesprinsippet» (Elliot Sober) for vitenskapelig bekreftelse.",
+      "modelAnswer": "Overraskelsesprinsippet sier at en observasjon O bekrefter en hypotese H1 sterkere enn en rivaliserende hypotese H2 i den grad O er forventet (sannsynlig) dersom H1 er sann, men overraskende (usannsynlig) dersom H2 er sann – altså P(O | H1) > P(O | H2).",
+      "keyPoints": [
+        "Komparativ bekreftelse mellom konkurrerende hypoteser",
+        "O støtter H1 mer enn H2 når P(O | H1) > P(O | H2)",
+        "En observasjon som passer begge hypoteser like godt, skiller dem ikke"
+      ]
+    },
+    {
+      "id": "ex_vit_b17",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 5 & 8",
+      "prompt": "Forklar skillet mellom «oppdagelseskontekst» og «begrunnelseskontekst».",
+      "modelAnswer": "Oppdagelseskontekst handler om hvordan forskere faktisk kommer frem til idéer og hypoteser (kreativitet, drømmer, tilfeldigheter, sosial bakgrunn). Begrunnelseskontekst handler om hvordan hypotesen i ettertid testes og vurderes objektivt gjennom evidens og vitenskapelig metode.",
+      "keyPoints": [
+        "Oppdagelseskontekst: hvordan idéen/hypotesen oppstår",
+        "Begrunnelseskontekst: hvordan hypotesen testes, vurderes og rettferdiggjøres",
+        "Skillet brukes til å hevde at vitenskapelige verdier ikke trenger å svekke objektiv testing"
+      ]
+    },
+    {
+      "id": "ex_vit_b18",
+      "category": "vitenskap",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 8",
+      "prompt": "Forklar begrepene «epistemologiske normer» og «fagfellevurdering».",
+      "modelAnswer": "Epistemologiske normer er kunnskapsrettede regler som presisjon, nøyaktighet, god testdesign og unngåelse av bias som sikrer pålitelig kunnskap. Fagfellevurdering (peer review) er kvalitetskontroll der en vitenskapelig studie vurderes kritisk og vanligvis anonymt av uavhengige eksperter på feltet før publisering.",
+      "keyPoints": [
+        "Epistemologiske normer: normer for presisjon, testing og feilminimering for å nå sannhet",
+        "Fagfellevurdering: uavhengige forskere kvalitetssikrer manus før publisering",
+        "Fagfellevurdering er en praktisk anvendelse av Mertons norm om organisert skepsis"
+      ]
+    },
+    {
+      "id": "ex_vit_b19",
+      "category": "vitenskap",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 5 & 8",
+      "prompt": "Forklar begrepet «replikerbarhet» i vitenskapen.",
+      "modelAnswer": "Replikerbarhet betyr at andre uavhengige forskere kan gjennomføre det samme eksperimentet eller testen på nytt med nye data under tilsvarende betingelser, og oppnå det samme resultatet. Det er et avgjørende kriterium for at funn er pålitelige og ikke skyldes feil eller tilfeldigheter.",
+      "keyPoints": [
+        "Andre kan gjenta forsøket og få tilsvarende resultat",
+        "Skiller ekte effekter fra tilfeldige utslag, data-fiske eller juks",
+        "Et viktig mål på vitenskapelig pålitelighet"
+      ]
+    },
+    {
+      "id": "ex_vit_b20",
+      "category": "vitenskap",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 9",
+      "prompt": "Forklar begrepet «observasjoners teoriavhengighet».",
+      "modelAnswer": "Observasjoners teoriavhengighet er idéen om at hva vi ser, registrerer og tolker som data aldri er helt «ren» eller nøytral sansning, men avhenger av våre bakgrunnsteorier, begreper og paradigme (f.eks. å tolke et røntgenbilde eller måleutslag gjennom teori).",
+      "keyPoints": [
+        "Observasjoner formes av bakgrunnsteorier, begreper og forventninger",
+        "Det finnes ingen helt teorinøytral observasjonsspråkbase",
+        "Sentralt argument hos Thomas Kuhn og en utfordring for enkel empirisme"
+      ]
+    },
+    {
+      "id": "ex_vit_b21",
+      "category": "vitenskap",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 6 & 9",
+      "prompt": "Forklar begrepet «underdeterminering av teorier».",
+      "modelAnswer": "Underdeterminering av teorier betyr at det alltid kan finnes flere ulike, konkurrerende teorier som forklarer og forutsier de samme observerte dataene like godt – slik at empiriske data alene ikke entydig avgjør hvilken teori som er den sanne.",
+      "keyPoints": [
+        "Flere teorier kan være fullt forenlige med akkurat de samme observasjonsdataene",
+        "Data alene tvinger ikke frem ett unikt teorivalg",
+        "Krever ofte tilleggskriterier som enkelhet eller forklaringskraft"
+      ]
+    },
+    {
+      "id": "ex_vit_b22",
+      "category": "vitenskap",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 4–5",
+      "prompt": "Forklar begrepene «teori» og «modell» i vitenskapelig sammenheng.",
+      "modelAnswer": "En vitenskapelig teori er en påstand eller et sett av påstander som tilbyr en generell forklaring på fenomener (uavhengig av om den er endelig bekreftet – å være en teori betyr ikke «bare en gjetning»). En modell er et forenklet, idealisert bilde eller representasjon av virkeligheten som viser strukturer og mekanismer for å forklare eller forutsi hendelser.",
+      "keyPoints": [
+        "Teori: forklarende rammeverk av påstander (både godt bekreftede og foreløpige)",
+        "Modell: idealisert/forenklet representasjon av et utsnitt av virkeligheten",
+        "Modeller brukes til forståelse og prediksjon"
+      ]
+    },
+    {
+      "id": "ex_vit_b23",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 9",
+      "prompt": "Forklar begrepet «vitenskapelig realisme».",
+      "modelAnswer": "Vitenskapelig realisme er posisjonen som hevder at det eksisterer en virkelighet uavhengig av menneskelig tenkning og språk, og at våre beste vitenskapelige teorier beskriver denne virkeligheten (inkludert uobserverbare ting som elektroner) tilnærmet slik den faktisk er.",
+      "keyPoints": [
+        "Virkeligheten finnes uavhengig av våre teorier og kulturer",
+        "Vitenskapelige resultater er sensitive overfor og beskriver den reelle verden",
+        "Står i motsetning til sosialkonstruktivisme og sterk relativisme"
+      ]
+    },
+    {
+      "id": "ex_vit_b24",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 9",
+      "prompt": "Forklar begrepene «sosialkonstruktivisme» og «vitenskapelig relativisme».",
+      "modelAnswer": "Sosialkonstruktivisme i vitenskapsfilosofi er synet på at vitenskapelige fakta i stor grad er skapt av oss som resultat av sosiale prosesser, interesser og forskningsfellesskap. Vitenskapelig relativisme hevder at hva som regnes som sant eller korrekt avhenger av et paradigme, kultur eller gruppe, uten noen nøytral standard for å rangere ett paradigme høyere enn et annet.",
+      "keyPoints": [
+        "Konstruktivisme: fakta formes/skapes gjennom sosiale prosesser og begrepsrammer",
+        "Relativisme: sannhet/korrekthet er relativt til paradigme eller gruppe",
+        "Utfordres bl.a. av naturvitenskapelige suksesser og standpunktepistemologi (Harding)"
+      ]
+    },
+    {
+      "id": "ex_vit_b25",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 10",
+      "prompt": "Forklar begrepet «enhetsvitenskap».",
+      "modelAnswer": "Enhetsvitenskap er synet om at alle vitenskapers forklaringer og teorier henger sammen og kan forbindes – ofte forstått som at høyere disipliner som psykologi og biologi i prinsippet kan reduseres til kjemi og til slutt grunnleggende fysikk.",
+      "keyPoints": [
+        "Alle vitenskaper kan integreres eller reduseres til en felles grunnvitenskap",
+        "Typisk reduksjonshierarki: sosiologi/psykologi → biologi → kjemi → fysikk",
+        "Utfordres av disipliner med ulike forklaringsnivåer og metoder"
+      ]
+    },
+    {
+      "id": "ex_vit_b26",
+      "category": "vitenskap",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 10",
+      "prompt": "Forklar begrepene «Ockhams barberkniv» og «scientisme».",
+      "modelAnswer": "Ockhams barberkniv er det metodiske prinsippet om at dersom flere mulige teorier eller hypoteser forklarer dataene like godt, bør vi foretrekke den enkleste (den med færrest ekstra antagelser). Scientisme er et kritisk uttrykk brukt om overdreven tro på at naturvitenskapen alene kan forklare og løse alle menneskelige og verdimessige spørsmål.",
+      "keyPoints": [
+        "Ockhams barberkniv: velg den enkleste hypotesen når kandidatene ellers stiller likt",
+        "Scientisme: overdreven tillit til naturvitenskap som eneste gyldige kunnskapsform",
+        "Skiller vitenskapelig nøkternhet fra overtro på vitenskapens allmakt"
+      ]
+    },
+    {
+      "id": "ex_vit_b27",
+      "category": "vitenskap",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 10 & 11",
+      "prompt": "Forklar forskjellen mellom «årsaksforklaring» og «formålsforklaring» (intensjonell forklaring).",
+      "modelAnswer": "En årsaksforklaring forklarer et fenomen ved å peke bakover på forutgående fysiske betingelser og årsaker som utløste hendelsen (typisk i naturvitenskapen). En formålsforklaring forklarer et fenomen eller en menneskelig handling ved å peke fremover mot hensikten, målet eller intensjonen bak den.",
+      "keyPoints": [
+        "Årsaksforklaring: forklarer ut fra forutgående årsaker og naturlover",
+        "Formålsforklaring: forklarer ut fra hensikt, mål eller intensjon",
+        "Sentralt skille mellom mekanisk naturvitenskap og human-/samfunnsvitenskap"
+      ]
+    },
+    {
+      "id": "ex_pol_b8",
+      "category": "politikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 22",
+      "prompt": "Forklar begrepet «demokrati» og forskjellen mellom direkte og representativt (indirekte) demokrati.",
+      "modelAnswer": "Demokrati betyr «folkestyre» – at politisk makt utgår fra borgerne som likeverdige deltakere. I et direkte demokrati stemmer og deltar borgerne selv direkte i politiske beslutninger (f.eks. folkeavstemninger), mens folket i et representativt (indirekte) demokrati velger representanter som styrer og fatter vedtak på vegne av dem.",
+      "keyPoints": [
+        "Demokrati = folkestyre",
+        "Direkte demokrati: borgerne avgjør saker selv direkte",
+        "Representativt (indirekte) demokrati: borgerne velger representanter"
+      ]
+    },
+    {
+      "id": "ex_pol_b9",
+      "category": "politikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! kap. 22",
+      "prompt": "Forklar forskjellen mellom «aggregativt demokrati» og «deliberativt demokrati».",
+      "modelAnswer": "Aggregativt demokrati forstår demokratiet først og fremst som en mekanisme for å telle opp eksisterende individuelle preferanser gjennom valg og flertallsavgjørelser. Deliberativt demokrati (bl.a. Habermas) vektlegger derimot åpen, saklig og inkluderende offentlig samtale der argumenter utveksles og preferanser kan formes og begrunnes overfor hverandre før avstemning.",
+      "keyPoints": [
+        "Aggregativt: handler primært om avstemning og opptelling av gitte preferanser",
+        "Deliberativt: krever åpen argumentasjon, begrunnelse og felles meningsdannelse",
+        "To utfyllende idealer for demokratisk legitimitet"
+      ]
+    },
+    {
+      "id": "ex_pol_b10",
+      "category": "politikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 22",
+      "prompt": "Forklar begrepet «maktfordelingsprinsippet».",
+      "modelAnswer": "Maktfordelingsprinsippet (kjent fra Montesquieu) sier at statens tre hovedfunksjoner – lovgivende, utøvende og dømmende makt – skal fordeles på atskilte statsorganer som gjensidig kontrollerer og balanserer hverandre, for å hindre maktmisbruk og beskytte borgernes frihet.",
+      "keyPoints": [
+        "Skiller mellom lovgivende, utøvende og dømmende makt",
+        "Statsmaktene legges til ulike uavhengige organer",
+        "Sikrer gjensidig kontroll og hindrer maktkonsentrasjon og tyranni"
+      ]
+    },
+    {
+      "id": "ex_pol_b11",
+      "category": "politikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 19–20",
+      "prompt": "Forklar begrepet «negativ frihet» (både som ikke-innblanding og ikke-dominans).",
+      "modelAnswer": "Negativ frihet betegner fravær av begrensninger fra andre, og brukes i to hovedbetydninger i pensum: (1) Liberal frihet som fravær av faktiske ytre hindringer eller tvang (Mill), og (2) Republikansk frihet som fravær av vilkårlige dominansrelasjoner, slik at ingen kan styre deg etter eget forgodtbefinnende (Kant/Wollstonecraft).",
+      "keyPoints": [
+        "Frihet «fra» ytre begrensninger",
+        "Liberal variant: fravær av faktisk innblanding eller tvang",
+        "Republikansk variant: fravær av dominans / vilkårlig makt fra andre"
+      ]
+    },
+    {
+      "id": "ex_pol_b12",
+      "category": "politikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 21",
+      "prompt": "Forklar begrepet «positiv frihet».",
+      "modelAnswer": "Positiv frihet (frihet «til») viser til de aktørinterne og reelle faktorene – som kunnskap, fornuftsevne, helse, selvkontroll og reelle muligheter – som setter en person i stand til faktisk å styre sitt eget liv, forme egne mål og utøve reell selvbestemmelse.",
+      "keyPoints": [
+        "Frihet «til» å styre eget liv og realisere egne mål",
+        "Handler om aktørens indre evner og reelle handlingskapasitet",
+        "Kontrasteres med negativ frihet (fravær av ytre hindringer)"
+      ]
+    },
+    {
+      "id": "ex_pol_b13",
+      "category": "politikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 19",
+      "prompt": "Forklar begrepet «interessebasert rettighetsteori».",
+      "modelAnswer": "Interessebasert (instrumentell) rettighetsteori begrunner rettigheter som viktige virkemidler for å fremme menneskelig velferd, lykke eller grunnleggende interesser. John Stuart Mills utilitaristiske forsvar for ytringsfrihet (fordi den fremmer sannhetssøken og individuell utvikling) er et typisk eksempel.",
+      "keyPoints": [
+        "Rettigheter begrunnes ut fra at de beskytter og fremmer viktige interesser eller velferd",
+        "Instrumentelt syn på rettigheter (nytte for individ og samfunn)",
+        "Eksempel: Mills begrunnelse for ytringsfrihet"
+      ]
+    },
+    {
+      "id": "ex_pol_b14",
+      "category": "politikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 19",
+      "prompt": "Forklar begrepet «statusbasert rettighetsteori».",
+      "modelAnswer": "Statusbasert (naturrettslig) rettighetsteori begrunner grunnleggende rettigheter ut fra menneskets iboende moralske status og ukrenkelige verdighet – i kraft av å være rasjonelle og selvstendige vesener som avkrever respekt, uavhengig av om rettigheten gir størst nytte i et enkelttilfelle.",
+      "keyPoints": [
+        "Rettigheter følger direkte av menneskets iboende moralske status/verdighet",
+        "Avkrever respekt uavhengig av samfunnsnytte eller konsekvenskalkyler",
+        "Knyttes til pliktetikk og tenkere som Kant og Kamm"
+      ]
+    },
+    {
+      "id": "ex_pol_b15",
+      "category": "politikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 20",
+      "prompt": "Forklar begrepet «feminisme» slik det defineres i pensum.",
+      "modelAnswer": "Feminisme er en normativ politisk og sosial teori (og bevegelse) som krever politisk, sosial og økonomisk likestilling mellom kjønnene, begrunnet i at alle mennesker har grunnleggende likeverd, selv om ulike feministiske retninger vektlegger ulike måter å forstå likhet på.",
+      "keyPoints": [
+        "Bygger på alle menneskers likeverd uavhengig av kjønn",
+        "Krever politisk, sosial og økonomisk likhet og frihet fra kjønnsbasert undertrykkelse",
+        "Rommer retninger som likhets-, forskjells- og egalitær/klassisk liberalfeminisme"
+      ]
+    },
+    {
+      "id": "ex_pol_b16",
+      "category": "politikk",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Tenk! Ordforklaringer / kap. 20",
+      "prompt": "Forklar begrepene «likhetsfeminisme» og «forskjellsfeminisme».",
+      "modelAnswer": "Likhetsfeminisme vektlegger at det ikke finnes grunnleggende moralske eller rasjonelle forskjeller mellom kjønnene, og at kvinner og menn derfor skal ha like rettigheter, muligheter og ansvar. Forskjellsfeminisme fremhever derimot at kjønnene har viktige forskjeller (biologisk eller erfaringsmessig), og at likestilling krever at kvinners erfaringer og omsorgsarbeid verdsettes på egne premisser fremfor at kvinner må bli som menn.",
+      "keyPoints": [
+        "Likhetsfeminisme: ingen vesentlige forskjeller i kapasitet; krever like rettigheter og muligheter",
+        "Forskjellsfeminisme: anerkjenner kjønnsforskjeller og krever høyere verdsetting av typisk kvinnelige erfaringer/roller",
+        "Ulike syn på hvordan full likeverdighet oppnås"
+      ]
+    },
+    {
+      "id": "ex_pol_b17",
+      "category": "politikk",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Tenk! kap. 22 & van de Poel & Royakkers",
+      "prompt": "Forklar begrepet «teknokrati».",
+      "modelAnswer": "Teknokrati er en styreform der politiske og samfunnsmessige beslutninger overlates til tekniske eksperter, ingeniører og vitenskapsfolk (en teknisk form for ekspertstyre/epistokrati) ut fra fagkunnskap og effektivitet fremfor folkevalgte politikere og demokratisk debatt.",
+      "keyPoints": [
+        "Styre av tekniske eksperter og spesialister",
+        "En form for ekspertstyre (beslektet med epistokrati)",
+        "Kritiseres fordi politikk handler om verdikonflikter og legitimitet, ikke bare teknisk ekspertise"
+      ]
+    },
+    {
+      "id": "ex_kom_b8",
+      "category": "kompendium",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "van de Poel & Royakkers (Kompendium)",
+      "prompt": "Forklar begrepet «den trefoldige modellen» (the tripartite model) for forholdet mellom ingeniører, ledere og beslutninger.",
+      "modelAnswer": "Den trefoldige modellen deler ansvaret i teknologiske prosjekter mellom tre roller: (1) ledelsen/politikere formulerer mål og verdier, (2) ingeniører utvikler tekniske midler og vurderer fakta og risiko, og (3) begge må gå i gjensidig dialog for å veie verdier mot tekniske muligheter – et alternativ til ren separatisme og teknokrati.",
+      "keyPoints": [
+        "Alternativ til både separatisme (rene fakta vs. verdier) og teknokrati",
+        "Skiller mellom verdibeslutninger, tekniske fakta og felles avveining/dialog",
+        "Ingeniøren kan ikke skyve alt verdiansvar fra seg"
+      ]
+    },
+    {
+      "id": "ex_kom_b9",
+      "category": "kompendium",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "van de Poel & Royakkers (Kompendium)",
+      "prompt": "Forklar begrepet «klanderverdighet» (blameworthiness) i ingeniøretikken.",
+      "modelAnswer": "En person er moralsk klanderverdig (har passivt ansvar) for en negativ hendelse hvis fire betingelser er oppfylt: (1) moralsk aktørskap, (2) kausal medvirkning, (3) forutsigbarhet (kunnskap om mulig skade), og (4) handlefrihet (fravær av uunngåelig tvang) samt brudd på en plikt/norm.",
+      "keyPoints": [
+        "Knyttet til passivt ansvar i etterkant av skade",
+        "Krever moralsk aktør, årsaksbidrag, forutsigbarhet/kunnskap og reell handlefrihet",
+        "Mangler én betingelse (f.eks. umulig å forutse), er man normalt ikke klanderverdig"
+      ]
+    },
+    {
+      "id": "ex_kom_b10",
+      "category": "kompendium",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Carson & Skauge (Kompendium)",
+      "prompt": "Forklar begrepene «svak bærekraft» og «sterk bærekraft».",
+      "modelAnswer": "Svak bærekraft antar at naturkapital (økosystemer, råvarer) i stor grad kan erstattes av menneskeskapt kapital (teknologi, penger, infrastruktur), så lenge den totale summen av kapital holdes konstant eller øker. Sterk bærekraft hevder derimot at kritisk naturkapital er uerstattelig og må bevares innenfor økologiske tålegrenser uansett økonomisk vekst.",
+      "keyPoints": [
+        "Svak bærekraft: naturkapital kan substitueres med menneskeskapt kapital og teknologi",
+        "Sterk bærekraft: uerstattelig kritisk naturkapital må bevares i seg selv",
+        "Skillet styrer hvor strenge miljøgrenser som settes"
+      ]
+    },
+    {
+      "id": "ex_kom_b11",
+      "category": "kompendium",
+      "difficulty": "easy",
+      "type": "begrep",
+      "source": "Martin & Schinzinger (Kompendium)",
+      "prompt": "Forklar begrepet «den usynlige hånd» (the invisible hand) slik det brukes i miljø- og ingeniøretikk.",
+      "modelAnswer": "Den usynlige hånd (Adam Smith) er idéen om at når enkeltaktører fritt forfølger sin egen økonomiske egeninteresse i et marked, vil konkurranse automatisk skape samfunnsøkonomisk nytte og velstand. I miljøetikken kritiseres blind tillit til dette fordi markedet ikke priser eksternaliteter som forurensning og fellesressurser (allmenningens tragedie).",
+      "keyPoints": [
+        "Markedsmekanisme der aktørers egeninteresse ubevisst fremmer felles velstand",
+        "Begrensning i miljøetikk: fanger ikke opp eksternaliteter som forurensning",
+        "Kontrasteres ofte med allmenningens tragedie"
+      ]
+    },
+    {
+      "id": "ex_kom_b12",
+      "category": "kompendium",
+      "difficulty": "medium",
+      "type": "begrep",
+      "source": "Martin & Schinzinger (Kompendium)",
+      "prompt": "Forklar begrepene «techno-think» og «grønn filosofi» i ingeniøretikken.",
+      "modelAnswer": "«Techno-think» er en ren ingeniør- og effektivitetstilnærming som ser naturen primært som råstoff og et teknisk problem som skal kontrolleres og fikses med mer teknologi. «Grønn filosofi» legger i stedet vekt på økologisk sammenheng, bærekraft, varsomhet med inngrep og naturens egenverdi som ramme for teknisk design.",
+      "keyPoints": [
+        "Techno-think: fokus på teknisk kontroll, effektivitet og problemløsning uten økologisk helhet",
+        "Grønn filosofi: vektlegger økologiske grenser, bærekraft og langsiktig ansvar",
+        "Ingeniører oppfordres til å kombinere teknisk skaperevne med økologisk bevissthet"
+      ]
+    },
+    {
+      "id": "ex_kom_b13",
+      "category": "kompendium",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Fjelland (Kompendium)",
+      "prompt": "Forklar begrepet «teknologiens disiplinerende effekt» hos Finn Fjelland.",
+      "modelAnswer": "Teknologiens disiplinerende effekt viser til hvordan teknologi tvinger brukere og samfunn til å tilpasse sine vaner, arbeidsrytmer og organisering etter maskinenes og systemenes krav for å kunne delta effektivt (for eksempel klokketid i industrien eller digitale skjemaer).",
+      "keyPoints": [
+        "Teknologi former og styrer menneskers atferd, rytme og arbeidsmåte",
+        "Mennesker må tilpasse seg det teknologiske systemets krav",
+        "Eksempler: fabrikklokker, samlebånd eller tvungen digital samhandling"
+      ]
+    },
+    {
+      "id": "ex_kom_b14",
+      "category": "kompendium",
+      "difficulty": "hard",
+      "type": "begrep",
+      "source": "Fjelland / Jacques Ellul (Kompendium)",
+      "prompt": "Forklar Jacques Elluls begrep «det teknologiske system».",
+      "modelAnswer": "Det teknologiske system (Jacques Ellul) betegner at moderne teknologier ikke fungerer som isolerte enkeltverktøy, men danner et sammenkoblet, selvforsterkende nettverk av teknikker, infrastruktur, økonomi og institusjoner som følger sin egen effektivitetslogikk og gjør seg selv uunnværlig.",
+      "keyPoints": [
+        "Teknologier utgjør et tett sammenkoblet, globalt system – ikke bare enkeltverktøy",
+        "Drevet av indre krav til effektivitet og egenutvikling",
+        "Nært beslektet med «sosioteknisk nettverk» i Tenk! kap. 13"
+      ]
     }
   ]
 }

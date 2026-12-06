@@ -888,6 +888,10 @@
   gap: 0.75rem;
 }
 
+.mc-options-grid.is-stacked {
+  grid-template-columns: 1fr;
+}
+
 .mc-option-btn {
   display: flex;
   align-items: center;
@@ -934,9 +938,17 @@
 .mc-opt-label {
   flex: 1;
   min-width: 0;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.mc-options-grid.is-code-mc .mc-opt-label {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.98rem;
-  word-break: break-word;
+  font-weight: 700;
 }
 
 .mc-opt-tag {

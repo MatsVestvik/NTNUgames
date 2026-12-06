@@ -1,0 +1,214 @@
+{
+  "quizTitle": "Vitenskapsteori og metode",
+  "totalQuestions": 21,
+  "questions": [
+    {
+      "id": 1,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Det blir ofte bemerket at det er en asymmetri mellom bekreftelse og avkreftelse av hypoteser.",
+      "question": "Hva er forskjellen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Når en hypotese bekreftes av observasjoner, kan vi med sikkerhet si at den er sann. Avkreftelse gir ikke sikkerhet."
+        },
+        {
+          "id": "b",
+          "text": "Kun hypoteser som avkreftes gjennom testing er helt sikkert vitenskapelig. Hypoteser som bekreftes er det ikke."
+        },
+        {
+          "id": "c",
+          "text": "For å avkrefte en hypotese gjennom observasjoner, kreves bare deduktive slutninger. Bekreftelse krever induksjon."
+        },
+        {
+          "id": "d",
+          "text": "Kun bekreftelse av hypoteser kan bidra til vitenskapelig fremskritt. Avkreftelse fører derimot til paradigmeskifter."
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 2,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Ved å sette et dataprogram til å se om det er noe interessant å finne i en enorm mengde helsedata fra hele Norge, har forskere oppdaget at en bestemt bygd har uvanlig mange tilfeller av en bestemt type kreft. De lurer på hvorfor, og finner etter hvert ut at det også er uvanlig store forekomster av kobber i jordsmonnet. Det har ikke tidligere vært forsket på om kobberforekomster har sammenheng med denne krefttypen. Forskerne konkluderer med at observasjonene støtter denne hypotesen: Kobberforekomster fører til høyere forekomster av denne krefttypen. Måten disse forskerne går frem på for å etablere konklusjonen, er ikke i tråd med hypotetisk-deduktiv metode, forstått som et skjema for hvordan man bør gå frem for å skaffe evidens for eller mot hypoteser.",
+      "question": "På hvilken måte avviker fremgangsmåten fra hvordan hypotetisk-deduktiv metode legger opp til at man går frem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Forholdet som forskerne beskriver i hypotesen, er ikke observerbart. Hypotetisk-deduktiv metode baserer seg på observasjoner for å bekrefte eller avkrefte hypoteser."
+        },
+        {
+          "id": "b",
+          "text": "Forskerne har ikke etablert en hypotese og avgjort hva slags observasjoner som ville bekrefte, eller avkrefte hypotesen på forhånd, før de samlet data."
+        },
+        {
+          "id": "c",
+          "text": "Forskerne har ikke samlet tilstrekkelig med data. Det trengs langt mer evidens før man kan endelig avgjøre om hypotesen er korrekt."
+        },
+        {
+          "id": "d",
+          "text": "Selv om forskerne har funnet noe evidens for hypotesen, er den på ingen måte etablert med sikkerhet. Det er derfor klart at konklusjonen er basert på induktiv, og ikke bare deduktiv, resonnering."
+        }
+      ],
+      "correctAnswerId": "b"
+    },
+    {
+      "id": 3,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": null,
+      "question": "Hvilke av følgende påstander uttrykker best det som kalles Quine-Duhem-tesen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vitenskapelige metoder forutsetter at man følger eksperimentelle opplegg presist i tråd med den anvendte metoden. Dersom man avviker fra det eksperimentelle opplegget, vil sannsynligvis resultatene basert på metoden være feilaktige eller mangelfulle."
+        },
+        {
+          "id": "b",
+          "text": "Vitenskap anvender observasjon eller eksperimenter for å undersøke om teorier/hypoteser er holdbare eller ikke. Resultatene av slike undersøkelser er imidlertid ofte tett sammenvevd med teoretiske antagelser som ikke testes i eksperimentet."
+        },
+        {
+          "id": "c",
+          "text": "Vitenskapelig aktivitet forutsetter solid og presis forståelse av teori for å gi pålitelige resultater. Hvis man har mangelfull eller feilaktig forståelse av teori så kan dette lede til feilaktige eller mangelfulle resultater."
+        },
+        {
+          "id": "d",
+          "text": "Vitenskapelig aktivitet forutsetter solid og presis forståelse av det man undersøker for å gi pålitelige resultater. Hvis man har mangelfull eller feilaktig forståelse av det empiriske fenomenet så kan dette lede til feilaktige eller mangelfulle resultater."
+        }
+      ],
+      "correctAnswerId": "b"
+    },
+    {
+      "id": 4,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Overraskelsesprinsippet sier noe om vitenskapelig bekreftelse.",
+      "question": "Hva skal til for at observasjon bekrefter en hypotese?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Observasjonen bekrefter en hypotese i den grad den er forventet dersom hypotesen er sann, og overraskende dersom hypotesen er usann."
+        },
+        {
+          "id": "b",
+          "text": "Observasjonen bekrefter en hypotese i den grad den er overraskende dersom hypotesen er sann, og forventet dersom hypotesen er usann."
+        },
+        {
+          "id": "c",
+          "text": "Observasjonen bekrefter en hypotese i den grad observasjonen den leder til overraskende konklusjoner."
+        },
+        {
+          "id": "d",
+          "text": "Observasjonen bekrefter en hypotese i den grad hypotesen er dristig og overraskende."
+        }
+      ],
+      "correctAnswerId": "a"
+    },
+    {
+      "id": 5,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Begrepet om situert kunnskap er sentralt innen standpunktepistemologi.",
+      "question": "Hva innebærer dette begrepet?",
+      "options": [
+        {
+          "id": "a",
+          "text": "At alle grupper vurderer forskningsresultater likt."
+        },
+        {
+          "id": "b",
+          "text": "At egenskaper ved forskeren påvirker evalueringen av data og funn."
+        },
+        {
+          "id": "c",
+          "text": "At vitenskapen må beholdes som verdifri."
+        },
+        {
+          "id": "d",
+          "text": "At forskerens standpunkt og kunnskapen som oppnås, ikke må påvirkes av situasjoner utenfor forskningen."
+        }
+      ],
+      "correctAnswerId": "b"
+    },
+    {
+      "id": 6,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": null,
+      "question": "Hvilket av følgende forslag passer best som en definisjon av uttrykket «normalvitenskap», slik Thomas Kuhn bruker det?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Undersøkelser som søker å avkrefte eller falsifisere, snarere enn å bekrefte eller verifisere, hypoteser."
+        },
+        {
+          "id": "b",
+          "text": "Vitenskap som ikke reiser spesielle etiske dilemmaer."
+        },
+        {
+          "id": "c",
+          "text": "Vitenskapelig arbeid som gjøres innenfor eller på bakgrunn av et paradigme."
+        },
+        {
+          "id": "d",
+          "text": "Vitenskapelige studier av normale ting, dvs. det som kan observeres direkte."
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 7,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": null,
+      "question": "Hva går ideen om enhetsvitenskap ut på?",
+      "options": [
+        {
+          "id": "a",
+          "text": "At vitenskapelige resultater først og fremst er et resultat av et komplekst samspill mellom økonomiske, politiske, sosiale og psykologiske faktorer."
+        },
+        {
+          "id": "b",
+          "text": "At forskjellige vitenskapers forklaringer og teorier kan knyttes til hverandre, slik at resultater i en vitenskap i prinsippet kan oversettes til beskrivelser i en mer grunnleggende vitenskap."
+        },
+        {
+          "id": "c",
+          "text": "At forskjellige vitenskapers forklaringer og teorier oppstår i så grunnleggende forskjellige kontekster at resultater i én disiplin prinsipielt ikke kan oversettes til en annen."
+        },
+        {
+          "id": "d",
+          "text": "At spesialisering av vitenskapelige disipliner er det som skaper mest effektive fremskritt, slik at vitenskapelige disipliner bør operere uavhengig av hverandre, uten å tillate oversettelse eller integrasjon av teorier."
+        }
+      ],
+      "correctAnswerId": "b"
+    },
+    {
+      "id": 8,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": null,
+      "question": "Hvilken av følgende beskrivelser passer best på Poppers syn på vitenskapelig fremskritt",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vitenskapelig fremskritt skjer ved at de mest dristige og vidtrekkende hypotesene i tilstrekkelig grad bekreftes av evidens."
+        },
+        {
+          "id": "b",
+          "text": "Vitenskapelig fremskritt skjer gjennom å finne stadig mer belegg for de beste hypoteser og avkreftelse av de dårligere hypotesene."
+        },
+        {
+          "id": "c",
+          "text": "Vitenskapelig fremskritt skjer gjennom en eliminasjonsprosess der usanne hypoteser elimineres."
+        },
+        {
+          "id": "d",
+          "text": "Vitenskapelig fremskritt skjer ved at dårligere paradigmer eller verdensbilder blir erstattet med bedre gjennom vitenskapelige revolusjoner."
+        }
+      ],
+      "correctAnswerId": "c"
+    }
+  ]
+}

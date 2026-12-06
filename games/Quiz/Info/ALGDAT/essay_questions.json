@@ -637,20 +637,20 @@
       "category": "kompleksitet",
       "difficulty": "hard",
       "source": "IDATT2101 eksamen 2024, oppg. 1c",
-      "prompt": "Analyser denne rekursive funksjonen med ujevne delproblemer (n ≥ 0). Hvilken asymptotisk innramming stemmer best med pensummetoden (øvre og nedre grense ved Master-teoremet)?",
-      "code": "int prog_c(int n, int[] tab) {\n  int sum = 0;\n  if (n > 0) {\n    sum += 3 * prog_c(n / 3, tab);\n    sum += 3 * prog_c(n / 2, tab);\n    sum += 3 * prog_c(n / 3, tab);\n    for (int i = 0; i < n; ++i) sum += tab[i];\n  }\n  return sum;\n}",
+      "prompt": "Analyser den rekursive funksjonen og finn kjøretiden med asymptotisk notasjon. Bruk Θ om mulig, ellers O og Ω. Regn med n ≥ 0.",
+      "code": "int prog_c(int n, int[] tab) {\n  int sum = 0;\n  if (n > 0) {\n    sum += 3 * prog_c(n / 3, tab);\n    sum += 3 * prog_c(n / 3, tab);\n    sum += 3 * prog_c(n / 3, tab);\n    for (int i = 0; i < n; ++i) sum += tab[i];\n  }\n  return sum;\n}",
       "options": [
-        "O(n^(log₂ 3)) og Ω(n log n)",
-        "Θ(n)",
         "Θ(n log n)",
-        "O(n²) og Ω(n)"
+        "Θ(n)",
+        "Θ(n²)",
+        "Θ(n^(log₃ 9))"
       ],
       "correctIndex": 0,
-      "modelAnswer": "Øvre og nedre grense med Master-teoremet er O(n^(log₂ 3)) og Ω(n log n).\n\n1. Det gjøres 3 rekursive kall: to med størrelse n/3 og ett med n/2, pluss Θ(n) arbeid i løkken:\n   T(n) = 2T(n/3) + T(n/2) + Θ(n).\n2. Siden n/3 og n/2 er ulike, kan vi ikke bruke Master-teoremet direkte, men vi kan ramme inn T(n):\n   • Øvre grense (erstatt n/3 med n/2): T(n) ≤ 3T(n/2) + Θ(n). a=3, b=2, k=1 → log₂(3) ≈ 1.585 > 1 → O(n^(log₂ 3)).\n   • Nedre grense (erstatt n/2 med n/3): T(n) ≥ 3T(n/3) + Θ(n). a=3, b=3, k=1 → log₃(3) = 1 = k → Ω(n log n).\n(Eksakt Akra–Bazzi-løsning ligger mellom disse: Θ(n^p) der 2(1/3)^p + (1/2)^p = 1, som gir p ≈ 1.19.)",
+      "modelAnswer": "Kjøretiden er Θ(n log n).\n\n1. Tell antall rekursive kall nøye: Det gjøres 3 rekursive kall på størrelse n / 3 (faktoren `3 *` ganger bare returverdien og øker IKKE antall kall til 9!).\n2. Løkken gjør Θ(n) arbeid, så rekurrensen blir T(n) = 3T(n/3) + Θ(n).\n3. Med Master-teoremet: a = 3, b = 3, k = 1.\n   Siden log₃(3) = 1 = k (tilfelle 2), blir kjøretiden Θ(n · log n).",
       "keyPoints": [
-        "3 kall totalt: 2 av størrelse n/3 og 1 av størrelse n/2",
-        "Bytter vi alle til største (n/2) får vi O(n^(log₂ 3))",
-        "Bytter vi alle til minste (n/3) får vi Ω(n log n)"
+        "3 rekursive kall på n / 3 → a = 3, b = 3 (3 * multipliserer bare returverdien)",
+        "For-løkken gjør Θ(n) arbeid → k = 1",
+        "log₃(3) = 1 = k → Master tilfelle 2 → Θ(n log n)"
       ]
     },
     {
@@ -763,14 +763,14 @@
       "type": "kort",
       "category": "kompleksitet",
       "difficulty": "hard",
-      "source": "Modellert etter IDATT2101 2024 oppg. 1c",
-      "prompt": "Forklar hvordan du analyserer en ujevn rekursiv funksjon som T(n) = 2T(n/3) + T(n/2) + Θ(n) ved hjelp av øvre og nedre grense fra Master-teoremet (eller rekursjonstreet).",
-      "modelAnswer": "Fordi delproblemene har ulik størrelse (n/3 og n/2), gjelder ikke standard Master-teorem direkte.\n\n1. Øvre grense (O): Vi overestimerer ved å bytte ut de minste kallene (n/3) med det største kallet (n/2):\n   T(n) ≤ 3T(n/2) + Θ(n).\n   Master-teoremet gir a=3, b=2, k=1 → log₂(3) ≈ 1.585 > 1 → O(n^(log₂ 3)).\n\n2. Nedre grense (Ω): Vi underestimerer ved å bytte ut n/2 med n/3:\n   T(n) ≥ 3T(n/3) + Θ(n).\n   Master-teoremet gir a=3, b=3, k=1 → log₃(3) = 1 = k → Ω(n log n).\n\n3. I tillegg kan man se på summen av brøkene: 1/3 + 1/3 + 1/2 = 7/6 > 1, som betyr at arbeidet øker for hvert nivå nedover i rekursjonstreet (derfor vokser den raskere enn Θ(n)).",
+      "source": "IDATT2101 eksamen 2024 opg. 1c & 2021 opg. 1f",
+      "prompt": "Forklar forskjellen i Master-parametrene a og b mellom (1) `sum += 3 * prog_c(n/3)` skrevet 3 ganger med en Θ(n)-løkke, og (2) en `for (int i=1; i<=6; ++i)`-løkke som kaller `prog_f(n/3)` inni løkken uten andre løkker. Finn kjøretiden for begge.",
+      "modelAnswer": "1. Tre kall med `3 * prog_c(n/3)` + Θ(n)-løkke:\nFaktoren `3 *` ganger bare returverdien og påvirker ikke antall rekursive kall. Dermed er a = 3, b = 3 og k = 1:\nT(n) = 3T(n/3) + Θ(n).\nMaster-teoremet gir log₃(3) = 1 = k (tilfelle 2) → Θ(n log n).\n\n2. Løkke `for (i = 1..6)` med `prog_f(n/3)` inni:\nHer ligger det rekursive kallet INNI en løkke som kjører 6 ganger, så det gjøres a = 6 rekursive kall av størrelse n/3 per funksjonskall, med Θ(1) arbeid ellers (k = 0):\nT(n) = 6T(n/3) + Θ(1).\nMaster-teoremet gir log₃(6) ≈ 1.63 > k = 0 (tilfelle 1) → Θ(n^(log₃ 6)).",
       "keyPoints": [
-        "Master-teoremet kan ikke brukes direkte når delproblemene har ulik b",
-        "Øvre grense ved å sette alle kall til n/2 → O(n^(log₂ 3))",
-        "Nedre grense ved å sette alle kall til n/3 → Ω(n log n)",
-        "Summen 2/3 + 1/2 = 7/6 > 1 viser at nivåarbeidet vokser nedover treet"
+        "Multiplikasjon av returverdi (3 *) øker ikke a",
+        "Rekursivt kall inne i løkke på 6 steg gir a = 6 kall",
+        "Første gir T(n) = 3T(n/3) + Θ(n) = Θ(n log n)",
+        "Andre gir T(n) = 6T(n/3) + Θ(1) = Θ(n^(log₃ 6))"
       ]
     },
     {

@@ -17,12 +17,18 @@
     kombo: "Kombo",
   };
 
+  const TIMER_LABELS = {
+    kort: "Kort tid",
+    normal: "Normal tid",
+    lang: "Lang tid",
+  };
+
   const QTYPE_LABELS = {
     all: "Alle oppgaver",
     begrep: "Kun begrep",
     kort: "Redegjørelse",
     drofting: "Kun drøfting",
-    flervalg: "Kompleksitet (flervalg)",
+    flervalg: "Flervalg",
     eksempel_kortsvar: "Eksempler på kortsvarsoppgaver",
   };
 
@@ -107,7 +113,7 @@
       categories: [],
       essayRounds: 3,
       difficulty: "medium",
-      timer: 120,
+      timer: "normal",
     },
     roomState: null,
     pollTimer: null,
@@ -283,7 +289,7 @@
     }
     el.setFtRounds.value = String(app.settings.essayRounds || 3);
     el.setFtDifficulty.value = app.settings.difficulty || "medium";
-    el.setFtTimer.value = String(app.settings.timer || 120);
+    el.setFtTimer.value = TIMER_LABELS[app.settings.timer] ? app.settings.timer : "normal";
     renderGamemodeCards();
     renderQuestionTypePills();
 
@@ -306,8 +312,7 @@
     const modeLabel = MODE_LABELS[s.gamemode] || "Quiz";
     const diffLabel = DIFF_LABELS[s.difficulty] || "Middels";
     const qtypePart = s.questionType && s.questionType !== "all" ? ` • ${QTYPE_LABELS[s.questionType] || s.questionType}` : "";
-    const mins = Math.round((s.timer || 120) / 60);
-    const timePart = s.gamemode === "typeracer" ? "" : ` • ${mins} min`;
+    const timePart = s.gamemode === "typeracer" ? "" : ` • ${TIMER_LABELS[s.timer] || "Normal tid"}`;
 
     el.lobbyCode.textContent = state.roomCode || "----";
     el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject}${qtypePart} • ${s.essayRounds || 3} runder • ${diffLabel}${timePart}`;
@@ -503,8 +508,10 @@
         <div class="qz-review-q">${esc(item.question)}</div>
         ${item.code ? `<pre class="ft-code-block is-compact"><code>${esc(item.code)}</code></pre>` : ""}
         ${item.correctAnswer ? `<div class="qz-review-ans">Riktig svar / vurdering: <strong>${esc(item.correctAnswer)}</strong></div>` : ""}
-        <div class="qz-review-exp-label">Løsningsforslag</div>
-        <p class="qz-review-exp">${esc(item.explanation)}</p>
+        ${item.explanation ? `
+          <div class="qz-review-exp-label">Løsningsforslag</div>
+          <p class="qz-review-exp">${esc(item.explanation)}</p>
+        ` : ""}
       </div>
     `).join("");
   }
@@ -688,7 +695,7 @@
 
     el.setFtRounds?.addEventListener("change", () => { app.settings.essayRounds = parseInt(el.setFtRounds.value, 10) || 3; });
     el.setFtDifficulty?.addEventListener("change", () => { app.settings.difficulty = el.setFtDifficulty.value || "medium"; });
-    el.setFtTimer?.addEventListener("change", () => { app.settings.timer = parseInt(el.setFtTimer.value, 10) || 120; });
+    el.setFtTimer?.addEventListener("change", () => { app.settings.timer = el.setFtTimer.value || "normal"; });
 
     el.btnStartQuiz?.addEventListener("click", async () => {
       const isSolo = app.setupTab === "solo" && !(app.roomCode && app.isHost);

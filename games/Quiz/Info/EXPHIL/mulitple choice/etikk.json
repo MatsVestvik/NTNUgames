@@ -1,0 +1,162 @@
+{
+  "quizTitle": "Etikk og moralfilosofi",
+  "totalQuestions": 13,
+  "questions": [
+    {
+      "id": 1,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Mona hevder at dødsstraff alltid er moralsk galt.",
+      "question": "Hvordan vil en moralsk nihilist karakterisere utsagnet hennes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Monas syn på dødsstraff er bare et uttrykk for smak og behag."
+        },
+        {
+          "id": "b",
+          "text": "Monas syn på dødsstraff er akseptabelt, kun så lenge det ikke er snakk om usedvanlig grusomme forbrytelser som gjerningspersonen ikke angrer."
+        },
+        {
+          "id": "c",
+          "text": "Monas syn på dødsstraff er gyldig kun i stater der dødsstraff er forbudt, for moral og juss henger uløselig sammen."
+        },
+        {
+          "id": "d",
+          "text": "Monas syn på dødsstraff er uttrykk for alle mennesker sin ukrenkelige verdighet."
+        }
+      ],
+      "correctAnswerId": "a"
+    },
+    {
+      "id": 2,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "Se på følgende argument. «Veganisme er meningsløst ettersom mennesker har spist kjøtt i tusenvis av år».",
+      "question": "Hvorfor er dette argumentet problematisk?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Det innebærer at det også må være moralsk tillatt å spise menneskekjøtt."
+        },
+        {
+          "id": "b",
+          "text": "Det er et brudd på skadeprinsippet fordi det uttrykker paternalisme."
+        },
+        {
+          "id": "c",
+          "text": "Det er en appell til det naturlige, en form for slutning fra er til bør."
+        },
+        {
+          "id": "d",
+          "text": "Det er åpenbart at dyr har akkurat de samme rettigheter som mennesker."
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 3,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": "En av Kants formuleringer av det kategoriske imperativ kalles humanitetsformuleringen.",
+      "question": "Hvilket av de følgende er det mest presise uttrykket for humanitetsformuleringen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Handle slik at alle mennesker skal kunne handle på samme måte som du selv."
+        },
+        {
+          "id": "b",
+          "text": "Alle mennesker har en medfødt rett til å få dekket grunnleggende fysiske, sosiale og emosjonelle behov."
+        },
+        {
+          "id": "c",
+          "text": "Aldri behandle noen bare som et middel, men alltid samtidig som et mål."
+        },
+        {
+          "id": "d",
+          "text": "Handle slik overfor din neste at summen av velferd samtidig blir størst mulig for menneskeheten."
+        }
+      ],
+      "correctAnswerId": "c"
+    },
+    {
+      "id": 4,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": null,
+      "question": "Hvilket av de følgende alternativene uttrykker en vanlig innvending mot utilitarismen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Utilitarismens fokus på maksimering av gode konsekvenser fører noen ganger til at vi krenker interessene til enkeltindivider."
+        },
+        {
+          "id": "b",
+          "text": "Utilitarismens fokus på lykke, skaper et etisk system som utelukkende vektlegger mennesker og ikke andre levende vesen."
+        },
+        {
+          "id": "c",
+          "text": "Utilitarismen sier bare noe om karaktertrekk, og gir i liten grad svar på hvordan vi bør handle."
+        },
+        {
+          "id": "d",
+          "text": "Utilitarismen viser alt for liten toleranse for ulike livsstiler."
+        }
+      ],
+      "correctAnswerId": "a"
+    },
+    {
+      "id": 5,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": null,
+      "question": "Hva er ifølge en dydsetiker grunnlaget for moralsk bedømmelse?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hvilke karaktertrekk en person har."
+        },
+        {
+          "id": "b",
+          "text": "Om handlingen er i overenstemmelse med de gjeldende lover."
+        },
+        {
+          "id": "c",
+          "text": "Hvilke konsekvenser en handling har."
+        },
+        {
+          "id": "d",
+          "text": "Om handlingen er motivert av plikt eller ikke."
+        }
+      ],
+      "correctAnswerId": "a"
+    },
+    {
+      "id": 6,
+      "type": "multiple_choice",
+      "points": 1,
+      "context": null,
+      "question": "Hvilken av de følgende setningene er et eksempel på et hypotetisk imperativ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Handle som om maksimen for din handling gjennom din vilje skulle bli en allmenn naturlov."
+        },
+        {
+          "id": "b",
+          "text": "Hvis du ønsker at andre skal ha tillit til deg, bør du aldri lyve."
+        },
+        {
+          "id": "c",
+          "text": "Aldri behandle noen bare som et middel, men alltid samtidig som et mål."
+        },
+        {
+          "id": "d",
+          "text": "Handle bare etter moralregler som er slik at du samtidig kan ville at moralregelen skal bli en allmenn lov."
+        }
+      ],
+      "correctAnswerId": "b"
+    }
+  ]
+}

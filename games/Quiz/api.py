@@ -13,7 +13,7 @@ import time
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
-from games.Quiz.Gamemode.Fritekst.engine import FritekstEngine, load_essay_questions
+from games.Quiz.Gamemode.Fritekst.engine import FritekstEngine, load_essay_questions, normalize_timer_preset
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INFO_DIR = os.path.join(BASE_DIR, "Info")
@@ -172,7 +172,7 @@ def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
         "categories": cats,
         "essayRounds": 3,
         "difficulty": "medium",
-        "timer": 120,
+        "timer": "normal",
     }
 
 
@@ -328,17 +328,12 @@ class QuizRoom:
                     self.settings["categories"] = filtered
 
             if new_settings.get("timer") is not None:
-                try:
-                    t = int(new_settings["timer"])
-                    if t in (60, 90, 120, 180, 300, 480, 600):
-                        self.settings["timer"] = t
-                except (TypeError, ValueError):
-                    pass
+                self.settings["timer"] = normalize_timer_preset(new_settings.get("timer"))
 
             if new_settings.get("essayRounds") is not None:
                 try:
                     er = int(new_settings["essayRounds"])
-                    self.settings["essayRounds"] = max(1, min(10, er))
+                    self.settings["essayRounds"] = max(1, min(20, er))
                 except (TypeError, ValueError):
                     pass
 

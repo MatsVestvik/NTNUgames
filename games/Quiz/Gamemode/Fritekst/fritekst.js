@@ -537,7 +537,7 @@
       : (q.type === "begrep"
         ? `<span class="ft-begrep-badge">Begrepsoppgave</span>`
         : (q.type === "flervalg"
-          ? `<span class="ft-flervalg-badge">Flervalg &bull; Kompleksitet</span>`
+          ? `<span class="ft-flervalg-badge">${q.code ? "Flervalg &bull; Kompleksitet" : "Flervalg"}</span>`
           : (q.type === "eksempel_kortsvar"
             ? `<span class="ft-eksempel-badge">Eksempel &bull; Kortsvar</span>`
             : "")));
@@ -718,6 +718,9 @@
       if (q.type === "flervalg") {
         const opts = q.options || [];
         const myChoice = (g.myChoice !== null && g.myChoice !== undefined) ? Number(g.myChoice) : -1;
+        const isLongMc = opts.some((o) => String(o || "").length > 48);
+        const isCodeMc = Boolean(q.code);
+        const gridCls = `${isLongMc ? " is-stacked" : ""}${isCodeMc ? " is-code-mc" : ""}`;
 
         container.innerHTML = `
           <div class="qz-stage-card ft-stage">
@@ -741,7 +744,7 @@
               ${renderCodeBlock(q.code)}
             </div>
 
-            <div class="mc-options-grid">
+            <div class="mc-options-grid${gridCls}">
               ${opts.map((opt, idx) => {
                 const isSel = idx === myChoice;
                 const key = MC_LETTERS[idx] || String(idx + 1);
@@ -1019,7 +1022,15 @@
               <span class="ft-score-max">/ 1000</span>
             </div>
           `;
-          const pct = r.isCorrect ? 100 : 0;
+          if (r.responseTime != null) {
+            breakdownHtml = `
+              <div class="kombo-breakdown">
+                <span class="kombo-chip ${r.isCorrect ? "is-pos" : "is-minus"}">${r.isCorrect ? "✓ Riktig" : "✕ Feil"}</span>
+                <span class="kombo-chip">⏱ ${Number(r.responseTime).toFixed(1)}s</span>
+              </div>
+            `;
+          }
+          const pct = Math.max(0, Math.min(100, Math.round((r.score / 1000) * 100)));
           barHtml = `<div class="ft-score-bar-track"><div class="ft-score-bar-fill ${okCls}" style="width: ${pct}%;"></div></div>`;
         } else if (gm === "kombo") {
           const qp = Number(r.quizPoints || 0);
@@ -1098,9 +1109,13 @@
         ? `<ul class="ft-kp-list">${q.keyPoints.map((kp) => `<li>${esc(kp)}</li>`).join("")}</ul>`
         : "";
 
+      const isLongMc = (q.options || []).some((o) => String(o || "").length > 48);
+      const isCodeMc = Boolean(q.code);
+      const revealGridCls = `${isLongMc ? " is-stacked" : ""}${isCodeMc ? " is-code-mc" : ""}`;
+
       const mcRevealGridHtml = (q.type === "flervalg" && Array.isArray(q.options) && q.options.length)
         ? `
-          <div class="mc-options-grid is-reveal">
+          <div class="mc-options-grid is-reveal${revealGridCls}">
             ${q.options.map((opt, idx) => {
               const isCorrectOpt = idx === q.correctIndex;
               const isMyPick = idx === g.myChoice;
@@ -1136,6 +1151,17 @@
         `
         : "";
 
+      const hasFasit = Boolean(q.modelAnswer || (q.keyPoints && q.keyPoints.length));
+      const fasitHtml = hasFasit
+        ? `
+          <div class="qz-fasit-box is-solution">
+            <div class="qz-fasit-title">${gm === "typeracer" ? "Husk dette fra pensum" : "Løsningsforslag"}${q.source ? ` &bull; ${esc(q.source)}` : ""}</div>
+            ${q.modelAnswer ? `<p class="qz-fasit-text">${esc(q.modelAnswer)}</p>` : ""}
+            ${kpHtml}
+          </div>
+        `
+        : "";
+
       const readyBtnClass = myReady ? "qz-ghost-btn is-ready" : "qz-primary-btn";
       const readyBtnLabel = myReady
         ? "Klar (venter på andre)"
@@ -1158,11 +1184,7 @@
 
           <div class="ft-results-list">${cardsHtml}</div>
 
-          <div class="qz-fasit-box is-solution">
-            <div class="qz-fasit-title">${gm === "typeracer" ? "Husk dette fra pensum" : "Løsningsforslag"}${q.source ? ` &bull; ${esc(q.source)}` : ""}</div>
-            <p class="qz-fasit-text">${esc(q.modelAnswer || "")}</p>
-            ${kpHtml}
-          </div>
+          ${fasitHtml}
 
           <div class="ft-reveal-footer">
             ${players.length > 1 ? `<span class="qz-muted" data-ft-ready-count>${readySet.size} / ${players.length} klar</span>` : `<span></span>`}
