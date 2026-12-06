@@ -7,7 +7,7 @@
   <title>Studere – Quiz, Skriverace &amp; Kombo | NTNU Games</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="stylesheet" href="/hub.css?v=3.0" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=6.5" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=6.6" />
 </head>
 
 <body class="qz-body">
@@ -28,6 +28,8 @@
       </div>
 
       <div class="qz-header-right">
+        <button type="button" class="qz-hdr-btn qz-hdr-progress-btn" id="btnOpenProgress">Progresjon</button>
+        <button type="button" class="qz-hdr-btn" id="btnAuthHeader">Logg inn</button>
         <button type="button" class="qz-hdr-btn hidden" id="btnBackToSetup">Avslutt</button>
       </div>
     </header>
@@ -123,6 +125,7 @@
                 <option value="kort">Kort</option>
                 <option value="normal" selected>Normal</option>
                 <option value="lang">Lang</option>
+                <option value="ingen">Ingen</option>
               </select>
             </label>
           </div>
@@ -223,10 +226,99 @@
         </div>
       </div>
     </main>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 5: METAPROGRESSION DASHBOARD (PASSWORD PROTECTED)    -->
+    <!-- ========================================================= -->
+    <main class="qz-view hidden" id="viewProgress">
+      <div class="qz-card qz-progress-card">
+        <div class="qz-progress-head">
+          <div>
+            <h2 class="qz-progress-title">Min progresjon</h2>
+            <p class="qz-muted" style="margin:0.2rem 0 0;font-size:0.9rem;">
+              Innlogget som <span class="qz-hdr-user-pill" id="progressUsername">-</span>
+            </p>
+          </div>
+          <div class="qz-progress-head-actions">
+            <button type="button" class="qz-ghost-btn" id="btnProgressBack">Tilbake</button>
+            <button type="button" class="qz-ghost-btn" id="btnProgressLogout">Logg ut</button>
+          </div>
+        </div>
+
+        <div class="qz-pill-group" id="progressSubjectPills"></div>
+
+        <div class="qz-progress-stats" id="progressStatsGrid"></div>
+
+        <div class="qz-progress-cats" id="progressCategoryGrid"></div>
+
+        <div class="qz-progress-filters">
+          <div class="qz-pill-group" id="progressStatusPills">
+            <button type="button" class="qz-choice-pill active" data-prog-status="all">Alle</button>
+            <button type="button" class="qz-choice-pill" data-prog-status="answered">Besvart</button>
+            <button type="button" class="qz-choice-pill" data-prog-status="unanswered">Ubesvart</button>
+            <button type="button" class="qz-choice-pill" data-prog-status="weak">Under 700p</button>
+          </div>
+
+          <div class="qz-progress-filter-inputs">
+            <select id="progressCatFilter" class="qz-select" aria-label="Filtrer på kategori">
+              <option value="all">Alle kategorier</option>
+            </select>
+            <select id="progressTypeFilter" class="qz-select" aria-label="Filtrer på oppgavetype">
+              <option value="all">Alle oppgavetyper</option>
+            </select>
+            <input type="search" id="progressSearch" class="qz-input" placeholder="Søk i spørsmål..." />
+          </div>
+        </div>
+
+        <div class="qz-muted qz-prog-meta" id="progressListMeta"></div>
+        <div class="qz-prog-list" id="progressQuestionList"></div>
+      </div>
+    </main>
   </div>
 
-  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=6.5"></script>
-  <script src="/quiz/app.js?v=6.5"></script>
+  <!-- ========================================================= -->
+  <!-- AUTH MODAL (LOGIN / REGISTER)                             -->
+  <!-- ========================================================= -->
+  <div class="qz-modal hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="qz-modal-backdrop" id="authModalBackdrop"></div>
+    <div class="qz-card qz-modal-card">
+      <div class="qz-modal-head">
+        <h2 class="qz-modal-title" id="authModalTitle">Konto for progresjon</h2>
+        <button type="button" class="qz-modal-close" id="btnAuthClose" aria-label="Lukk">&times;</button>
+      </div>
+
+      <div class="qz-tabs" style="margin-bottom:1.1rem;">
+        <button type="button" class="qz-tab active" id="authTabLogin">Logg inn</button>
+        <button type="button" class="qz-tab" id="authTabRegister">Ny bruker</button>
+      </div>
+
+      <form id="formAuth" class="qz-auth-form">
+        <label class="qz-field">
+          <span class="qz-label">Brukernavn</span>
+          <input type="text" id="inputAuthUsername" class="qz-input" maxlength="24" autocomplete="username" placeholder="Brukernavn" required />
+        </label>
+
+        <label class="qz-field">
+          <span class="qz-label">Passord</span>
+          <input type="password" id="inputAuthPassword" class="qz-input" maxlength="128" autocomplete="current-password" placeholder="Passord" required />
+        </label>
+
+        <label class="qz-field hidden" id="fieldAuthConfirm">
+          <span class="qz-label">Gjenta passord</span>
+          <input type="password" id="inputAuthConfirm" class="qz-input" maxlength="128" autocomplete="new-password" placeholder="Gjenta passord" />
+        </label>
+
+        <div class="qz-auth-error hidden" id="authError"></div>
+
+        <div class="qz-modal-actions">
+          <button type="submit" class="qz-primary-btn" id="btnAuthSubmit" style="width:100%;">Logg inn</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=6.6"></script>
+  <script src="/quiz/app.js?v=6.6"></script>
 </body>
 
 </html>

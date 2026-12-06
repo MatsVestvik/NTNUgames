@@ -14,6 +14,37 @@ import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
 from games.Quiz.Gamemode.Fritekst.engine import FritekstEngine, load_essay_questions, normalize_timer_preset
+from games.Quiz.progress_store import (
+    get_user_attempts_map,
+    get_user_by_token,
+    login_user,
+    logout_token,
+    record_attempt,
+    register_user,
+)
+
+
+def _extract_auth_token(headers: Any = None, body: Optional[Dict[str, Any]] = None) -> Optional[str]:
+    """Read Bearer token from Authorization header or POST body (never URL query)."""
+    auth_header = ""
+    if headers is not None:
+        if hasattr(headers, "get"):
+            auth_header = headers.get("Authorization") or headers.get("authorization") or ""
+            if not auth_header and isinstance(headers, dict):
+                for k, v in headers.items():
+                    if str(k).lower() == "authorization":
+                        auth_header = v or ""
+                        break
+    auth_header = str(auth_header).strip()
+    if auth_header.lower().startswith("bearer "):
+        tok = auth_header[7:].strip()
+        if tok:
+            return tok
+    if isinstance(body, dict):
+        tok = str(body.get("authToken") or "").strip()
+        if tok:
+            return tok
+    return None
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 INFO_DIR = os.path.join(BASE_DIR, "Info")
@@ -208,7 +239,63 @@ class QuizRoom:
         self.host_player_id: Optional[str] = None
         self.ready_start_ids: set = set()
         self.returned_to_lobby: set = set()
+        self.player_user_ids: Dict[str, int] = {}
         self.engine: Optional[FritekstEngine] = None
+
+    def bind_player_user(self, player_id: Optional[str], user_id: Optional[int]) -> None:
+        if not player_id or not user_id:
+            return
+        with self.lock:
+            if player_id in self.players:
+                self.player_user_ids[player_id] = int(user_id)
+
+    def _on_round_recorded(
+        self,
+        subject_id: str,
+        question: Dict[str, Any],
+        gamemode: str,
+        round_grades: Dict[str, Dict[str, Any]],
+        grader_label: str,
+    ) -> None:
+        with self.lock:
+            user_map = dict(self.player_user_ids)
+        qid = str((question or {}).get("id") or "").strip()
+        if not qid or not user_map:
+            return
+        qtype = str((question or {}).get("type") or "kort").strip().lower()
+        cat_id = str((question or {}).get("category") or "").strip()
+
+        for pid, g in (round_grades or {}).items():
+            uid = user_map.get(pid)
+            if not uid or not isinstance(g, dict):
+                continue
+            if gamemode == "kombo":
+                score_val = int(g.get("aiScore", 0) or 0)
+            else:
+                score_val = int(g.get("score", 0) or 0)
+            if g.get("isCorrect") is not None:
+                is_corr: Optional[bool] = bool(g.get("isCorrect"))
+            elif gamemode == "typeracer":
+                is_corr = bool(g.get("finished"))
+            else:
+                is_corr = score_val >= 500
+            resp_t = g.get("responseTime") if g.get("responseTime") is not None else g.get("finishTime")
+            try:
+                record_attempt(
+                    user_id=uid,
+                    subject_id=subject_id,
+                    question_id=qid,
+                    question_type=qtype,
+                    category_id=cat_id,
+                    gamemode=gamemode,
+                    score=score_val,
+                    is_correct=is_corr,
+                    response_time=resp_t,
+                    grader_label=grader_label,
+                    feedback=str(g.get("feedback") or ""),
+                )
+            except Exception:
+                pass
 
     def is_host_viewer(self, player_id: Optional[str] = None, host_token: Optional[str] = None) -> bool:
         if host_token and host_token == self.host_token:
@@ -272,6 +359,7 @@ class QuizRoom:
                 self.player_order.remove(pid)
             self.ready_start_ids.discard(pid)
             self.returned_to_lobby.discard(pid)
+            self.player_user_ids.pop(pid, None)
 
             if self.host_player_id == pid:
                 self.host_player_id = self.player_order[0] if self.player_order else None
@@ -395,6 +483,7 @@ class QuizRoom:
                 self.player_order,
                 self.settings,
                 on_async_update=self._on_engine_async_update,
+                on_round_recorded=self._on_round_recorded,
             )
             self.status = "playing"
             self.bump()
@@ -555,8 +644,160 @@ class QuizAPI:
                 del _rooms[code]
 
     @staticmethod
-    def handle_get(path: str, query: Dict[str, Any]) -> Optional[Tuple[int, Any]]:
+    def _build_user_progress(user_id: int, requested_subject: str = "") -> Dict[str, Any]:
+        attempts_by_subj = get_user_attempts_map(user_id)
+        ready_subjects = [s for s in list_subjects() if s.get("ready")]
+
+        subject_summaries: List[Dict[str, Any]] = []
+        subject_questions_cache: Dict[str, Tuple[Dict[str, Any], List[Dict[str, Any]]]] = {}
+
+        for s_meta in ready_subjects:
+            sid = s_meta["id"]
+            subj_data = load_subject(sid)
+            if not subj_data:
+                continue
+            qs = load_essay_questions(sid, subj_data)
+            subject_questions_cache[sid] = (subj_data, qs)
+            subj_attempts = attempts_by_subj.get(sid, {})
+
+            answered_cnt = 0
+            mastered_cnt = 0
+            best_scores: List[int] = []
+            total_attempts = 0
+            for q in qs:
+                qid = str(q.get("id") or "")
+                agg = subj_attempts.get(qid)
+                if agg:
+                    answered_cnt += 1
+                    best = int(agg.get("bestScore", 0))
+                    best_scores.append(best)
+                    total_attempts += int(agg.get("attempts", 0))
+                    if best >= 700:
+                        mastered_cnt += 1
+
+            avg_best = int(round(sum(best_scores) / len(best_scores))) if best_scores else None
+            subject_summaries.append({
+                "id": sid,
+                "name": s_meta.get("name", sid),
+                "fullName": s_meta.get("fullName", sid),
+                "totalQuestions": len(qs),
+                "answeredQuestions": answered_cnt,
+                "masteredQuestions": mastered_cnt,
+                "avgBestScore": avg_best,
+                "totalAttempts": total_attempts,
+            })
+
+        req_sid = (requested_subject or "").strip().upper()
+        selected_sid = req_sid if req_sid in subject_questions_cache else (
+            ready_subjects[0]["id"] if ready_subjects else ""
+        )
+
+        selected_subject_obj: Optional[Dict[str, Any]] = None
+        question_rows: List[Dict[str, Any]] = []
+
+        if selected_sid and selected_sid in subject_questions_cache:
+            subj_data, qs = subject_questions_cache[selected_sid]
+            subj_attempts = attempts_by_subj.get(selected_sid, {})
+            cats_meta = subj_data.get("categories") or []
+            cat_name_map = {c["id"]: c.get("name", c["id"]) for c in cats_meta if c.get("id")}
+            cat_stats: Dict[str, Dict[str, Any]] = {
+                c["id"]: {
+                    "id": c["id"],
+                    "name": c.get("name", c["id"]),
+                    "shortName": c.get("shortName", c.get("name", c["id"])),
+                    "total": 0,
+                    "answered": 0,
+                    "mastered": 0,
+                    "_scores": [],
+                }
+                for c in cats_meta
+                if c.get("id")
+            }
+
+            for q in qs:
+                qid = str(q.get("id") or "")
+                cid = str(q.get("category") or "")
+                cname = cat_name_map.get(cid, cid)
+                agg = subj_attempts.get(qid)
+
+                if cid and cid not in cat_stats:
+                    cat_stats[cid] = {
+                        "id": cid,
+                        "name": cname or cid,
+                        "shortName": cname or cid,
+                        "total": 0,
+                        "answered": 0,
+                        "mastered": 0,
+                        "_scores": [],
+                    }
+                if cid in cat_stats:
+                    cat_stats[cid]["total"] += 1
+                    if agg:
+                        best = int(agg.get("bestScore", 0))
+                        cat_stats[cid]["answered"] += 1
+                        cat_stats[cid]["_scores"].append(best)
+                        if best >= 700:
+                            cat_stats[cid]["mastered"] += 1
+
+                question_rows.append({
+                    "id": qid,
+                    "type": str(q.get("type") or "kort"),
+                    "category": cid,
+                    "categoryName": cname,
+                    "difficulty": str(q.get("difficulty") or "medium"),
+                    "source": str(q.get("source") or ""),
+                    "prompt": str(q.get("prompt") or ""),
+                    "answered": bool(agg),
+                    "attempts": int(agg.get("attempts", 0)) if agg else 0,
+                    "bestScore": agg.get("bestScore") if agg else None,
+                    "lastScore": agg.get("lastScore") if agg else None,
+                    "lastGamemode": agg.get("lastGamemode") if agg else None,
+                    "lastIsCorrect": agg.get("lastIsCorrect") if agg else None,
+                    "lastFeedback": agg.get("lastFeedback", "") if agg else "",
+                    "lastAnsweredAt": agg.get("lastAnsweredAt") if agg else None,
+                    "recentAttempts": agg.get("recentAttempts", []) if agg else [],
+                })
+
+            formatted_cats: List[Dict[str, Any]] = []
+            for cs in cat_stats.values():
+                scores = cs.pop("_scores")
+                cs["avgBestScore"] = int(round(sum(scores) / len(scores))) if scores else None
+                formatted_cats.append(cs)
+
+            selected_subject_obj = {
+                "id": selected_sid,
+                "name": subj_data.get("name", selected_sid),
+                "fullName": subj_data.get("fullName", selected_sid),
+                "categories": formatted_cats,
+            }
+
+        return {
+            "ok": True,
+            "subjectSummaries": subject_summaries,
+            "subject": selected_subject_obj,
+            "questions": question_rows,
+        }
+
+    @staticmethod
+    def handle_get(path: str, query: Dict[str, Any], headers: Any = None) -> Optional[Tuple[int, Any]]:
         QuizAPI._clean_expired_rooms()
+
+        if path == "/api/quiz/auth/me":
+            token = _extract_auth_token(headers=headers)
+            user = get_user_by_token(token)
+            if not user:
+                return 401, {"ok": False, "error": "Ikke innlogget."}
+            return 200, {"ok": True, "user": user}
+
+        if path == "/api/quiz/progress":
+            token = _extract_auth_token(headers=headers)
+            user = get_user_by_token(token)
+            if not user:
+                return 401, {"ok": False, "error": "Logg inn for å se progresjon."}
+            req_subj = (query.get("subject", [""])[0] or "").strip().upper()
+            payload = QuizAPI._build_user_progress(user["id"], req_subj)
+            payload["user"] = user
+            return 200, payload
 
         if path == "/api/quiz/subjects":
             return 200, {
@@ -577,14 +818,34 @@ class QuizAPI:
         return None
 
     @staticmethod
-    def handle_post(path: str, body: Dict[str, Any]) -> Optional[Tuple[int, Any]]:
+    def handle_post(path: str, body: Dict[str, Any], headers: Any = None) -> Optional[Tuple[int, Any]]:
         QuizAPI._clean_expired_rooms()
+
+        if path == "/api/quiz/auth/register":
+            _, payload, status = register_user(
+                str(body.get("username") or ""),
+                str(body.get("password") or ""),
+            )
+            return status, payload
+
+        if path == "/api/quiz/auth/login":
+            _, payload, status = login_user(
+                str(body.get("username") or ""),
+                str(body.get("password") or ""),
+            )
+            return status, payload
+
+        if path == "/api/quiz/auth/logout":
+            token = _extract_auth_token(headers=headers, body=body)
+            logout_token(token)
+            return 200, {"ok": True}
 
         if path == "/api/quiz/create-host":
             settings = body.get("settings") or {}
             origin = str(body.get("origin") or "").strip().rstrip("/")
             host_player_name = (body.get("playerName") or "").strip() or "Vert"
             auto_start = bool(body.get("autoStart"))
+            user = get_user_by_token(_extract_auth_token(headers=headers, body=body))
             with _rooms_lock:
                 code = _generate_room_code()
                 room = QuizRoom(code=code)
@@ -594,6 +855,8 @@ class QuizAPI:
                         return 400, res
                 host_pdata = room.add_player(name=host_player_name)
                 room.host_player_id = host_pdata["id"]
+                if user:
+                    room.bind_player_user(host_pdata["id"], user["id"])
                 if auto_start:
                     start_res = room.start_game()
                     if not start_res.get("ok"):
@@ -614,6 +877,7 @@ class QuizAPI:
             code = (body.get("roomCode") or "").strip().upper()
             name = (body.get("playerName") or "").strip()
             existing_pid = (body.get("playerId") or "").strip() or None
+            user = get_user_by_token(_extract_auth_token(headers=headers, body=body))
             with _rooms_lock:
                 room = _rooms.get(code)
             if not room:
@@ -627,6 +891,8 @@ class QuizAPI:
                 return 400, {"ok": False, "error": msg}
 
             pdata = room.add_player(name=name, player_id=existing_pid)
+            if user:
+                room.bind_player_user(pdata["id"], user["id"])
             return 200, {
                 "ok": True,
                 "roomCode": room.code,
@@ -676,6 +942,10 @@ class QuizAPI:
                 return 404, {"ok": False, "error": "Rommet finnes ikke."}
             if not room.is_host_viewer(player_id=pid, host_token=htoken):
                 return 403, {"ok": False, "error": "Kun verten kan starte spillet."}
+            if pid and pid not in room.player_user_ids:
+                user = get_user_by_token(_extract_auth_token(headers=headers, body=body))
+                if user:
+                    room.bind_player_user(pid, user["id"])
             res = room.start_game(settings)
             if not res.get("ok"):
                 return 400, res
@@ -691,6 +961,10 @@ class QuizAPI:
                 room = _rooms.get(code)
             if not room:
                 return 404, {"ok": False, "error": "Rommet finnes ikke."}
+            if pid and pid not in room.player_user_ids:
+                user = get_user_by_token(_extract_auth_token(headers=headers, body=body))
+                if user:
+                    room.bind_player_user(pid, user["id"])
             res = room.handle_action(pid, htoken, action, payload)
             if not res.get("ok"):
                 return 400, res

@@ -59,14 +59,18 @@ def normalize_typing_text(raw: str) -> str:
 
 
 def normalize_timer_preset(raw: Any) -> str:
-    """Normalize timer setting to 'kort', 'normal', or 'lang' (supporting legacy seconds)."""
+    """Normalize timer setting to 'kort', 'normal', 'lang', or 'ingen' (supporting legacy seconds)."""
     if raw is None:
         return "normal"
     s = str(raw).strip().lower()
+    if s in ("ingen", "none", "off", "unlimited", "0"):
+        return "ingen"
     if s in ("kort", "normal", "lang"):
         return s
     try:
         sec = int(float(raw))
+        if sec <= 0:
+            return "ingen"
         if sec <= 90:
             return "kort"
         if sec <= 180:
@@ -89,6 +93,8 @@ TIMER_SECONDS_BY_TYPE: Dict[str, Dict[str, int]] = {
 def compute_question_timer_sec(question: Dict[str, Any], preset: str) -> int:
     """Pick round timer seconds based on question type (and code presence) and preset."""
     p = normalize_timer_preset(preset)
+    if p == "ingen":
+        return 0
     qtype = str((question or {}).get("type") or "kort").lower().strip()
     if qtype == "flervalg":
         key = "flervalg_code" if str((question or {}).get("code") or "").strip() else "flervalg_text"
@@ -97,6 +103,15 @@ def compute_question_timer_sec(question: Dict[str, Any], preset: str) -> int:
     else:
         key = "kort"
     return TIMER_SECONDS_BY_TYPE[key][p]
+
+
+def compute_reading_seconds(question: Dict[str, Any], gamemode: str) -> float:
+    """Compute pre-question reading time in seconds based on question type and length."""
+    if (question.get("type") or "kort") == "flervalg" and gamemode == "fritekst":
+        word_count = len(str(question.get("prompt") or "").split())
+        sec = 5.0 + (word_count / 12.0) + (3.0 if str(question.get("code") or "").strip() else 0.0)
+        return float(max(6, min(20, int(round(sec)))))
+    return READING_SECONDS
 
 
 def _parse_json_lenient(text: str) -> Optional[Dict[str, Any]]:
@@ -348,12 +363,16 @@ class FritekstEngine:
         player_order: List[str],
         settings: Dict[str, Any],
         on_async_update: Optional[Callable[[], None]] = None,
+        on_round_recorded: Optional[
+            Callable[[str, Dict[str, Any], str, Dict[str, Dict[str, Any]], str], None]
+        ] = None,
     ) -> None:
         self.subject_data = subject_data
         self.players = players
         self.player_order = list(player_order)
         self.settings = settings
         self.on_async_update = on_async_update
+        self.on_round_recorded = on_round_recorded
         self._grade_lock = threading.Lock()
 
         gm = str(settings.get("gamemode", "fritekst")).lower().strip()
@@ -378,6 +397,7 @@ class FritekstEngine:
         self.question_type = next(iter(selected_qtypes)) if len(selected_qtypes) == 1 else "all"
         self.timer_preset = normalize_timer_preset(settings.get("timer", "normal"))
         self.active_timer_sec: int = 120
+        self.active_reading_sec: float = READING_SECONDS
 
         all_cats = self.subject_data.get("categories", [])
         selected_ids = settings.get("categories") or [c["id"] for c in all_cats]
@@ -387,6 +407,7 @@ class FritekstEngine:
         self.cat_by_id = {c["id"]: c for c in self.categories}
 
         subj_id = str(settings.get("subject", "EXPHIL")).upper()
+        self.subject_id = subj_id
         self.essay_pool = load_essay_questions(subj_id, subject_data)
         self.used_ids: set = set()
 
@@ -489,6 +510,7 @@ class FritekstEngine:
 
         self.active_question = q
         self.active_timer_sec = compute_question_timer_sec(q, self.timer_preset)
+        self.active_reading_sec = compute_reading_seconds(q, self.gamemode)
         self.active_options = []
         self.active_correct_index = None
         self.mc_choices = {}
@@ -517,18 +539,12 @@ class FritekstEngine:
                 (i for i, (orig_i, _) in enumerate(indexed) if orig_i == orig_correct),
                 0,
             )
-            self.phase = "writing"
-            self.phase_started_at = now
-            self.phase_deadline = now + self.active_timer_sec
-            self.race_started_at = 0.0
-            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – velg riktig svaralternativ!"
-            return
 
         self.phase = "reading"
         self.phase_started_at = now
-        self.phase_deadline = now + READING_SECONDS
+        self.phase_deadline = now + self.active_reading_sec
         self.race_started_at = 0.0
-        self.last_event = f"Runde {self.current_round}/{self.total_rounds} – les oppgaven ({int(READING_SECONDS)}s)!"
+        self.last_event = f"Runde {self.current_round}/{self.total_rounds} – les oppgaven ({int(self.active_reading_sec)}s)!"
 
     def _begin_active_phase(self) -> None:
         if self.phase != "reading":
@@ -539,8 +555,11 @@ class FritekstEngine:
 
         if self.gamemode == "fritekst":
             self.phase = "writing"
-            self.phase_deadline = now + self.active_timer_sec
-            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – skriv svaret ditt!"
+            self.phase_deadline = (now + self.active_timer_sec) if self.active_timer_sec > 0 else None
+            if (self.active_question or {}).get("type") == "flervalg":
+                self.last_event = f"Runde {self.current_round}/{self.total_rounds} – velg riktig svaralternativ!"
+            else:
+                self.last_event = f"Runde {self.current_round}/{self.total_rounds} – skriv svaret ditt!"
         elif self.gamemode == "typeracer":
             self.phase = "racing"
             self.race_started_at = now
@@ -549,8 +568,25 @@ class FritekstEngine:
         else:  # kombo
             self.phase = "racing"
             self.race_started_at = now
-            self.phase_deadline = now + self.active_timer_sec + KOMBO_TYPING_GRACE_SECONDS
+            self.phase_deadline = (
+                (now + self.active_timer_sec + KOMBO_TYPING_GRACE_SECONDS)
+                if self.active_timer_sec > 0
+                else None
+            )
             self.last_event = f"Runde {self.current_round}/{self.total_rounds} – typerace fasiten og svar fra hukommelsen!"
+
+    def _notify_round_recorded(
+        self,
+        question: Dict[str, Any],
+        grades_map: Dict[str, Dict[str, Any]],
+        grader_label: str,
+    ) -> None:
+        if not self.on_round_recorded:
+            return
+        try:
+            self.on_round_recorded(self.subject_id, question, self.gamemode, grades_map, grader_label)
+        except Exception:
+            pass
 
     def _finish_typeracer_round(self) -> None:
         if self.phase != "racing" or self.gamemode != "typeracer":
@@ -625,6 +661,7 @@ class FritekstEngine:
         self.phase_started_at = time.time()
         self.phase_deadline = None
         self.last_event = f"Løp {self.current_round} fullført!"
+        self._notify_round_recorded(question, self.round_grades, self.grader_label)
 
     def _grade_mc_round(self) -> None:
         if self.phase != "writing" or not self.active_question:
@@ -637,7 +674,8 @@ class FritekstEngine:
             else ""
         )
 
-        total_time = max(1.0, float(self.active_timer_sec))
+        has_timer = self.active_timer_sec > 0
+        total_time = max(1.0, float(self.active_timer_sec)) if has_timer else 0.0
         self.round_grades = {}
         results_map: Dict[str, bool] = {}
         for pid in self.player_order:
@@ -645,10 +683,13 @@ class FritekstEngine:
             is_correct = choice is not None and choice == cidx
             elapsed = self.mc_answer_times.get(pid)
             if is_correct:
-                used = elapsed if elapsed is not None else total_time
-                effective = max(0.0, used - 0.5)
-                ratio = min(1.0, effective / total_time)
-                score = max(500, min(1000, int(round(1000.0 * (1.0 - 0.5 * ratio)))))
+                if not has_timer:
+                    score = 1000
+                else:
+                    used = elapsed if elapsed is not None else total_time
+                    effective = max(0.0, used - 0.5)
+                    ratio = min(1.0, effective / total_time)
+                    score = max(500, min(1000, int(round(1000.0 * (1.0 - 0.5 * ratio)))))
             else:
                 score = 0
             choice_text = (
@@ -708,6 +749,7 @@ class FritekstEngine:
         self.phase_started_at = time.time()
         self.phase_deadline = None
         self.last_event = f"Fasit klar – riktig svar: {correct_text}"
+        self._notify_round_recorded(question, self.round_grades, self.grader_label)
 
     def _start_grading(self) -> None:
         with self._grade_lock:
@@ -804,6 +846,9 @@ class FritekstEngine:
             self.phase_started_at = time.time()
             self.phase_deadline = None
             self.last_event = f"Vurdering ferdig – {label}"
+            recorded_grades = dict(enriched)
+
+        self._notify_round_recorded(question, recorded_grades, label)
 
         if self.on_async_update:
             try:
@@ -1006,7 +1051,8 @@ class FritekstEngine:
                 "code": q.get("code", ""),
             }
             if q.get("type") == "flervalg":
-                pub_question["options"] = list(self.active_options)
+                if self.phase != "reading":
+                    pub_question["options"] = list(self.active_options)
                 if reveal and self.active_correct_index is not None:
                     pub_question["correctIndex"] = self.active_correct_index
                     if 0 <= self.active_correct_index < len(self.active_options):
@@ -1079,11 +1125,11 @@ class FritekstEngine:
         now = time.time()
         remaining = max(0.0, round(self.phase_deadline - now, 1)) if self.phase_deadline else None
         if self.phase == "reading":
-            timer_total = READING_SECONDS
+            timer_total = self.active_reading_sec
         elif self.phase == "writing":
             timer_total = self.active_timer_sec
         elif self.phase == "racing" and self.gamemode == "kombo":
-            timer_total = self.active_timer_sec + KOMBO_TYPING_GRACE_SECONDS
+            timer_total = (self.active_timer_sec + KOMBO_TYPING_GRACE_SECONDS) if self.active_timer_sec > 0 else 0
         else:
             timer_total = 0
 
@@ -1093,7 +1139,8 @@ class FritekstEngine:
             "currentRound": self.current_round,
             "totalRounds": self.total_rounds,
             "difficulty": self.difficulty,
-            "readingTotal": READING_SECONDS,
+            "timerPreset": self.timer_preset,
+            "readingTotal": self.active_reading_sec,
             "timerTotal": timer_total,
             "timeRemaining": remaining,
             "question": pub_question,

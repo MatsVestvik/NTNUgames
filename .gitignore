@@ -5,3 +5,4 @@ __pycache__/
 .env
 scratch/
 games/Quiz/Info/**/*.pdf
+games/Quiz/data/

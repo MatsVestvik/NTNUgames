@@ -309,12 +309,13 @@
 
     const btn = container.querySelector("[data-read-ready-btn]");
     if (btn) {
+      const isMc = g.question && g.question.type === "flervalg";
       btn.classList.toggle("qz-primary-btn", !myReady);
       btn.classList.toggle("qz-ghost-btn", myReady);
       btn.classList.toggle("is-ready", myReady);
       btn.textContent = myReady
         ? "Klar (venter på andre)"
-        : (players.length > 1 ? "Jeg har lest (klar)" : "Start nå");
+        : (players.length > 1 ? "Jeg har lest (klar)" : (isMc ? "Vis alternativer nå" : "Start nå"));
     }
   }
 
@@ -568,7 +569,7 @@
     const myRaceDone = Boolean(g.myRaceFinished || trFinished);
     let renderKey;
     if (g.phase === "reading") {
-      renderKey = `reading:${gm}:${g.currentRound}:${players.length > 1}`;
+      renderKey = `reading:${gm}:${q.type || "kort"}:${g.currentRound}:${players.length > 1}`;
     } else if (g.phase === "writing") {
       renderKey = `writing:${q.type || "kort"}:${g.currentRound}:${g.myLocked}:${g.myChoice ?? "none"}:${isHost}:${players.length > 1}`;
     } else if (g.phase === "racing") {
@@ -663,6 +664,17 @@
         return;
       }
 
+      const isMc = q.type === "flervalg";
+      const readTitle = isMc
+        ? "Les spørsmålet før svaralternativene vises"
+        : "Les spørsmålet før skrivetiden starter";
+      const readSubtitle = isMc
+        ? (g.timerPreset === "ingen"
+          ? "Alternativene åpner automatisk når nedtellingen er ferdig."
+          : "Alternativene åpner når nedtellingen er ferdig – jo raskere du svarer, desto flere poeng!")
+        : "Svarfeltet åpner automatisk når nedtellingen er ferdig.";
+      const soloReadBtnLabel = isMc ? "Vis alternativer nå" : "Start nå";
+
       container.innerHTML = `
         <div class="qz-stage-card ft-stage">
           <div class="ft-top-meta">
@@ -679,8 +691,8 @@
 
           <div class="ft-reading-banner">
             <div>
-              <div class="ft-reading-title">Les spørsmålet før skrivetiden starter</div>
-              <div class="qz-muted" style="font-size:0.84rem;">Svarfeltet åpner automatisk når nedtellingen er ferdig.</div>
+              <div class="ft-reading-title">${readTitle}</div>
+              <div class="qz-muted" style="font-size:0.84rem;">${readSubtitle}</div>
             </div>
             <span class="ft-reading-clock" data-read-clock>${remSec}s</span>
           </div>
@@ -696,7 +708,7 @@
           <div class="ft-reveal-footer">
             ${players.length > 1 ? `<span class="qz-muted" data-read-ready-count>${readySet.size} / ${players.length} klar</span>` : `<span></span>`}
             <button type="button" class="${myReady ? "qz-ghost-btn is-ready" : "qz-primary-btn"}" data-read-ready-btn>
-              ${myReady ? "Klar (venter på andre)" : (players.length > 1 ? "Jeg har lest (klar)" : "Start nå")}
+              ${myReady ? "Klar (venter på andre)" : (players.length > 1 ? "Jeg har lest (klar)" : soloReadBtnLabel)}
             </button>
           </div>
         </div>
@@ -736,7 +748,7 @@
               ${players.length > 1 ? `<span class="qz-muted" data-ft-submit-status>${lockedCount} / ${players.length} svart</span>` : ""}
             </div>
 
-            ${renderTimerHtml(g.timeRemaining, g.timerTotal)}
+            ${g.timerPreset === "ingen" ? `<div class="qz-no-timer-note">Ingen tidsgrense</div>` : renderTimerHtml(g.timeRemaining, g.timerTotal)}
 
             <div class="ft-prompt-box">
               <div class="ft-prompt-source">${esc(q.source || "")}</div>
@@ -807,7 +819,7 @@
             ${players.length > 1 ? `<span class="qz-muted" data-ft-submit-status>${lockedCount} / ${players.length} levert</span>` : ""}
           </div>
 
-          ${renderTimerHtml(g.timeRemaining, g.timerTotal)}
+          ${g.timerPreset === "ingen" ? `<div class="qz-no-timer-note">Ingen tidsgrense</div>` : renderTimerHtml(g.timeRemaining, g.timerTotal)}
 
           <div class="ft-prompt-box">
             <div class="ft-prompt-source">${esc(q.source || "")}</div>
@@ -939,7 +951,7 @@
             </div>
           </div>
 
-          ${gm === "kombo" ? renderTimerHtml(g.timeRemaining, g.timerTotal, "Tid igjen") : ""}
+          ${gm === "kombo" ? (g.timerPreset === "ingen" ? `<div class="qz-no-timer-note">Ingen tidsgrense</div>` : renderTimerHtml(g.timeRemaining, g.timerTotal, "Tid igjen")) : ""}
 
           <div class="tr-lanes" data-tr-lanes></div>
 

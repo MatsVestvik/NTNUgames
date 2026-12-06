@@ -181,7 +181,7 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
 
             # 12. Check Quiz API
             if path.startswith("/api/quiz/"):
-                res = QuizAPI.handle_get(path, query)
+                res = QuizAPI.handle_get(path, query, headers=self.headers)
                 if res:
                     return self._send_json(res[1], status=res[0])
 
@@ -286,7 +286,7 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
 
             # 12. Check Quiz API
             if path.startswith("/api/quiz/"):
-                res = QuizAPI.handle_post(path, body)
+                res = QuizAPI.handle_post(path, body, headers=self.headers)
                 if res:
                     return self._send_json(res[1], status=res[0])
 
@@ -313,7 +313,7 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
                 return True
         lower_parts = [p.lower() for p in parts]
         # Block direct access to Quiz question banks, PDFs, and server data folders
-        if len(lower_parts) >= 2 and lower_parts[0] == "quiz" and lower_parts[1] == "info":
+        if len(lower_parts) >= 2 and lower_parts[0] == "quiz" and lower_parts[1] in ("info", "data"):
             return True
         if lower_parts[0] in ("data", "scratch"):
             return True

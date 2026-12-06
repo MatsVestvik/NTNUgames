@@ -21,6 +21,7 @@
     kort: "Kort tid",
     normal: "Normal tid",
     lang: "Lang tid",
+    ingen: "Ingen tidsgrense",
   };
 
   const QTYPE_LABELS = {
@@ -44,6 +45,8 @@
     pillMode: document.getElementById("pillMode"),
     pillSubject: document.getElementById("pillSubject"),
     pillRoomCode: document.getElementById("pillRoomCode"),
+    btnOpenProgress: document.getElementById("btnOpenProgress"),
+    btnAuthHeader: document.getElementById("btnAuthHeader"),
     btnBackToSetup: document.getElementById("btnBackToSetup"),
 
     lbRoundMeta: document.getElementById("lbRoundMeta"),
@@ -54,6 +57,7 @@
     viewLobby: document.getElementById("viewLobby"),
     viewGame: document.getElementById("viewGame"),
     viewResults: document.getElementById("viewResults"),
+    viewProgress: document.getElementById("viewProgress"),
     gamemodeMount: document.getElementById("gamemodeMount"),
 
     tabSolo: document.getElementById("tabSolo"),
@@ -97,11 +101,42 @@
     resultsPodium: document.getElementById("resultsPodium"),
     btnReturnToLobby: document.getElementById("btnReturnToLobby"),
     reviewList: document.getElementById("reviewList"),
+
+    progressUsername: document.getElementById("progressUsername"),
+    btnProgressBack: document.getElementById("btnProgressBack"),
+    btnProgressLogout: document.getElementById("btnProgressLogout"),
+    progressSubjectPills: document.getElementById("progressSubjectPills"),
+    progressStatsGrid: document.getElementById("progressStatsGrid"),
+    progressCategoryGrid: document.getElementById("progressCategoryGrid"),
+    progressStatusPills: document.getElementById("progressStatusPills"),
+    progressCatFilter: document.getElementById("progressCatFilter"),
+    progressTypeFilter: document.getElementById("progressTypeFilter"),
+    progressSearch: document.getElementById("progressSearch"),
+    progressListMeta: document.getElementById("progressListMeta"),
+    progressQuestionList: document.getElementById("progressQuestionList"),
+
+    authModal: document.getElementById("authModal"),
+    authModalBackdrop: document.getElementById("authModalBackdrop"),
+    authModalTitle: document.getElementById("authModalTitle"),
+    btnAuthClose: document.getElementById("btnAuthClose"),
+    authTabLogin: document.getElementById("authTabLogin"),
+    authTabRegister: document.getElementById("authTabRegister"),
+    formAuth: document.getElementById("formAuth"),
+    inputAuthUsername: document.getElementById("inputAuthUsername"),
+    inputAuthPassword: document.getElementById("inputAuthPassword"),
+    fieldAuthConfirm: document.getElementById("fieldAuthConfirm"),
+    inputAuthConfirm: document.getElementById("inputAuthConfirm"),
+    authError: document.getElementById("authError"),
+    btnAuthSubmit: document.getElementById("btnAuthSubmit"),
   };
+
+  const AUTH_TOKEN_KEY = "studere_auth_token";
 
   const app = {
     subjects: [],
     setupTab: "solo", // "solo" | "create" | "join"
+    currentView: "setup",
+    lastNonProgressView: "setup",
     roomCode: null,
     playerId: null,
     hostToken: null,
@@ -120,7 +155,29 @@
     roomState: null,
     pollTimer: null,
     toastHideTimer: null,
+    auth: {
+      token: null,
+      user: null,
+      mode: "login",
+      afterLoginOpenProgress: false,
+    },
+    progress: {
+      data: null,
+      subject: null,
+      statusFilter: "all",
+      categoryFilter: "all",
+      typeFilter: "all",
+      search: "",
+    },
   };
+
+  function authHeaders(extra = {}) {
+    const h = { ...extra };
+    if (app.auth.token) {
+      h.Authorization = `Bearer ${app.auth.token}`;
+    }
+    return h;
+  }
 
   function showToast(msg) {
     if (!msg || !el.qzToast) return;
@@ -131,15 +188,45 @@
   }
 
   function showView(viewName) {
+    app.currentView = viewName;
+    if (viewName !== "progress") {
+      app.lastNonProgressView = viewName;
+    }
     el.viewSetup.classList.toggle("hidden", viewName !== "setup");
     el.viewLobby.classList.toggle("hidden", viewName !== "lobby");
     el.viewGame.classList.toggle("hidden", viewName !== "game");
     el.viewResults.classList.toggle("hidden", viewName !== "results");
+    el.viewProgress?.classList.toggle("hidden", viewName !== "progress");
 
-    const inRoom = viewName !== "setup";
+    const inRoom = viewName !== "setup" && viewName !== "progress";
     el.headerLiveMeta.classList.toggle("hidden", !inRoom);
     el.btnHeaderHub?.classList.toggle("hidden", viewName === "results");
     el.btnBackToSetup.classList.toggle("hidden", !(app.isHost && viewName === "game"));
+
+    const showUserControls = viewName !== "game";
+    el.btnOpenProgress?.classList.toggle("hidden", !showUserControls);
+    el.btnAuthHeader?.classList.toggle("hidden", !showUserControls);
+  }
+
+  function updateAuthHeaderUI() {
+    const user = app.auth.user;
+    if (el.btnAuthHeader) {
+      if (user) {
+        el.btnAuthHeader.textContent = user.username;
+        el.btnAuthHeader.classList.add("is-logged-in");
+        el.btnAuthHeader.title = "Åpne progresjon";
+      } else {
+        el.btnAuthHeader.textContent = "Logg inn";
+        el.btnAuthHeader.classList.remove("is-logged-in");
+        el.btnAuthHeader.title = "Logg inn for å lagre progresjon";
+      }
+    }
+    if (el.btnOpenProgress) {
+      el.btnOpenProgress.textContent = user ? "Min progresjon" : "Progresjon";
+    }
+    if (el.progressUsername) {
+      el.progressUsername.textContent = user ? user.username : "-";
+    }
   }
 
   function switchSetupTab(tab) {
@@ -156,6 +243,430 @@
 
   function getSelectedSubjectObj() {
     return app.subjects.find((s) => s.id === app.settings.subject) || app.subjects.find((s) => s.ready) || null;
+  }
+
+  // -------------------------------------------------------------------------
+  // AUTH MODAL & METAPROGRESSION
+  // -------------------------------------------------------------------------
+  function setAuthMode(mode) {
+    app.auth.mode = mode === "register" ? "register" : "login";
+    const isReg = app.auth.mode === "register";
+    el.authTabLogin?.classList.toggle("active", !isReg);
+    el.authTabRegister?.classList.toggle("active", isReg);
+    el.fieldAuthConfirm?.classList.toggle("hidden", !isReg);
+    if (el.inputAuthPassword) {
+      el.inputAuthPassword.autocomplete = isReg ? "new-password" : "current-password";
+    }
+    if (el.btnAuthSubmit) {
+      el.btnAuthSubmit.textContent = isReg ? "Opprett bruker" : "Logg inn";
+    }
+    if (el.authError) {
+      el.authError.textContent = "";
+      el.authError.classList.add("hidden");
+    }
+  }
+
+  function openAuthModal(mode = "login", openProgressAfter = false) {
+    app.auth.afterLoginOpenProgress = Boolean(openProgressAfter);
+    setAuthMode(mode);
+    if (el.inputAuthPassword) el.inputAuthPassword.value = "";
+    if (el.inputAuthConfirm) el.inputAuthConfirm.value = "";
+    el.authModal?.classList.remove("hidden");
+    setTimeout(() => el.inputAuthUsername?.focus(), 40);
+  }
+
+  function closeAuthModal() {
+    el.authModal?.classList.add("hidden");
+    if (el.authError) {
+      el.authError.textContent = "";
+      el.authError.classList.add("hidden");
+    }
+    app.auth.afterLoginOpenProgress = false;
+  }
+
+  function showAuthError(msg) {
+    if (!el.authError) return;
+    el.authError.textContent = msg;
+    el.authError.classList.remove("hidden");
+  }
+
+  async function restoreAuthSession() {
+    let stored = null;
+    try {
+      stored = localStorage.getItem(AUTH_TOKEN_KEY);
+    } catch (_) {}
+    if (!stored) {
+      updateAuthHeaderUI();
+      return;
+    }
+    app.auth.token = stored;
+    try {
+      const resp = await fetch("/api/quiz/auth/me", { headers: authHeaders() });
+      const data = await resp.json();
+      if (resp.ok && data.ok && data.user) {
+        app.auth.user = data.user;
+        try {
+          if (!localStorage.getItem("spillhjornet_player_name")) {
+            localStorage.setItem("spillhjornet_player_name", data.user.username);
+          }
+        } catch (_) {}
+        if (el.inputHostPlayerName && !el.inputHostPlayerName.value) {
+          el.inputHostPlayerName.value = data.user.username;
+        }
+        if (el.inputQuickName && !el.inputQuickName.value) {
+          el.inputQuickName.value = data.user.username;
+        }
+      } else {
+        app.auth.token = null;
+        app.auth.user = null;
+        try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
+      }
+    } catch (_) {
+      app.auth.user = null;
+    }
+    updateAuthHeaderUI();
+  }
+
+  async function handleAuthSubmit(e) {
+    e.preventDefault();
+    const username = (el.inputAuthUsername?.value || "").trim();
+    const password = el.inputAuthPassword?.value || "";
+    const confirm = el.inputAuthConfirm?.value || "";
+    const isReg = app.auth.mode === "register";
+
+    if (!username || !password) {
+      showAuthError("Fyll inn brukernavn og passord.");
+      return;
+    }
+    if (isReg && password !== confirm) {
+      showAuthError("Passordene er ikke like.");
+      return;
+    }
+
+    if (el.btnAuthSubmit) {
+      el.btnAuthSubmit.disabled = true;
+      el.btnAuthSubmit.textContent = isReg ? "Oppretter..." : "Logger inn...";
+    }
+    if (el.authError) el.authError.classList.add("hidden");
+
+    const endpoint = isReg ? "/api/quiz/auth/register" : "/api/quiz/auth/login";
+    try {
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        showAuthError(data.error || "Kunne ikke logge inn.");
+        return;
+      }
+      app.auth.token = data.token;
+      app.auth.user = data.user;
+      try {
+        localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+        if (!localStorage.getItem("spillhjornet_player_name")) {
+          localStorage.setItem("spillhjornet_player_name", data.user.username);
+        }
+      } catch (_) {}
+      if (el.inputHostPlayerName && !el.inputHostPlayerName.value) {
+        el.inputHostPlayerName.value = data.user.username;
+      }
+      if (el.inputQuickName && !el.inputQuickName.value) {
+        el.inputQuickName.value = data.user.username;
+      }
+      updateAuthHeaderUI();
+      const shouldOpenProg = app.auth.afterLoginOpenProgress;
+      closeAuthModal();
+      showToast(isReg ? `Bruker «${data.user.username}» opprettet` : `Logget inn som ${data.user.username}`);
+      if (shouldOpenProg) {
+        openProgressView(app.progress.subject || app.settings.subject);
+      }
+    } catch (_) {
+      showAuthError("Nettverksfeil. Prøv igjen.");
+    } finally {
+      if (el.btnAuthSubmit) {
+        el.btnAuthSubmit.disabled = false;
+        el.btnAuthSubmit.textContent = isReg ? "Opprett bruker" : "Logg inn";
+      }
+    }
+  }
+
+  async function handleLogout() {
+    const token = app.auth.token;
+    if (token) {
+      try {
+        await fetch("/api/quiz/auth/logout", {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({}),
+        });
+      } catch (_) {}
+    }
+    app.auth.token = null;
+    app.auth.user = null;
+    app.progress.data = null;
+    try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
+    if (el.progressQuestionList) el.progressQuestionList.innerHTML = "";
+    updateAuthHeaderUI();
+    showToast("Logget ut");
+    if (app.currentView === "progress") {
+      showView("setup");
+    }
+  }
+
+  function formatAttemptDate(ts) {
+    if (!ts) return "";
+    try {
+      return new Date(ts * 1000).toLocaleDateString("nb-NO", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function progressScoreClass(q) {
+    if (!q.answered) return "is-unanswered";
+    const s = Number(q.bestScore || 0);
+    if (s >= 700) return "is-high";
+    if (s >= 450) return "is-mid";
+    return "is-low";
+  }
+
+  function renderProgressDashboard() {
+    const data = app.progress.data;
+    if (!data || !data.ok) return;
+
+    const summaries = data.subjectSummaries || [];
+    const subj = data.subject || null;
+    const allQuestions = data.questions || [];
+    if (subj) app.progress.subject = subj.id;
+
+    if (el.progressSubjectPills) {
+      el.progressSubjectPills.innerHTML = summaries.map((s) => {
+        const active = subj && s.id === subj.id;
+        return `
+          <button type="button" class="qz-choice-pill ${active ? "active" : ""}" data-prog-subj="${esc(s.id)}">
+            ${esc(s.name)} (${s.answeredQuestions}/${s.totalQuestions})
+          </button>
+        `;
+      }).join("");
+      el.progressSubjectPills.querySelectorAll("[data-prog-subj]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sid = btn.dataset.progSubj;
+          if (!sid || (subj && sid === subj.id)) return;
+          app.progress.categoryFilter = "all";
+          app.progress.typeFilter = "all";
+          openProgressView(sid);
+        });
+      });
+    }
+
+    const activeSummary = summaries.find((s) => subj && s.id === subj.id) || {
+      totalQuestions: allQuestions.length,
+      answeredQuestions: allQuestions.filter((q) => q.answered).length,
+      masteredQuestions: allQuestions.filter((q) => q.answered && (q.bestScore || 0) >= 700).length,
+      avgBestScore: null,
+      totalAttempts: allQuestions.reduce((acc, q) => acc + (q.attempts || 0), 0),
+    };
+
+    const pctCov = activeSummary.totalQuestions > 0
+      ? Math.round((activeSummary.answeredQuestions / activeSummary.totalQuestions) * 100)
+      : 0;
+
+    if (el.progressStatsGrid) {
+      el.progressStatsGrid.innerHTML = `
+        <div class="qz-stat-box">
+          <div class="qz-stat-label">Dekning</div>
+          <div class="qz-stat-val">${activeSummary.answeredQuestions} / ${activeSummary.totalQuestions}</div>
+          <div class="qz-stat-sub">${pctCov}% besvart</div>
+        </div>
+        <div class="qz-stat-box">
+          <div class="qz-stat-label">Mestret (&ge; 700p)</div>
+          <div class="qz-stat-val">${activeSummary.masteredQuestions}</div>
+          <div class="qz-stat-sub">spørsmål</div>
+        </div>
+        <div class="qz-stat-box">
+          <div class="qz-stat-label">Snitt (beste)</div>
+          <div class="qz-stat-val">${activeSummary.avgBestScore !== null && activeSummary.avgBestScore !== undefined ? activeSummary.avgBestScore : "—"}</div>
+          <div class="qz-stat-sub">av 1000 poeng</div>
+        </div>
+        <div class="qz-stat-box">
+          <div class="qz-stat-label">Totale forsøk</div>
+          <div class="qz-stat-val">${activeSummary.totalAttempts}</div>
+          <div class="qz-stat-sub">registrert</div>
+        </div>
+      `;
+    }
+
+    const cats = (subj && subj.categories) || [];
+    if (el.progressCategoryGrid) {
+      el.progressCategoryGrid.innerHTML = cats.map((c) => {
+        const pct = c.total > 0 ? Math.round((c.answered / c.total) * 100) : 0;
+        const isSel = app.progress.categoryFilter === c.id;
+        return `
+          <button type="button" class="qz-prog-cat-card ${isSel ? "is-active" : ""}" data-prog-cat="${esc(c.id)}">
+            <div class="qz-prog-cat-top">
+              <span class="qz-prog-cat-name">${esc(c.shortName || c.name)}</span>
+              <span class="qz-prog-cat-cnt">${c.answered}/${c.total}</span>
+            </div>
+            <div class="qz-progress-bar-track">
+              <div class="qz-progress-bar-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="qz-prog-cat-sub">
+              <span>${pct}% dekket</span>
+              <span>${c.avgBestScore !== null && c.avgBestScore !== undefined ? `Snitt ${c.avgBestScore}p` : "Ikke startet"}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+      el.progressCategoryGrid.querySelectorAll("[data-prog-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cid = btn.dataset.progCat;
+          app.progress.categoryFilter = app.progress.categoryFilter === cid ? "all" : cid;
+          if (el.progressCatFilter) el.progressCatFilter.value = app.progress.categoryFilter;
+          renderProgressDashboard();
+        });
+      });
+    }
+
+    if (el.progressCatFilter) {
+      const catOpts = [`<option value="all">Alle kategorier</option>`].concat(
+        cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${c.answered}/${c.total})</option>`),
+      );
+      el.progressCatFilter.innerHTML = catOpts.join("");
+      el.progressCatFilter.value = cats.some((c) => c.id === app.progress.categoryFilter)
+        ? app.progress.categoryFilter
+        : "all";
+    }
+
+    const presentTypes = Array.from(new Set(allQuestions.map((q) => q.type || "kort")));
+    if (el.progressTypeFilter) {
+      const typeOpts = [`<option value="all">Alle oppgavetyper</option>`].concat(
+        presentTypes.map((t) => `<option value="${esc(t)}">${esc(QTYPE_LABELS[t] || t)}</option>`),
+      );
+      el.progressTypeFilter.innerHTML = typeOpts.join("");
+      el.progressTypeFilter.value = presentTypes.includes(app.progress.typeFilter)
+        ? app.progress.typeFilter
+        : "all";
+    }
+
+    el.progressStatusPills?.querySelectorAll("[data-prog-status]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.progStatus === app.progress.statusFilter);
+    });
+
+    const searchQ = (app.progress.search || "").trim().toLowerCase();
+    const filtered = allQuestions.filter((q) => {
+      if (app.progress.statusFilter === "answered" && !q.answered) return false;
+      if (app.progress.statusFilter === "unanswered" && q.answered) return false;
+      if (app.progress.statusFilter === "weak" && (!q.answered || (q.bestScore || 0) >= 700)) return false;
+      if (app.progress.categoryFilter !== "all" && q.category !== app.progress.categoryFilter) return false;
+      if (app.progress.typeFilter !== "all" && (q.type || "kort") !== app.progress.typeFilter) return false;
+      if (searchQ) {
+        const hay = `${q.prompt || ""} ${q.source || ""} ${q.categoryName || ""}`.toLowerCase();
+        if (!hay.includes(searchQ)) return false;
+      }
+      return true;
+    });
+
+    if (el.progressListMeta) {
+      el.progressListMeta.textContent = `Viser ${filtered.length} av ${allQuestions.length} spørsmål`;
+    }
+
+    if (!el.progressQuestionList) return;
+    if (!filtered.length) {
+      el.progressQuestionList.innerHTML = `<div class="qz-muted" style="padding:1rem 0;">Ingen spørsmål matcher filteret.</div>`;
+      return;
+    }
+
+    el.progressQuestionList.innerHTML = filtered.map((q) => {
+      const typeLbl = QTYPE_LABELS[q.type] || q.type || "Oppgave";
+      const diffLbl = DIFF_LABELS[q.difficulty] || q.difficulty || "";
+      const scoreCls = progressScoreClass(q);
+      const scoreText = q.answered
+        ? `${q.bestScore} p`
+        : "Ubesvart";
+      const metaSub = q.answered
+        ? `${q.attempts} ${q.attempts === 1 ? "forsøk" : "forsøk"} &bull; Sist: ${q.lastScore} p${q.lastAnsweredAt ? ` (${formatAttemptDate(q.lastAnsweredAt)})` : ""}`
+        : "Ikke besvart enda";
+
+      const attemptsRows = (q.recentAttempts || []).map((a) => {
+        const modeTxt = MODE_LABELS[a.gamemode] || a.gamemode || "";
+        const timeTxt = a.responseTime != null ? ` &bull; ${Number(a.responseTime).toFixed(1)}s` : "";
+        const dateTxt = a.answeredAt ? formatAttemptDate(a.answeredAt) : "";
+        return `
+          <div class="qz-prog-attempt-row">
+            <div class="qz-prog-attempt-top">
+              <strong>${a.score} p</strong>
+              <span class="qz-muted">${esc(modeTxt)}${a.graderLabel ? ` (${esc(a.graderLabel)})` : ""}${timeTxt}</span>
+              <span class="qz-muted">${esc(dateTxt)}</span>
+            </div>
+            ${a.feedback ? `<div class="qz-prog-attempt-fb">${esc(a.feedback)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <details class="qz-prog-item">
+          <summary class="qz-prog-summary">
+            <div class="qz-prog-qmain">
+              <div class="qz-prog-qbadges">
+                <span class="qz-prog-chip">${esc(q.categoryName || q.category || "")}</span>
+                <span class="qz-prog-chip">${esc(typeLbl)}</span>
+                ${diffLbl ? `<span class="qz-prog-chip">${esc(diffLbl)}</span>` : ""}
+                ${q.source ? `<span class="qz-muted" style="font-size:0.78rem;">${esc(q.source)}</span>` : ""}
+              </div>
+              <div class="qz-prog-qtext">${esc(q.prompt || "")}</div>
+              <div class="qz-prog-qsub">${metaSub}</div>
+            </div>
+            <div class="qz-prog-score-col">
+              <span class="qz-prog-score-pill ${scoreCls}">${scoreText}</span>
+            </div>
+          </summary>
+          <div class="qz-prog-details-body">
+            ${attemptsRows || `<div class="qz-muted">Ingen registrerte forsøk på dette spørsmålet enda.</div>`}
+          </div>
+        </details>
+      `;
+    }).join("");
+  }
+
+  async function openProgressView(subjectId = null) {
+    if (!app.auth.user || !app.auth.token) {
+      openAuthModal("login", true);
+      return;
+    }
+    const targetSubj = subjectId || app.progress.subject || app.settings.subject || "";
+    const qs = targetSubj ? `?subject=${encodeURIComponent(targetSubj)}` : "";
+    showView("progress");
+    if (el.progressQuestionList && !app.progress.data) {
+      el.progressQuestionList.innerHTML = `<div class="qz-muted" style="padding:1rem 0;">Laster progresjon...</div>`;
+    }
+    try {
+      const resp = await fetch(`/api/quiz/progress${qs}`, { headers: authHeaders() });
+      const data = await resp.json();
+      if (resp.status === 401) {
+        app.auth.token = null;
+        app.auth.user = null;
+        try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
+        updateAuthHeaderUI();
+        showView(app.lastNonProgressView || "setup");
+        openAuthModal("login", true);
+        return;
+      }
+      if (!data.ok) {
+        showToast(data.error || "Kunne ikke laste progresjon.");
+        return;
+      }
+      app.progress.data = data;
+      renderProgressDashboard();
+    } catch (_) {
+      showToast("Nettverksfeil ved lasting av progresjon.");
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -596,7 +1107,7 @@
     try {
       const resp = await fetch("/api/quiz/action", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           roomCode: app.roomCode,
           playerId: app.playerId || "",
@@ -672,7 +1183,7 @@
     try {
       const resp = await fetch("/api/quiz/join", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ roomCode: code, playerName: name }),
       });
       const data = await resp.json();
@@ -752,7 +1263,7 @@
         if (app.roomCode && app.isHost) {
           const resp = await fetch("/api/quiz/update-settings", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: authHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify({
               roomCode: app.roomCode,
               hostToken: app.hostToken || "",
@@ -769,7 +1280,7 @@
 
         const resp = await fetch("/api/quiz/create-host", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({
             settings: app.settings,
             origin: window.location.origin,
@@ -849,10 +1360,68 @@
     el.btnReturnToLobby?.addEventListener("click", () => {
       sendAction("return_to_lobby", {});
     });
+
+    el.btnOpenProgress?.addEventListener("click", () => {
+      openProgressView(app.progress.subject || app.settings.subject);
+    });
+
+    el.btnAuthHeader?.addEventListener("click", () => {
+      if (app.auth.user) {
+        openProgressView(app.progress.subject || app.settings.subject);
+      } else {
+        openAuthModal("login", false);
+      }
+    });
+
+    el.btnProgressBack?.addEventListener("click", () => {
+      if (app.roomCode && app.roomState) {
+        applyRoomState(app.roomState);
+      } else {
+        showView("setup");
+      }
+    });
+
+    el.btnProgressLogout?.addEventListener("click", () => {
+      handleLogout();
+    });
+
+    el.progressStatusPills?.querySelectorAll("[data-prog-status]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        app.progress.statusFilter = btn.dataset.progStatus || "all";
+        renderProgressDashboard();
+      });
+    });
+
+    el.progressCatFilter?.addEventListener("change", () => {
+      app.progress.categoryFilter = el.progressCatFilter.value || "all";
+      renderProgressDashboard();
+    });
+
+    el.progressTypeFilter?.addEventListener("change", () => {
+      app.progress.typeFilter = el.progressTypeFilter.value || "all";
+      renderProgressDashboard();
+    });
+
+    el.progressSearch?.addEventListener("input", () => {
+      app.progress.search = el.progressSearch.value || "";
+      renderProgressDashboard();
+    });
+
+    el.authTabLogin?.addEventListener("click", () => setAuthMode("login"));
+    el.authTabRegister?.addEventListener("click", () => setAuthMode("register"));
+    el.btnAuthClose?.addEventListener("click", closeAuthModal);
+    el.authModalBackdrop?.addEventListener("click", closeAuthModal);
+    el.formAuth?.addEventListener("submit", handleAuthSubmit);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && el.authModal && !el.authModal.classList.contains("hidden")) {
+        closeAuthModal();
+      }
+    });
   }
 
   async function init() {
     bindEvents();
+    await restoreAuthSession();
 
     const params = new URLSearchParams(window.location.search);
     const joinParam = (params.get("join") || params.get("code") || "").trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
