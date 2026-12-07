@@ -2049,8 +2049,17 @@
 
 .qz-progress-filter-inputs {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.2fr;
+  grid-template-columns: 1fr 1fr 1fr 1.2fr;
   gap: 0.7rem;
+}
+
+.qz-prog-section-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  margin-bottom: 0.5rem;
 }
 
 .qz-prog-meta {
@@ -2215,7 +2224,19 @@
   }
 }
 
-/* --- Solo Unanswered Toggle Switch --- */
+/* --- Solo Practice Toggles --- */
+.qz-solo-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 760px) {
+  .qz-solo-toggles {
+    grid-template-columns: 1fr;
+  }
+}
+
 .qz-solo-toggle-row {
   display: flex;
   align-items: center;

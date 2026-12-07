@@ -18,6 +18,7 @@ from games.Quiz.progress_store import (
     get_answered_question_ids,
     get_user_attempts_map,
     get_user_by_token,
+    get_user_question_best_scores,
     login_user,
     logout_token,
     record_attempt,
@@ -210,6 +211,7 @@ def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
         "difficulty": "medium",
         "timer": "normal",
         "onlyUnanswered": False,
+        "prioritizeWeak": False,
     }
 
 
@@ -451,6 +453,9 @@ class QuizRoom:
             if "onlyUnanswered" in new_settings:
                 self.settings["onlyUnanswered"] = bool(new_settings["onlyUnanswered"])
 
+            if "prioritizeWeak" in new_settings:
+                self.settings["prioritizeWeak"] = bool(new_settings["prioritizeWeak"])
+
             self.ready_start_ids.clear()
             self.bump()
             return {"ok": True, "settings": self.settings}
@@ -475,17 +480,30 @@ class QuizRoom:
             if not subj:
                 return {"ok": False, "error": "Fant ikke valgt fag."}
 
-            only_unanswered = bool(self.settings.get("onlyUnanswered")) and len(self.player_order) == 1
+            is_solo = len(self.player_order) == 1
+            only_unanswered = bool(self.settings.get("onlyUnanswered")) and is_solo
+            prioritize_weak = bool(self.settings.get("prioritizeWeak")) and is_solo and not only_unanswered
             if only_unanswered:
                 uid = self.player_user_ids.get(self.player_order[0])
                 if not uid:
                     return {"ok": False, "error": "Logg inn for å bruke «Kun ubesvarte spørsmål»."}
-                excluded_ids = get_answered_question_ids(uid, self.settings["subject"])
+                best_scores = get_user_question_best_scores(uid, self.settings["subject"])
+                excluded_ids = set(best_scores.keys())
+            elif prioritize_weak:
+                uid = self.player_user_ids.get(self.player_order[0])
+                if uid:
+                    best_scores = get_user_question_best_scores(uid, self.settings["subject"])
+                else:
+                    prioritize_weak = False
+                    best_scores = {}
+                excluded_ids = set()
             else:
                 excluded_ids = set()
+                best_scores = {}
 
             engine_settings = dict(self.settings)
             engine_settings["onlyUnanswered"] = only_unanswered
+            engine_settings["prioritizeWeak"] = prioritize_weak
 
             candidate_engine = FritekstEngine(
                 subj,
@@ -495,6 +513,7 @@ class QuizRoom:
                 on_async_update=self._on_engine_async_update,
                 on_round_recorded=self._on_round_recorded,
                 excluded_question_ids=excluded_ids,
+                question_best_scores=best_scores,
             )
             if getattr(candidate_engine, "no_unanswered_left", False):
                 return {
@@ -739,9 +758,12 @@ class QuizAPI:
                 if c.get("id")
             }
 
+            type_stats: Dict[str, Dict[str, Any]] = {}
+
             for q in qs:
                 qid = str(q.get("id") or "")
                 cid = str(q.get("category") or "")
+                qtype = str(q.get("type") or "kort")
                 cname = cat_name_map.get(cid, cid)
                 agg = subj_attempts.get(qid)
 
@@ -764,9 +786,25 @@ class QuizAPI:
                         if best >= 700:
                             cat_stats[cid]["mastered"] += 1
 
+                if qtype not in type_stats:
+                    type_stats[qtype] = {
+                        "id": qtype,
+                        "total": 0,
+                        "answered": 0,
+                        "mastered": 0,
+                        "_scores": [],
+                    }
+                type_stats[qtype]["total"] += 1
+                if agg:
+                    best_t = int(agg.get("bestScore", 0))
+                    type_stats[qtype]["answered"] += 1
+                    type_stats[qtype]["_scores"].append(best_t)
+                    if best_t >= 700:
+                        type_stats[qtype]["mastered"] += 1
+
                 question_rows.append({
                     "id": qid,
-                    "type": str(q.get("type") or "kort"),
+                    "type": qtype,
                     "category": cid,
                     "categoryName": cname,
                     "difficulty": str(q.get("difficulty") or "medium"),
@@ -789,11 +827,25 @@ class QuizAPI:
                 cs["avgBestScore"] = int(round(sum(scores) / len(scores))) if scores else None
                 formatted_cats.append(cs)
 
+            canonical_type_order = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "drofting"]
+            ordered_types = [t for t in canonical_type_order if t in type_stats] + [
+                t for t in type_stats if t not in canonical_type_order
+            ]
+            formatted_types: List[Dict[str, Any]] = []
+            for tid in ordered_types:
+                ts = type_stats[tid]
+                if ts["total"] <= 0:
+                    continue
+                tscores = ts.pop("_scores")
+                ts["avgBestScore"] = int(round(sum(tscores) / len(tscores))) if tscores else None
+                formatted_types.append(ts)
+
             selected_subject_obj = {
                 "id": selected_sid,
                 "name": subj_data.get("name", selected_sid),
                 "fullName": subj_data.get("fullName", selected_sid),
                 "categories": formatted_cats,
+                "questionTypes": formatted_types,
             }
 
         return {

@@ -23,6 +23,7 @@ READING_SECONDS = 10.0
 MAX_TYPERACER_SECONDS = 240.0
 KOMBO_TYPING_GRACE_SECONDS = 90.0
 KOMBO_PASS_THRESHOLD = 400  # AI score < 400 yields minus points (-400..0)
+WEAK_SCORE_THRESHOLD = 700
 
 
 def normalize_typing_text(raw: str) -> str:
@@ -367,6 +368,7 @@ class FritekstEngine:
             Callable[[str, Dict[str, Any], str, Dict[str, Dict[str, Any]], str], None]
         ] = None,
         excluded_question_ids: Optional[set] = None,
+        question_best_scores: Optional[Dict[str, int]] = None,
     ) -> None:
         self.subject_data = subject_data
         self.players = players
@@ -411,7 +413,9 @@ class FritekstEngine:
         self.subject_id = subj_id
         self.essay_pool = load_essay_questions(subj_id, subject_data)
         self.only_unanswered: bool = bool(settings.get("onlyUnanswered"))
+        self.prioritize_weak: bool = bool(settings.get("prioritizeWeak")) and not self.only_unanswered
         self.excluded_ids: set = set(excluded_question_ids or ())
+        self.question_best_scores: Dict[str, int] = dict(question_best_scores or {})
         self.no_unanswered_left: bool = False
         self.used_ids: set = set()
 
@@ -480,6 +484,35 @@ class FritekstEngine:
         in_cats = self._get_eligible_pool()
         if not in_cats:
             return None
+
+        if self.prioritize_weak:
+            unused = [q for q in in_cats if q["id"] not in self.used_ids]
+            if not unused:
+                unused = list(in_cats)
+            priority_pool = [
+                q for q in unused
+                if (q["id"] not in self.question_best_scores)
+                or (self.question_best_scores[q["id"]] < WEAK_SCORE_THRESHOLD)
+            ]
+            if priority_pool:
+                cand = (
+                    [q for q in priority_pool if q.get("difficulty") == self.difficulty]
+                    if self.difficulty != "mixed"
+                    else []
+                )
+                chosen = random.choice(cand or priority_pool)
+            else:
+                cand = (
+                    [q for q in unused if q.get("difficulty") == self.difficulty]
+                    if self.difficulty != "mixed"
+                    else []
+                )
+                mastered = cand or unused
+                mastered.sort(key=lambda q: self.question_best_scores.get(q["id"], 0))
+                slice_n = max(1, min(5, len(mastered)))
+                chosen = random.choice(mastered[:slice_n])
+            self.used_ids.add(chosen["id"])
+            return chosen
 
         if self.difficulty != "mixed":
             pool = [q for q in in_cats if q.get("difficulty") == self.difficulty and q["id"] not in self.used_ids]

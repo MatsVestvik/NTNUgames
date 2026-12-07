@@ -26,11 +26,11 @@
 
   const QTYPE_LABELS = {
     all: "Alle oppgaver",
-    begrep: "Kun begrep",
+    begrep: "Begrep",
     kort: "Redegjørelse",
-    drofting: "Kun drøfting",
+    drofting: "Drøfting",
     flervalg: "Flervalg",
-    eksempel_kortsvar: "Eksempler på kortsvarsoppgaver",
+    eksempel_kortsvar: "Eksempler på kortsvar",
   };
 
   function esc(str) {
@@ -79,7 +79,10 @@
     setFtDifficulty: document.getElementById("setFtDifficulty"),
     fieldTimer: document.getElementById("fieldTimer"),
     setFtTimer: document.getElementById("setFtTimer"),
+    fieldSoloPracticeToggles: document.getElementById("fieldSoloPracticeToggles"),
     fieldOnlyUnanswered: document.getElementById("fieldOnlyUnanswered"),
+    togglePrioritizeWeak: document.getElementById("togglePrioritizeWeak"),
+    prioritizeWeakHint: document.getElementById("prioritizeWeakHint"),
     toggleOnlyUnanswered: document.getElementById("toggleOnlyUnanswered"),
     onlyUnansweredHint: document.getElementById("onlyUnansweredHint"),
     btnStartQuiz: document.getElementById("btnStartQuiz"),
@@ -110,10 +113,13 @@
     btnProgressLogout: document.getElementById("btnProgressLogout"),
     progressSubjectPills: document.getElementById("progressSubjectPills"),
     progressStatsGrid: document.getElementById("progressStatsGrid"),
+    progressTypesSection: document.getElementById("progressTypesSection"),
+    progressTypeGrid: document.getElementById("progressTypeGrid"),
     progressCategoryGrid: document.getElementById("progressCategoryGrid"),
     progressStatusPills: document.getElementById("progressStatusPills"),
     progressCatFilter: document.getElementById("progressCatFilter"),
     progressTypeFilter: document.getElementById("progressTypeFilter"),
+    progressSort: document.getElementById("progressSort"),
     progressSearch: document.getElementById("progressSearch"),
     progressListMeta: document.getElementById("progressListMeta"),
     progressQuestionList: document.getElementById("progressQuestionList"),
@@ -155,7 +161,9 @@
       difficulty: "medium",
       timer: "normal",
       onlyUnanswered: false,
+      prioritizeWeak: true,
     },
+    prioritizeWeakUserTouched: false,
     roomState: null,
     pollTimer: null,
     toastHideTimer: null,
@@ -164,7 +172,7 @@
       user: null,
       mode: "login",
       afterLoginOpenProgress: false,
-      afterLoginEnableUnanswered: false,
+      afterLoginEnableToggle: null,
     },
     progress: {
       data: null,
@@ -172,6 +180,7 @@
       statusFilter: "all",
       categoryFilter: "all",
       typeFilter: "all",
+      sortBy: "default",
       search: "",
     },
   };
@@ -232,26 +241,44 @@
     if (el.progressUsername) {
       el.progressUsername.textContent = user ? user.username : "-";
     }
-    syncOnlyUnansweredUI();
+    syncSoloTogglesUI();
   }
 
-  function syncOnlyUnansweredUI() {
+  function syncSoloTogglesUI() {
     const showRow = app.setupTab === "solo" && !(app.roomCode && app.isHost);
-    el.fieldOnlyUnanswered?.classList.toggle("hidden", !showRow);
+    el.fieldSoloPracticeToggles?.classList.toggle("hidden", !showRow);
     const loggedIn = Boolean(app.auth.user);
     if (!loggedIn) {
       app.settings.onlyUnanswered = false;
       if (el.toggleOnlyUnanswered) el.toggleOnlyUnanswered.checked = false;
+      if (el.togglePrioritizeWeak) el.togglePrioritizeWeak.checked = false;
       if (el.onlyUnansweredHint) {
         el.onlyUnansweredHint.textContent = "Krever innlogging – trykk for å logge inn.";
       }
-    } else {
-      if (el.toggleOnlyUnanswered) {
-        el.toggleOnlyUnanswered.checked = Boolean(app.settings.onlyUnanswered);
+      if (el.prioritizeWeakHint) {
+        el.prioritizeWeakHint.textContent = "Krever innlogging – trykk for å logge inn.";
       }
-      if (el.onlyUnansweredHint) {
-        el.onlyUnansweredHint.textContent = "Trekker kun oppgaver du ikke har besvart enda i valgt fag.";
-      }
+      return;
+    }
+
+    if (!app.prioritizeWeakUserTouched && !app.settings.onlyUnanswered) {
+      app.settings.prioritizeWeak = true;
+    }
+    if (app.settings.onlyUnanswered && app.settings.prioritizeWeak) {
+      app.settings.prioritizeWeak = false;
+    }
+
+    if (el.toggleOnlyUnanswered) {
+      el.toggleOnlyUnanswered.checked = Boolean(app.settings.onlyUnanswered);
+    }
+    if (el.togglePrioritizeWeak) {
+      el.togglePrioritizeWeak.checked = Boolean(app.settings.prioritizeWeak);
+    }
+    if (el.onlyUnansweredHint) {
+      el.onlyUnansweredHint.textContent = "Trekker bare oppgaver du ikke har besvart enda i valgt fag.";
+    }
+    if (el.prioritizeWeakHint) {
+      el.prioritizeWeakHint.textContent = "Gir deg oppgaver under 700p eller som du ikke har svart på først.";
     }
   }
 
@@ -308,7 +335,7 @@
       el.authError.classList.add("hidden");
     }
     app.auth.afterLoginOpenProgress = false;
-    app.auth.afterLoginEnableUnanswered = false;
+    app.auth.afterLoginEnableToggle = null;
   }
 
   function showAuthError(msg) {
@@ -402,8 +429,14 @@
       if (el.inputQuickName && !el.inputQuickName.value) {
         el.inputQuickName.value = data.user.username;
       }
-      if (app.auth.afterLoginEnableUnanswered) {
+      if (app.auth.afterLoginEnableToggle === "onlyUnanswered") {
+        app.prioritizeWeakUserTouched = true;
         app.settings.onlyUnanswered = true;
+        app.settings.prioritizeWeak = false;
+      } else if (app.auth.afterLoginEnableToggle === "prioritizeWeak") {
+        app.prioritizeWeakUserTouched = true;
+        app.settings.prioritizeWeak = true;
+        app.settings.onlyUnanswered = false;
       }
       updateAuthHeaderUI();
       const shouldOpenProg = app.auth.afterLoginOpenProgress;
@@ -436,6 +469,8 @@
     app.auth.token = null;
     app.auth.user = null;
     app.settings.onlyUnanswered = false;
+    app.settings.prioritizeWeak = true;
+    app.prioritizeWeakUserTouched = false;
     app.progress.data = null;
     try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
     if (el.progressQuestionList) el.progressQuestionList.innerHTML = "";
@@ -534,6 +569,38 @@
       `;
     }
 
+    const qtypes = (subj && subj.questionTypes) || [];
+    if (el.progressTypesSection && el.progressTypeGrid) {
+      el.progressTypesSection.classList.toggle("hidden", !qtypes.length);
+      el.progressTypeGrid.innerHTML = qtypes.map((t) => {
+        const pct = t.total > 0 ? Math.round((t.answered / t.total) * 100) : 0;
+        const isSel = app.progress.typeFilter === t.id;
+        return `
+          <button type="button" class="qz-prog-cat-card ${isSel ? "is-active" : ""}" data-prog-type="${esc(t.id)}">
+            <div class="qz-prog-cat-top">
+              <span class="qz-prog-cat-name">${esc(QTYPE_LABELS[t.id] || t.id)}</span>
+              <span class="qz-prog-cat-cnt">${t.answered}/${t.total}</span>
+            </div>
+            <div class="qz-progress-bar-track">
+              <div class="qz-progress-bar-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="qz-prog-cat-sub">
+              <span>${pct}% dekket &bull; ${t.mastered} mestret</span>
+              <span>${t.avgBestScore !== null && t.avgBestScore !== undefined ? `Snitt ${t.avgBestScore}p` : "Ikke startet"}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+      el.progressTypeGrid.querySelectorAll("[data-prog-type]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tid = btn.dataset.progType;
+          app.progress.typeFilter = app.progress.typeFilter === tid ? "all" : tid;
+          if (el.progressTypeFilter) el.progressTypeFilter.value = app.progress.typeFilter;
+          renderProgressDashboard();
+        });
+      });
+    }
+
     const cats = (subj && subj.categories) || [];
     if (el.progressCategoryGrid) {
       el.progressCategoryGrid.innerHTML = cats.map((c) => {
@@ -586,6 +653,10 @@
         : "all";
     }
 
+    if (el.progressSort) {
+      el.progressSort.value = app.progress.sortBy || "default";
+    }
+
     el.progressStatusPills?.querySelectorAll("[data-prog-status]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.progStatus === app.progress.statusFilter);
     });
@@ -603,6 +674,31 @@
       }
       return true;
     });
+
+    const sortBy = app.progress.sortBy || "default";
+    if (sortBy === "score_asc") {
+      filtered.sort((a, b) => {
+        if (a.answered !== b.answered) return a.answered ? -1 : 1;
+        return ((a.bestScore ?? 0) - (b.bestScore ?? 0)) || ((a.lastScore ?? 0) - (b.lastScore ?? 0));
+      });
+    } else if (sortBy === "score_desc") {
+      filtered.sort((a, b) => {
+        if (a.answered !== b.answered) return a.answered ? -1 : 1;
+        return ((b.bestScore ?? 0) - (a.bestScore ?? 0)) || ((b.lastScore ?? 0) - (a.lastScore ?? 0));
+      });
+    } else if (sortBy === "recent") {
+      filtered.sort((a, b) => {
+        if (a.answered !== b.answered) return a.answered ? -1 : 1;
+        return (b.lastAnsweredAt || 0) - (a.lastAnsweredAt || 0);
+      });
+    } else if (sortBy === "attempts_desc") {
+      filtered.sort((a, b) => ((b.attempts || 0) - (a.attempts || 0)) || ((a.bestScore ?? 9999) - (b.bestScore ?? 9999)));
+    } else if (sortBy === "unanswered_first") {
+      filtered.sort((a, b) => {
+        if (a.answered !== b.answered) return a.answered ? 1 : -1;
+        return (a.bestScore ?? 0) - (b.bestScore ?? 0);
+      });
+    }
 
     if (el.progressListMeta) {
       el.progressListMeta.textContent = `Viser ${filtered.length} av ${allQuestions.length} spørsmål`;
@@ -854,7 +950,7 @@
     el.setFtTimer.value = TIMER_LABELS[app.settings.timer] ? app.settings.timer : "normal";
     renderGamemodeCards();
     renderQuestionTypePills();
-    syncOnlyUnansweredUI();
+    syncSoloTogglesUI();
 
     el.btnStartQuiz.disabled = false;
     if (app.roomCode && app.isHost) {
@@ -885,7 +981,9 @@
       qtypePart = ` • ${QTYPE_LABELS[s.questionType] || s.questionType}`;
     }
     const timePart = s.gamemode === "typeracer" ? "" : ` • ${TIMER_LABELS[s.timer] || "Normal tid"}`;
-    const unansweredPart = s.onlyUnanswered ? " • Kun ubesvarte" : "";
+    const unansweredPart = s.onlyUnanswered
+      ? " • Kun ubesvarte"
+      : (s.prioritizeWeak ? " • Prioriterer svake/ubesvarte" : "");
 
     el.lobbyCode.textContent = state.roomCode || "----";
     el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject}${qtypePart} • ${s.essayRounds || 3} runder • ${diffLabel}${timePart}${unansweredPart}`;
@@ -1275,16 +1373,34 @@
     el.setFtRounds?.addEventListener("change", () => { app.settings.essayRounds = parseInt(el.setFtRounds.value, 10) || 3; });
     el.setFtDifficulty?.addEventListener("change", () => { app.settings.difficulty = el.setFtDifficulty.value || "medium"; });
     el.setFtTimer?.addEventListener("change", () => { app.settings.timer = el.setFtTimer.value || "normal"; });
+    el.togglePrioritizeWeak?.addEventListener("change", () => {
+      const want = Boolean(el.togglePrioritizeWeak.checked);
+      if (want && !app.auth.user) {
+        el.togglePrioritizeWeak.checked = false;
+        app.settings.prioritizeWeak = false;
+        app.auth.afterLoginEnableToggle = "prioritizeWeak";
+        openAuthModal("login", false);
+        return;
+      }
+      app.prioritizeWeakUserTouched = true;
+      app.settings.prioritizeWeak = want;
+      if (want) app.settings.onlyUnanswered = false;
+      syncSoloTogglesUI();
+    });
+
     el.toggleOnlyUnanswered?.addEventListener("change", () => {
       const want = Boolean(el.toggleOnlyUnanswered.checked);
       if (want && !app.auth.user) {
         el.toggleOnlyUnanswered.checked = false;
         app.settings.onlyUnanswered = false;
-        app.auth.afterLoginEnableUnanswered = true;
+        app.auth.afterLoginEnableToggle = "onlyUnanswered";
         openAuthModal("login", false);
         return;
       }
+      app.prioritizeWeakUserTouched = true;
       app.settings.onlyUnanswered = want;
+      if (want) app.settings.prioritizeWeak = false;
+      syncSoloTogglesUI();
     });
 
     el.btnStartQuiz?.addEventListener("click", async () => {
@@ -1303,6 +1419,7 @@
       const payloadSettings = {
         ...app.settings,
         onlyUnanswered: isSolo ? Boolean(app.settings.onlyUnanswered) : false,
+        prioritizeWeak: isSolo && Boolean(app.auth.user) ? Boolean(app.settings.prioritizeWeak) : false,
       };
 
       el.btnStartQuiz.disabled = true;
@@ -1448,6 +1565,11 @@
 
     el.progressTypeFilter?.addEventListener("change", () => {
       app.progress.typeFilter = el.progressTypeFilter.value || "all";
+      renderProgressDashboard();
+    });
+
+    el.progressSort?.addEventListener("change", () => {
+      app.progress.sortBy = el.progressSort.value || "default";
       renderProgressDashboard();
     });
 

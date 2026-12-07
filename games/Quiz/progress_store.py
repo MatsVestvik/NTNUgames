@@ -394,3 +394,24 @@ def get_answered_question_ids(user_id: int, subject_id: str) -> set[str]:
         finally:
             conn.close()
 
+
+def get_user_question_best_scores(user_id: int, subject_id: str) -> Dict[str, int]:
+    """Return {question_id: max_score} for all questions answered by user_id in subject_id."""
+    if not user_id:
+        return {}
+    with _db_lock:
+        conn = _get_conn()
+        try:
+            rows = conn.execute(
+                """
+                SELECT question_id, MAX(score) AS best_score
+                FROM question_attempts
+                WHERE user_id = ? AND subject_id = ?
+                GROUP BY question_id
+                """,
+                (int(user_id), str(subject_id or "").strip().upper()),
+            ).fetchall()
+            return {str(r["question_id"]): int(r["best_score"]) for r in rows if r["question_id"]}
+        finally:
+            conn.close()
+
