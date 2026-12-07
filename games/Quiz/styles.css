@@ -2315,3 +2315,188 @@
   font-size: 0.8rem;
   color: #94a3b8;
 }
+
+/* --- Score Progression Curve --- */
+.qz-prog-chart-card {
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.qz-chart-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.qz-chart-summary {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.qz-chart-delta.is-up {
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.qz-chart-delta.is-down {
+  color: #fca5a5;
+  font-weight: 700;
+}
+
+.qz-chart-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.qz-select-sm {
+  padding: 0.42rem 0.65rem;
+  font-size: 0.82rem;
+  min-width: 135px;
+}
+
+.qz-chart-stage {
+  position: relative;
+  width: 100%;
+  min-height: 150px;
+}
+
+.qz-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.qz-chart-grid {
+  stroke: rgba(148, 163, 184, 0.14);
+  stroke-width: 1;
+}
+
+.qz-chart-grid.is-mastery {
+  stroke: rgba(16, 185, 129, 0.4);
+  stroke-dasharray: 4 4;
+}
+
+.qz-chart-axis {
+  fill: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.qz-chart-pt {
+  cursor: pointer;
+  transition: transform 0.12s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.qz-chart-pt:hover,
+.qz-chart-pt:focus {
+  transform: scale(1.45);
+  outline: none;
+}
+
+.qz-chart-empty {
+  padding: 2.1rem 1rem;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.9rem;
+  border-radius: 10px;
+  background: rgba(8, 12, 20, 0.45);
+  border: 1px dashed rgba(148, 163, 184, 0.2);
+}
+
+.qz-chart-tooltip {
+  position: absolute;
+  z-index: 15;
+  min-width: 195px;
+  max-width: 270px;
+  padding: 0.55rem 0.72rem;
+  border-radius: 10px;
+  background: rgba(8, 12, 20, 0.97);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 10px));
+}
+
+.qz-chart-tooltip.is-right {
+  transform: translate(-92%, calc(-100% - 10px));
+}
+
+.qz-chart-tooltip.is-low {
+  transform: translate(-50%, 14px);
+}
+
+.qz-chart-tooltip.is-right.is-low {
+  transform: translate(-92%, 14px);
+}
+
+.qz-tip-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.qz-tip-meta {
+  margin-top: 0.15rem;
+  font-size: 0.76rem;
+  color: #7dd3fc;
+}
+
+.qz-tip-prompt {
+  margin-top: 0.28rem;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.qz-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.qz-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.qz-legend-dot.is-raw {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #38bdf8;
+}
+
+.qz-legend-line {
+  width: 18px;
+  height: 0;
+  border-top: 2px dashed #10b981;
+}
+
+.qz-legend-line.is-mastery {
+  border-top-color: rgba(16, 185, 129, 0.55);
+}
+
+@media (max-width: 760px) {
+  .qz-chart-filters {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

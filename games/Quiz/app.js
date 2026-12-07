@@ -113,6 +113,12 @@
     btnProgressLogout: document.getElementById("btnProgressLogout"),
     progressSubjectPills: document.getElementById("progressSubjectPills"),
     progressStatsGrid: document.getElementById("progressStatsGrid"),
+    progressChartSection: document.getElementById("progressChartSection"),
+    progressChartSummary: document.getElementById("progressChartSummary"),
+    chartSubjectFilter: document.getElementById("chartSubjectFilter"),
+    chartCategoryFilter: document.getElementById("chartCategoryFilter"),
+    chartTypeFilter: document.getElementById("chartTypeFilter"),
+    progressChartStage: document.getElementById("progressChartStage"),
     progressTypesSection: document.getElementById("progressTypesSection"),
     progressTypeGrid: document.getElementById("progressTypeGrid"),
     progressCategoryGrid: document.getElementById("progressCategoryGrid"),
@@ -182,6 +188,10 @@
       typeFilter: "all",
       sortBy: "default",
       search: "",
+      chartSubject: "all",
+      chartCategory: "all",
+      chartType: "all",
+      chartSubjectTouched: false,
     },
   };
 
@@ -472,6 +482,10 @@
     app.settings.prioritizeWeak = true;
     app.prioritizeWeakUserTouched = false;
     app.progress.data = null;
+    app.progress.chartSubject = "all";
+    app.progress.chartCategory = "all";
+    app.progress.chartType = "all";
+    app.progress.chartSubjectTouched = false;
     try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
     if (el.progressQuestionList) el.progressQuestionList.innerHTML = "";
     updateAuthHeaderUI();
@@ -503,6 +517,255 @@
     return "is-low";
   }
 
+  function formatShortChartDate(ts) {
+    if (!ts) return "";
+    try {
+      return new Date(ts * 1000).toLocaleDateString("nb-NO", {
+        day: "2-digit",
+        month: "short",
+      });
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function renderScoreChart(data) {
+    if (!el.progressChartStage || !data) return;
+    const summaries = data.subjectSummaries || [];
+    const subjCatsMap = data.subjectCategories || {};
+    const history = data.attemptHistory || [];
+    const activeSubj = data.subject || null;
+
+    if (!app.progress.chartSubjectTouched && activeSubj && app.progress.chartSubject === "all" && summaries.length <= 1) {
+      app.progress.chartSubject = activeSubj.id;
+    }
+
+    if (el.chartSubjectFilter) {
+      const validSubjIds = new Set(["all"].concat(summaries.map((s) => s.id)));
+      if (!validSubjIds.has(app.progress.chartSubject)) {
+        app.progress.chartSubject = "all";
+      }
+      el.chartSubjectFilter.innerHTML = [`<option value="all">Alle emner</option>`].concat(
+        summaries.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`),
+      ).join("");
+      el.chartSubjectFilter.value = app.progress.chartSubject;
+    }
+
+    const selSubj = app.progress.chartSubject || "all";
+    if (el.chartCategoryFilter) {
+      let catOptions = [{ value: "all", label: "Alle temaer" }];
+      if (selSubj === "all") {
+        summaries.forEach((s) => {
+          (subjCatsMap[s.id] || []).forEach((c) => {
+            catOptions.push({
+              value: `${s.id}::${c.id}`,
+              label: `${s.name} – ${c.shortName || c.name}`,
+            });
+          });
+        });
+      } else {
+        (subjCatsMap[selSubj] || []).forEach((c) => {
+          catOptions.push({
+            value: c.id,
+            label: c.shortName || c.name,
+          });
+        });
+      }
+      const validCatVals = new Set(catOptions.map((o) => o.value));
+      if (!validCatVals.has(app.progress.chartCategory)) {
+        app.progress.chartCategory = "all";
+      }
+      el.chartCategoryFilter.innerHTML = catOptions.map(
+        (o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`,
+      ).join("");
+      el.chartCategoryFilter.value = app.progress.chartCategory;
+    }
+
+    if (el.chartTypeFilter) {
+      const canonical = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "drofting"];
+      const seenTypes = new Set(history.map((h) => h.type || "kort"));
+      const ordered = canonical.filter((t) => seenTypes.has(t)).concat(
+        Array.from(seenTypes).filter((t) => !canonical.includes(t)),
+      );
+      const listTypes = ordered.length ? ordered : canonical;
+      const validTypeVals = new Set(["all"].concat(listTypes));
+      if (!validTypeVals.has(app.progress.chartType)) {
+        app.progress.chartType = "all";
+      }
+      el.chartTypeFilter.innerHTML = [`<option value="all">Alle oppgavetyper</option>`].concat(
+        listTypes.map((t) => `<option value="${esc(t)}">${esc(QTYPE_LABELS[t] || t)}</option>`),
+      ).join("");
+      el.chartTypeFilter.value = app.progress.chartType;
+    }
+
+    const catFilter = app.progress.chartCategory || "all";
+    const typeFilter = app.progress.chartType || "all";
+    const pts = history.filter((pt) => {
+      if (selSubj !== "all" && pt.subjectId !== selSubj) return false;
+      if (catFilter !== "all") {
+        if (catFilter.includes("::")) {
+          const [fSid, fCid] = catFilter.split("::");
+          if (pt.subjectId !== fSid || pt.category !== fCid) return false;
+        } else if (pt.category !== catFilter) {
+          return false;
+        }
+      }
+      if (typeFilter !== "all" && (pt.type || "kort") !== typeFilter) return false;
+      return true;
+    });
+
+    if (!pts.length) {
+      if (el.progressChartSummary) {
+        el.progressChartSummary.textContent = "Ingen svar matcher valgte filtre";
+      }
+      el.progressChartStage.innerHTML = `
+        <div class="qz-chart-empty">Ingen registrerte svar for dette utvalget enda.</div>
+      `;
+      return;
+    }
+
+    const avg = Math.round(pts.reduce((acc, p) => acc + Number(p.score || 0), 0) / pts.length);
+    const last = pts[pts.length - 1];
+    let trendHtml = "";
+    if (pts.length >= 4) {
+      const mid = Math.floor(pts.length / 2);
+      const firstHalf = pts.slice(0, mid);
+      const secondHalf = pts.slice(mid);
+      const avg1 = firstHalf.reduce((s, p) => s + Number(p.score || 0), 0) / firstHalf.length;
+      const avg2 = secondHalf.reduce((s, p) => s + Number(p.score || 0), 0) / secondHalf.length;
+      const delta = Math.round(avg2 - avg1);
+      if (delta !== 0) {
+        const cls = delta > 0 ? "is-up" : "is-down";
+        const sign = delta > 0 ? `+${delta}` : String(delta);
+        trendHtml = ` &bull; <span class="qz-chart-delta ${cls}">${sign}p trend</span>`;
+      }
+    }
+    if (el.progressChartSummary) {
+      el.progressChartSummary.innerHTML = `${pts.length} svar &bull; Snitt ${avg}p &bull; Siste ${last.score}p${trendHtml}`;
+    }
+
+    const W = 800;
+    const H = 230;
+    const pad = { top: 18, right: 20, bottom: 32, left: 46 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+    const n = pts.length;
+
+    const coords = pts.map((pt, i) => {
+      const x = n === 1 ? (pad.left + plotW / 2) : (pad.left + (i / (n - 1)) * plotW);
+      const clampedScore = Math.max(0, Math.min(1000, Number(pt.score || 0)));
+      const y = pad.top + (1 - clampedScore / 1000) * plotH;
+      const color = clampedScore >= 700 ? "#10b981" : (clampedScore >= 450 ? "#f59e0b" : "#ef4444");
+      return { x, y, sc: clampedScore, color, pt };
+    });
+
+    const yTicks = [0, 250, 500, 700, 1000];
+    const gridHtml = yTicks.map((val) => {
+      const y = pad.top + (1 - val / 1000) * plotH;
+      const isMastery = val === 700;
+      return `
+        <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}"
+          class="qz-chart-grid${isMastery ? " is-mastery" : ""}" />
+        <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="qz-chart-axis">${val}</text>
+      `;
+    }).join("");
+
+    const linePts = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+    const baseY = (pad.top + plotH).toFixed(1);
+    const areaPts = n >= 2
+      ? `${coords[0].x.toFixed(1)},${baseY} ${linePts} ${coords[n - 1].x.toFixed(1)},${baseY}`
+      : "";
+
+    let maPolylineHtml = "";
+    if (n >= 3) {
+      const win = Math.min(5, Math.max(3, Math.ceil(n / 6)));
+      const maCoords = pts.map((_, i) => {
+        const start = Math.max(0, i - win + 1);
+        const slice = pts.slice(start, i + 1);
+        const maVal = slice.reduce((s, p) => s + Math.max(0, Math.min(1000, Number(p.score || 0))), 0) / slice.length;
+        const my = pad.top + (1 - maVal / 1000) * plotH;
+        return `${coords[i].x.toFixed(1)},${my.toFixed(1)}`;
+      }).join(" ");
+      maPolylineHtml = `<polyline fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="5 4" points="${maCoords}" />`;
+    }
+
+    const radius = n > 60 ? 3 : (n > 25 ? 4 : 5);
+    const circlesHtml = coords.map((c, idx) => `
+      <circle class="qz-chart-pt" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${radius}"
+        fill="${c.color}" stroke="#0b1120" stroke-width="1.5"
+        data-pt-idx="${idx}" tabindex="0" />
+    `).join("");
+
+    const xLabelIdxs = n === 1
+      ? [0]
+      : (n < 5 ? [0, n - 1] : [0, Math.floor((n - 1) / 2), n - 1]);
+    const xLabelsHtml = xLabelIdxs.map((idx) => {
+      const c = coords[idx];
+      const d = formatShortChartDate(c.pt.answeredAt);
+      const lbl = d ? `#${idx + 1} (${d})` : `#${idx + 1}`;
+      const anchor = idx === 0 && n > 1 ? "start" : (idx === n - 1 && n > 1 ? "end" : "middle");
+      return `<text x="${c.x.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" class="qz-chart-axis">${esc(lbl)}</text>`;
+    }).join("");
+
+    el.progressChartStage.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="qz-chart-svg" role="img" aria-label="Kurve over score på svar">
+        <defs>
+          <linearGradient id="qzChartGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        ${n >= 2 ? `<polygon points="${areaPts}" fill="url(#qzChartGrad)" />` : ""}
+        ${n >= 2
+          ? `<polyline fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${linePts}" />`
+          : `<line x1="${pad.left}" y1="${coords[0].y.toFixed(1)}" x2="${W - pad.right}" y2="${coords[0].y.toFixed(1)}" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.65" />`}
+        ${maPolylineHtml}
+        ${circlesHtml}
+        ${xLabelsHtml}
+      </svg>
+      <div class="qz-chart-tooltip hidden" id="progressChartTooltip"></div>
+    `;
+
+    const tipEl = el.progressChartStage.querySelector("#progressChartTooltip");
+    function showPointTip(idx) {
+      const c = coords[idx];
+      if (!c || !tipEl) return;
+      const p = c.pt;
+      const tLbl = QTYPE_LABELS[p.type] || p.type || "";
+      const dateStr = formatAttemptDate(p.answeredAt);
+      const promptShort = p.prompt
+        ? (p.prompt.length > 85 ? `${p.prompt.slice(0, 82)}...` : p.prompt)
+        : "";
+      tipEl.innerHTML = `
+        <div class="qz-tip-top">
+          <strong style="color:${c.color};">${p.score} p</strong>
+          <span class="qz-muted">${esc(dateStr)}</span>
+        </div>
+        <div class="qz-tip-meta">${esc(p.subjectName || p.subjectId)} &bull; ${esc(p.categoryName || p.category)} &bull; ${esc(tLbl)}</div>
+        ${promptShort ? `<div class="qz-tip-prompt">${esc(promptShort)}</div>` : ""}
+      `;
+      tipEl.style.left = `${(c.x / W) * 100}%`;
+      tipEl.style.top = `${(c.y / H) * 100}%`;
+      tipEl.classList.toggle("is-right", c.x > 560);
+      tipEl.classList.toggle("is-low", c.y < 88);
+      tipEl.classList.remove("hidden");
+    }
+
+    el.progressChartStage.querySelectorAll("[data-pt-idx]").forEach((circle) => {
+      const idx = parseInt(circle.dataset.ptIdx, 10);
+      circle.addEventListener("mouseenter", () => showPointTip(idx));
+      circle.addEventListener("focus", () => showPointTip(idx));
+      circle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showPointTip(idx);
+      });
+    });
+    el.progressChartStage.addEventListener("mouseleave", () => {
+      tipEl?.classList.add("hidden");
+    });
+  }
+
   function renderProgressDashboard() {
     const data = app.progress.data;
     if (!data || !data.ok) return;
@@ -527,6 +790,10 @@
           if (!sid || (subj && sid === subj.id)) return;
           app.progress.categoryFilter = "all";
           app.progress.typeFilter = "all";
+          if (!app.progress.chartSubjectTouched) {
+            app.progress.chartSubject = sid;
+            app.progress.chartCategory = "all";
+          }
           openProgressView(sid);
         });
       });
@@ -570,6 +837,7 @@
     }
 
     const qtypes = (subj && subj.questionTypes) || [];
+    renderScoreChart(data);
     if (el.progressTypesSection && el.progressTypeGrid) {
       el.progressTypesSection.classList.toggle("hidden", !qtypes.length);
       el.progressTypeGrid.innerHTML = qtypes.map((t) => {
@@ -1576,6 +1844,23 @@
     el.progressSearch?.addEventListener("input", () => {
       app.progress.search = el.progressSearch.value || "";
       renderProgressDashboard();
+    });
+
+    el.chartSubjectFilter?.addEventListener("change", () => {
+      app.progress.chartSubjectTouched = true;
+      app.progress.chartSubject = el.chartSubjectFilter.value || "all";
+      app.progress.chartCategory = "all";
+      if (app.progress.data) renderScoreChart(app.progress.data);
+    });
+
+    el.chartCategoryFilter?.addEventListener("change", () => {
+      app.progress.chartCategory = el.chartCategoryFilter.value || "all";
+      if (app.progress.data) renderScoreChart(app.progress.data);
+    });
+
+    el.chartTypeFilter?.addEventListener("change", () => {
+      app.progress.chartType = el.chartTypeFilter.value || "all";
+      if (app.progress.data) renderScoreChart(app.progress.data);
     });
 
     el.authTabLogin?.addEventListener("click", () => setAuthMode("login"));

@@ -415,3 +415,42 @@ def get_user_question_best_scores(user_id: int, subject_id: str) -> Dict[str, in
         finally:
             conn.close()
 
+
+def get_user_attempt_history(user_id: int, limit: int = 500) -> List[Dict[str, Any]]:
+    """Return chronological (oldest-to-newest) list of individual attempts for user_id."""
+    if not user_id:
+        return []
+    lim = max(1, min(2000, int(limit or 500)))
+    with _db_lock:
+        conn = _get_conn()
+        try:
+            rows = conn.execute(
+                """
+                SELECT id, subject_id, question_id, question_type, category_id,
+                       gamemode, score, is_correct, answered_at
+                FROM question_attempts
+                WHERE user_id = ?
+                ORDER BY answered_at DESC, id DESC
+                LIMIT ?
+                """,
+                (int(user_id), lim),
+            ).fetchall()
+        finally:
+            conn.close()
+
+    rows_asc = list(reversed(rows))
+    return [
+        {
+            "id": int(r["id"]),
+            "subjectId": str(r["subject_id"] or ""),
+            "questionId": str(r["question_id"] or ""),
+            "type": str(r["question_type"] or "kort"),
+            "category": str(r["category_id"] or ""),
+            "gamemode": str(r["gamemode"] or "fritekst"),
+            "score": int(r["score"] or 0),
+            "isCorrect": None if r["is_correct"] is None else bool(r["is_correct"]),
+            "answeredAt": r["answered_at"],
+        }
+        for r in rows_asc
+    ]
+

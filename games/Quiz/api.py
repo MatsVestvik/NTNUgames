@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from games.Quiz.Gamemode.Fritekst.engine import FritekstEngine, load_essay_questions, normalize_timer_preset
 from games.Quiz.progress_store import (
     get_answered_question_ids,
+    get_user_attempt_history,
     get_user_attempts_map,
     get_user_by_token,
     get_user_question_best_scores,
@@ -694,6 +695,10 @@ class QuizAPI:
 
         subject_summaries: List[Dict[str, Any]] = []
         subject_questions_cache: Dict[str, Tuple[Dict[str, Any], List[Dict[str, Any]]]] = {}
+        subject_name_map: Dict[str, str] = {}
+        subject_categories_map: Dict[str, List[Dict[str, str]]] = {}
+        cat_name_lookup: Dict[Tuple[str, str], str] = {}
+        question_lookup: Dict[Tuple[str, str], Dict[str, str]] = {}
 
         for s_meta in ready_subjects:
             sid = s_meta["id"]
@@ -702,6 +707,21 @@ class QuizAPI:
                 continue
             qs = load_essay_questions(sid, subj_data)
             subject_questions_cache[sid] = (subj_data, qs)
+            subject_name_map[sid] = s_meta.get("name", sid)
+            cats_meta_s = subj_data.get("categories") or []
+            subject_categories_map[sid] = [
+                {
+                    "id": c["id"],
+                    "name": c.get("name", c["id"]),
+                    "shortName": c.get("shortName", c.get("name", c["id"])),
+                }
+                for c in cats_meta_s
+                if c.get("id")
+            ]
+            for c in cats_meta_s:
+                if c.get("id"):
+                    cat_name_lookup[(sid, c["id"])] = c.get("shortName") or c.get("name") or c["id"]
+
             subj_attempts = attempts_by_subj.get(sid, {})
 
             answered_cnt = 0
@@ -710,6 +730,12 @@ class QuizAPI:
             total_attempts = 0
             for q in qs:
                 qid = str(q.get("id") or "")
+                qcid = str(q.get("category") or "")
+                if qid:
+                    question_lookup[(sid, qid)] = {
+                        "prompt": str(q.get("prompt") or "")[:110],
+                        "categoryName": cat_name_lookup.get((sid, qcid), qcid),
+                    }
                 agg = subj_attempts.get(qid)
                 if agg:
                     answered_cnt += 1
@@ -848,11 +874,27 @@ class QuizAPI:
                 "questionTypes": formatted_types,
             }
 
+        raw_history = get_user_attempt_history(user_id, limit=500)
+        enriched_history: List[Dict[str, Any]] = []
+        for item in raw_history:
+            sid = item["subjectId"]
+            qid = item["questionId"]
+            cid = item["category"]
+            q_info = question_lookup.get((sid, qid), {})
+            enriched_history.append({
+                **item,
+                "subjectName": subject_name_map.get(sid, sid),
+                "categoryName": q_info.get("categoryName") or cat_name_lookup.get((sid, cid), cid),
+                "prompt": q_info.get("prompt", ""),
+            })
+
         return {
             "ok": True,
             "subjectSummaries": subject_summaries,
             "subject": selected_subject_obj,
             "questions": question_rows,
+            "attemptHistory": enriched_history,
+            "subjectCategories": subject_categories_map,
         }
 
     @staticmethod
