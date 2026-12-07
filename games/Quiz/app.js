@@ -529,6 +529,24 @@
     }
   }
 
+  function buildSmoothSvgPath(points, maxY) {
+    if (!points.length) return "";
+    if (points.length === 1) return `M ${points[0][0].toFixed(1)},${points[0][1].toFixed(1)}`;
+    let d = `M ${points[0][0].toFixed(1)},${points[0][1].toFixed(1)}`;
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[Math.max(0, i - 1)];
+      const p1 = points[i];
+      const p2 = points[i + 1];
+      const p3 = points[Math.min(points.length - 1, i + 2)];
+      const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
+      const cp1y = Math.max(6, Math.min(maxY, p1[1] + (p2[1] - p0[1]) / 6));
+      const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
+      const cp2y = Math.max(6, Math.min(maxY, p2[1] - (p3[1] - p1[1]) / 6));
+      d += ` C ${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+
   function renderScoreChart(data) {
     if (!el.progressChartStage || !data) return;
     const summaries = data.subjectSummaries || [];
@@ -624,146 +642,197 @@
       return;
     }
 
-    const avg = Math.round(pts.reduce((acc, p) => acc + Number(p.score || 0), 0) / pts.length);
-    const last = pts[pts.length - 1];
-    let trendHtml = "";
-    if (pts.length >= 4) {
-      const mid = Math.floor(pts.length / 2);
-      const firstHalf = pts.slice(0, mid);
-      const secondHalf = pts.slice(mid);
-      const avg1 = firstHalf.reduce((s, p) => s + Number(p.score || 0), 0) / firstHalf.length;
-      const avg2 = secondHalf.reduce((s, p) => s + Number(p.score || 0), 0) / secondHalf.length;
-      const delta = Math.round(avg2 - avg1);
-      if (delta !== 0) {
-        const cls = delta > 0 ? "is-up" : "is-down";
-        const sign = delta > 0 ? `+${delta}` : String(delta);
-        trendHtml = ` &bull; <span class="qz-chart-delta ${cls}">${sign}p trend</span>`;
+    const n = pts.length;
+    const scores = pts.map((p) => Math.max(0, Math.min(1000, Number(p.score || 0))));
+    const meanRaw = scores.reduce((acc, s) => acc + s, 0) / n;
+    const avg = Math.round(meanRaw);
+    const sorted = [...scores].sort((a, b) => a - b);
+    const midIdx = Math.floor(sorted.length / 2);
+    const median = sorted.length % 2 === 1
+      ? sorted[midIdx]
+      : Math.round((sorted[midIdx - 1] + sorted[midIdx]) / 2);
+
+    const variance = scores.reduce((acc, s) => acc + Math.pow(s - meanRaw, 2), 0) / n;
+    const std = Math.sqrt(variance);
+    let bw = 75;
+    if (n >= 2 && std > 15) {
+      bw = Math.max(55, Math.min(115, 1.06 * std * Math.pow(n, -0.2)));
+    }
+
+    const gridSteps = 101;
+    const densities = [];
+    let maxDensity = 0;
+    let peakX = avg;
+    for (let i = 0; i < gridSteps; i++) {
+      const xVal = i * 10;
+      let d = 0;
+      for (let j = 0; j < n; j++) {
+        const s = scores[j];
+        const z1 = (xVal - s) / bw;
+        const z2 = (xVal + s) / bw;
+        const z3 = (2000 - xVal - s) / bw;
+        d += Math.exp(-0.5 * z1 * z1) + Math.exp(-0.5 * z2 * z2) + Math.exp(-0.5 * z3 * z3);
+      }
+      densities.push(d);
+      if (d > maxDensity) {
+        maxDensity = d;
+        peakX = xVal;
       }
     }
+    const modeScore = Math.round(peakX / 10) * 10;
+
     if (el.progressChartSummary) {
-      el.progressChartSummary.innerHTML = `${pts.length} svar &bull; Snitt ${avg}p &bull; Siste ${last.score}p${trendHtml}`;
+      el.progressChartSummary.innerHTML = `${n} svar &bull; Snitt ${avg}p &bull; Median ${median}p &bull; Vanligst ~${modeScore}p`;
     }
 
+    const bins = new Array(10).fill(0);
+    scores.forEach((s) => {
+      const b = s >= 1000 ? 9 : Math.floor(s / 100);
+      bins[b]++;
+    });
+    const maxBin = Math.max(1, ...bins);
+
     const W = 800;
-    const H = 230;
-    const pad = { top: 18, right: 20, bottom: 32, left: 46 };
+    const H = 225;
+    const pad = { top: 26, right: 20, bottom: 32, left: 20 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
-    const n = pts.length;
+    const baseY = pad.top + plotH;
 
-    const coords = pts.map((pt, i) => {
-      const x = n === 1 ? (pad.left + plotW / 2) : (pad.left + (i / (n - 1)) * plotW);
-      const clampedScore = Math.max(0, Math.min(1000, Number(pt.score || 0)));
-      const y = pad.top + (1 - clampedScore / 1000) * plotH;
-      const color = clampedScore >= 700 ? "#10b981" : (clampedScore >= 450 ? "#f59e0b" : "#ef4444");
-      return { x, y, sc: clampedScore, color, pt };
-    });
+    const toScreenX = (scoreVal) => pad.left + (Math.max(0, Math.min(1000, scoreVal)) / 1000) * plotW;
 
-    const yTicks = [0, 250, 500, 700, 1000];
-    const gridHtml = yTicks.map((val) => {
-      const y = pad.top + (1 - val / 1000) * plotH;
+    const xTicks = [0, 200, 400, 600, 700, 800, 1000];
+    const gridHtml = xTicks.map((val) => {
+      const x = toScreenX(val);
       const isMastery = val === 700;
+      const anchor = val === 0 ? "start" : (val === 1000 ? "end" : "middle");
       return `
-        <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}"
+        <line x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${baseY.toFixed(1)}"
           class="qz-chart-grid${isMastery ? " is-mastery" : ""}" />
-        <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="qz-chart-axis">${val}</text>
+        <text x="${x.toFixed(1)}" y="${H - 9}" text-anchor="${anchor}"
+          class="qz-chart-axis${isMastery ? " is-mastery" : ""}">${val}${isMastery ? "p" : ""}</text>
       `;
     }).join("");
 
-    const linePts = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-    const baseY = (pad.top + plotH).toFixed(1);
-    const areaPts = n >= 2
-      ? `${coords[0].x.toFixed(1)},${baseY} ${linePts} ${coords[n - 1].x.toFixed(1)},${baseY}`
-      : "";
+    const binW = plotW / 10;
+    const barsHtml = bins.map((cnt, i) => {
+      if (!cnt) return "";
+      const bh = (cnt / maxBin) * plotH * 0.42;
+      const bx = pad.left + i * binW + 2;
+      const by = baseY - bh;
+      return `<rect class="qz-dist-bar" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${(binW - 4).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" />`;
+    }).join("");
 
-    let maPolylineHtml = "";
-    if (n >= 3) {
-      const win = Math.min(5, Math.max(3, Math.ceil(n / 6)));
-      const maCoords = pts.map((_, i) => {
-        const start = Math.max(0, i - win + 1);
-        const slice = pts.slice(start, i + 1);
-        const maVal = slice.reduce((s, p) => s + Math.max(0, Math.min(1000, Number(p.score || 0))), 0) / slice.length;
-        const my = pad.top + (1 - maVal / 1000) * plotH;
-        return `${coords[i].x.toFixed(1)},${my.toFixed(1)}`;
-      }).join(" ");
-      maPolylineHtml = `<polyline fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="5 4" points="${maCoords}" />`;
-    }
+    const safeMaxD = maxDensity > 0 ? maxDensity : 1;
+    const curvePts = densities.map((d, i) => {
+      const xVal = i * 10;
+      const sx = toScreenX(xVal);
+      const sy = baseY - (d / safeMaxD) * (plotH - 6);
+      return [sx, sy];
+    });
 
-    const radius = n > 60 ? 3 : (n > 25 ? 4 : 5);
-    const circlesHtml = coords.map((c, idx) => `
-      <circle class="qz-chart-pt" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${radius}"
-        fill="${c.color}" stroke="#0b1120" stroke-width="1.5"
-        data-pt-idx="${idx}" tabindex="0" />
-    `).join("");
+    const linePath = buildSmoothSvgPath(curvePts, baseY);
+    const firstX = curvePts[0][0].toFixed(1);
+    const lastX = curvePts[curvePts.length - 1][0].toFixed(1);
+    const areaPath = `${linePath} L ${lastX},${baseY.toFixed(1)} L ${firstX},${baseY.toFixed(1)} Z`;
 
-    const xLabelIdxs = n === 1
-      ? [0]
-      : (n < 5 ? [0, n - 1] : [0, Math.floor((n - 1) / 2), n - 1]);
-    const xLabelsHtml = xLabelIdxs.map((idx) => {
-      const c = coords[idx];
-      const d = formatShortChartDate(c.pt.answeredAt);
-      const lbl = d ? `#${idx + 1} (${d})` : `#${idx + 1}`;
-      const anchor = idx === 0 && n > 1 ? "start" : (idx === n - 1 && n > 1 ? "end" : "middle");
-      return `<text x="${c.x.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" class="qz-chart-axis">${esc(lbl)}</text>`;
+    const xMean = toScreenX(avg);
+    const meanAnchor = avg < 110 ? "start" : (avg > 890 ? "end" : "middle");
+    const meanLineHtml = `
+      <line x1="${xMean.toFixed(1)}" y1="${pad.top - 4}" x2="${xMean.toFixed(1)}" y2="${baseY.toFixed(1)}"
+        class="qz-dist-mean-line" />
+      <text x="${xMean.toFixed(1)}" y="${pad.top - 9}" text-anchor="${meanAnchor}" class="qz-dist-mean-label">Snitt ${avg}p</text>
+    `;
+
+    const rugHtml = scores.map((s) => {
+      const rx = toScreenX(s);
+      return `<line x1="${rx.toFixed(1)}" y1="${(baseY - 4).toFixed(1)}" x2="${rx.toFixed(1)}" y2="${(baseY + 2).toFixed(1)}" class="qz-dist-rug" />`;
     }).join("");
 
     el.progressChartStage.innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" class="qz-chart-svg" role="img" aria-label="Kurve over score på svar">
+      <svg viewBox="0 0 ${W} ${H}" class="qz-chart-svg" role="img" aria-label="Fordelingskurve over score">
         <defs>
-          <linearGradient id="qzChartGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+          <linearGradient id="qzDistFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
             <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
           </linearGradient>
+          <linearGradient id="qzDistStroke" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f59e0b" />
+            <stop offset="52%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#10b981" />
+          </linearGradient>
         </defs>
+        <line x1="${pad.left}" y1="${baseY.toFixed(1)}" x2="${W - pad.right}" y2="${baseY.toFixed(1)}" class="qz-chart-grid" />
         ${gridHtml}
-        ${n >= 2 ? `<polygon points="${areaPts}" fill="url(#qzChartGrad)" />` : ""}
-        ${n >= 2
-          ? `<polyline fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${linePts}" />`
-          : `<line x1="${pad.left}" y1="${coords[0].y.toFixed(1)}" x2="${W - pad.right}" y2="${coords[0].y.toFixed(1)}" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.65" />`}
-        ${maPolylineHtml}
-        ${circlesHtml}
-        ${xLabelsHtml}
+        ${barsHtml}
+        <path d="${areaPath}" fill="url(#qzDistFill)" />
+        <path d="${linePath}" fill="none" stroke="url(#qzDistStroke)" stroke-width="2.6" stroke-linecap="round" />
+        ${meanLineHtml}
+        ${rugHtml}
+        <line id="qzDistCrosshair" x1="0" y1="${pad.top}" x2="0" y2="${baseY.toFixed(1)}" class="qz-dist-crosshair hidden" />
+        <circle id="qzDistDot" cx="0" cy="0" r="5" class="qz-dist-dot hidden" />
+        <rect id="qzDistHitRect" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;" />
       </svg>
       <div class="qz-chart-tooltip hidden" id="progressChartTooltip"></div>
     `;
 
+    const svgEl = el.progressChartStage.querySelector("svg");
+    const hitRect = el.progressChartStage.querySelector("#qzDistHitRect");
+    const crosshair = el.progressChartStage.querySelector("#qzDistCrosshair");
+    const dotEl = el.progressChartStage.querySelector("#qzDistDot");
     const tipEl = el.progressChartStage.querySelector("#progressChartTooltip");
-    function showPointTip(idx) {
-      const c = coords[idx];
-      if (!c || !tipEl) return;
-      const p = c.pt;
-      const tLbl = QTYPE_LABELS[p.type] || p.type || "";
-      const dateStr = formatAttemptDate(p.answeredAt);
-      const promptShort = p.prompt
-        ? (p.prompt.length > 85 ? `${p.prompt.slice(0, 82)}...` : p.prompt)
-        : "";
+
+    function updateHover(clientX) {
+      if (!svgEl || !tipEl || !crosshair || !dotEl) return;
+      const rect = svgEl.getBoundingClientRect();
+      if (!rect.width) return;
+      const svgX = ((clientX - rect.left) / rect.width) * W;
+      const rel = Math.max(0, Math.min(1, (svgX - pad.left) / plotW));
+      const scoreAt = Math.round(rel * 1000);
+      const exactIdx = rel * (gridSteps - 1);
+      const i0 = Math.floor(exactIdx);
+      const i1 = Math.min(gridSteps - 1, i0 + 1);
+      const frac = exactIdx - i0;
+      const sx = pad.left + rel * plotW;
+      const sy = curvePts[i0][1] + (curvePts[i1][1] - curvePts[i0][1]) * frac;
+
+      const bIdx = scoreAt >= 1000 ? 9 : Math.floor(scoreAt / 100);
+      const rangeLbl = bIdx === 9 ? "900–1000 p" : `${bIdx * 100}–${bIdx * 100 + 99} p`;
+      const cnt = bins[bIdx];
+      const pct = Math.round((cnt / n) * 100);
+
+      crosshair.setAttribute("x1", sx.toFixed(1));
+      crosshair.setAttribute("x2", sx.toFixed(1));
+      crosshair.classList.remove("hidden");
+
+      dotEl.setAttribute("cx", sx.toFixed(1));
+      dotEl.setAttribute("cy", sy.toFixed(1));
+      dotEl.classList.remove("hidden");
+
+      const scoreColor = scoreAt >= 700 ? "#10b981" : (scoreAt >= 450 ? "#f59e0b" : "#ef4444");
       tipEl.innerHTML = `
         <div class="qz-tip-top">
-          <strong style="color:${c.color};">${p.score} p</strong>
-          <span class="qz-muted">${esc(dateStr)}</span>
+          <strong style="color:${scoreColor};">${scoreAt} p</strong>
+          <span class="qz-muted">Intervall ${rangeLbl}</span>
         </div>
-        <div class="qz-tip-meta">${esc(p.subjectName || p.subjectId)} &bull; ${esc(p.categoryName || p.category)} &bull; ${esc(tLbl)}</div>
-        ${promptShort ? `<div class="qz-tip-prompt">${esc(promptShort)}</div>` : ""}
+        <div class="qz-tip-meta">${cnt} av ${n} svar (${pct}%)</div>
       `;
-      tipEl.style.left = `${(c.x / W) * 100}%`;
-      tipEl.style.top = `${(c.y / H) * 100}%`;
-      tipEl.classList.toggle("is-right", c.x > 560);
-      tipEl.classList.toggle("is-low", c.y < 88);
+      tipEl.style.left = `${(sx / W) * 100}%`;
+      tipEl.style.top = `${(sy / H) * 100}%`;
+      tipEl.classList.toggle("is-right", sx > 560);
+      tipEl.classList.toggle("is-low", sy < 76);
       tipEl.classList.remove("hidden");
     }
 
-    el.progressChartStage.querySelectorAll("[data-pt-idx]").forEach((circle) => {
-      const idx = parseInt(circle.dataset.ptIdx, 10);
-      circle.addEventListener("mouseenter", () => showPointTip(idx));
-      circle.addEventListener("focus", () => showPointTip(idx));
-      circle.addEventListener("click", (e) => {
-        e.stopPropagation();
-        showPointTip(idx);
-      });
-    });
-    el.progressChartStage.addEventListener("mouseleave", () => {
+    function hideHover() {
+      crosshair?.classList.add("hidden");
+      dotEl?.classList.add("hidden");
       tipEl?.classList.add("hidden");
-    });
+    }
+
+    hitRect?.addEventListener("mousemove", (e) => updateHover(e.clientX));
+    hitRect?.addEventListener("click", (e) => updateHover(e.clientX));
+    hitRect?.addEventListener("mouseleave", hideHover);
   }
 
   function renderProgressDashboard() {

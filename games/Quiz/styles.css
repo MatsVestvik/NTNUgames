@@ -2493,6 +2493,49 @@
   border-top-color: rgba(16, 185, 129, 0.55);
 }
 
+.qz-legend-line.is-mean {
+  border-top-color: rgba(56, 189, 248, 0.85);
+}
+
+.qz-chart-axis.is-mastery {
+  fill: #6ee7b7;
+}
+
+.qz-dist-bar {
+  fill: rgba(56, 189, 248, 0.11);
+  stroke: rgba(56, 189, 248, 0.16);
+  stroke-width: 1;
+}
+
+.qz-dist-mean-line {
+  stroke: rgba(56, 189, 248, 0.8);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.qz-dist-mean-label {
+  fill: #7dd3fc;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.qz-dist-rug {
+  stroke: rgba(226, 232, 240, 0.48);
+  stroke-width: 1.4;
+}
+
+.qz-dist-crosshair {
+  stroke: rgba(248, 250, 252, 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.qz-dist-dot {
+  fill: #38bdf8;
+  stroke: #0b1120;
+  stroke-width: 2;
+}
+
 @media (max-width: 760px) {
   .qz-chart-filters {
     width: 100%;
