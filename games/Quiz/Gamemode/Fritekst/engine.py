@@ -383,7 +383,15 @@ class FritekstEngine:
             gm = "fritekst"
         self.gamemode = gm
 
-        self.total_rounds = max(1, min(20, int(settings.get("essayRounds", 3))))
+        raw_rounds = settings.get("essayRounds", 3)
+        if str(raw_rounds).strip().lower() in ("0", "infinite", "uendelig") or raw_rounds == 0:
+            self.total_rounds = 0
+        else:
+            try:
+                er_val = int(raw_rounds)
+                self.total_rounds = 0 if er_val <= 0 else max(1, min(20, er_val))
+            except (TypeError, ValueError):
+                self.total_rounds = 3
         self.difficulty = str(settings.get("difficulty", "medium")).lower()
         if self.difficulty not in ("easy", "medium", "hard", "mixed"):
             self.difficulty = "medium"
@@ -450,7 +458,7 @@ class FritekstEngine:
                 self.no_unanswered_left = True
                 self.phase = "finished"
                 return
-            self.total_rounds = min(self.total_rounds, len(eligible))
+            self.total_rounds = len(eligible) if self.total_rounds == 0 else min(self.total_rounds, len(eligible))
 
         self._start_next_round()
 
@@ -488,7 +496,11 @@ class FritekstEngine:
         if self.prioritize_weak:
             unused = [q for q in in_cats if q["id"] not in self.used_ids]
             if not unused:
-                unused = list(in_cats)
+                if self.only_unanswered:
+                    return None
+                prev_id = (self.active_question or {}).get("id")
+                self.used_ids = {prev_id} if (prev_id and len(in_cats) > 1) else set()
+                unused = [q for q in in_cats if q["id"] not in self.used_ids] or list(in_cats)
             priority_pool = [
                 q for q in unused
                 if (q["id"] not in self.question_best_scores)
@@ -519,9 +531,17 @@ class FritekstEngine:
             if not pool:
                 pool = [q for q in in_cats if q["id"] not in self.used_ids]
             if not pool and not self.only_unanswered:
-                pool = [q for q in in_cats if q.get("difficulty") == self.difficulty]
+                prev_id = (self.active_question or {}).get("id")
+                self.used_ids = {prev_id} if (prev_id and len(in_cats) > 1) else set()
+                pool = [q for q in in_cats if q.get("difficulty") == self.difficulty and q["id"] not in self.used_ids]
+                if not pool:
+                    pool = [q for q in in_cats if q["id"] not in self.used_ids]
         else:
             pool = [q for q in in_cats if q["id"] not in self.used_ids]
+            if not pool and not self.only_unanswered:
+                prev_id = (self.active_question or {}).get("id")
+                self.used_ids = {prev_id} if (prev_id and len(in_cats) > 1) else set()
+                pool = [q for q in in_cats if q["id"] not in self.used_ids]
 
         if not pool:
             if self.only_unanswered:
@@ -531,6 +551,9 @@ class FritekstEngine:
         chosen = random.choice(pool)
         self.used_ids.add(chosen["id"])
         return chosen
+
+    def _round_label(self) -> str:
+        return f"Runde {self.current_round}" if self.total_rounds == 0 else f"Runde {self.current_round}/{self.total_rounds}"
 
     def _init_race_progress(self) -> None:
         self.finish_order = []
@@ -551,7 +574,7 @@ class FritekstEngine:
 
     def _start_next_round(self) -> None:
         self.current_round += 1
-        if self.current_round > self.total_rounds:
+        if self.total_rounds > 0 and self.current_round > self.total_rounds:
             self.phase = "finished"
             self.phase_deadline = None
             return
@@ -598,7 +621,7 @@ class FritekstEngine:
         self.phase_started_at = now
         self.phase_deadline = now + self.active_reading_sec
         self.race_started_at = 0.0
-        self.last_event = f"Runde {self.current_round}/{self.total_rounds} – les oppgaven ({int(self.active_reading_sec)}s)!"
+        self.last_event = f"{self._round_label()} – les oppgaven ({int(self.active_reading_sec)}s)!"
 
     def _begin_active_phase(self) -> None:
         if self.phase != "reading":
@@ -611,14 +634,14 @@ class FritekstEngine:
             self.phase = "writing"
             self.phase_deadline = (now + self.active_timer_sec) if self.active_timer_sec > 0 else None
             if (self.active_question or {}).get("type") == "flervalg":
-                self.last_event = f"Runde {self.current_round}/{self.total_rounds} – velg riktig svaralternativ!"
+                self.last_event = f"{self._round_label()} – velg riktig svaralternativ!"
             else:
-                self.last_event = f"Runde {self.current_round}/{self.total_rounds} – skriv svaret ditt!"
+                self.last_event = f"{self._round_label()} – skriv svaret ditt!"
         elif self.gamemode == "typeracer":
             self.phase = "racing"
             self.race_started_at = now
             self.phase_deadline = now + MAX_TYPERACER_SECONDS
-            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – skriv teksten så raskt du kan!"
+            self.last_event = f"{self._round_label()} – skriv teksten så raskt du kan!"
         else:  # kombo
             self.phase = "racing"
             self.race_started_at = now
@@ -627,7 +650,7 @@ class FritekstEngine:
                 if self.active_timer_sec > 0
                 else None
             )
-            self.last_event = f"Runde {self.current_round}/{self.total_rounds} – typerace fasiten og svar fra hukommelsen!"
+            self.last_event = f"{self._round_label()} – typerace fasiten og svar fra hukommelsen!"
 
     def _notify_round_recorded(
         self,
@@ -1081,6 +1104,14 @@ class FritekstEngine:
                 self._start_next_round()
                 return {"ok": True}
             return {"ok": False, "error": "Kan ikke gå videre nå."}
+
+        if action == "finish_game":
+            if not is_host:
+                return {"ok": False, "error": "Bare verten kan avslutte økten."}
+            self.phase = "finished"
+            self.phase_deadline = None
+            self.last_event = "Økten avsluttet!"
+            return {"ok": True}
 
         return {"ok": False, "error": f"Ukjent handling: {action}"}
 

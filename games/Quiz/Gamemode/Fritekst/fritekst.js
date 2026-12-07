@@ -28,6 +28,12 @@
     return `${m}:${rem < 10 ? "0" : ""}${rem}`;
   }
 
+  function formatRoundLabel(g) {
+    return g && g.totalRounds > 0
+      ? `Runde ${g.currentRound} av ${g.totalRounds}`
+      : `Runde ${g ? g.currentRound : 1} (∞)`;
+  }
+
   function countWords(text) {
     const trimmed = (text || "").trim();
     if (!trimmed) return 0;
@@ -350,7 +356,7 @@
     const g = state.game;
     const players = state.players || [];
     const readySet = new Set(g.readyNextIds || []);
-    const isLastRound = g.currentRound >= g.totalRounds;
+    const isLastRound = g.totalRounds > 0 && g.currentRound >= g.totalRounds;
     const myReady = Boolean(g.myReadyNext);
 
     container.querySelectorAll("[data-ft-ready-count]").forEach((el) => {
@@ -609,7 +615,7 @@
           <div class="qz-stage-card ft-stage">
             <div class="ft-top-meta">
               <div class="ft-meta-line">
-                <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+                <span class="ft-round-label">${formatRoundLabel(g)}</span>
                 <span class="ft-sep">&bull;</span>
                 <span>${esc(q.categoryName || q.category || "")}</span>
                 <span class="ft-sep">&bull;</span>
@@ -679,7 +685,7 @@
         <div class="qz-stage-card ft-stage">
           <div class="ft-top-meta">
             <div class="ft-meta-line">
-              <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+              <span class="ft-round-label">${formatRoundLabel(g)}</span>
               <span class="ft-sep">&bull;</span>
               <span>${esc(q.categoryName || q.category || "")}</span>
               <span class="ft-sep">&bull;</span>
@@ -738,7 +744,7 @@
           <div class="qz-stage-card ft-stage">
             <div class="ft-top-meta">
               <div class="ft-meta-line">
-                <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+                <span class="ft-round-label">${formatRoundLabel(g)}</span>
                 <span class="ft-sep">&bull;</span>
                 <span>${esc(q.categoryName || q.category || "")}</span>
                 <span class="ft-sep">&bull;</span>
@@ -809,7 +815,7 @@
         <div class="qz-stage-card ft-stage">
           <div class="ft-top-meta">
             <div class="ft-meta-line">
-              <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+              <span class="ft-round-label">${formatRoundLabel(g)}</span>
               <span class="ft-sep">&bull;</span>
               <span>${esc(q.categoryName || q.category || "")}</span>
               <span class="ft-sep">&bull;</span>
@@ -938,7 +944,7 @@
         <div class="qz-stage-card ft-stage">
           <div class="ft-top-meta">
             <div class="ft-meta-line">
-              <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+              <span class="ft-round-label">${formatRoundLabel(g)}</span>
               <span class="ft-sep">&bull;</span>
               <span>${esc(q.categoryName || q.category || "")}</span>
               <span class="ft-sep">&bull;</span>
@@ -999,7 +1005,7 @@
     // -----------------------------------------------------------------------
     if (g.phase === "reveal") {
       const results = g.roundResults || [];
-      const isLastRound = g.currentRound >= g.totalRounds;
+      const isLastRound = g.totalRounds > 0 && g.currentRound >= g.totalRounds;
       const readySet = new Set(g.readyNextIds || []);
       const myReady = Boolean(g.myReadyNext);
 
@@ -1183,7 +1189,7 @@
         <div class="qz-stage-card ft-stage">
           <div class="ft-top-meta">
             <div class="ft-meta-line">
-              <span class="ft-round-label">Runde ${g.currentRound} av ${g.totalRounds}</span>
+              <span class="ft-round-label">${formatRoundLabel(g)}</span>
               <span class="ft-sep">&bull;</span>
               <span>${esc(q.categoryName || q.category || "")}</span>
               ${droftingBadgeHtml}
@@ -1201,6 +1207,7 @@
           <div class="ft-reveal-footer">
             ${players.length > 1 ? `<span class="qz-muted" data-ft-ready-count>${readySet.size} / ${players.length} klar</span>` : `<span></span>`}
             <div class="ft-ready-controls">
+              ${isHost && g.totalRounds === 0 ? `<button type="button" class="qz-ghost-btn" id="btnFtFinishInfinite">Avslutt og se resultat</button>` : ""}
               ${isHost && players.length > 1 ? `<button type="button" class="qz-ghost-btn" id="btnFtForceNext">Hopp over venting</button>` : ""}
               <button type="button" class="${readyBtnClass}" data-ft-ready-btn>${readyBtnLabel}</button>
             </div>
@@ -1210,6 +1217,9 @@
 
       container.querySelectorAll("[data-ft-ready-btn]").forEach((btn) => {
         btn.addEventListener("click", () => sendAction("ready_next", {}));
+      });
+      container.querySelector("#btnFtFinishInfinite")?.addEventListener("click", () => {
+        sendAction("finish_game", {});
       });
       container.querySelector("#btnFtForceNext")?.addEventListener("click", () => {
         sendAction("next_step", {});

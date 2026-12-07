@@ -442,11 +442,15 @@ class QuizRoom:
                 self.settings["timer"] = normalize_timer_preset(new_settings.get("timer"))
 
             if new_settings.get("essayRounds") is not None:
-                try:
-                    er = int(new_settings["essayRounds"])
-                    self.settings["essayRounds"] = max(1, min(20, er))
-                except (TypeError, ValueError):
-                    pass
+                raw_er = new_settings["essayRounds"]
+                if str(raw_er).strip().lower() in ("0", "infinite", "uendelig") or raw_er == 0:
+                    self.settings["essayRounds"] = 0
+                else:
+                    try:
+                        er = int(raw_er)
+                        self.settings["essayRounds"] = 0 if er <= 0 else max(1, min(20, er))
+                    except (TypeError, ValueError):
+                        pass
 
             if new_settings.get("difficulty") in ("easy", "medium", "hard", "mixed"):
                 self.settings["difficulty"] = new_settings["difficulty"]

@@ -2543,3 +2543,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+.qz-chart-chip-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.qz-chart-chip-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.qz-chart-chips {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.qz-chart-chips .qz-cat-chip {
+  padding: 0.34rem 0.68rem;
+  font-size: 0.78rem;
+}

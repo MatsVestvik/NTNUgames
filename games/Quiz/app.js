@@ -116,8 +116,10 @@
     progressChartSection: document.getElementById("progressChartSection"),
     progressChartSummary: document.getElementById("progressChartSummary"),
     chartSubjectFilter: document.getElementById("chartSubjectFilter"),
-    chartCategoryFilter: document.getElementById("chartCategoryFilter"),
-    chartTypeFilter: document.getElementById("chartTypeFilter"),
+    chartCategoryChips: document.getElementById("chartCategoryChips"),
+    btnChartAllCats: document.getElementById("btnChartAllCats"),
+    chartTypeChips: document.getElementById("chartTypeChips"),
+    btnChartAllTypes: document.getElementById("btnChartAllTypes"),
     progressChartStage: document.getElementById("progressChartStage"),
     progressTypesSection: document.getElementById("progressTypesSection"),
     progressTypeGrid: document.getElementById("progressTypeGrid"),
@@ -189,8 +191,8 @@
       sortBy: "default",
       search: "",
       chartSubject: "all",
-      chartCategory: "all",
-      chartType: "all",
+      chartCategories: [],
+      chartTypes: [],
       chartSubjectTouched: false,
     },
   };
@@ -483,8 +485,8 @@
     app.prioritizeWeakUserTouched = false;
     app.progress.data = null;
     app.progress.chartSubject = "all";
-    app.progress.chartCategory = "all";
-    app.progress.chartType = "all";
+    app.progress.chartCategories = [];
+    app.progress.chartTypes = [];
     app.progress.chartSubjectTouched = false;
     try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
     if (el.progressQuestionList) el.progressQuestionList.innerHTML = "";
@@ -570,65 +572,104 @@
     }
 
     const selSubj = app.progress.chartSubject || "all";
-    if (el.chartCategoryFilter) {
-      let catOptions = [{ value: "all", label: "Alle temaer" }];
-      if (selSubj === "all") {
-        summaries.forEach((s) => {
-          (subjCatsMap[s.id] || []).forEach((c) => {
-            catOptions.push({
-              value: `${s.id}::${c.id}`,
-              label: `${s.name} – ${c.shortName || c.name}`,
-            });
-          });
-        });
-      } else {
-        (subjCatsMap[selSubj] || []).forEach((c) => {
+    let catOptions = [];
+    if (selSubj === "all") {
+      summaries.forEach((s) => {
+        (subjCatsMap[s.id] || []).forEach((c) => {
           catOptions.push({
-            value: c.id,
-            label: c.shortName || c.name,
+            value: `${s.id}::${c.id}`,
+            label: summaries.length > 1 ? `${s.name} – ${c.shortName || c.name}` : (c.shortName || c.name),
           });
         });
-      }
-      const validCatVals = new Set(catOptions.map((o) => o.value));
-      if (!validCatVals.has(app.progress.chartCategory)) {
-        app.progress.chartCategory = "all";
-      }
-      el.chartCategoryFilter.innerHTML = catOptions.map(
-        (o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`,
-      ).join("");
-      el.chartCategoryFilter.value = app.progress.chartCategory;
+      });
+    } else {
+      (subjCatsMap[selSubj] || []).forEach((c) => {
+        catOptions.push({
+          value: c.id,
+          label: c.shortName || c.name,
+        });
+      });
     }
 
-    if (el.chartTypeFilter) {
-      const canonical = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "drofting"];
-      const seenTypes = new Set(history.map((h) => h.type || "kort"));
-      const ordered = canonical.filter((t) => seenTypes.has(t)).concat(
-        Array.from(seenTypes).filter((t) => !canonical.includes(t)),
-      );
-      const listTypes = ordered.length ? ordered : canonical;
-      const validTypeVals = new Set(["all"].concat(listTypes));
-      if (!validTypeVals.has(app.progress.chartType)) {
-        app.progress.chartType = "all";
-      }
-      el.chartTypeFilter.innerHTML = [`<option value="all">Alle oppgavetyper</option>`].concat(
-        listTypes.map((t) => `<option value="${esc(t)}">${esc(QTYPE_LABELS[t] || t)}</option>`),
-      ).join("");
-      el.chartTypeFilter.value = app.progress.chartType;
+    const validCatVals = new Set(catOptions.map((o) => o.value));
+    let selectedCats = Array.isArray(app.progress.chartCategories)
+      ? app.progress.chartCategories.filter((v) => validCatVals.has(v))
+      : [];
+    if (!selectedCats.length) {
+      selectedCats = catOptions.map((o) => o.value);
+    }
+    app.progress.chartCategories = selectedCats;
+
+    if (el.chartCategoryChips) {
+      const selCatSet = new Set(selectedCats);
+      el.chartCategoryChips.innerHTML = catOptions.map((o) => `
+        <button type="button" class="qz-cat-chip ${selCatSet.has(o.value) ? "selected" : ""}" data-chart-cat="${esc(o.value)}">
+          ${esc(o.label)}
+        </button>
+      `).join("");
+      el.chartCategoryChips.querySelectorAll("[data-chart-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.chartCat;
+          if (!val) return;
+          const idx = app.progress.chartCategories.indexOf(val);
+          if (idx >= 0) {
+            if (app.progress.chartCategories.length <= 1) return;
+            app.progress.chartCategories.splice(idx, 1);
+          } else {
+            app.progress.chartCategories.push(val);
+          }
+          renderScoreChart(data);
+        });
+      });
     }
 
-    const catFilter = app.progress.chartCategory || "all";
-    const typeFilter = app.progress.chartType || "all";
+    const canonicalTypes = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "drofting"];
+    const seenTypes = new Set(history.map((h) => h.type || "kort"));
+    const orderedTypes = canonicalTypes.filter((t) => seenTypes.has(t)).concat(
+      Array.from(seenTypes).filter((t) => !canonicalTypes.includes(t)),
+    );
+    const listTypes = orderedTypes.length ? orderedTypes : canonicalTypes;
+    const validTypeVals = new Set(listTypes);
+    let selectedTypes = Array.isArray(app.progress.chartTypes)
+      ? app.progress.chartTypes.filter((t) => validTypeVals.has(t))
+      : [];
+    if (!selectedTypes.length) {
+      selectedTypes = [...listTypes];
+    }
+    app.progress.chartTypes = selectedTypes;
+
+    if (el.chartTypeChips) {
+      const selTypeSet = new Set(selectedTypes);
+      el.chartTypeChips.innerHTML = listTypes.map((t) => `
+        <button type="button" class="qz-cat-chip ${selTypeSet.has(t) ? "selected" : ""}" data-chart-type="${esc(t)}">
+          ${esc(QTYPE_LABELS[t] || t)}
+        </button>
+      `).join("");
+      el.chartTypeChips.querySelectorAll("[data-chart-type]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tid = btn.dataset.chartType;
+          if (!tid) return;
+          const idx = app.progress.chartTypes.indexOf(tid);
+          if (idx >= 0) {
+            if (app.progress.chartTypes.length <= 1) return;
+            app.progress.chartTypes.splice(idx, 1);
+          } else {
+            app.progress.chartTypes.push(tid);
+          }
+          renderScoreChart(data);
+        });
+      });
+    }
+
+    const activeCatSet = new Set(selectedCats);
+    const activeTypeSet = new Set(selectedTypes);
     const pts = history.filter((pt) => {
       if (selSubj !== "all" && pt.subjectId !== selSubj) return false;
-      if (catFilter !== "all") {
-        if (catFilter.includes("::")) {
-          const [fSid, fCid] = catFilter.split("::");
-          if (pt.subjectId !== fSid || pt.category !== fCid) return false;
-        } else if (pt.category !== catFilter) {
-          return false;
-        }
+      if (catOptions.length) {
+        const catKey = selSubj === "all" ? `${pt.subjectId}::${pt.category}` : pt.category;
+        if (!activeCatSet.has(catKey)) return false;
       }
-      if (typeFilter !== "all" && (pt.type || "kort") !== typeFilter) return false;
+      if (!activeTypeSet.has(pt.type || "kort")) return false;
       return true;
     });
 
@@ -861,7 +902,7 @@
           app.progress.typeFilter = "all";
           if (!app.progress.chartSubjectTouched) {
             app.progress.chartSubject = sid;
-            app.progress.chartCategory = "all";
+            app.progress.chartCategories = [];
           }
           openProgressView(sid);
         });
@@ -1282,7 +1323,7 @@
     if (el.inputHostPlayerName && !el.inputHostPlayerName.value) {
       el.inputHostPlayerName.value = localStorage.getItem("spillhjornet_player_name") || "";
     }
-    el.setFtRounds.value = String(app.settings.essayRounds || 3);
+    el.setFtRounds.value = String(app.settings.essayRounds === 0 ? 0 : (app.settings.essayRounds || 3));
     el.setFtDifficulty.value = app.settings.difficulty || "medium";
     el.setFtTimer.value = TIMER_LABELS[app.settings.timer] ? app.settings.timer : "normal";
     renderGamemodeCards();
@@ -1323,7 +1364,8 @@
       : (s.prioritizeWeak ? " • Prioriterer svake/ubesvarte" : "");
 
     el.lobbyCode.textContent = state.roomCode || "----";
-    el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject}${qtypePart} • ${s.essayRounds || 3} runder • ${diffLabel}${timePart}${unansweredPart}`;
+    const roundsPart = s.essayRounds === 0 ? "Uendelig runder" : `${s.essayRounds || 3} runder`;
+    el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject}${qtypePart} • ${roundsPart} • ${diffLabel}${timePart}${unansweredPart}`;
 
     const players = state.players || [];
     const readySet = new Set(state.readyStartIds || []);
@@ -1405,7 +1447,9 @@
     (g.roundResults || []).forEach((r) => { roundScoreMap[r.playerId] = r.score; });
 
     if (el.lbRoundMeta) {
-      el.lbRoundMeta.textContent = g.totalRounds ? `Runde ${g.currentRound}/${g.totalRounds}` : "";
+      el.lbRoundMeta.textContent = g.totalRounds > 0
+        ? `Runde ${g.currentRound}/${g.totalRounds}`
+        : (g.currentRound > 0 ? `Runde ${g.currentRound} (∞)` : "");
     }
 
     el.lbList.innerHTML = lb.map((p, idx) => {
@@ -1479,7 +1523,8 @@
     const lb = state.leaderboard || state.players || [];
     const winner = lb[0];
     const gm = state.settings?.gamemode || "fritekst";
-    const rounds = Math.max(1, state.settings?.essayRounds || 1);
+    const history = (state.game && state.game.history) || [];
+    const rounds = Math.max(1, history.length || (state.settings?.essayRounds > 0 ? state.settings.essayRounds : 1));
     const maxPts = rounds * 1000;
 
     if (lb.length === 1 && winner) {
@@ -1506,7 +1551,6 @@
       </div>
     `).join("");
 
-    const history = (state.game && state.game.history) || [];
     el.reviewList.innerHTML = history.map((item, idx) => `
       <div class="qz-review-item">
         <div class="qz-review-meta">
@@ -1707,7 +1751,10 @@
       renderQuestionTypePills();
     });
 
-    el.setFtRounds?.addEventListener("change", () => { app.settings.essayRounds = parseInt(el.setFtRounds.value, 10) || 3; });
+    el.setFtRounds?.addEventListener("change", () => {
+      const v = parseInt(el.setFtRounds.value, 10);
+      app.settings.essayRounds = Number.isNaN(v) ? 3 : v;
+    });
     el.setFtDifficulty?.addEventListener("change", () => { app.settings.difficulty = el.setFtDifficulty.value || "medium"; });
     el.setFtTimer?.addEventListener("change", () => { app.settings.timer = el.setFtTimer.value || "normal"; });
     el.togglePrioritizeWeak?.addEventListener("change", () => {
@@ -1918,17 +1965,17 @@
     el.chartSubjectFilter?.addEventListener("change", () => {
       app.progress.chartSubjectTouched = true;
       app.progress.chartSubject = el.chartSubjectFilter.value || "all";
-      app.progress.chartCategory = "all";
+      app.progress.chartCategories = [];
       if (app.progress.data) renderScoreChart(app.progress.data);
     });
 
-    el.chartCategoryFilter?.addEventListener("change", () => {
-      app.progress.chartCategory = el.chartCategoryFilter.value || "all";
+    el.btnChartAllCats?.addEventListener("click", () => {
+      app.progress.chartCategories = [];
       if (app.progress.data) renderScoreChart(app.progress.data);
     });
 
-    el.chartTypeFilter?.addEventListener("change", () => {
-      app.progress.chartType = el.chartTypeFilter.value || "all";
+    el.btnChartAllTypes?.addEventListener("click", () => {
+      app.progress.chartTypes = [];
       if (app.progress.data) renderScoreChart(app.progress.data);
     });
 
