@@ -660,6 +660,58 @@
   // APPLICATION STATE
   // =========================================================================
 
+  const BOT_DIFFICULTY_CONFIGS = {
+    easy: {
+      label: "Lett",
+      screenMargin: 24,
+      fireRange: 220,
+      chaseRange: 520,
+      reactionTime: 0.85,
+      spreadRad: 0.24,
+      aimWobble: 0.14,
+      fireRateMult: 2.6,
+      minFireCooldown: 1.35,
+      turretSpeedMult: 0.55,
+      hullSpeedMult: 0.70,
+      moveSpeedMult: 0.62,
+      fireAimTol: 0.28,
+    },
+    medium: {
+      label: "Middels",
+      screenMargin: 12,
+      fireRange: 265,
+      chaseRange: 720,
+      reactionTime: 0.45,
+      spreadRad: 0.12,
+      aimWobble: 0.06,
+      fireRateMult: 1.85,
+      minFireCooldown: 0.90,
+      turretSpeedMult: 0.78,
+      hullSpeedMult: 0.90,
+      moveSpeedMult: 0.76,
+      fireAimTol: 0.22,
+    },
+    hard: {
+      label: "Vanskelig",
+      screenMargin: 4,
+      fireRange: 300,
+      chaseRange: 950,
+      reactionTime: 0.22,
+      spreadRad: 0.055,
+      aimWobble: 0.02,
+      fireRateMult: 1.35,
+      minFireCooldown: 0.55,
+      turretSpeedMult: 0.98,
+      hullSpeedMult: 1.05,
+      moveSpeedMult: 0.88,
+      fireAimTol: 0.16,
+    },
+  };
+
+  function getBotDifficultyConfig() {
+    return BOT_DIFFICULTY_CONFIGS[state.botDifficulty] || BOT_DIFFICULTY_CONFIGS.medium;
+  }
+
   const state = {
     view: "lobby", // "lobby" | "game"
     mode: "ffa",   // "ffa" | "tdm" | "elim"
@@ -678,6 +730,7 @@
     currentMap: buildRustMap(),
     scoreLimit: 15,
     botCount: 0,
+    botDifficulty: "medium",
     soloBotConfigured: false,
     timeLimit: 300,
     timeRemaining: 300,
@@ -817,6 +870,8 @@
     wrScoreLimitGroup: document.getElementById("wrScoreLimitGroup"),
     wrSelectScoreLimit: document.getElementById("wrSelectScoreLimit"),
     wrSelectBots: document.getElementById("wrSelectBots"),
+    wrBotDiffGroup: document.getElementById("wrBotDiffGroup"),
+    wrSelectBotDifficulty: document.getElementById("wrSelectBotDifficulty"),
     btnModeFFA: document.getElementById("btnModeFFA"),
     btnModeTDM: document.getElementById("btnModeTDM"),
     wrRosterTitle: document.getElementById("wrRosterTitle"),
@@ -1382,6 +1437,12 @@
     if (el.wrSelectBots && el.wrSelectBots.value !== String(state.botCount || 0)) {
       el.wrSelectBots.value = String(state.botCount || 0);
     }
+    if (el.wrBotDiffGroup) {
+      el.wrBotDiffGroup.classList.toggle("hidden", (state.botCount || 0) <= 0);
+    }
+    if (el.wrSelectBotDifficulty && el.wrSelectBotDifficulty.value !== (state.botDifficulty || "medium")) {
+      el.wrSelectBotDifficulty.value = state.botDifficulty || "medium";
+    }
     if (el.displayWaitingTarget) {
       el.displayWaitingTarget.textContent = isElim ? "Siste stridsvogn" : `${state.scoreLimit} drap`;
     }
@@ -1394,6 +1455,7 @@
     if (el.wrSelectMap) el.wrSelectMap.disabled = !canConfigure;
     if (el.wrSelectScoreLimit) el.wrSelectScoreLimit.disabled = !canConfigure;
     if (el.wrSelectBots) el.wrSelectBots.disabled = !canConfigure;
+    if (el.wrSelectBotDifficulty) el.wrSelectBotDifficulty.disabled = !canConfigure;
   }
 
   async function swapTeam() {
@@ -1459,6 +1521,17 @@
       return;
     }
     await sendHostSettingUpdate({ botCount: count });
+  }
+
+  async function setWaitingBotDifficulty(diffVal) {
+    const diff = ["easy", "medium", "hard"].includes(diffVal) ? diffVal : "medium";
+    state.botDifficulty = diff;
+    updateModeAndTeamUI();
+    if (state.isSolo) {
+      renderSoloWaitingRoom();
+      return;
+    }
+    await sendHostSettingUpdate({ botDifficulty: diff });
   }
 
   async function setPlayerTeam(team) {
@@ -1535,6 +1608,9 @@
     }
     if (typeof data.scoreLimit === "number") state.scoreLimit = data.scoreLimit;
     if (typeof data.botCount === "number") state.botCount = data.botCount;
+    if (typeof data.botDifficulty === "string" && BOT_DIFFICULTY_CONFIGS[data.botDifficulty]) {
+      state.botDifficulty = data.botDifficulty;
+    }
 
     const players = data.players || [];
     const active = players.filter(p => !p.left);
@@ -1723,7 +1799,7 @@
     const bots = buildSoloBotSpecs();
     if (el.waitingRoomStatusPill) {
       el.waitingRoomStatusPill.textContent = bots.length > 0
-        ? `Solo mot ${bots.length} bots – klar til start!`
+        ? `Solo mot ${bots.length} bots (${getBotDifficultyConfig().label}) – klar til start!`
         : "Solo øvingsmodus – legg til bots i BOTS-menyen!";
       el.waitingRoomStatusPill.classList.add("ready");
     }
@@ -1850,6 +1926,9 @@
     combatant.lastRespawnAt = performance.now();
     combatant.invulnerableUntil = combatant.lastRespawnAt + 1000;
     combatant._sentRespawnAt = 0;
+    combatant.aiSightTime = 0;
+    combatant.aiTargetId = null;
+    combatant.aiAimOffset = 0;
     if (combatant === state.player) {
       combatant.id = state.playerId || combatant.id || "player_local";
       combatant.name = state.playerName || combatant.name || "Soldat";
@@ -2767,16 +2846,39 @@
     return false;
   }
 
+  function isBotVisibleToTarget(bot, target, margin) {
+    if (!bot || !target) return false;
+    const m = margin || 0;
+    if (target === state.player) {
+      const cw = (el.combatCanvas && el.combatCanvas.width) ? el.combatCanvas.width : KULEREGN_REF_W;
+      const ch = (el.combatCanvas && el.combatCanvas.height) ? el.combatCanvas.height : KULEREGN_REF_H;
+      const viewScale = getViewportScale(cw, ch);
+      const effectiveZoom = (state.camera.zoom || 3.0) * viewScale;
+      const halfW = (cw / 2) / effectiveZoom;
+      const halfH = (ch / 2) / effectiveZoom;
+      return (
+        Math.abs(bot.x - state.camera.x) <= Math.max(40, halfW - m) &&
+        Math.abs(bot.y - state.camera.y) <= Math.max(40, halfH - m)
+      );
+    }
+    return (
+      Math.abs(bot.x - target.x) <= Math.max(40, 255 - m) &&
+      Math.abs(bot.y - target.y) <= Math.max(40, 145 - m)
+    );
+  }
+
   function fireBotWeapon(bot) {
     const tConf = TANK_CONFIGS[bot.tank || "medium"] || TANK_CONFIGS.medium;
     const w = tConf.weapon;
-    bot.fireTimer = Math.max(0.55, w.fireRate * 1.45);
+    const cfg = getBotDifficultyConfig();
+    const jitter = 0.9 + Math.random() * 0.25;
+    bot.fireTimer = Math.max(cfg.minFireCooldown, w.fireRate * cfg.fireRateMult) * jitter;
     bot.lastShotAt = performance.now();
 
     const barrelDist = 28.5;
     const barrelX = bot.x + Math.cos(bot.angle) * barrelDist;
     const barrelY = bot.y + Math.sin(bot.angle) * barrelDist;
-    const spreadAngle = (Math.random() - 0.5) * Math.max(0.035, (w.spread || 0.005) * 4);
+    const spreadAngle = (Math.random() - 0.5) * Math.max(cfg.spreadRad, (w.spread || 0.005) * 4);
     const bAngle = bot.angle + spreadAngle;
     const bColor = state.mode === "tdm" ? (bot.team === "blue" ? "#38bdf8" : "#f43f5e") : (w.color || bot.color);
     const shotId = `bs_${bot.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -2821,6 +2923,7 @@
     if (state.roomStatus !== "playing") return;
     if (!state.isSolo && !state.isHost) return;
 
+    const cfg = getBotDifficultyConfig();
     const allCombatants = [state.player, ...Object.values(state.opponents)];
 
     for (const bot of Object.values(state.opponents)) {
@@ -2848,11 +2951,14 @@
       if (bot.hullAngle === undefined) bot.hullAngle = bot.angle || 0;
       if (bot.angle === undefined) bot.angle = bot.hullAngle;
       if (!bot.aiStrafeDir) bot.aiStrafeDir = Math.random() < 0.5 ? 1 : -1;
+      if (bot.aiPatrolAngle === undefined) bot.aiPatrolAngle = bot.hullAngle;
       if (bot.aiDecisionTimer === undefined) bot.aiDecisionTimer = 0;
       bot.aiDecisionTimer -= dt;
       if (bot.aiDecisionTimer <= 0) {
-        bot.aiDecisionTimer = 1.4 + Math.random() * 1.6;
+        bot.aiDecisionTimer = 1.2 + Math.random() * 1.4;
         if (Math.random() < 0.35) bot.aiStrafeDir *= -1;
+        bot.aiAimOffset = (Math.random() - 0.5) * 2 * cfg.aimWobble;
+        bot.aiPatrolAngle += (Math.random() - 0.5) * 1.6;
       }
 
       let target = null;
@@ -2865,7 +2971,7 @@
           if (bTeam === cTeam) continue;
         }
         const d = Math.hypot(c.x - bot.x, c.y - bot.y);
-        if (d < bestDist) {
+        if (d <= cfg.chaseRange && d < bestDist) {
           bestDist = d;
           target = c;
         }
@@ -2875,13 +2981,18 @@
       const r = tConf.radius || 22;
 
       if (target) {
+        if (bot.aiTargetId !== target.id) {
+          bot.aiTargetId = target.id;
+          bot.aiSightTime = 0;
+        }
         const angleToTarget = Math.atan2(target.y - bot.y, target.x - bot.x);
         const los = hasLineOfSight(bot.x, bot.y, target.x, target.y, map ? map.obstacles : null);
+        const onScreen = isBotVisibleToTarget(bot, target, cfg.screenMargin);
 
         let desiredHullAngle = angleToTarget;
-        if (los && bestDist < 140) {
+        if (los && bestDist < 150) {
           desiredHullAngle = angleToTarget + Math.PI;
-        } else if (los && bestDist < 340) {
+        } else if (los && bestDist < cfg.fireRange + 75) {
           desiredHullAngle = angleToTarget + bot.aiStrafeDir * (Math.PI * 0.45);
         }
 
@@ -2917,12 +3028,13 @@
         let hDiff = desiredHullAngle - bot.hullAngle;
         while (hDiff < -Math.PI) hDiff += Math.PI * 2;
         while (hDiff > Math.PI) hDiff -= Math.PI * 2;
-        const maxHullStep = tConf.hullTurnSpeed * 1.2 * dt;
+        const maxHullStep = tConf.hullTurnSpeed * cfg.hullSpeedMult * dt;
         bot.hullAngle += Math.max(-maxHullStep, Math.min(maxHullStep, hDiff));
         while (bot.hullAngle > Math.PI) bot.hullAngle -= Math.PI * 2;
         while (bot.hullAngle < -Math.PI) bot.hullAngle += Math.PI * 2;
 
-        const targetSpeed = Math.abs(hDiff) > 1.35 ? tConf.forwardSpeed * 0.35 : tConf.forwardSpeed * 0.82;
+        const baseMoveSpeed = tConf.forwardSpeed * cfg.moveSpeedMult;
+        const targetSpeed = Math.abs(hDiff) > 1.35 ? baseMoveSpeed * 0.42 : baseMoveSpeed;
         bot.vx = Math.cos(bot.hullAngle) * targetSpeed;
         bot.vy = Math.sin(bot.hullAngle) * targetSpeed;
         bot.speed = targetSpeed;
@@ -2931,21 +3043,74 @@
         bot.trackDistance = (bot.trackDistance || 0) + Math.abs(targetSpeed) * dt;
         bot.trackFrame = Math.floor(bot.trackDistance / 16) % 2;
 
-        let tDiff = angleToTarget - bot.angle;
+        const desiredTurretAngle = los ? (angleToTarget + (bot.aiAimOffset || 0)) : bot.hullAngle;
+        let tDiff = desiredTurretAngle - bot.angle;
         while (tDiff < -Math.PI) tDiff += Math.PI * 2;
         while (tDiff > Math.PI) tDiff -= Math.PI * 2;
-        const maxTurretStep = tConf.turretTurnSpeed * 1.15 * dt;
+        const maxTurretStep = tConf.turretTurnSpeed * cfg.turretSpeedMult * dt;
         bot.angle += Math.max(-maxTurretStep, Math.min(maxTurretStep, tDiff));
         while (bot.angle > Math.PI) bot.angle -= Math.PI * 2;
         while (bot.angle < -Math.PI) bot.angle += Math.PI * 2;
 
-        if (los && bestDist < 880 && Math.abs(tDiff) < 0.2 && bot.fireTimer <= 0) {
+        if (los && onScreen && bestDist <= cfg.fireRange) {
+          bot.aiSightTime = Math.min(2.0, (bot.aiSightTime || 0) + dt);
+        } else {
+          bot.aiSightTime = Math.max(0, (bot.aiSightTime || 0) - dt * 2.5);
+        }
+
+        let trueDiff = angleToTarget - bot.angle;
+        while (trueDiff < -Math.PI) trueDiff += Math.PI * 2;
+        while (trueDiff > Math.PI) trueDiff -= Math.PI * 2;
+
+        if (
+          los &&
+          onScreen &&
+          bestDist <= cfg.fireRange &&
+          (bot.aiSightTime || 0) >= cfg.reactionTime &&
+          Math.abs(trueDiff) < cfg.fireAimTol &&
+          bot.fireTimer <= 0
+        ) {
           fireBotWeapon(bot);
         }
       } else {
-        bot.vx = 0;
-        bot.vy = 0;
-        bot.speed = 0;
+        bot.aiTargetId = null;
+        bot.aiSightTime = 0;
+
+        let desiredHullAngle = bot.aiPatrolAngle;
+        const probeDist = 72;
+        if (isBotPointBlocked(
+          bot.x + Math.cos(desiredHullAngle) * probeDist,
+          bot.y + Math.sin(desiredHullAngle) * probeDist,
+          map,
+          r
+        )) {
+          bot.aiPatrolAngle += bot.aiStrafeDir * 1.45;
+          desiredHullAngle = bot.aiPatrolAngle;
+        }
+
+        let hDiff = desiredHullAngle - bot.hullAngle;
+        while (hDiff < -Math.PI) hDiff += Math.PI * 2;
+        while (hDiff > Math.PI) hDiff -= Math.PI * 2;
+        const maxHullStep = tConf.hullTurnSpeed * cfg.hullSpeedMult * dt;
+        bot.hullAngle += Math.max(-maxHullStep, Math.min(maxHullStep, hDiff));
+        while (bot.hullAngle > Math.PI) bot.hullAngle -= Math.PI * 2;
+        while (bot.hullAngle < -Math.PI) bot.hullAngle += Math.PI * 2;
+
+        const patrolSpeed = tConf.forwardSpeed * cfg.moveSpeedMult * 0.65;
+        bot.vx = Math.cos(bot.hullAngle) * patrolSpeed;
+        bot.vy = Math.sin(bot.hullAngle) * patrolSpeed;
+        bot.speed = patrolSpeed;
+        applyCombatantMovement(bot, map, dt);
+        bot.trackDistance = (bot.trackDistance || 0) + Math.abs(patrolSpeed) * dt;
+        bot.trackFrame = Math.floor(bot.trackDistance / 16) % 2;
+
+        let tDiff = bot.hullAngle - bot.angle;
+        while (tDiff < -Math.PI) tDiff += Math.PI * 2;
+        while (tDiff > Math.PI) tDiff -= Math.PI * 2;
+        const maxTurretStep = tConf.turretTurnSpeed * cfg.turretSpeedMult * 0.7 * dt;
+        bot.angle += Math.max(-maxTurretStep, Math.min(maxTurretStep, tDiff));
+        while (bot.angle > Math.PI) bot.angle -= Math.PI * 2;
+        while (bot.angle < -Math.PI) bot.angle += Math.PI * 2;
       }
     }
   }
@@ -4945,6 +5110,9 @@
     });
     el.wrSelectBots?.addEventListener("change", (e) => {
       setWaitingBots(e.target.value);
+    });
+    el.wrSelectBotDifficulty?.addEventListener("change", (e) => {
+      setWaitingBotDifficulty(e.target.value);
     });
 
     // Waiting Room: Toggle Ready

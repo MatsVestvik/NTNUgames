@@ -48,6 +48,7 @@ BOT_NAMES = [
     "Bot-Torden", "Bot-Valkyrie", "Bot-Kanon", "Bot-Falk",
 ]
 BOT_TANKS = ("medium", "light", "heavy")
+VALID_BOT_DIFFICULTIES = ("easy", "medium", "hard")
 
 TANK_SPECS = {
     "light": {
@@ -246,6 +247,7 @@ class KuleregnRoom:
         score_limit: int = 15,
         time_limit: int = 300,
         bot_count: int = 0,
+        bot_difficulty: str = "medium",
         mode: str = "ffa",
         host_avatar: str = "",
         host_tank: str = "medium",
@@ -266,6 +268,8 @@ class KuleregnRoom:
         self.score_limit: int = max(5, min(50, score_limit))
         self.time_limit: int = max(60, min(900, time_limit))
         self.bot_count: int = max(0, min(8, bot_count))
+        diff_norm = str(bot_difficulty or "medium").strip().lower()
+        self.bot_difficulty: str = diff_norm if diff_norm in VALID_BOT_DIFFICULTIES else "medium"
 
         self.players: Dict[str, Dict[str, Any]] = {}
         self.host_id: str = f"p_{uuid.uuid4().hex[:8]}"
@@ -611,6 +615,10 @@ class KuleregnRoom:
                 self.time_limit = max(60, min(900, int(settings["timeLimit"])))
             if "botCount" in settings:
                 self.bot_count = max(0, min(8, int(settings["botCount"])))
+            if "botDifficulty" in settings:
+                diff = str(settings["botDifficulty"]).strip().lower()
+                if diff in VALID_BOT_DIFFICULTIES:
+                    self.bot_difficulty = diff
 
             self._sync_bots()
             self.bump()
@@ -1049,6 +1057,7 @@ class KuleregnRoom:
                 "timeRemaining": round(time_remaining, 1),
                 "countdownRemaining": round(countdown_rem, 1),
                 "botCount": self.bot_count,
+                "botDifficulty": self.bot_difficulty,
                 "teamScores": {"red": red_kills, "blue": blue_kills},
                 "version": self.version,
                 "players": player_list,
@@ -1180,6 +1189,7 @@ class KuleregnAPI:
             score_limit = int(body.get("scoreLimit", 15))
             time_limit = int(body.get("timeLimit", 300))
             bot_count = int(body.get("botCount", 0))
+            bot_difficulty = str(body.get("botDifficulty", "medium")).strip().lower()
             mode = str(body.get("mode", "ffa")).strip()
 
             code = KuleregnAPI._generate_room_code()
@@ -1191,6 +1201,7 @@ class KuleregnAPI:
                 score_limit=score_limit,
                 time_limit=time_limit,
                 bot_count=bot_count,
+                bot_difficulty=bot_difficulty,
                 mode=mode,
                 host_avatar=host_avatar,
                 host_tank=host_tank,
@@ -1211,6 +1222,7 @@ class KuleregnAPI:
                 "scoreLimit": room.score_limit,
                 "timeLimit": room.time_limit,
                 "botCount": room.bot_count,
+                "botDifficulty": room.bot_difficulty,
                 "mode": room.mode,
             }
 
