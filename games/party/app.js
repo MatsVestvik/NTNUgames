@@ -250,6 +250,7 @@
       setTimeout(() => {
         const gameCardMap = {
           kuleregn: "gameCardKuleregn",
+          blokkskudd: "gameCardBlokkskudd",
           turbosladd: "gameCardTurbosladd",
           ordbombe: "gameCardOrdbombe",
           tegn_og_gjett: "gameCardTegnOgGjett",
@@ -893,6 +894,7 @@
     { cardId: "gameCardKorridorer", id: "korridorer", settings: () => ({}) },
     { cardId: "gameCardTurbosladd", id: "turbosladd", settings: () => ({}) },
     { cardId: "gameCardKuleregn", id: "kuleregn", settings: () => ({}) },
+    { cardId: "gameCardBlokkskudd", id: "blokkskudd", settings: () => ({}) },
     { cardId: "gameCardVerdenskart", id: "verdenskart", settings: () => ({}) },
   ];
 

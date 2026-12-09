@@ -172,6 +172,13 @@ PARTY_REGISTRY: Dict[str, Dict[str, Any]] = {
         "max_players": 16,
         "is_internal": False,
     },
+    "blokkskudd": {
+        "name": "Blokkskudd 3D",
+        "url_path": "/blokkskudd/",
+        "min_players": 1,
+        "max_players": 16,
+        "is_internal": False,
+    },
     "verdenskart": {
         "name": "Verdenskart",
         "url_path": "/verdenskart/",
@@ -242,6 +249,20 @@ def cleanup_external_game_session(code: str, game_id: Optional[str], player_id: 
                             k_room.bump()
         except Exception as err:
             print("Cleanup kuleregn error:", err)
+
+    elif game_id == "blokkskudd":
+        try:
+            from games.blokkskudd.api import _rooms as bs_rooms
+            with _rooms_lock:
+                b_room = bs_rooms.get(code)
+                if b_room:
+                    with b_room.lock:
+                        if player_id and player_id in b_room.players:
+                            b_room.remove_player(player_id, forfeit=True)
+                        else:
+                            b_room.status = "finished"
+        except Exception as err:
+            print("Cleanup blokkskudd error:", err)
 
     elif game_id == "verdenskart":
         try:
@@ -434,6 +455,25 @@ class PartyRoom:
                                 self.bump()
                 except Exception as k_err:
                     print("Error checking kuleregn room state in party:", k_err)
+            elif self.current_game == "blokkskudd":
+                effective_game_state = dict(self.game_state)
+                try:
+                    from games.blokkskudd.api import _rooms as bs_rooms
+                    with _rooms_lock:
+                        bs_room = bs_rooms.get(self.code)
+                    if bs_room:
+                        with bs_room.lock:
+                            effective_game_state["status"] = bs_room.status
+                            if client_player_id:
+                                bs_p = bs_room.players.get(client_player_id)
+                                if bs_p and (bs_p.get("left") or bs_p.get("forfeit")):
+                                    effective_game_state["my_status"] = "left"
+                            if bs_room.status == "finished":
+                                self.current_game = None
+                                self.game_state = {}
+                                self.bump()
+                except Exception as b_err:
+                    print("Error checking blokkskudd room state in party:", b_err)
             elif self.current_game == "verdenskart":
                 effective_game_state = dict(self.game_state)
                 try:
@@ -2383,6 +2423,17 @@ class PartyAPI:
                         "route": "/kuleregn/",
                     },
                     {
+                        "id": "blokkskudd",
+                        "title": "Blokkskudd 3D",
+                        "subtitle": "3D FPS-arena (FFA, Lagkamp, Kontrollpunkt & Våpenkappløp)",
+                        "desc": "Lynraskt 3D-skytespill i Krunker-stil laget for laptoper! Sikt med mus, trackpad eller piltaster.",
+                        "status": "ready",
+                        "badge": "Klar til å spilles",
+                        "players": "1–16 spillere",
+                        "icon": "/assets/icons/blokkskudd.svg",
+                        "route": "/blokkskudd/",
+                    },
+                    {
                         "id": "verdenskart",
                         "title": "Verdenskart",
                         "subtitle": "Fyll ut verdenskartet (1–16 spillere)",
@@ -3063,6 +3114,72 @@ class PartyAPI:
                             kr_rooms[code] = k_room
                     except Exception as err:
                         print("Error creating kuleregn party room bridge:", err)
+                    room.bump()
+                elif game_id == "blokkskudd":
+                    room.current_game = "blokkskudd"
+                    room.game_state = {"settings": settings, "status": "active"}
+                    try:
+                        from games.blokkskudd.api import _rooms as bs_rooms, BlokkskuddRoom, PLAYER_PALETTE, WEAPONS
+                        with _rooms_lock:
+                            host_player = room.players.get(room.host_id, {})
+                            map_id = str(settings.get("mapId", "sandstorm"))
+                            mode = str(settings.get("mode", "ffa"))
+                            score_limit = int(settings.get("scoreLimit", 15))
+                            time_limit = int(settings.get("timeLimit", 180))
+                            default_bots = 3 if len(room.players) <= 1 else 0
+                            bot_count = int(settings.get("botCount", default_bots))
+                            bot_difficulty = str(settings.get("botDifficulty", "medium"))
+                            host_color = host_player.get("color") or extract_color_from_avatar(host_player.get("avatar", "")) or PLAYER_PALETTE[0]["color"]
+
+                            b_room = BlokkskuddRoom(
+                                code=code,
+                                host_name=host_player.get("name", "Spiller 1"),
+                                host_color=host_color,
+                                map_id=map_id,
+                                mode=mode,
+                                score_limit=score_limit,
+                                time_limit=time_limit,
+                                bot_count=bot_count,
+                                bot_difficulty=bot_difficulty,
+                                host_avatar=host_player.get("avatar", ""),
+                            )
+                            b_room.host_id = room.host_id
+                            b_room.status = "lobby"
+                            b_room.players = {}
+                            b_room.players[room.host_id] = b_room._make_player(
+                                pid=room.host_id,
+                                name=host_player.get("name", "Spiller 1")[:18],
+                                color=host_color,
+                                avatar=host_player.get("avatar", ""),
+                                weapon="rifle",
+                                team="red",
+                                is_host=True,
+                                is_bot=False,
+                                slot=0,
+                                max_hp=WEAPONS["rifle"]["maxHealth"],
+                            )
+                            slot = 1
+                            for pid, pdata in room.players.items():
+                                if pid != room.host_id and len(b_room.players) < 16:
+                                    pal = PLAYER_PALETTE[slot % len(PLAYER_PALETTE)]
+                                    p_color = pdata.get("color") or extract_color_from_avatar(pdata.get("avatar", "")) or pal["color"]
+                                    b_room.players[pid] = b_room._make_player(
+                                        pid=pid,
+                                        name=pdata.get("name", f"Spiller {slot + 1}")[:18],
+                                        color=p_color,
+                                        avatar=pdata.get("avatar", ""),
+                                        weapon="rifle",
+                                        team="red" if slot % 2 == 0 else "blue",
+                                        is_host=False,
+                                        is_bot=False,
+                                        slot=slot,
+                                        max_hp=WEAPONS["rifle"]["maxHealth"],
+                                    )
+                                    slot += 1
+                            b_room._sync_bots()
+                            bs_rooms[code] = b_room
+                    except Exception as err:
+                        print("Error creating blokkskudd party room bridge:", err)
                     room.bump()
                 elif game_id == "verdenskart":
                     room.current_game = "verdenskart"

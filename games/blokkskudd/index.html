@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="no">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Blokkskudd 3D • Krunker-inspirert Partyskytespill</title>
+
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/blokkskudd.svg?v=1.0" />
+  <link rel="stylesheet" href="/hub.css" />
+  <link rel="stylesheet" href="/game-lobby.css" />
+  <link rel="stylesheet" href="/parallax-bg.css" />
+  <link rel="stylesheet" href="/character/character-creator.css" />
+  <link rel="stylesheet" href="styles.css?v=1.0" />
+</head>
+
+<body class="blokkskudd-page">
+  <!-- Parallax Background (visible in Lobby view) -->
+  <div class="dynamic-parallax-bg" id="dynamicParallaxBg" aria-hidden="true">
+    <div class="parallax-layer layer-1-sky" id="plSky" data-depth="0.04"></div>
+    <div class="parallax-layer layer-2-fjord" id="plFjord" data-depth="0.10"></div>
+    <div class="parallax-layer layer-3-campus" id="plCampus" data-depth="0.22"></div>
+    <div class="parallax-layer layer-4-lawn" id="plLawn" data-depth="0.50"></div>
+    <canvas class="ambient-sparkles-canvas" id="ambientSparklesCanvas"></canvas>
+    <div class="parallax-vignette-overlay"></div>
+  </div>
+
+  <!-- LOBBY VIEW -->
+  <div class="bs-shell" id="viewLobby">
+    <header class="bs-header">
+      <div class="bs-header-left">
+        <a href="/party/" class="bs-back-btn" id="btnHeaderBack">← Lounge</a>
+        <div class="bs-brand">
+          <img src="/assets/icons/blokkskudd.svg?v=1.0" alt="Blokkskudd" class="bs-brand-icon" />
+          <div>
+            <h1 class="bs-brand-title">BLOKKSKUDD 3D</h1>
+            <span class="bs-brand-sub">3D FPS • Mus, Trackpad &amp; Piltaster</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bs-header-right">
+        <div class="bs-room-pill">
+          <span class="bs-room-lbl">ROM</span>
+          <strong id="lobbyRoomCode">----</strong>
+          <button type="button" class="bs-copy-btn" id="btnCopyRoom">Kopier</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="bs-lobby-grid">
+      <!-- Left column: Mode, Map, Players & Match Actions -->
+      <section class="bs-panel bs-settings-panel">
+        <div class="bs-panel-head">
+          <h2>Kampoppsett</h2>
+          <span class="bs-host-badge hidden" id="hostBadge">Du er vert</span>
+        </div>
+
+        <div class="bs-field-group">
+          <label class="bs-label">Spillmodus</label>
+          <div class="bs-mode-grid" id="modeSelector">
+            <button type="button" class="bs-pill-btn active" data-mode="ffa">
+              <strong>Alle mot alle</strong>
+              <span>Klassisk Deathmatch</span>
+            </button>
+            <button type="button" class="bs-pill-btn" data-mode="tdm">
+              <strong>Lagkamp</strong>
+              <span>Rød vs Blå</span>
+            </button>
+            <button type="button" class="bs-pill-btn" data-mode="hardpoint">
+              <strong>Kontrollpunkt</strong>
+              <span>Hold sonen</span>
+            </button>
+            <button type="button" class="bs-pill-btn" data-mode="gungame">
+              <strong>Våpenkappløp</strong>
+              <span>6 våpennivåer</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bs-field-group">
+          <label class="bs-label">3D-Arena</label>
+          <div class="bs-map-grid" id="mapSelector"></div>
+        </div>
+
+        <div class="bs-inline-controls">
+          <label class="bs-mini-field" id="scoreLimitWrap">
+            <span id="scoreLimitLabel">Poenggrense</span>
+            <select id="selScoreLimit" class="bs-select">
+              <option value="10">10</option>
+              <option value="15" selected>15</option>
+              <option value="25">25</option>
+              <option value="35">35</option>
+            </select>
+          </label>
+          <label class="bs-mini-field">
+            <span>Tid (min)</span>
+            <select id="selTimeLimit" class="bs-select">
+              <option value="120">2 min</option>
+              <option value="180" selected>3 min</option>
+              <option value="300">5 min</option>
+            </select>
+          </label>
+          <label class="bs-mini-field">
+            <span>Bots</span>
+            <select id="selBotCount" class="bs-select">
+              <option value="0">0 bots</option>
+              <option value="2">2 bots</option>
+              <option value="3" selected>3 bots</option>
+              <option value="5">5 bots</option>
+              <option value="7">7 bots</option>
+            </select>
+          </label>
+          <label class="bs-mini-field">
+            <span>Bot-nivå</span>
+            <select id="selBotDiff" class="bs-select">
+              <option value="easy">Enkel</option>
+              <option value="medium" selected>Middels</option>
+              <option value="hard">Vanskelig</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="bs-field-group hidden" id="teamPickerGroup">
+          <label class="bs-label">Velg ditt lag (Lagkamp)</label>
+          <div class="bs-team-btns">
+            <button type="button" class="bs-team-btn is-red active" id="btnJoinRed">Rødt lag</button>
+            <button type="button" class="bs-team-btn is-blue" id="btnJoinBlue">Blått lag</button>
+          </div>
+        </div>
+
+        <div class="bs-field-group">
+          <div class="bs-panel-head" style="margin-bottom: 0.45rem;">
+            <label class="bs-label" style="margin:0;">Spillere (<span id="lobbyPlayerCount">1</span>)</label>
+          </div>
+          <div class="bs-players-list" id="lobbyPlayersList"></div>
+        </div>
+
+        <div class="bs-lobby-actions">
+          <button type="button" class="bs-btn bs-btn-ready" id="btnReadyToggle">✓ Klar</button>
+          <button type="button" class="bs-btn bs-btn-start hidden" id="btnStartMatch">Start 3D-kamp ▶</button>
+        </div>
+      </section>
+
+      <!-- Right column: Weapon Classes & Laptop Controls Guide -->
+      <section class="bs-panel bs-loadout-panel">
+        <div class="bs-panel-head">
+          <h2>Velg våpenklasse</h2>
+          <span class="bs-subtle-tag" id="selectedWeaponName">Stormrifle</span>
+        </div>
+
+        <div class="bs-weapons-grid" id="weaponsGrid"></div>
+
+        <div class="bs-controls-card">
+          <h3>Laptop-kontroller (alle fungerer samtidig!)</h3>
+          <div class="bs-ctrl-rows">
+            <div class="bs-ctrl-item">
+              <kbd>W A S D</kbd>
+              <span>Løp &bull; <kbd>Space</kbd> Hopp &bull; <kbd>Shift</kbd>/<kbd>C</kbd> Slide-hop!</span>
+            </div>
+            <div class="bs-ctrl-item">
+              <kbd>Mus / Trackpad</kbd>
+              <span>Klikk lerret for 360° pekerlås – eller hold &amp; dra direkte på trackpad</span>
+            </div>
+            <div class="bs-ctrl-item">
+              <kbd>← → ↑ ↓</kbd>
+              <span>Sikt med piltaster (med valgfri myk siktstøtte på fiender)</span>
+            </div>
+            <div class="bs-ctrl-item">
+              <kbd>Klikk</kbd> / <kbd>F</kbd> / <kbd>Enter</kbd>
+              <span>Skyt &bull; <kbd>Høyreklikk</kbd> / <kbd>Q</kbd> / <kbd>E</kbd> Sikte (ADS) &bull; <kbd>R</kbd> Lad</span>
+            </div>
+            <div class="bs-ctrl-item">
+              <kbd>Tab</kbd> / <kbd>Esc</kbd>
+              <span>Poengtavle &bull; Innstillinger &amp; sensitivitet</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 3D ARENA VIEW -->
+  <div class="bs-arena hidden" id="viewArena">
+    <canvas id="glCanvas"></canvas>
+    <canvas id="hudCanvas"></canvas>
+
+    <!-- Top Score / Timer HUD -->
+    <div class="hud-top-bar">
+      <div class="hud-mode-box">
+        <span class="hud-mode-tag" id="hudModeLabel">Alle mot alle</span>
+        <span class="hud-hp-status hidden" id="hudHardpointInfo">Sone: Midtplassen</span>
+      </div>
+
+      <div class="hud-center-clock">
+        <div class="hud-tdm-score hidden" id="hudTdmBar">
+          <span class="tdm-red" id="hudRedScore">0</span>
+          <span class="tdm-sep">:</span>
+          <span class="tdm-blue" id="hudBlueScore">0</span>
+        </div>
+        <div class="hud-timer" id="hudTimer">03:00</div>
+      </div>
+
+      <div class="hud-top-right-btns">
+        <button type="button" class="hud-icon-btn" id="btnToggleMute" title="Lyd av/på">🔊</button>
+        <button type="button" class="hud-icon-btn" id="btnOpenPause" title="Innstillinger (Esc)">⚙ Menyer</button>
+      </div>
+    </div>
+
+    <!-- Killfeed -->
+    <div class="hud-killfeed" id="hudKillFeed"></div>
+
+    <!-- Bottom Left: HP & Movement / GunGame Tier -->
+    <div class="hud-bottom-left">
+      <div class="hud-status-chips">
+        <span class="hud-chip hidden" id="hudSlideChip">SLIDE</span>
+        <span class="hud-chip is-gold hidden" id="hudTierChip">Våpen 1/6</span>
+        <span class="hud-chip is-cyan hidden" id="hudStreakChip">Streak 0</span>
+      </div>
+      <div class="hud-hp-card">
+        <div class="hud-hp-num" id="hudHpNum">100</div>
+        <div class="hud-hp-bar-wrap">
+          <div class="hud-hp-bar-fill" id="hudHpBar" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Weapon & Ammo -->
+    <div class="hud-bottom-right">
+      <div class="hud-weapon-name" id="hudWeaponName">Stormrifle</div>
+      <div class="hud-ammo-row">
+        <span class="hud-ammo-cur" id="hudAmmoCur">28</span>
+        <span class="hud-ammo-sep">/</span>
+        <span class="hud-ammo-max" id="hudAmmoMax">28</span>
+      </div>
+      <div class="hud-reload-hint hidden" id="hudReloadHint">Lader...</div>
+    </div>
+
+    <!-- Subtle Pointer-Lock / Laptop Hint Pill -->
+    <div class="hud-lock-hint" id="hudLockHint">
+      Klikk for pekerlås • eller bruk <kbd>Trackpad-dra</kbd> / <kbd>←→↑↓</kbd> + <kbd>F</kbd> til å skyte • <kbd>Esc</kbd> for valg
+    </div>
+
+    <!-- Countdown Banner -->
+    <div class="hud-center-banner hidden" id="hudCountdownBanner">
+      <div class="hud-cd-num" id="hudCountdownNum">3</div>
+      <div class="hud-cd-sub" id="hudCountdownSub">Gjør klar våpenet!</div>
+    </div>
+
+    <!-- Respawn Banner -->
+    <div class="hud-center-banner is-dead hidden" id="hudRespawnBanner">
+      <div class="hud-dead-title">ELIMINERT</div>
+      <div class="hud-dead-sub" id="hudRespawnText">Gjenoppstår om 2.4s</div>
+    </div>
+
+    <!-- TAB Scoreboard Overlay -->
+    <div class="hud-modal hidden" id="overlayScoreboard">
+      <div class="hud-modal-card is-wide">
+        <div class="hud-modal-head">
+          <h3>Poengtavle</h3>
+          <span id="sbModeMeta">Alle mot alle</span>
+        </div>
+        <table class="bs-score-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Spiller</th>
+              <th>K</th>
+              <th>D</th>
+              <th>HS</th>
+              <th>Poeng</th>
+            </tr>
+          </thead>
+          <tbody id="scoreboardBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ESC Pause / Sensitivity Overlay -->
+    <div class="hud-modal hidden" id="overlayPause">
+      <div class="hud-modal-card">
+        <div class="hud-modal-head">
+          <h3>Innstillinger &amp; Kontroller</h3>
+          <span class="bs-subtle-tag">Pause</span>
+        </div>
+
+        <div class="bs-slider-list">
+          <label class="bs-slider-item">
+            <div class="bs-slider-top">
+              <span>Mus / Trackpad-sensitivitet</span>
+              <strong id="valMouseSens">1.0x</strong>
+            </div>
+            <input type="range" id="rangeMouseSens" min="0.2" max="2.5" step="0.1" value="1.0" />
+          </label>
+
+          <label class="bs-slider-item">
+            <div class="bs-slider-top">
+              <span>Piltast-sensitivitet (← → ↑ ↓)</span>
+              <strong id="valArrowSens">1.0x</strong>
+            </div>
+            <input type="range" id="rangeArrowSens" min="0.4" max="2.5" step="0.1" value="1.0" />
+          </label>
+
+          <label class="bs-slider-item">
+            <div class="bs-slider-top">
+              <span>Synsfelt (FOV)</span>
+              <strong id="valFov">80°</strong>
+            </div>
+            <input type="range" id="rangeFov" min="65" max="105" step="1" value="80" />
+          </label>
+
+          <label class="bs-toggle-item">
+            <input type="checkbox" id="chkArrowAssist" checked />
+            <span>Myk siktstøtte når du sikter med piltaster</span>
+          </label>
+
+          <label class="bs-toggle-item">
+            <input type="checkbox" id="chkSound" checked />
+            <span>Lydeffekter (WebAudio)</span>
+          </label>
+        </div>
+
+        <div class="bs-pause-actions">
+          <button type="button" class="bs-btn bs-btn-start" id="btnResumePlay">Fortsett kamp ▶</button>
+          <button type="button" class="bs-btn bs-btn-ready hidden" id="btnHostToLobby">Tilbake til lobby</button>
+          <a href="/party/" class="bs-btn bs-btn-ghost" id="btnLeaveArena">Til Pause Lounge</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Podium Overlay -->
+    <div class="hud-modal hidden" id="overlayFinished">
+      <div class="hud-modal-card is-wide">
+        <div class="bs-finish-hero">
+          <span class="bs-finish-kicker">KAMPEN ER OVER</span>
+          <h2 id="finishTitle">Vinner!</h2>
+          <p id="finishReason"></p>
+        </div>
+
+        <div class="bs-podium-list" id="finishPodium"></div>
+
+        <div class="bs-pause-actions">
+          <button type="button" class="bs-btn bs-btn-start hidden" id="btnPlayAgain">Spill igjen ↻</button>
+          <button type="button" class="bs-btn bs-btn-ready hidden" id="btnFinishToLobby">Endre oppsett (Lobby)</button>
+          <a href="/party/" class="bs-btn bs-btn-ghost" id="btnFinishLounge">Til Pause Lounge</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/parallax-bg.js"></script>
+  <script src="renderer3d.js?v=1.0"></script>
+  <script src="app.js?v=1.0"></script>
+</body>
+
+</html>
+
