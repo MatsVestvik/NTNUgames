@@ -232,6 +232,14 @@ MAP_CONFIGS = {
         "height": 2000,
         "spawnCount": 12,
     },
+    "labyrinth": {
+        "id": "labyrinth",
+        "name": "Bunkerlabyrint",
+        "desc": "Tett stridsvogn-labyrint med betongkorridorer, blinde hjørner, flankeruter og sentralt kammer.",
+        "width": 2240,
+        "height": 1760,
+        "spawnCount": 12,
+    },
 }
 
 

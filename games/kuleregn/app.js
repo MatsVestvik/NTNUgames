@@ -358,6 +358,7 @@
   function getMapById(id) {
     if (id === "gloshaugen_arena") return buildGloshaugenArena();
     if (id === "cyber_hangar") return buildCyberHangar();
+    if (id === "labyrinth") return buildLabyrinthMap();
     return buildRustMap(); // Default map is Rust!
   }
 
@@ -524,6 +525,99 @@
     };
   }
 
+  function buildLabyrinthMap() {
+    const COLS = 9;
+    const ROWS = 7;
+    const CELL = 240;
+    const WALL = 36;
+    const w = 80 + COLS * CELL; // 2240
+    const h = 80 + ROWS * CELL; // 1760
+
+    const obstacles = [
+      { x: 0, y: 0, w: w, h: 40, type: "wall" },
+      { x: 0, y: h - 40, w: w, h: 40, type: "wall" },
+      { x: 0, y: 0, w: 40, h: h, type: "wall" },
+      { x: w - 40, y: 0, w: 40, h: h, type: "wall" },
+    ];
+
+    function addH(c, r) {
+      const xStart = Math.max(40, 40 + c * CELL - WALL / 2);
+      const xEnd = Math.min(w - 40, 40 + (c + 1) * CELL + WALL / 2);
+      obstacles.push({
+        x: xStart,
+        y: 40 + (r + 1) * CELL - WALL / 2,
+        w: xEnd - xStart,
+        h: WALL,
+        type: "wall",
+      });
+    }
+
+    function addV(c, r) {
+      const yStart = Math.max(40, 40 + r * CELL - WALL / 2);
+      const yEnd = Math.min(h - 40, 40 + (r + 1) * CELL + WALL / 2);
+      obstacles.push({
+        x: 40 + (c + 1) * CELL - WALL / 2,
+        y: yStart,
+        w: WALL,
+        h: yEnd - yStart,
+        type: "wall",
+      });
+    }
+
+    const vWalls = [
+      [0, 0], [3, 0], [5, 0], [7, 0],
+      [1, 1], [2, 1], [4, 1], [6, 1],
+      [2, 2], [5, 2],
+      [1, 3], [6, 3],
+      [2, 4], [5, 4],
+      [1, 5], [3, 5], [4, 5], [6, 5],
+      [0, 6], [2, 6], [5, 6], [7, 6],
+    ];
+    const hWalls = [
+      [1, 0], [2, 0], [4, 0], [6, 0],
+      [0, 1], [3, 1], [5, 1], [8, 1],
+      [1, 2], [4, 2], [7, 2],
+      [1, 3], [4, 3], [7, 3],
+      [0, 4], [3, 4], [5, 4], [8, 4],
+      [2, 5], [4, 5], [6, 5],
+    ];
+
+    vWalls.forEach(([c, r]) => addV(c, r));
+    hWalls.forEach(([c, r]) => addH(c, r));
+
+    // Tactical center & wing cover pillars with wide clearance (>95px each side)
+    obstacles.push(
+      { x: 40 + 4 * CELL + 95, y: 40 + 3 * CELL + 95, w: 50, h: 50, type: "pillar" },
+      { x: 40 + 2 * CELL + 95, y: 40 + 3 * CELL + 95, w: 50, h: 50, type: "crate" },
+      { x: 40 + 6 * CELL + 95, y: 40 + 3 * CELL + 95, w: 50, h: 50, type: "crate" },
+      { x: 40 + 4 * CELL + 95, y: 40 + 1 * CELL + 95, w: 50, h: 50, type: "crate" }
+    );
+
+    const spawnCells = [
+      [0, 0], [8, 0], [0, 6], [8, 6],
+      [4, 0], [4, 6], [0, 3], [8, 3],
+      [2, 2], [6, 2], [2, 4], [6, 4],
+    ];
+    const spawns = spawnCells.map(([c, r]) => ({
+      x: 40 + c * CELL + CELL / 2,
+      y: 40 + r * CELL + CELL / 2,
+    }));
+
+    return {
+      id: "labyrinth",
+      name: "Bunkerlabyrint",
+      width: w,
+      height: h,
+      obstacles,
+      spawns,
+      pickups: [],
+      barrels: [],
+      bgColor: "#0a0f14",
+      floorColor: "#1a232c",
+      gridColor: "#263340",
+    };
+  }
+
   // =========================================================================
   // AUDIO SYNTHESIZER (WEB AUDIO API)
   // =========================================================================
@@ -663,9 +757,9 @@
   const BOT_DIFFICULTY_CONFIGS = {
     easy: {
       label: "Lett",
-      screenMargin: 24,
-      fireRange: 220,
-      chaseRange: 520,
+      screenMargin: 32,
+      fireRange: 340,
+      chaseRange: 620,
       reactionTime: 0.85,
       spreadRad: 0.24,
       aimWobble: 0.14,
@@ -678,9 +772,9 @@
     },
     medium: {
       label: "Middels",
-      screenMargin: 12,
-      fireRange: 265,
-      chaseRange: 720,
+      screenMargin: 18,
+      fireRange: 400,
+      chaseRange: 840,
       reactionTime: 0.45,
       spreadRad: 0.12,
       aimWobble: 0.06,
@@ -693,9 +787,9 @@
     },
     hard: {
       label: "Vanskelig",
-      screenMargin: 4,
-      fireRange: 300,
-      chaseRange: 950,
+      screenMargin: 8,
+      fireRange: 460,
+      chaseRange: 1080,
       reactionTime: 0.22,
       spreadRad: 0.055,
       aimWobble: 0.02,
@@ -788,8 +882,8 @@
     // Tire Skidmarks from Rally Drift
     skidmarks: [],
 
-    // Camera (Zoomed 3x in for closer tank combat)
-    camera: { x: 400, y: 400, zoom: 3.0, shake: 0 },
+    // Camera (Zoomed out to 1.85x for wider tactical tank overview)
+    camera: { x: 400, y: 400, zoom: 1.85, shake: 0 },
 
     // Input States (WASD Tank Steering/Throttle, Left/Right/Up Arrows Turret, Space/Click Shoot)
     keys: {
@@ -2853,7 +2947,7 @@
       const cw = (el.combatCanvas && el.combatCanvas.width) ? el.combatCanvas.width : KULEREGN_REF_W;
       const ch = (el.combatCanvas && el.combatCanvas.height) ? el.combatCanvas.height : KULEREGN_REF_H;
       const viewScale = getViewportScale(cw, ch);
-      const effectiveZoom = (state.camera.zoom || 3.0) * viewScale;
+      const effectiveZoom = (state.camera.zoom || 1.85) * viewScale;
       const halfW = (cw / 2) / effectiveZoom;
       const halfH = (ch / 2) / effectiveZoom;
       return (
@@ -2861,9 +2955,12 @@
         Math.abs(bot.y - state.camera.y) <= Math.max(40, halfH - m)
       );
     }
+    const z = state.camera.zoom || 1.85;
+    const halfW = (KULEREGN_REF_W / 2) / z;
+    const halfH = (KULEREGN_REF_H / 2) / z;
     return (
-      Math.abs(bot.x - target.x) <= Math.max(40, 255 - m) &&
-      Math.abs(bot.y - target.y) <= Math.max(40, 145 - m)
+      Math.abs(bot.x - target.x) <= Math.max(40, halfW - m) &&
+      Math.abs(bot.y - target.y) <= Math.max(40, halfH - m)
     );
   }
 
@@ -3340,8 +3437,8 @@
       }
     }
 
-    // 4. Camera smoothly tracks player and pans ahead along turret sightline (tight framing at 3x zoom)
-    const lookahead = 60;
+    // 4. Camera smoothly tracks player and pans ahead along turret sightline
+    const lookahead = 85;
     const targetCamX = p.x + Math.cos(p.angle) * lookahead;
     const targetCamY = p.y + Math.sin(p.angle) * lookahead;
     state.camera.x += (targetCamX - state.camera.x) * 0.12;
