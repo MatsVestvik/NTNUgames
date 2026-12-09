@@ -87,18 +87,20 @@ TIMER_SECONDS_BY_TYPE: Dict[str, Dict[str, int]] = {
     "begrep": {"kort": 60, "normal": 90, "lang": 150},
     "kort": {"kort": 90, "normal": 150, "lang": 240},
     "eksempel_kortsvar": {"kort": 120, "normal": 180, "lang": 300},
+    "graf": {"kort": 120, "normal": 210, "lang": 330},
     "drofting": {"kort": 180, "normal": 300, "lang": 480},
 }
 
 
 def compute_question_timer_sec(question: Dict[str, Any], preset: str) -> int:
-    """Pick round timer seconds based on question type (and code presence) and preset."""
+    """Pick round timer seconds based on question type (and code/graph presence) and preset."""
     p = normalize_timer_preset(preset)
     if p == "ingen":
         return 0
     qtype = str((question or {}).get("type") or "kort").lower().strip()
     if qtype == "flervalg":
-        key = "flervalg_code" if str((question or {}).get("code") or "").strip() else "flervalg_text"
+        has_media = bool(str((question or {}).get("code") or "").strip() or (question or {}).get("graph"))
+        key = "flervalg_code" if has_media else "flervalg_text"
     elif qtype in TIMER_SECONDS_BY_TYPE:
         key = qtype
     else:
@@ -110,8 +112,10 @@ def compute_reading_seconds(question: Dict[str, Any], gamemode: str) -> float:
     """Compute pre-question reading time in seconds based on question type and length."""
     if (question.get("type") or "kort") == "flervalg" and gamemode == "fritekst":
         word_count = len(str(question.get("prompt") or "").split())
-        sec = 5.0 + (word_count / 12.0) + (3.0 if str(question.get("code") or "").strip() else 0.0)
-        return float(max(6, min(20, int(round(sec)))))
+        code_bonus = 3.0 if str(question.get("code") or "").strip() else 0.0
+        graph_bonus = 4.0 if question.get("graph") else 0.0
+        sec = 5.0 + (word_count / 12.0) + code_bonus + graph_bonus
+        return float(max(6, min(22, int(round(sec)))))
     return READING_SECONDS
 
 
@@ -395,7 +399,7 @@ class FritekstEngine:
         self.difficulty = str(settings.get("difficulty", "medium")).lower()
         if self.difficulty not in ("easy", "medium", "hard", "mixed"):
             self.difficulty = "medium"
-        valid_qtypes = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar")
+        valid_qtypes = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar", "graf")
         raw_qtypes = settings.get("questionTypes")
         selected_qtypes: set = set()
         if isinstance(raw_qtypes, list) and raw_qtypes:
@@ -465,8 +469,8 @@ class FritekstEngine:
     def _get_eligible_pool(self) -> List[Dict[str, Any]]:
         base_pool = list(self.essay_pool)
         if self.gamemode in ("typeracer", "kombo"):
-            # TypeRacer & Kombo require prose passages rather than multiple-choice options
-            prose_pool = [q for q in base_pool if (q.get("type") or "kort") != "flervalg"]
+            # TypeRacer & Kombo require prose passages rather than multiple-choice or visual graph tracing
+            prose_pool = [q for q in base_pool if (q.get("type") or "kort") not in ("flervalg", "graf")]
             if prose_pool:
                 base_pool = prose_pool
             allowed = {qt for qt in self.question_types if qt != "flervalg"}
@@ -724,6 +728,7 @@ class FritekstEngine:
             "type": question.get("type", "kort"),
             "question": question.get("prompt", ""),
             "code": question.get("code", ""),
+            "graph": question.get("graph"),
             "category": c_name,
             "source": question.get("source", ""),
             "correctAnswer": "Skriverace-tekst",
@@ -814,6 +819,7 @@ class FritekstEngine:
             "source": question.get("source", ""),
             "question": question.get("prompt", ""),
             "code": question.get("code", ""),
+            "graph": question.get("graph"),
             "correctAnswer": correct_text,
             "explanation": question.get("modelAnswer", ""),
             "value": f"Runde {self.current_round}",
@@ -910,6 +916,7 @@ class FritekstEngine:
                 "type": question.get("type", "kort"),
                 "question": question.get("prompt", ""),
                 "code": question.get("code", ""),
+                "graph": question.get("graph"),
                 "category": c_name,
                 "source": question.get("source", ""),
                 "correctAnswer": f"Løsningsforslag ({question.get('difficulty', 'medium')})",
@@ -1135,6 +1142,11 @@ class FritekstEngine:
                 "prompt": q.get("prompt", ""),
                 "code": q.get("code", ""),
             }
+            if q.get("graph"):
+                g_copy = dict(q["graph"])
+                if not reveal:
+                    g_copy.pop("solution", None)
+                pub_question["graph"] = g_copy
             if q.get("type") == "flervalg":
                 if self.phase != "reading":
                     pub_question["options"] = list(self.active_options)

@@ -31,6 +31,7 @@
     drofting: "Drøfting",
     flervalg: "Flervalg",
     eksempel_kortsvar: "Eksempler på kortsvar",
+    graf: "Grafoppgaver",
   };
 
   function esc(str) {
@@ -623,7 +624,7 @@
       });
     }
 
-    const canonicalTypes = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "drofting"];
+    const canonicalTypes = ["flervalg", "graf", "eksempel_kortsvar", "begrep", "kort", "drofting"];
     const seenTypes = new Set(history.map((h) => h.type || "kort"));
     const orderedTypes = canonicalTypes.filter((t) => seenTypes.has(t)).concat(
       Array.from(seenTypes).filter((t) => !canonicalTypes.includes(t)),
@@ -1226,9 +1227,11 @@
     const droftingCount = subj.droftingCount || 0;
     const shortCount = subj.shortCount || 0;
     const eksempelKortsvarCount = subj.eksempelKortsvarCount || 0;
+    const grafCount = app.settings.gamemode === "fritekst" ? (subj.grafCount || 0) : 0;
     const flervalgCount = app.settings.gamemode === "fritekst" ? (subj.flervalgCount || 0) : 0;
 
     if (flervalgCount > 0) opts.push({ id: "flervalg", label: `Flervalg (${flervalgCount})` });
+    if (grafCount > 0) opts.push({ id: "graf", label: `Grafoppgaver (${grafCount})` });
     if (eksempelKortsvarCount > 0) opts.push({ id: "eksempel_kortsvar", label: `Eksempler på kortsvar (${eksempelKortsvarCount})` });
     if (begrepCount > 0) opts.push({ id: "begrep", label: `Begrep (${begrepCount})` });
     if (shortCount > 0) opts.push({ id: "kort", label: `Redegjørelse (${shortCount})` });
@@ -1559,6 +1562,7 @@
         </div>
         <div class="qz-review-q">${esc(item.question)}</div>
         ${item.code ? `<pre class="ft-code-block is-compact"><code>${esc(item.code)}</code></pre>` : ""}
+        ${item.graph && window.renderStudereGraph ? window.renderStudereGraph(item.graph, { showSolution: true, compact: true }) : ""}
         ${item.correctAnswer ? `<div class="qz-review-ans">Riktig svar / vurdering: <strong>${esc(item.correctAnswer)}</strong></div>` : ""}
         ${item.explanation ? `
           <div class="qz-review-exp-label">Løsningsforslag</div>

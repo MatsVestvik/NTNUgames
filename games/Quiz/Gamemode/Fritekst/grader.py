@@ -242,6 +242,60 @@ def _compute_decomposed_score(entry: Dict[str, Any], num_key_points: int) -> Opt
     return max(0, min(1000, int(round(total))))
 
 
+def _format_graph_for_grader(graph: Any) -> str:
+    """Format visual graph metadata (nodes, edges, weights, heuristics) as text for AI grading."""
+    if not isinstance(graph, dict):
+        return ""
+    nodes = graph.get("nodes") or []
+    edges = graph.get("edges") or []
+    directed = bool(graph.get("directed"))
+    weighted = graph.get("weighted", True)
+
+    node_parts: List[str] = []
+    for n in nodes:
+        if not isinstance(n, dict):
+            continue
+        nid = str(n.get("label") or n.get("id") or "").strip()
+        if not nid:
+            continue
+        meta: List[str] = []
+        if n.get("heuristic") is not None:
+            meta.append(f"h={n['heuristic']}")
+        role = str(n.get("role") or "").lower().strip()
+        if role == "start":
+            meta.append("start")
+        elif role == "end":
+            meta.append("slutt")
+        node_parts.append(f"{nid} ({', '.join(meta)})" if meta else nid)
+
+    conn = "->" if directed else "--"
+    edge_parts: List[str] = []
+    for e in edges:
+        if not isinstance(e, dict):
+            continue
+        u = str(e.get("from") or "").strip()
+        v = str(e.get("to") or "").strip()
+        if not u or not v:
+            continue
+        lbl = e.get("label")
+        w = e.get("weight")
+        if lbl is not None and str(lbl).strip():
+            edge_parts.append(f"{u} {conn} {v} [{lbl}]")
+        elif weighted and w is not None:
+            edge_parts.append(f"{u} {conn} {v} (vekt {w})")
+        else:
+            edge_parts.append(f"{u} {conn} {v}")
+
+    kind = "Rettet graf" if directed else "Urettet graf"
+    kind += ", vektet" if weighted else ", uvektet"
+    lines = [f"Type: {kind}"]
+    if node_parts:
+        lines.append("Noder: " + ", ".join(node_parts))
+    if edge_parts:
+        lines.append("Kanter: " + "; ".join(edge_parts))
+    return "\n".join(lines)
+
+
 def _call_gemini_batch(
     api_key: str,
     model: str,
@@ -254,6 +308,7 @@ def _call_gemini_batch(
     q_type = (question.get("type") or "kort").lower()
     is_drofting = q_type == "drofting"
     is_begrep = q_type == "begrep"
+    is_graf = q_type == "graf"
     key_points = list(question.get("keyPoints") or [])
     kp_text = "\n".join(f"{i + 1}. {kp}" for i, kp in enumerate(key_points))
     answers_payload = [
@@ -279,9 +334,21 @@ def _call_gemini_batch(
             "Vage hverdagssvar eller forveksling med beslektede begreper skal trekkes tydelig.\n\n"
         )
         type_tag = ", BEGREPSOPPGAVE"
+    elif is_graf:
+        type_extra = (
+            "DETTE ER EN GRAFOPPGAVE (IDATT2101): Vurder om algoritmesporingen, kantvalgene, "
+            "vekter/kapasiteter, avstander eller rekkefølgen er faglig korrekt ut fra grafen under. "
+            "Godta fullt ut alternative gyldige optimale løsninger når oppgaven tillater flere "
+            "(f.eks. ulike minimale spenntrær med samme totalvekt, alternative gyldige topologiske sorteringer, "
+            "eller ulike gyldige forøkende stier som gir samme maksflyt), så lenge svaret følger algoritmens regler og begrunner stegene riktig.\n\n"
+        )
+        type_tag = ", GRAFOPPGAVE"
     else:
         type_extra = ""
         type_tag = ""
+
+    graph_desc = _format_graph_for_grader(question.get("graph"))
+    graph_block = f"GRAF:\n{graph_desc}\n\n" if graph_desc else ""
 
     prompt = (
         "Du er en streng, rettferdig og presis sensor ved NTNU som vurderer "
@@ -289,6 +356,7 @@ def _call_gemini_batch(
         f"{type_extra}"
         f"OPPGAVE ({question.get('source', 'Pensum')}, vanskelighetsgrad: {diff_label}{type_tag}):\n"
         f"{question.get('prompt', '')}\n\n"
+        f"{graph_block}"
         f"MØNSTERSVAR:\n{question.get('modelAnswer', '')}\n\n"
         f"SENTRALE VURDERINGSPUNKTER ({len(key_points)} punkter):\n{kp_text}\n\n"
         "VURDERINGSREGLER (VIKTIG – IKKE GI RUNDE STANDARDPOENG):\n"

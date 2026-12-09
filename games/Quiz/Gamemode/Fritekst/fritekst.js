@@ -58,6 +58,240 @@
     return `<pre class="ft-code-block"><code>${esc(code)}</code></pre>`;
   }
 
+  let graphUidCounter = 0;
+
+  function renderGraphDiagram(graph, opts) {
+    if (!graph || !Array.isArray(graph.nodes) || !graph.nodes.length) return "";
+    const options = opts || {};
+    const showSolution = Boolean(options.showSolution);
+    const compact = Boolean(options.compact);
+    const sol = showSolution && graph.solution && typeof graph.solution === "object"
+      ? graph.solution
+      : null;
+
+    const uid = `g${++graphUidCounter}`;
+    const directed = Boolean(graph.directed);
+    const weighted = graph.weighted !== false;
+    const nodes = graph.nodes;
+    const edges = Array.isArray(graph.edges) ? graph.edges : [];
+    const nodeById = {};
+    nodes.forEach((n) => {
+      if (n && n.id != null) nodeById[String(n.id)] = n;
+    });
+
+    const W = Number(graph.width) || 620;
+    const H = Number(graph.height) || 320;
+    const R = 21;
+
+    const matchEdgeKey = (u, v, collection, isDict) => {
+      if (!collection) return isDict ? undefined : false;
+      const kDir = `${u}->${v}`;
+      const kUndir = `${u}--${v}`;
+      const kRevUndir = `${v}--${u}`;
+      if (isDict) {
+        if (Object.prototype.hasOwnProperty.call(collection, kDir)) return collection[kDir];
+        if (Object.prototype.hasOwnProperty.call(collection, kUndir)) return collection[kUndir];
+        if (!directed && Object.prototype.hasOwnProperty.call(collection, kRevUndir)) return collection[kRevUndir];
+        return undefined;
+      }
+      if (collection.has(kDir) || collection.has(kUndir)) return true;
+      if (!directed && collection.has(kRevUndir)) return true;
+      return false;
+    };
+
+    const hiSet = new Set(Array.isArray(sol?.highlightEdges) ? sol.highlightEdges : []);
+    const cycSet = new Set(Array.isArray(sol?.cycleEdges) ? sol.cycleEdges : []);
+    const edgeLabelsMap = sol?.edgeLabels || null;
+    const nodeGroupsMap = sol?.nodeGroups || null;
+    const nodeBadgesMap = sol?.nodeBadges || null;
+
+    const edgeSet = new Set(edges.map((e) => `${e.from}->${e.to}`));
+    const GROUP_PALETTE = [
+      { stroke: "#38bdf8", fill: "#0c2d48", text: "#bae6fd" },
+      { stroke: "#34d399", fill: "#0b3328", text: "#a7f3d0" },
+      { stroke: "#fbbf24", fill: "#38250a", text: "#fde68a" },
+      { stroke: "#a78bfa", fill: "#281b47", text: "#ddd6fe" },
+      { stroke: "#f472b6", fill: "#3d1630", text: "#fbcfe8" },
+    ];
+
+    const edgesSvg = edges.map((e) => {
+      const a = nodeById[String(e.from)];
+      const b = nodeById[String(e.to)];
+      if (!a || !b) return "";
+      const ax = Number(a.x);
+      const ay = Number(a.y);
+      const bx = Number(b.x);
+      const by = Number(b.y);
+      const dx = bx - ax;
+      const dy = by - ay;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dist;
+      const ny = dx / dist;
+
+      let curve = 0;
+      if (e.curve !== undefined && e.curve !== null) {
+        curve = Number(e.curve) || 0;
+      } else if (directed && edgeSet.has(`${e.to}->${e.from}`)) {
+        curve = 24;
+      }
+
+      const cx = (ax + bx) / 2 + nx * curve;
+      const cy = (ay + by) / 2 + ny * curve;
+
+      const sDx = curve ? (cx - ax) : dx;
+      const sDy = curve ? (cy - ay) : dy;
+      const sLen = Math.hypot(sDx, sDy) || 1;
+      const eDx = curve ? (bx - cx) : dx;
+      const eDy = curve ? (by - cy) : dy;
+      const eLen = Math.hypot(eDx, eDy) || 1;
+
+      const sx = ax + (sDx / sLen) * (R + 2);
+      const sy = ay + (sDy / sLen) * (R + 2);
+      const endPad = directed ? (R + 7) : (R + 2);
+      const ex = bx - (eDx / eLen) * endPad;
+      const ey = by - (eDy / eLen) * endPad;
+
+      const isCyc = Boolean(sol && matchEdgeKey(e.from, e.to, cycSet, false));
+      const isHi = !isCyc && Boolean(sol && matchEdgeKey(e.from, e.to, hiSet, false));
+      const solLbl = sol ? matchEdgeKey(e.from, e.to, edgeLabelsMap, true) : undefined;
+      const rawLbl = solLbl !== undefined
+        ? String(solLbl)
+        : (e.label !== undefined && e.label !== null
+          ? String(e.label)
+          : (weighted && e.weight !== undefined && e.weight !== null ? String(e.weight) : ""));
+
+      let stroke = "#64748b";
+      let strokeW = 2.2;
+      let markerAttr = directed ? ` marker-end="url(#arrow-${uid})"` : "";
+      let dashAttr = "";
+      let pillClass = "qz-graph-pill";
+      if (isCyc) {
+        stroke = "#f59e0b";
+        strokeW = 3.2;
+        if (directed) markerAttr = ` marker-end="url(#arrow-cyc-${uid})"`;
+        dashAttr = ` stroke-dasharray="6 4"`;
+        pillClass += " is-cyc";
+      } else if (isHi) {
+        stroke = "#34d399";
+        strokeW = 3.4;
+        if (directed) markerAttr = ` marker-end="url(#arrow-hi-${uid})"`;
+        pillClass += " is-hi";
+      }
+
+      const dAttr = curve
+        ? `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`
+        : `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+
+      let labelSvg = "";
+      if (rawLbl) {
+        const mx = curve ? (0.25 * sx + 0.5 * cx + 0.25 * ex) : ((sx + ex) / 2);
+        const my = curve ? (0.25 * sy + 0.5 * cy + 0.25 * ey) : ((sy + ey) / 2);
+        const pw = Math.max(22, rawLbl.length * 7.8 + 10);
+        const ph = 18;
+        labelSvg = `
+          <g class="${pillClass}" transform="translate(${mx.toFixed(1)}, ${my.toFixed(1)})">
+            <rect x="${(-pw / 2).toFixed(1)}" y="${(-ph / 2).toFixed(1)}" width="${pw.toFixed(1)}" height="${ph}" rx="6"></rect>
+            <text text-anchor="middle" dominant-baseline="central">${esc(rawLbl)}</text>
+          </g>
+        `;
+      }
+
+      return `<path d="${dAttr}" fill="none" stroke="${stroke}" stroke-width="${strokeW}" stroke-linecap="round"${dashAttr}${markerAttr}></path>${labelSvg}`;
+    }).join("");
+
+    let hasStartRole = false;
+    let hasEndRole = false;
+    const nodesSvg = nodes.map((n) => {
+      const id = String(n.id);
+      const label = String(n.label || n.id);
+      const x = Number(n.x);
+      const y = Number(n.y);
+      const role = String(n.role || "").toLowerCase();
+      if (role === "start") hasStartRole = true;
+      if (role === "end") hasEndRole = true;
+
+      let fill = "#0f172a";
+      let stroke = "#38bdf8";
+      let textColor = "#f1f5f9";
+      if (sol && nodeGroupsMap && Object.prototype.hasOwnProperty.call(nodeGroupsMap, id)) {
+        const grpRaw = nodeGroupsMap[id];
+        const grpIdx = typeof grpRaw === "number"
+          ? grpRaw
+          : Math.abs(String(grpRaw).split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0));
+        const pal = GROUP_PALETTE[grpIdx % GROUP_PALETTE.length];
+        fill = pal.fill;
+        stroke = pal.stroke;
+        textColor = pal.text;
+      } else if (role === "start") {
+        stroke = "#34d399";
+      } else if (role === "end") {
+        stroke = "#f472b6";
+      }
+
+      const roleHalo = (role === "start" || role === "end")
+        ? `<circle cx="${x}" cy="${y}" r="${R + 4.5}" fill="none" stroke="${role === "start" ? "#34d399" : "#f472b6"}" stroke-width="1.5" stroke-dasharray="3.5 3" opacity="0.85"></circle>`
+        : "";
+
+      const hVal = n.heuristic !== undefined && n.heuristic !== null ? `h=${n.heuristic}` : "";
+      const hY = y > H - 48 ? (y - R - 13) : (y + R + 14);
+      const hSvg = hVal
+        ? `<text x="${x}" y="${hY}" class="qz-graph-heur" text-anchor="middle" dominant-baseline="central">${esc(hVal)}</text>`
+        : "";
+
+      const solBadge = sol && nodeBadgesMap && Object.prototype.hasOwnProperty.call(nodeBadgesMap, id)
+        ? String(nodeBadgesMap[id])
+        : "";
+      const bY = y > H - 48 ? (y + R + 14) : (y - R - 13);
+      const bSvg = solBadge
+        ? `<text x="${x}" y="${bY}" class="qz-graph-sol-badge" text-anchor="middle" dominant-baseline="central">${esc(solBadge)}</text>`
+        : "";
+
+      const fontSize = label.length > 2 ? 12 : 14;
+      return `
+        <g class="qz-graph-node">
+          ${roleHalo}
+          <circle cx="${x}" cy="${y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="2.4"></circle>
+          <text x="${x}" y="${y}" fill="${textColor}" font-size="${fontSize}" font-weight="700" text-anchor="middle" dominant-baseline="central">${esc(label)}</text>
+          ${hSvg}
+          ${bSvg}
+        </g>
+      `;
+    }).join("");
+
+    const roleLegend = (hasStartRole || hasEndRole)
+      ? `<span class="qz-graph-legend">${hasStartRole ? `<span class="is-start">Start</span>` : ""}${hasEndRole ? `<span class="is-end">Slutt</span>` : ""}</span>`
+      : "";
+    const metaLabel = `${directed ? "Rettet" : "Urettet"} graf &bull; ${weighted ? "Vektet" : "Uvektet"}`;
+
+    return `
+      <div class="qz-graph-wrap${compact ? " is-compact" : ""}">
+        <div class="qz-graph-head">
+          <span class="qz-graph-meta">${metaLabel}</span>
+          <div style="display:flex;align-items:center;gap:0.55rem;">
+            ${roleLegend}
+            ${sol ? `<span class="qz-graph-sol-tag">Fasit markert</span>` : ""}
+          </div>
+        </div>
+        <svg class="qz-graph-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafdiagram">
+          <defs>
+            <marker id="arrow-${uid}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"></path>
+            </marker>
+            <marker id="arrow-hi-${uid}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#34d399"></path>
+            </marker>
+            <marker id="arrow-cyc-${uid}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#f59e0b"></path>
+            </marker>
+          </defs>
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>
+        ${sol?.caption ? `<div class="qz-graph-caption">${esc(sol.caption)}</div>` : ""}
+      </div>
+    `;
+  }
+
   const MC_LETTERS = ["A", "B", "C", "D"];
 
   // Subtle Web Audio feedback
@@ -544,10 +778,12 @@
       : (q.type === "begrep"
         ? `<span class="ft-begrep-badge">Begrepsoppgave</span>`
         : (q.type === "flervalg"
-          ? `<span class="ft-flervalg-badge">${q.code ? "Flervalg &bull; Kompleksitet" : "Flervalg"}</span>`
+          ? `<span class="ft-flervalg-badge">${q.graph ? "Flervalg &bull; Graf" : (q.code ? "Flervalg &bull; Kompleksitet" : "Flervalg")}</span>`
           : (q.type === "eksempel_kortsvar"
             ? `<span class="ft-eksempel-badge">Eksempel &bull; Kortsvar</span>`
-            : "")));
+            : (q.type === "graf"
+              ? `<span class="ft-graf-badge">Grafoppgave</span>`
+              : ""))));
 
     if (g.phase === "writing" && q.type === "flervalg") {
       activeMcCtx = {
@@ -631,6 +867,7 @@
               <div class="ft-prompt-source">${esc(q.source || "")}</div>
               <div style="font-weight:700;color:#e2e8f0;">${esc(q.prompt || "")}</div>
               ${renderCodeBlock(q.code)}
+              ${renderGraphDiagram(q.graph)}
             </div>
 
             <div class="tr-countdown-stage">
@@ -709,6 +946,7 @@
             <div class="ft-prompt-source">${esc(q.source || "")}</div>
             <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
             ${renderCodeBlock(q.code)}
+            ${renderGraphDiagram(q.graph)}
           </div>
 
           <div class="ft-reveal-footer">
@@ -760,6 +998,7 @@
               <div class="ft-prompt-source">${esc(q.source || "")}</div>
               <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
               ${renderCodeBlock(q.code)}
+              ${renderGraphDiagram(q.graph)}
             </div>
 
             <div class="mc-options-grid${gridCls}">
@@ -831,6 +1070,7 @@
             <div class="ft-prompt-source">${esc(q.source || "")}</div>
             <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
             ${renderCodeBlock(q.code)}
+            ${renderGraphDiagram(q.graph)}
           </div>
 
           <div class="ft-editor-wrap">
@@ -916,6 +1156,7 @@
               <div class="ft-prompt-source">Steg 2: Svar fra hukommelsen &bull; ${esc(q.source || "")}</div>
               <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
               ${renderCodeBlock(q.code)}
+              ${renderGraphDiagram(q.graph)}
             </div>
             <div class="ft-editor-wrap">
               <textarea
@@ -962,7 +1203,7 @@
           <div class="tr-lanes" data-tr-lanes></div>
 
           ${(gm === "typeracer" || (gm === "kombo" && !myRaceDone))
-            ? `<div class="ft-prompt-box" style="padding:0.9rem 1.15rem;"><div class="ft-prompt-source">${esc(q.source || "")}</div><div style="font-weight:700;color:#e2e8f0;">${esc(q.prompt || "")}</div>${renderCodeBlock(q.code)}</div>`
+            ? `<div class="ft-prompt-box" style="padding:0.9rem 1.15rem;"><div class="ft-prompt-source">${esc(q.source || "")}</div><div style="font-weight:700;color:#e2e8f0;">${esc(q.prompt || "")}</div>${renderCodeBlock(q.code)}${renderGraphDiagram(q.graph)}</div>`
             : ""}
 
           ${typingBlockHtml}
@@ -1159,12 +1400,13 @@
         `
         : "";
 
-      const revealPromptHtml = (q.code || q.type === "flervalg")
+      const revealPromptHtml = (q.code || q.graph || q.type === "flervalg" || q.type === "graf")
         ? `
           <div class="ft-prompt-box">
             <div class="ft-prompt-source">${esc(q.source || "")}</div>
             <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
             ${renderCodeBlock(q.code)}
+            ${renderGraphDiagram(q.graph, { showSolution: true })}
           </div>
         `
         : "";
@@ -1249,5 +1491,6 @@
     activeMcCtx = null;
   }
 
+  window.renderStudereGraph = renderGraphDiagram;
   window.FritekstMode = { render, reset };
 })();

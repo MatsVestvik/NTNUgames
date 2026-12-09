@@ -1359,81 +1359,551 @@
     },
     {
       "id": "ad_graf_7",
-      "type": "kort",
+      "type": "graf",
       "category": "grafer",
       "difficulty": "medium",
       "source": "Modellert etter IDATT2101 2022 oppg. 4a",
       "prompt": "Bruk Dijkstras algoritme til å finne korteste vei fra node S til alle andre noder i grafen nedenfor. Skriv opp endelig avstand d[v] og forgjenger for hver node.",
-      "code": "Rettede vektede kanter:\nS -> A (4),  S -> B (2)\nB -> A (1),  B -> C (5),  B -> D (8)\nA -> C (3),  C -> D (2),  D -> E (3),  C -> E (6)",
+      "code": "",
       "modelAnswer": "Stegvis Dijkstra fra S:\n• Start: d[S]=0, d[A]=∞, d[B]=∞, d[C]=∞, d[D]=∞, d[E]=∞\n1. Hent S (0): oppdater A=4 (fra S), B=2 (fra S).\n2. Hent B (2): via B til A: 2+1=3 < 4 ⇒ A=3 (forgj. B); C=2+5=7 (B); D=2+8=10 (B).\n3. Hent A (3): via A til C: 3+3=6 < 7 ⇒ C=6 (forgj. A).\n4. Hent C (6): via C til D: 6+2=8 < 10 ⇒ D=8 (forgj. C); E=6+6=12 (C).\n5. Hent D (8): via D til E: 8+3=11 < 12 ⇒ E=11 (forgj. D).\n6. Hent E (11): ferdig.\n\nResultat:\nS: 0 (-)\nB: 2 (S)\nA: 3 (S -> B -> A)\nC: 6 (S -> B -> A -> C)\nD: 8 (S -> B -> A -> C -> D)\nE: 11 (S -> B -> A -> C -> D -> E)",
       "keyPoints": [
         "B=2 (via S) og A oppdateres fra 4 til 3 (via B)",
         "C oppdateres fra 7 til 6 (via A)",
         "D=8 (via C) og E=11 (via D)",
         "Korrekt korteste-vei-tre med forgjengere"
-      ]
+      ],
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 75,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 225,
+            "y": 70
+          },
+          {
+            "id": "B",
+            "x": 225,
+            "y": 250
+          },
+          {
+            "id": "C",
+            "x": 390,
+            "y": 70
+          },
+          {
+            "id": "D",
+            "x": 390,
+            "y": 250
+          },
+          {
+            "id": "E",
+            "x": 545,
+            "y": 160
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A",
+            "weight": 4
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "weight": 2
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "weight": 1
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": 5
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 8
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "weight": 3
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "weight": 2
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "weight": 3
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "weight": 6
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "S->B",
+            "B->A",
+            "A->C",
+            "C->D",
+            "D->E"
+          ],
+          "nodeBadges": {
+            "S": "d=0",
+            "B": "d=2",
+            "A": "d=3",
+            "C": "d=6",
+            "D": "d=8",
+            "E": "d=11"
+          },
+          "caption": "Korteste-vei-tre fra S: B=2, A=3, C=6, D=8, E=11."
+        }
+      }
     },
     {
       "id": "ad_graf_8",
-      "type": "kort",
+      "type": "graf",
       "category": "grafer",
       "difficulty": "medium",
       "source": "Modellert etter IDATT2101 2022/2023/2025 oppg. 4",
       "prompt": "Finn et minimalt spenntre (MST) for den urettede grafen nedenfor (f.eks. med Kruskals eller Prims algoritme). Skriv opp hvilke kanter som blir med, den totale vekten, og om spenntreet er unikt.",
-      "code": "Urettede kanter med vekt (5 noder: A, B, C, D, E):\n(A, B): 4    (A, C): 2\n(B, C): 1    (B, D): 5\n(C, D): 8    (C, E): 6\n(D, E): 3    (B, E): 6",
+      "code": "",
       "modelAnswer": "Kruskals algoritme (sorter kanter stigende etter vekt, ta med hvis den ikke danner sykel; trenger 5 - 1 = 4 kanter):\n1. (B, C) vekt 1 → tas med.\n2. (A, C) vekt 2 → tas med.\n3. (D, E) vekt 3 → tas med.\n4. (A, B) vekt 4 → danner sykel A-B-C → forkastes!\n5. (B, D) vekt 5 → kobler komponent {A, B, C} med {D, E} → tas med! (Nå 4 kanter, ferdig!)\n\nKanter i MST: (B, C)=1, (A, C)=2, (D, E)=3, (B, D)=5.\nTotal vekt = 1 + 2 + 3 + 5 = 11.\n\nUnikt? JA, fordi neste kandidater (C, E) og (B, E) har vekt 6 > 5, og alle de letteste kantene opp til 5 gir bare én mulig gyldig kombinasjon.",
       "keyPoints": [
         "Tar (B,C)=1, (A,C)=2, (D,E)=3",
         "Avviser (A,B)=4 fordi den danner sykel med A-C-B",
         "Tar (B,D)=5 som siste kant",
         "Total vekt = 11 og spenntreet er unikt"
-      ]
+      ],
+      "graph": {
+        "directed": false,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 95,
+            "y": 80
+          },
+          {
+            "id": "B",
+            "x": 95,
+            "y": 245
+          },
+          {
+            "id": "C",
+            "x": 285,
+            "y": 155
+          },
+          {
+            "id": "D",
+            "x": 495,
+            "y": 245
+          },
+          {
+            "id": "E",
+            "x": 495,
+            "y": 80
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "weight": 4
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "weight": 2
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": 1
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 5
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "weight": 8
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "weight": 6
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "weight": 3
+          },
+          {
+            "from": "B",
+            "to": "E",
+            "weight": 6,
+            "curve": -42
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "B--C",
+            "A--C",
+            "D--E",
+            "B--D"
+          ],
+          "caption": "Unikt minimalt spenntre med totalvekt 11: (B,C)=1, (A,C)=2, (D,E)=3, (B,D)=5."
+        }
+      }
     },
     {
       "id": "ad_graf_9",
-      "type": "kort",
+      "type": "graf",
       "category": "grafer",
       "difficulty": "hard",
       "source": "Modellert etter IDATT2101 2020 oppg. 4b & 2023 oppg. 4a",
       "prompt": "Finn maksimal flyt fra K (kilde) til S (sluk) i det rettede flytnettverket nedenfor ved hjelp av flytøkende veier (Ford-Fulkerson / Edmonds-Karp). Skriv opp hver flytøkende vei, økningen langs veien, og den maksimale flyten.",
-      "code": "Rettede kanter med kapasitet:\nK -> A (10),  K -> B (8)\nA -> B (5),   A -> C (7)\nB -> D (10),  C -> D (3)\nC -> S (6),   D -> S (12)",
+      "code": "",
       "modelAnswer": "Stegvise flytøkende veier (Edmonds-Karp / Ford-Fulkerson):\n1. K -> A -> C -> S: flaskehals min(10, 7, 6) = +6. (Total flyt = 6)\n2. K -> B -> D -> S: flaskehals min(8, 10, 12) = +8. (Total flyt = 14)\n3. K -> A -> B -> D -> S: restkapasitet K->A er 4, A->B er 5, B->D er 2, D->S er 4 ⇒ flaskehals = +2. (Total flyt = 16)\n4. K -> A -> C -> D -> S: rest K->A er 2, A->C er 1, C->D er 3, D->S er 2 ⇒ flaskehals = +1. (Total flyt = 17)\n\nKontroll med minimalt snitt (kutt):\nSnittet mellom {K, A, B} og {C, D, S} har kun de fremoverrettede kantene A -> C (7) og B -> D (10), med total kapasitet 7 + 10 = 17.\n\nMaksimal flyt = 17.",
       "keyPoints": [
         "Veier kan være f.eks. K-A-C-S (+6), K-B-D-S (+8), K-A-B-D-S (+2), K-A-C-D-S (+1)",
         "Minimal kapasitet i snittet {K, A, B} / {C, D, S} er 7 + 10 = 17",
         "Maksimal flyt er 17"
-      ]
+      ],
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "K",
+            "x": 75,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 225,
+            "y": 70
+          },
+          {
+            "id": "B",
+            "x": 225,
+            "y": 250
+          },
+          {
+            "id": "C",
+            "x": 400,
+            "y": 70
+          },
+          {
+            "id": "D",
+            "x": 400,
+            "y": 250
+          },
+          {
+            "id": "S",
+            "x": 545,
+            "y": 160,
+            "role": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "K",
+            "to": "A",
+            "weight": 10
+          },
+          {
+            "from": "K",
+            "to": "B",
+            "weight": 8
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "weight": 5
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "weight": 7
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 10
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "weight": 3
+          },
+          {
+            "from": "C",
+            "to": "S",
+            "weight": 6
+          },
+          {
+            "from": "D",
+            "to": "S",
+            "weight": 12
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A->C",
+            "B->D"
+          ],
+          "nodeGroups": {
+            "K": 0,
+            "A": 0,
+            "B": 0,
+            "C": 1,
+            "D": 1,
+            "S": 1
+          },
+          "edgeLabels": {
+            "K->A": "9/10",
+            "K->B": "8/8",
+            "A->B": "2/5",
+            "A->C": "7/7",
+            "B->D": "10/10",
+            "C->D": "1/3",
+            "C->S": "6/6",
+            "D->S": "11/12"
+          },
+          "caption": "Maksimal flyt = 17. Minimalt snitt {K,A,B} | {C,D,S} går over A->C (7) og B->D (10)."
+        }
+      }
     },
     {
       "id": "ad_graf_10",
-      "type": "kort",
+      "type": "graf",
       "category": "grafer",
       "difficulty": "medium",
       "source": "Modellert etter IDATT2101 2024 oppg. 4b & 2025 oppg. 4b",
       "prompt": "Finn alle de sterkt sammenhengende komponentene (SCC) i den rettede grafen nedenfor, og forklar hvorfor grafen IKKE kan sorteres topologisk.",
-      "code": "Noder: a, b, c, d, e, f\nRettede kanter:\na -> b,  b -> c,  c -> a\nc -> d,  d -> e,  e -> d\ne -> f",
+      "code": "",
       "modelAnswer": "De sterkt sammenhengende komponentene (node-mengder der alle kan nå alle frem og tilbake):\n1. {a, b, c}: fordi det går sykel a → b → c → a.\n2. {d, e}: fordi d → e → d er en toveis sykel (ingen vei tilbake fra d/e til {a, b, c}).\n3. {f}: alene fordi det ikke går noen kanter ut av f.\n\nKan den sorteres topologisk?\nNei! Topologisk sortering krever en DAG (ingen rettede sykler). Denne grafen har både sykelen a → b → c → a og sykelen d → e → d, så ingen lineær rekkefølge kan la alle kanter peke fremover.",
       "keyPoints": [
         "Tre komponenter: {a, b, c}, {d, e} og {f}",
         "Kan ikke sorteres topologisk fordi den inneholder sykler",
         "Topologisk sortering krever en rettet asyklisk graf (DAG)"
-      ]
+      ],
+      "graph": {
+        "directed": true,
+        "weighted": false,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "a",
+            "x": 85,
+            "y": 85
+          },
+          {
+            "id": "b",
+            "x": 225,
+            "y": 70
+          },
+          {
+            "id": "c",
+            "x": 160,
+            "y": 225
+          },
+          {
+            "id": "d",
+            "x": 335,
+            "y": 155
+          },
+          {
+            "id": "e",
+            "x": 470,
+            "y": 225
+          },
+          {
+            "id": "f",
+            "x": 545,
+            "y": 90
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "b"
+          },
+          {
+            "from": "b",
+            "to": "c"
+          },
+          {
+            "from": "c",
+            "to": "a"
+          },
+          {
+            "from": "c",
+            "to": "d"
+          },
+          {
+            "from": "d",
+            "to": "e"
+          },
+          {
+            "from": "e",
+            "to": "d"
+          },
+          {
+            "from": "e",
+            "to": "f"
+          }
+        ],
+        "solution": {
+          "nodeGroups": {
+            "a": 0,
+            "b": 0,
+            "c": 0,
+            "d": 1,
+            "e": 1,
+            "f": 2
+          },
+          "cycleEdges": [
+            "a->b",
+            "b->c",
+            "c->a",
+            "d->e",
+            "e->d"
+          ],
+          "caption": "Tre SCC-er: {a,b,c}, {d,e} og {f}. Stiplede sykler hindrer topologisk sortering."
+        }
+      }
     },
     {
       "id": "ad_graf_11",
-      "type": "kort",
+      "type": "graf",
       "category": "grafer",
       "difficulty": "easy",
       "source": "IDATT2101 eksamen 2024/2025 oppg. 4d",
       "prompt": "Finn en gyldig topologisk sortering av grafen (DAG-en) nedenfor ved Kahns algoritme (inngrad 0) eller DFS, og forklar kort hvordan algoritmen fungerer.",
-      "code": "Oppgaver (noder): A, B, C, D, E, F\nAvhengigheter (kanter):\nA -> C,  A -> D\nB -> D,  B -> E\nC -> F,  D -> F,  E -> F",
+      "code": "",
       "modelAnswer": "Med Kahns algoritme (velger fortløpende noder med inngrad 0):\n• Start inngrad: A:0, B:0, C:1, D:2, E:1, F:3.\n1. Velg A (inngrad 0) → reduser C til 0, D til 1.\n2. Velg B (inngrad 0) → reduser D til 0, E til 0.\n3. Nå har C, D, E inngrad 0; velg C → reduser F til 2.\n4. Velg D → reduser F til 1.\n5. Velg E → reduser F til 0.\n6. Velg F til slutt.\n\nGyldig rekkefølge f.eks.: A, B, C, D, E, F (flere gyldige rekkefølger finnes, f.eks. B, A, E, D, C, F).\nKjøretid er Θ(N + K) med naboliste.",
       "keyPoints": [
         "Kahns algoritme starter med noder med inngrad 0",
         "Fjerner utgående kanter og legger til nye noder når inngrad blir 0",
         "A og B må komme først; F må komme sist",
         "Kjøretid Θ(N + K)"
-      ]
+      ],
+      "graph": {
+        "directed": true,
+        "weighted": false,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 95,
+            "y": 90
+          },
+          {
+            "id": "B",
+            "x": 95,
+            "y": 235
+          },
+          {
+            "id": "C",
+            "x": 300,
+            "y": 60
+          },
+          {
+            "id": "D",
+            "x": 300,
+            "y": 160
+          },
+          {
+            "id": "E",
+            "x": 300,
+            "y": 260
+          },
+          {
+            "id": "F",
+            "x": 525,
+            "y": 160
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "C"
+          },
+          {
+            "from": "A",
+            "to": "D"
+          },
+          {
+            "from": "B",
+            "to": "D"
+          },
+          {
+            "from": "B",
+            "to": "E"
+          },
+          {
+            "from": "C",
+            "to": "F"
+          },
+          {
+            "from": "D",
+            "to": "F"
+          },
+          {
+            "from": "E",
+            "to": "F"
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A->C",
+            "A->D",
+            "B->D",
+            "B->E",
+            "C->F",
+            "D->F",
+            "E->F"
+          ],
+          "nodeBadges": {
+            "A": "#1",
+            "B": "#2",
+            "C": "#3",
+            "D": "#4",
+            "E": "#5",
+            "F": "#6"
+          },
+          "caption": "Eksempel på gyldig topologisk rekkefølge: A, B, C, D, E, F (A og B først; F sist)."
+        }
+      }
     },
     {
       "id": "ad_graf_12",
@@ -1711,6 +2181,1679 @@
         "Lag alle 7 sykliske rotasjoner av «auauau*»",
         "Sorter radene leksikografisk",
         "Les ut siste kolonne: «uu*aaau» (med * sist) eller «uuu*aaa» (med * først)"
+      ]
+    },
+    {
+      "id": "ad_graf_16",
+      "type": "graf",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Modellert etter IDATT2101 eksamen (korteste vei / negativ kant)",
+      "prompt": "Spor standard Dijkstras algoritme fra node S i grafen under (uten å gjenåpne ferdigbehandlede noder). Hvilken feil avstand finner Dijkstra for mål-noden T, hva er den sanne korteste avstanden (som f.eks. Bellman-Ford finner), og hvorfor tar Dijkstra feil?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 85,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 300,
+            "y": 70
+          },
+          {
+            "id": "B",
+            "x": 300,
+            "y": 250
+          },
+          {
+            "id": "T",
+            "x": 525,
+            "y": 160,
+            "role": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A",
+            "weight": 6
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "weight": 2
+          },
+          {
+            "from": "B",
+            "to": "T",
+            "weight": 2
+          },
+          {
+            "from": "A",
+            "to": "T",
+            "weight": -5
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "S->A",
+            "A->T"
+          ],
+          "cycleEdges": [
+            "B->T"
+          ],
+          "nodeBadges": {
+            "S": "0",
+            "B": "2",
+            "A": "6",
+            "T": "1 (Dijk: 4)"
+          },
+          "caption": "Sann korteste vei er S → A → T = 6 + (-5) = 1. Dijkstra låser T på 4 via B før A(6) hentes ut."
+        }
+      },
+      "modelAnswer": "1. Standard Dijkstra fra S:\n• Hent S (0): oppdater B = 2 og A = 6.\n• Hent B (2): oppdater T = 2 + 2 = 4.\n• Hent T (4): T markeres som ferdig (låst) med d[T] = 4, fordi A fortsatt har d[A] = 6 > 4.\n• Hent A (6): selv om A → T har vekt -5 (6 - 5 = 1), er T allerede lukket, så Dijkstra ender med d[T] = 4.\n\n2. Sann korteste avstand (Bellman-Ford): S → A → T gir 6 + (-5) = 1.\n\n3. Årsak: Dijkstra antar at å gå videre langs en kant aldri gjør den totale stien kortere (monotonitet, altså ikke-negative kantvekter). Når negative kanter finnes, kan en tyngre uoppdaget node senere gi lavere totalkostnad til en allerede låst node.",
+      "keyPoints": [
+        "Dijkstra låser B=2 og deretter T=4 før A=6 hentes ut",
+        "Dijkstra rapporterer feilaktig avstand 4 til T",
+        "Sann korteste avstand er 1 via S -> A -> T (6 + (-5) = 1)",
+        "Forklarer brudd på antagelsen om ikke-negative kantvekter (monotonitet)"
+      ]
+    },
+    {
+      "id": "ad_graf_17",
+      "type": "graf",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "Modellert etter IDATT2101 eksamen (Ford-Fulkerson restnettverk)",
+      "prompt": "Vi kjører Ford-Fulkerson for å finne maksimal flyt fra S (kilde) til T (sluk). Anta at den første flytøkende veien som velges er S → A → B → T (med +4). Vis de gjenværende stegene i restnettverket (inkludert bruk av bakoverkant), oppgi maksimal flyt og et minimalt snitt.",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 85,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 300,
+            "y": 70
+          },
+          {
+            "id": "B",
+            "x": 300,
+            "y": 250
+          },
+          {
+            "id": "T",
+            "x": 525,
+            "y": 160,
+            "role": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A",
+            "weight": 8
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "weight": 5
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "weight": 4
+          },
+          {
+            "from": "A",
+            "to": "T",
+            "weight": 5
+          },
+          {
+            "from": "B",
+            "to": "T",
+            "weight": 7
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A->T",
+            "B->T"
+          ],
+          "nodeGroups": {
+            "S": 0,
+            "A": 0,
+            "B": 0,
+            "T": 1
+          },
+          "edgeLabels": {
+            "S->A": "8/8",
+            "S->B": "4/5",
+            "A->B": "3/4",
+            "A->T": "5/5",
+            "B->T": "7/7"
+          },
+          "caption": "Maksflyt = 12. Bakoverkanten B->A lar oss kansellere 1 flyt på A->B via S->B->A->T."
+        }
+      },
+      "modelAnswer": "Etter første vei S → A → B → T (+4, total flyt = 4):\n• Restkapasiteter: S→A har 4, A→B har 0 (og bakoverkant B→A har 4), B→T har 3.\n• Steg 2: S → A → T kan ta min(4, 5) = +4 (total flyt = 8). Nå er S→A full (8/8), A→T har 1 igjen.\n• Steg 3: S → B → T tar min(5, 3) = +3 (total flyt = 11). Nå er B→T full (7/7), mens S→B har 2 igjen og A→T har 1 igjen.\n• Steg 4 (via bakoverkant B → A): Stien S → B → A → T har restkapasitet min(2, 4, 1) = +1! Dette kansellerer 1 enhet flyt på A→B (fra 4 til 3) og sender i stedet flyten fra B videre til T via A→T.\n\nMaksimal flyt = 12.\nMinimalt snitt: {S, A, B} | {T}, med fremoverkanter A→T (5) + B→T (7) = 12.",
+      "keyPoints": [
+        "Bruker S -> A -> T (+4) og S -> B -> T (+3) opp til flyt 11",
+        "Finner siste økning (+1) via bakoverkanten B -> A (S -> B -> A -> T)",
+        "Maksimal flyt blir 12",
+        "Minimalt snitt {S, A, B} | {T} har kapasitet 5 + 7 = 12"
+      ]
+    },
+    {
+      "id": "ad_graf_18",
+      "type": "graf",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Modellert etter IDATT2101 eksamen 2023/2025 oppg. 4",
+      "prompt": "Finn et minimalt spenntre (MST) for den urettede grafen under og oppgi totalvekten. Er det minimale spenntreet unikt? Hvis ikke, hvor mange ulike minimale spenntrær finnes og hvilke kanter kan byttes ut?",
+      "code": "",
+      "graph": {
+        "directed": false,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 85,
+            "y": 80
+          },
+          {
+            "id": "B",
+            "x": 85,
+            "y": 240
+          },
+          {
+            "id": "C",
+            "x": 295,
+            "y": 80
+          },
+          {
+            "id": "D",
+            "x": 295,
+            "y": 240
+          },
+          {
+            "id": "E",
+            "x": 515,
+            "y": 80
+          },
+          {
+            "id": "F",
+            "x": 515,
+            "y": 240
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "weight": 2
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "weight": 3
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": 3
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "weight": 4
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 5
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "weight": 2
+          },
+          {
+            "from": "D",
+            "to": "F",
+            "weight": 3
+          },
+          {
+            "from": "E",
+            "to": "F",
+            "weight": 6
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "weight": 7
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A--B",
+            "C--E",
+            "A--C",
+            "D--F",
+            "C--D"
+          ],
+          "cycleEdges": [
+            "B--C"
+          ],
+          "caption": "Totalvekt = 14. Ikke unikt: nøyaktig 2 MST-er fordi (A,C)=3 og (B,C)=3 kan byttes om."
+        }
+      },
+      "modelAnswer": "Vi trenger 6 - 1 = 5 kanter med Kruskals algoritme:\n1. Vekt 2: (A, B) og (C, E) tas begge med.\n2. Vekt 3: (D, F) tas med. I trekanten A–B–C har både (A, C) og (B, C) vekt 3 etter at (A, B)=2 allerede er valgt. Vi kan ta med nøyaktig én av (A, C) eller (B, C) — den andre danner da sykel og forkastes.\n3. Vekt 4: (C, D) kobler {A, B, C, E} med {D, F} og tas med (nå 5 kanter, ferdig).\n\nTotalvekt = 2 + 2 + 3 + 3 + 4 = 14.\nIkke unikt: Det finnes nøyaktig 2 ulike minimale spenntrær, fordi man kan velge enten (A, C) eller (B, C) (begge vekt 3) i sykelen A-B-C.",
+      "keyPoints": [
+        "Tar med (A,B)=2, (C,E)=2, (D,F)=3 og (C,D)=4",
+        "Totalvekt = 14",
+        "Spenntreet er IKKE unikt (finnes 2 ulike MST-er)",
+        "Kan bytte mellom (A,C)=3 og (B,C)=3 i sykelen A-B-C"
+      ]
+    },
+    {
+      "id": "ad_graf_19",
+      "type": "graf",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Modellert etter IDATT2101 eksamen (Prims algoritme)",
+      "prompt": "Kjør Prims algoritme trinn for trinn fra startnode A i grafen under. Skriv opp kantene i nøyaktig den rekkefølgen Prim velger dem inn i treet, samt den totale vekten til spenntreet.",
+      "code": "",
+      "graph": {
+        "directed": false,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 80,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "B",
+            "x": 225,
+            "y": 70
+          },
+          {
+            "id": "D",
+            "x": 225,
+            "y": 250
+          },
+          {
+            "id": "C",
+            "x": 395,
+            "y": 70
+          },
+          {
+            "id": "E",
+            "x": 395,
+            "y": 250
+          },
+          {
+            "id": "F",
+            "x": 540,
+            "y": 160
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "weight": 2
+          },
+          {
+            "from": "A",
+            "to": "D",
+            "weight": 5
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 1
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": 4
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "weight": 3
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "weight": 6
+          },
+          {
+            "from": "C",
+            "to": "F",
+            "weight": 8
+          },
+          {
+            "from": "E",
+            "to": "F",
+            "weight": 7
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A--B",
+            "B--D",
+            "B--C",
+            "C--E",
+            "E--F"
+          ],
+          "nodeBadges": {
+            "A": "1",
+            "B": "2",
+            "D": "3",
+            "C": "4",
+            "E": "5",
+            "F": "6"
+          },
+          "caption": "Prims rekkefølge fra A: (A,B)=2, (B,D)=1, (B,C)=4, (C,E)=3, (E,F)=7. Total = 17."
+        }
+      },
+      "modelAnswer": "Prims algoritme fra A (utvider treet T steg for steg med letteste kant ut av T):\n1. T = {A}. Kandidater: (A,B)=2, (A,D)=5 ⇒ velg (A, B) vekt 2.\n2. T = {A, B}. Nye fra B: (B,D)=1, (B,C)=4 ⇒ velg (B, D) vekt 1.\n3. T = {A, B, D}. Letteste utgående er (B,C)=4 (vs (D,E)=6) ⇒ velg (B, C) vekt 4.\n4. T = {A, B, D, C}. Ny kandidat (C,E)=3 slår (D,E)=6 og (C,F)=8 ⇒ velg (C, E) vekt 3.\n5. T = {A, B, D, C, E}. Letteste til F er (E,F)=7 (vs (C,F)=8) ⇒ velg (E, F) vekt 7.\n\nTotalvekt = 2 + 1 + 4 + 3 + 7 = 17.",
+      "keyPoints": [
+        "1. (A,B) vekt 2 og 2. (B,D) vekt 1",
+        "3. (B,C) vekt 4 og 4. (C,E) vekt 3",
+        "5. (E,F) vekt 7",
+        "Total vekt = 17"
+      ]
+    },
+    {
+      "id": "ad_graf_20",
+      "type": "graf",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Modellert etter IDATT2101 eksamen (A*-algoritmen)",
+      "prompt": "Kjør A*-algoritmen fra S til mål-noden M ved bruk av heuristikkverdiene h(n) som vises under nodene (f(n) = g(n) + h(n)). I hvilken rekkefølge blir nodene hentet ut og ekspandert fra prioritetskøen, hvilke noder blir aldri ekspandert, og er heuristikken tillatelig (admissible)?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 330,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 75,
+            "y": 160,
+            "role": "start",
+            "heuristic": 6
+          },
+          {
+            "id": "A",
+            "x": 240,
+            "y": 70,
+            "heuristic": 6
+          },
+          {
+            "id": "B",
+            "x": 240,
+            "y": 250,
+            "heuristic": 4
+          },
+          {
+            "id": "C",
+            "x": 415,
+            "y": 75,
+            "heuristic": 2
+          },
+          {
+            "id": "D",
+            "x": 415,
+            "y": 250,
+            "heuristic": 4
+          },
+          {
+            "id": "M",
+            "x": 550,
+            "y": 160,
+            "role": "end",
+            "heuristic": 0
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A",
+            "weight": 3
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "weight": 2
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "weight": 5
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": 3
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 2
+          },
+          {
+            "from": "C",
+            "to": "M",
+            "weight": 2
+          },
+          {
+            "from": "D",
+            "to": "M",
+            "weight": 5
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "S->B",
+            "B->C",
+            "C->M"
+          ],
+          "nodeBadges": {
+            "S": "f=6",
+            "B": "f=6",
+            "C": "f=7",
+            "M": "g=7,f=7"
+          },
+          "caption": "A* ekspanderer S → B → C → M (kostnad 7). A (f=9) og D (f=8) hentes aldri ut."
+        }
+      },
+      "modelAnswer": "Prioritetskøen f(n) = g(n) + h(n):\n1. Hent S (g=0, h=6, f=6). Oppdater A(g=3, f=3+6=9) og B(g=2, f=2+4=6).\n2. Hent B (g=2, f=6). Oppdater C(g=2+3=5, f=5+2=7) og D(g=2+2=4, f=4+4=8).\n3. Hent C (g=5, f=7). Oppdater M(g=5+2=7, f=7+0=7).\n4. Hent M (g=7, f=7): målet er nådd med optimal lengde 7 langs S → B → C → M!\n\n• Ekspanderingsrekkefølge: S, B, C, M.\n• Aldri ekspandert: A (f=9) og D (f=8), siden f-verdien deres overstiger 7.\n• Er h tillatelig? Ja! Sann gjenværende avstand til M er: S=7(h=6), A=7(h=6), B=5(h=4), C=2(h=2), D=5(h=4), M=0(h=0). Ingen h(n) overestimerer den sanne korteste avstanden til M.",
+      "keyPoints": [
+        "Ekspanderer S (f=6), B (f=6), C (f=7) og til slutt M (f=7)",
+        "Finner optimal sti S -> B -> C -> M med kostnad 7",
+        "A (f=9) og D (f=8) blir aldri hentet ut fra køen",
+        "Heuristikken er tillatelig (h(n) <= sann avstand til M for alle noder)"
+      ]
+    },
+    {
+      "id": "ad_graf_21",
+      "type": "graf",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "Modellert etter IDATT2101 eksamen (Bellman-Ford & negativ sykel)",
+      "prompt": "Kjør Bellman-Fords algoritme fra startnoden S på grafen med 5 noder. Hvor mange hovediterasjoner med kantrelaksering kreves for å oppdage en negativ sykel, hvilken sykel skaper problemet, og hvorfor kan det ikke defineres en endelig korteste avstand til node D?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 80,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 240,
+            "y": 80
+          },
+          {
+            "id": "B",
+            "x": 420,
+            "y": 80
+          },
+          {
+            "id": "C",
+            "x": 330,
+            "y": 245
+          },
+          {
+            "id": "D",
+            "x": 540,
+            "y": 215
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A",
+            "weight": 4
+          },
+          {
+            "from": "S",
+            "to": "C",
+            "weight": 6
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "weight": 2
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": -4
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "weight": 1
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 3
+          }
+        ],
+        "solution": {
+          "cycleEdges": [
+            "A->B",
+            "B->C",
+            "C->A"
+          ],
+          "nodeGroups": {
+            "A": 2,
+            "B": 2,
+            "C": 2,
+            "S": 0,
+            "D": 1
+          },
+          "caption": "Negativ sykel A → B → C → A med totalvekt 2 + (-4) + 1 = -1 oppdages på |V|=5. runde."
+        }
+      },
+      "modelAnswer": "1. Grafen har N = 5 noder. Bellman-Ford kjører først N - 1 = 4 runder der alle kanter relakseres. Hvis grafen ikke hadde hatt negative sykler, ville alle korteste avstander nå vært ferdig.\n2. På den 5. runden (runde |V|) sjekkes alle kanter på nytt: minst én kant i sykelen A → B → C → A kan fortsatt slakkes (totalt vektbidrag = 2 + (-4) + 1 = -1 < 0), og derfor returnerer algoritmen at det finnes en negativ sykel.\n3. Hver runde rundt A → B → C → A reduserer kostnaden med 1 (mot -∞), og fordi D nås fra B via B → D (3), finnes det ingen nedre grense for stivekten fra S til D.",
+      "keyPoints": [
+        "Kjører |V|-1 = 4 runder, deretter 5. runde som avslører fortsatt relaksering",
+        "Oppdager den negative sykelen A -> B -> C -> A med totalvekt 2 - 4 + 1 = -1",
+        "Fordi sykelen er nåbar fra S og når D (via B -> D), kan kostnaden til D gå mot -∞"
+      ]
+    },
+    {
+      "id": "ad_graf_22",
+      "type": "graf",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "Modellert etter IDATT2101 eksamen (BFS & korteste sti i uvektet graf)",
+      "prompt": "Utfør bredde-først-søk (BFS) fra startnode S i denne uvektede rettede grafen (besøk naboer i alfabetisk rekkefølge). Oppgi besøksrekkefølgen, avstanden (antall kanter) til hver node fra S, og en korteste sti fra S til E.",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": false,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 80,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 235,
+            "y": 75
+          },
+          {
+            "id": "B",
+            "x": 235,
+            "y": 245
+          },
+          {
+            "id": "C",
+            "x": 405,
+            "y": 75
+          },
+          {
+            "id": "D",
+            "x": 405,
+            "y": 245
+          },
+          {
+            "id": "E",
+            "x": 545,
+            "y": 160,
+            "role": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A"
+          },
+          {
+            "from": "S",
+            "to": "B"
+          },
+          {
+            "from": "A",
+            "to": "C"
+          },
+          {
+            "from": "A",
+            "to": "B"
+          },
+          {
+            "from": "B",
+            "to": "D"
+          },
+          {
+            "from": "C",
+            "to": "E"
+          },
+          {
+            "from": "D",
+            "to": "C"
+          },
+          {
+            "from": "D",
+            "to": "E"
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "S->A",
+            "S->B",
+            "A->C",
+            "B->D",
+            "C->E"
+          ],
+          "nodeBadges": {
+            "S": "d=0",
+            "A": "d=1",
+            "B": "d=1",
+            "C": "d=2",
+            "D": "d=2",
+            "E": "d=3"
+          },
+          "caption": "BFS-rekkefølge (alfabetisk): S, A, B, C, D, E. Korteste vei til E har lengde 3."
+        }
+      },
+      "modelAnswer": "BFS med FIFO-kø fra S (alfabetisk naborekkefølge):\n• Start: kø = [S], d[S] = 0.\n• Pop S → oppdager A (d=1) og B (d=1). Kø = [A, B].\n• Pop A → oppdager C (d=2) (B er allerede oppdaget). Kø = [B, C].\n• Pop B → oppdager D (d=2). Kø = [C, D].\n• Pop C → oppdager E (d=3). Kø = [D, E].\n• Pop D, Pop E → ferdig.\n\nBesøksrekkefølge: S, A, B, C, D, E.\nAvstander: S=0, A=1, B=1, C=2, D=2, E=3.\nKorteste sti til E har 3 kanter: f.eks. S → A → C → E (eller S → B → D → E).",
+      "keyPoints": [
+        "Besøksrekkefølge: S, A, B, C, D, E",
+        "Avstander (nivåer): S=0, A=1, B=1, C=2, D=2, E=3",
+        "Korteste sti S -> E har lengde 3 (f.eks. S -> A -> C -> E eller S -> B -> D -> E)"
+      ]
+    },
+    {
+      "id": "ad_graf_23",
+      "type": "graf",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Modellert etter IDATT2101 eksamen (Kosarajus algoritme / SCC)",
+      "prompt": "Forklar hvordan Kosarajus algoritme finner de sterkt sammenhengende komponentene (SCC) i den rettede grafen under (hva som skjer i første DFS, snuing av kanter til G^T, og andre DFS), og list opp komponentene.",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": false,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "1",
+            "x": 85,
+            "y": 85
+          },
+          {
+            "id": "2",
+            "x": 225,
+            "y": 85
+          },
+          {
+            "id": "3",
+            "x": 155,
+            "y": 235
+          },
+          {
+            "id": "4",
+            "x": 355,
+            "y": 160
+          },
+          {
+            "id": "5",
+            "x": 515,
+            "y": 80
+          },
+          {
+            "id": "6",
+            "x": 515,
+            "y": 240
+          }
+        ],
+        "edges": [
+          {
+            "from": "1",
+            "to": "2"
+          },
+          {
+            "from": "2",
+            "to": "3"
+          },
+          {
+            "from": "3",
+            "to": "1"
+          },
+          {
+            "from": "2",
+            "to": "4"
+          },
+          {
+            "from": "4",
+            "to": "5"
+          },
+          {
+            "from": "5",
+            "to": "6"
+          },
+          {
+            "from": "6",
+            "to": "5"
+          }
+        ],
+        "solution": {
+          "nodeGroups": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 1,
+            "5": 2,
+            "6": 2
+          },
+          "cycleEdges": [
+            "1->2",
+            "2->3",
+            "3->1",
+            "5->6",
+            "6->5"
+          ],
+          "caption": "Tre SCC-er i topologisk rekkefølge: {1, 2, 3}, {4}, {5, 6}."
+        }
+      },
+      "modelAnswer": "Kosarajus algoritme i 3 faser (kjøretid Θ(N + K)):\n1. Første DFS på G: Vi kjører DFS over alle noder og legger hver node på en stakk når den er ferdigbehandlet (postorder / ferdigstillingstid). Noder i rot-komponenten {1, 2, 3} (spesielt startnoden derfra) vil ligge øverst med høyest ferdigstillingstid, fulgt av {4}, mens {5, 6} blir ferdig tidligst.\n2. Transponert graf G^T: Snu retningen på alle kanter (f.eks. blir 2→4 til 4→2 og 4→5 til 5→4), slik at kanter mellom SCC-er peker motsatt vei av komponent-DAG-en.\n3. Andre DFS på G^T: Popp noder fra stakken i synkende ferdigstillingstid. Hvert nye DFS-kall på G^T kan da ikke krysse ut av sin egen SCC (ettersom brokantene peker bakover til allerede besøkte komponenter) og finner nøyaktig én SCC.\n\nKomponenter: {1, 2, 3}, {4} og {5, 6}.",
+      "keyPoints": [
+        "Fase 1: DFS på G registrerer ferdigstillingstid / stakk i postorder",
+        "Fase 2: Transponerer grafen til G^T ved å snu alle kantretninger",
+        "Fase 3: DFS på G^T i synkende ferdigstillingstid isolerer én SCC per DFS-rot",
+        "Finner de tre komponentene {1, 2, 3}, {4} og {5, 6}"
+      ]
+    },
+    {
+      "id": "ad_graf_24",
+      "type": "graf",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "Modellert etter IDATT2101 eksamen 2023/2024 (maks flyt & min snitt)",
+      "prompt": "Finn maksimal flyt fra kilde K til sluk S i flytnettverket under. Oppgi flytøkende veier du bruker, total maksimal flyt, og identifiser nodemengdene (A-delen og B-delen) til et minimalt snitt.",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "K",
+            "x": 75,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 225,
+            "y": 70
+          },
+          {
+            "id": "B",
+            "x": 225,
+            "y": 250
+          },
+          {
+            "id": "C",
+            "x": 400,
+            "y": 70
+          },
+          {
+            "id": "D",
+            "x": 400,
+            "y": 250
+          },
+          {
+            "id": "S",
+            "x": 545,
+            "y": 160,
+            "role": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "K",
+            "to": "A",
+            "weight": 9
+          },
+          {
+            "from": "K",
+            "to": "B",
+            "weight": 7
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "weight": 4
+          },
+          {
+            "from": "A",
+            "to": "D",
+            "weight": 3
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 6
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "weight": 2
+          },
+          {
+            "from": "C",
+            "to": "S",
+            "weight": 8
+          },
+          {
+            "from": "D",
+            "to": "S",
+            "weight": 5
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A->C",
+            "D->S"
+          ],
+          "nodeGroups": {
+            "K": 0,
+            "A": 0,
+            "B": 0,
+            "D": 0,
+            "C": 1,
+            "S": 1
+          },
+          "edgeLabels": {
+            "K->A": "7/9",
+            "K->B": "2/7",
+            "A->C": "4/4",
+            "A->D": "3/3",
+            "B->D": "2/6",
+            "C->D": "0/2",
+            "C->S": "4/8",
+            "D->S": "5/5"
+          },
+          "caption": "Maksflyt = 9. Minimalt snitt: {K, A, B, D} | {C, S} over A->C (4) + D->S (5) = 9."
+        }
+      },
+      "modelAnswer": "Flytøkende veier (Edmonds-Karp):\n1. K → A → C → S: flaskehals min(9, 4, 8) = +4. (Total = 4)\n2. K → A → D → S: flaskehals min(5, 3, 5) = +3. (Total = 7)\n3. K → B → D → S: rest på D→S er 5 - 3 = 2 ⇒ flaskehals min(7, 6, 2) = +2. (Total = 9)\n\nIngen flere stier i restnettverket (nåbare fra K er {K, A, B, D}, fordi A→C=4/4 og D→S=5/5 er mettet).\n• Maksimal flyt = 9.\n• Minimalt snitt: {K, A, B, D} | {C, S}, med fremoverkanter A→C (4) og D→S (5) som gir kapasitet 4 + 5 = 9.",
+      "keyPoints": [
+        "Sender f.eks. +4 langs K->A->C->S, +3 langs K->A->D->S og +2 langs K->B->D->S",
+        "Maksimal flyt = 9",
+        "Minimalt snitt er {K, A, B, D} | {C, S} med fremoverkantene A->C (4) og D->S (5)"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_1",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamensøving – Graf (flervalg)",
+      "prompt": "Hva finner Dijkstras algoritme som den korteste avstanden fra startnode S til node D i grafen under?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 85,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 270,
+            "y": 75
+          },
+          {
+            "id": "B",
+            "x": 270,
+            "y": 245
+          },
+          {
+            "id": "C",
+            "x": 420,
+            "y": 245
+          },
+          {
+            "id": "D",
+            "x": 540,
+            "y": 130,
+            "role": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A",
+            "weight": 6
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "weight": 2
+          },
+          {
+            "from": "A",
+            "to": "D",
+            "weight": 3
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": 3
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "weight": 2
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 7
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "S->B",
+            "B->C",
+            "C->D"
+          ],
+          "nodeBadges": {
+            "S": "0",
+            "B": "2",
+            "C": "5",
+            "D": "7"
+          },
+          "caption": "S → B → C → D gir 2 + 3 + 2 = 7 (bedre enn S→A→D = 9 og S→B→D = 9)."
+        }
+      },
+      "options": [
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "correctIndex": 1,
+      "modelAnswer": "Korteste vei er S → B → C → D med vekt 2 + 3 + 2 = 7. Både S → A → D (6 + 3 = 9) og S → B → D (2 + 7 = 9) er lengre.",
+      "keyPoints": [
+        "Korteste avstand fra S til D er 7 via S -> B -> C -> D"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_2",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamensøving – Graf (flervalg)",
+      "prompt": "Vi kjører Kruskals algoritme for minimalt spenntre på grafen under (velger letteste kanter stigende etter vekt). Hvilken kant blir først FORKASTET fordi den ville dannet en sykel?",
+      "code": "",
+      "graph": {
+        "directed": false,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 110,
+            "y": 85
+          },
+          {
+            "id": "B",
+            "x": 110,
+            "y": 235
+          },
+          {
+            "id": "C",
+            "x": 310,
+            "y": 160
+          },
+          {
+            "id": "D",
+            "x": 510,
+            "y": 160
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "C",
+            "weight": 1
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": 2
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "weight": 4
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "weight": 5
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 6
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A--C",
+            "B--C",
+            "C--D"
+          ],
+          "cycleEdges": [
+            "A--B"
+          ],
+          "caption": "Etter (A,C)=1 og (B,C)=2 er A og B allerede forbundet, så (A,B)=4 forkastes."
+        }
+      },
+      "options": [
+        "(B, C) med vekt 2",
+        "(A, B) med vekt 4",
+        "(C, D) med vekt 5",
+        "(B, D) med vekt 6"
+      ],
+      "correctIndex": 1,
+      "modelAnswer": "Kruskal tar først (A, C)=1 og (B, C)=2. Neste kant i sortert rekkefølge er (A, B)=4, som danner sykelen A–C–B–A og derfor forkastes som den første avviste kanten.",
+      "keyPoints": [
+        "(A, B) med vekt 4 forkastes først fordi den danner sykel med A-C-B"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_3",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen – Topologisk sortering (flervalg)",
+      "prompt": "Hvilken av følgende lister er en GYLDIG topologisk sortering av den rettede asykliske grafen (DAG) under?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": false,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 95,
+            "y": 95
+          },
+          {
+            "id": "B",
+            "x": 95,
+            "y": 230
+          },
+          {
+            "id": "C",
+            "x": 305,
+            "y": 85
+          },
+          {
+            "id": "D",
+            "x": 305,
+            "y": 230
+          },
+          {
+            "id": "E",
+            "x": 520,
+            "y": 160
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "C"
+          },
+          {
+            "from": "A",
+            "to": "D"
+          },
+          {
+            "from": "B",
+            "to": "D"
+          },
+          {
+            "from": "C",
+            "to": "E"
+          },
+          {
+            "from": "D",
+            "to": "E"
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A->C",
+            "A->D",
+            "B->D",
+            "C->E",
+            "D->E"
+          ],
+          "nodeBadges": {
+            "A": "1",
+            "C": "2",
+            "B": "3",
+            "D": "4",
+            "E": "5"
+          },
+          "caption": "Alle kanter peker fremover i (A, C, B, D, E): A før C og D, B før D, C og D før E."
+        }
+      },
+      "options": [
+        "A, D, B, C, E",
+        "A, C, B, D, E",
+        "B, D, A, C, E",
+        "C, A, B, D, E"
+      ],
+      "correctIndex": 1,
+      "modelAnswer": "Rekkefølgen A, C, B, D, E respekterer alle kanter (A<C, A<D, B<D, C<E, D<E). De andre bryter henholdsvis B->D, A->D eller A->C.",
+      "keyPoints": [
+        "A, C, B, D, E respekterer alle avhengighetskanter"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_4",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamensøving – Maks flyt / min snitt (flervalg)",
+      "prompt": "Hva er den maksimale flyten fra kilde K til sluk S i flytnettverket under?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "K",
+            "x": 85,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 300,
+            "y": 70
+          },
+          {
+            "id": "B",
+            "x": 300,
+            "y": 250
+          },
+          {
+            "id": "S",
+            "x": 525,
+            "y": 160,
+            "role": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "K",
+            "to": "A",
+            "weight": 7
+          },
+          {
+            "from": "K",
+            "to": "B",
+            "weight": 6
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "weight": 2
+          },
+          {
+            "from": "A",
+            "to": "S",
+            "weight": 4
+          },
+          {
+            "from": "B",
+            "to": "S",
+            "weight": 8
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A->S",
+            "K->B",
+            "A->B"
+          ],
+          "nodeGroups": {
+            "K": 0,
+            "A": 0,
+            "B": 1,
+            "S": 1
+          },
+          "edgeLabels": {
+            "K->A": "6/7",
+            "K->B": "6/6",
+            "A->B": "2/2",
+            "A->S": "4/4",
+            "B->S": "8/8"
+          },
+          "caption": "Maksflyt = 12 (snitt {K, A} | {B, S} har kapasitet A->S (4) + A->B (2) + K->B (6) = 12)."
+        }
+      },
+      "options": [
+        "10",
+        "12",
+        "13",
+        "14"
+      ],
+      "correctIndex": 1,
+      "modelAnswer": "Vi kan sende 4 langs K→A→S, 2 langs K→A→B→S og 6 langs K→B→S. Totalt 12. Snittet {K, A} | {B, S} har kapasitet 4 + 2 + 6 = 12.",
+      "keyPoints": [
+        "Maksimal flyt er 12, begrenset av snittet {K, A} | {B, S}"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_5",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen – Sterkt sammenhengende komponenter (flervalg)",
+      "prompt": "Hvor mange sterkt sammenhengende komponenter (SCC) finnes i denne rettede grafen?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": false,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 85,
+            "y": 160
+          },
+          {
+            "id": "B",
+            "x": 230,
+            "y": 75
+          },
+          {
+            "id": "C",
+            "x": 230,
+            "y": 245
+          },
+          {
+            "id": "D",
+            "x": 400,
+            "y": 160
+          },
+          {
+            "id": "E",
+            "x": 540,
+            "y": 160
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          },
+          {
+            "from": "B",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "A"
+          },
+          {
+            "from": "C",
+            "to": "D"
+          },
+          {
+            "from": "D",
+            "to": "E"
+          }
+        ],
+        "solution": {
+          "nodeGroups": {
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 1,
+            "E": 2
+          },
+          "cycleEdges": [
+            "A->B",
+            "B->C",
+            "C->A"
+          ],
+          "caption": "3 SCC-er: {A, B, C}, {D} og {E}."
+        }
+      },
+      "options": [
+        "1",
+        "2",
+        "3",
+        "5"
+      ],
+      "correctIndex": 2,
+      "modelAnswer": "Nodene A, B og C danner én sterkt sammenhengende komponent via sykelen A → B → C → A. Verken D eller E kan nå tilbake, så de utgjør {D} og {E} hver for seg. Totalt 3 SCC-er.",
+      "keyPoints": [
+        "Tre komponenter: {A, B, C}, {D} og {E}"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_6",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "IDATT2101 eksamensøving – Negativ kant vs Dijkstra (flervalg)",
+      "prompt": "Start i S. Hvilken avstand beregner standard Dijkstra (som låser ferdige noder) til T, og hva er den sanne korteste avstanden som Bellman-Ford finner?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 85,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 300,
+            "y": 70
+          },
+          {
+            "id": "B",
+            "x": 300,
+            "y": 250
+          },
+          {
+            "id": "T",
+            "x": 525,
+            "y": 160,
+            "role": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A",
+            "weight": 7
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "weight": 3
+          },
+          {
+            "from": "B",
+            "to": "T",
+            "weight": 2
+          },
+          {
+            "from": "A",
+            "to": "T",
+            "weight": -6
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "S->A",
+            "A->T"
+          ],
+          "cycleEdges": [
+            "B->T"
+          ],
+          "nodeBadges": {
+            "S": "0",
+            "B": "3",
+            "A": "7",
+            "T": "1 (Dijk: 5)"
+          },
+          "caption": "Dijkstra låser T på 5 (via B) før A(7) hentes ut; sann avstand via A→T er 1."
+        }
+      },
+      "options": [
+        "Dijkstra gir 5, sann avstand er 1",
+        "Dijkstra gir 1, sann avstand er 1",
+        "Dijkstra gir 5, sann avstand er 5",
+        "Dijkstra gir 7, sann avstand er 1"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Dijkstra henter S(0), så B(3), så T(3+2=5) og låser T fordi d[A]=7 > 5. Den sanne korteste veien S → A → T er 7 + (-6) = 1, som Bellman-Ford finner.",
+      "keyPoints": [
+        "Dijkstra gir feilaktig 5; sann korteste avstand er 1"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_7",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamensøving – Prims algoritme (flervalg)",
+      "prompt": "Vi kjører Prims algoritme fra startnoden A for å finne et minimalt spenntre. Hvilken kant blir valgt inn som den TREDJE kanten (steg 3)?",
+      "code": "",
+      "graph": {
+        "directed": false,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 95,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "B",
+            "x": 270,
+            "y": 75
+          },
+          {
+            "id": "C",
+            "x": 270,
+            "y": 245
+          },
+          {
+            "id": "D",
+            "x": 510,
+            "y": 160
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "weight": 3
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "weight": 6
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": 2
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 7
+          },
+          {
+            "from": "C",
+            "to": "D",
+            "weight": 4
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A--B",
+            "B--C",
+            "C--D"
+          ],
+          "caption": "1. (A,B)=3, 2. (B,C)=2, 3. (C,D)=4."
+        }
+      },
+      "options": [
+        "(A, C) med vekt 6",
+        "(B, C) med vekt 2",
+        "(C, D) med vekt 4",
+        "(B, D) med vekt 7"
+      ],
+      "correctIndex": 2,
+      "modelAnswer": "Steg 1 fra {A}: velger (A, B)=3. Steg 2 fra {A, B}: velger (B, C)=2. Steg 3 fra {A, B, C}: velger letteste kant ut av treet, nemlig (C, D) med vekt 4.",
+      "keyPoints": [
+        "Steg 1: (A,B)=3, Steg 2: (B,C)=2, Steg 3: (C,D)=4"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_8",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamensøving – Bredde-først-søk (flervalg)",
+      "prompt": "Vi kjører bredde-først-søk (BFS) fra S og legger alltid til naboer i alfabetisk rekkefølge. I hvilken rekkefølge blir nodene oppdaget/besøkt?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": false,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 85,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 255,
+            "y": 75
+          },
+          {
+            "id": "B",
+            "x": 255,
+            "y": 245
+          },
+          {
+            "id": "C",
+            "x": 455,
+            "y": 75
+          },
+          {
+            "id": "D",
+            "x": 455,
+            "y": 245
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A"
+          },
+          {
+            "from": "S",
+            "to": "B"
+          },
+          {
+            "from": "A",
+            "to": "C"
+          },
+          {
+            "from": "B",
+            "to": "D"
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "S->A",
+            "S->B",
+            "A->C",
+            "B->D"
+          ],
+          "nodeBadges": {
+            "S": "1 (d=0)",
+            "A": "2 (d=1)",
+            "B": "3 (d=1)",
+            "C": "4 (d=2)",
+            "D": "5 (d=2)"
+          },
+          "caption": "Nivå for nivå i FIFO-kø: S, A, B, C, D."
+        }
+      },
+      "options": [
+        "S, A, C, B, D",
+        "S, A, B, C, D",
+        "S, B, D, A, C",
+        "S, A, B, D, C"
+      ],
+      "correctIndex": 1,
+      "modelAnswer": "BFS besøker nivå for nivå: først S (nivå 0), deretter S sine naboer A og B (nivå 1), så A sin nabo C og B sin nabo D (nivå 2) ⇒ S, A, B, C, D. (S, A, C, B, D ville vært DFS.)",
+      "keyPoints": [
+        "BFS går nivå for nivå: S, A, B, C, D"
       ]
     }
   ]

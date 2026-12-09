@@ -2566,3 +2566,165 @@
   padding: 0.34rem 0.68rem;
   font-size: 0.78rem;
 }
+
+.ft-graf-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.56rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+}
+
+.qz-graph-wrap {
+  margin: 0.9rem 0 0.35rem;
+  background: #080f1d;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 14px;
+  padding: 0.65rem 0.85rem 0.75rem;
+  overflow: hidden;
+}
+
+.qz-graph-wrap.is-compact {
+  margin: 0.65rem 0 0.5rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.qz-graph-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.74rem;
+  color: #94a3b8;
+  flex-wrap: wrap;
+}
+
+.qz-graph-meta {
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+}
+
+.qz-graph-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.qz-graph-legend .is-start::before,
+.qz-graph-legend .is-end::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+
+.qz-graph-legend .is-start {
+  color: #6ee7b7;
+}
+
+.qz-graph-legend .is-start::before {
+  background: #34d399;
+}
+
+.qz-graph-legend .is-end {
+  color: #f9a8d4;
+}
+
+.qz-graph-legend .is-end::before {
+  background: #f472b6;
+}
+
+.qz-graph-sol-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(52, 211, 153, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #a7f3d0;
+}
+
+.qz-graph-svg {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.qz-graph-wrap.is-compact .qz-graph-svg {
+  max-width: 500px;
+}
+
+.qz-graph-pill rect {
+  fill: #0f172a;
+  stroke: rgba(148, 163, 184, 0.42);
+  stroke-width: 1.1;
+}
+
+.qz-graph-pill text {
+  fill: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.qz-graph-pill.is-hi rect {
+  fill: #064e3b;
+  stroke: #34d399;
+}
+
+.qz-graph-pill.is-hi text {
+  fill: #a7f3d0;
+}
+
+.qz-graph-pill.is-cyc rect {
+  fill: #451a03;
+  stroke: #f59e0b;
+}
+
+.qz-graph-pill.is-cyc text {
+  fill: #fde68a;
+}
+
+.qz-graph-heur {
+  fill: #93c5fd;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.qz-graph-sol-badge {
+  fill: #6ee7b7;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.qz-graph-caption {
+  margin-top: 0.55rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(52, 211, 153, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  color: #a7f3d0;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
