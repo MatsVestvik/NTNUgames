@@ -100,6 +100,17 @@
     btnConfirmAvatar: document.getElementById("btnConfirmAvatar"),
     connStatusPill: document.getElementById("connStatusPill"),
     connStatusText: document.getElementById("connStatusText"),
+    phoneCtrlStatus: document.getElementById("phoneCtrlStatus"),
+    btnOpenPhonePair: document.getElementById("btnOpenPhonePair"),
+    modalPhonePair: document.getElementById("modalPhonePair"),
+    btnClosePhoneModal: document.getElementById("btnClosePhoneModal"),
+    phoneQrWrap: document.getElementById("phoneQrWrap"),
+    phonePairCode: document.getElementById("phonePairCode"),
+    phoneModalStatus: document.getElementById("phoneModalStatus"),
+    phonePairUrl: document.getElementById("phonePairUrl"),
+    btnCopyPhoneUrl: document.getElementById("btnCopyPhoneUrl"),
+    phoneDisconnectWrap: document.getElementById("phoneDisconnectWrap"),
+    btnDisconnectPhone: document.getElementById("btnDisconnectPhone"),
   };
 
   let lobbyWidget = null;
@@ -192,7 +203,99 @@
     if (el.viewLobby) el.viewLobby.classList.add("hidden");
     if (el.viewEntry) el.viewEntry.classList.remove("hidden");
     if (el.connStatusPill) el.connStatusPill.classList.add("hidden");
-    updateHeaderBackButton();
+    let lastPhoneConnectedState = null;
+
+  function updatePhoneStatusUi(connected) {
+    if (lastPhoneConnectedState === connected) return;
+    lastPhoneConnectedState = connected;
+    if (el.phoneCtrlStatus) {
+      el.phoneCtrlStatus.textContent = connected ? "Tilkoblet" : "Ikke tilkoblet";
+      el.phoneCtrlStatus.classList.toggle("is-on", connected);
+    }
+    if (el.btnOpenPhonePair) {
+      el.btnOpenPhonePair.textContent = connected ? "Mobil-status" : "Koble til mobil";
+    }
+    if (el.phoneModalStatus) {
+      el.phoneModalStatus.textContent = connected ? "Tilkoblet!" : "Venter på telefon…";
+      el.phoneModalStatus.style.color = connected ? "#34d399" : "#fbbf24";
+    }
+    if (el.phoneDisconnectWrap) {
+      el.phoneDisconnectWrap.classList.toggle("hidden", !connected);
+    }
+  }
+
+  function buildPhonePairUrl(pairCode, lanIp) {
+    const loc = window.location;
+    const isLocalHost = loc.hostname === "localhost" || loc.hostname === "127.0.0.1" || loc.hostname === "0.0.0.0";
+    const host = (isLocalHost && lanIp) ? lanIp : loc.hostname;
+    const portPart = loc.port ? `:${loc.port}` : "";
+    return `${loc.protocol}//${host}${portPart}/blokkskudd/controller.html?pair=${encodeURIComponent(pairCode)}`;
+  }
+
+  async function openPhonePairingModal() {
+    if (!state.roomCode || !state.playerId || !el.modalPhonePair) return;
+    el.modalPhonePair.classList.remove("hidden");
+    if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Laster QR-kode…";
+    try {
+      const resp = await fetch("/api/blokkskudd/controller/create-pair", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+          playerName: state.playerName || "Spiller",
+        }),
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        if (el.phoneQrWrap) el.phoneQrWrap.textContent = data.error || "Kunne ikke opprette kode.";
+        return;
+      }
+      const url = buildPhonePairUrl(data.pairCode, data.lanIp);
+      if (el.phonePairCode) el.phonePairCode.textContent = data.pairCode;
+      if (el.phonePairUrl) el.phonePairUrl.value = url;
+      if (el.phoneQrWrap && window.BlokkskuddQR) {
+        el.phoneQrWrap.innerHTML = window.BlokkskuddQR.renderSvg(url, 188);
+      }
+      lastPhoneConnectedState = null;
+      updatePhoneStatusUi(Boolean(data.connected));
+    } catch (_) {
+      if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Feil ved opprettelse av paringskode.";
+    }
+  }
+
+  if (el.btnOpenPhonePair) {
+    el.btnOpenPhonePair.addEventListener("click", openPhonePairingModal);
+  }
+  if (el.btnClosePhoneModal) {
+    el.btnClosePhoneModal.addEventListener("click", () => el.modalPhonePair?.classList.add("hidden"));
+  }
+  if (el.modalPhonePair) {
+    el.modalPhonePair.addEventListener("click", (e) => {
+      if (e.target === el.modalPhonePair) el.modalPhonePair.classList.add("hidden");
+    });
+  }
+  if (el.btnCopyPhoneUrl) {
+    el.btnCopyPhoneUrl.addEventListener("click", () => {
+      if (el.phonePairUrl?.value) {
+        navigator.clipboard?.writeText(el.phonePairUrl.value).catch(() => {});
+        showToast("Kontrollerlenke kopiert!");
+      }
+    });
+  }
+  if (el.btnDisconnectPhone) {
+    el.btnDisconnectPhone.addEventListener("click", async () => {
+      await fetch("/api/blokkskudd/controller/disconnect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),
+      }).catch(() => {});
+      updatePhoneStatusUi(false);
+      showToast("Mobilkontroller frakoblet.");
+    });
+  }
+
+  updateHeaderBackButton();
 
     const deck = document.getElementById("partyEntryDeck");
     if (deck && window.PartyConnect && typeof window.PartyConnect.mountOnlinePanel === "function") {
@@ -218,7 +321,99 @@
     if (el.viewEntry) el.viewEntry.classList.add("hidden");
     if (el.viewLobby) el.viewLobby.classList.remove("hidden");
     if (el.connStatusPill) el.connStatusPill.classList.remove("hidden");
-    updateHeaderBackButton();
+    let lastPhoneConnectedState = null;
+
+  function updatePhoneStatusUi(connected) {
+    if (lastPhoneConnectedState === connected) return;
+    lastPhoneConnectedState = connected;
+    if (el.phoneCtrlStatus) {
+      el.phoneCtrlStatus.textContent = connected ? "Tilkoblet" : "Ikke tilkoblet";
+      el.phoneCtrlStatus.classList.toggle("is-on", connected);
+    }
+    if (el.btnOpenPhonePair) {
+      el.btnOpenPhonePair.textContent = connected ? "Mobil-status" : "Koble til mobil";
+    }
+    if (el.phoneModalStatus) {
+      el.phoneModalStatus.textContent = connected ? "Tilkoblet!" : "Venter på telefon…";
+      el.phoneModalStatus.style.color = connected ? "#34d399" : "#fbbf24";
+    }
+    if (el.phoneDisconnectWrap) {
+      el.phoneDisconnectWrap.classList.toggle("hidden", !connected);
+    }
+  }
+
+  function buildPhonePairUrl(pairCode, lanIp) {
+    const loc = window.location;
+    const isLocalHost = loc.hostname === "localhost" || loc.hostname === "127.0.0.1" || loc.hostname === "0.0.0.0";
+    const host = (isLocalHost && lanIp) ? lanIp : loc.hostname;
+    const portPart = loc.port ? `:${loc.port}` : "";
+    return `${loc.protocol}//${host}${portPart}/blokkskudd/controller.html?pair=${encodeURIComponent(pairCode)}`;
+  }
+
+  async function openPhonePairingModal() {
+    if (!state.roomCode || !state.playerId || !el.modalPhonePair) return;
+    el.modalPhonePair.classList.remove("hidden");
+    if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Laster QR-kode…";
+    try {
+      const resp = await fetch("/api/blokkskudd/controller/create-pair", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+          playerName: state.playerName || "Spiller",
+        }),
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        if (el.phoneQrWrap) el.phoneQrWrap.textContent = data.error || "Kunne ikke opprette kode.";
+        return;
+      }
+      const url = buildPhonePairUrl(data.pairCode, data.lanIp);
+      if (el.phonePairCode) el.phonePairCode.textContent = data.pairCode;
+      if (el.phonePairUrl) el.phonePairUrl.value = url;
+      if (el.phoneQrWrap && window.BlokkskuddQR) {
+        el.phoneQrWrap.innerHTML = window.BlokkskuddQR.renderSvg(url, 188);
+      }
+      lastPhoneConnectedState = null;
+      updatePhoneStatusUi(Boolean(data.connected));
+    } catch (_) {
+      if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Feil ved opprettelse av paringskode.";
+    }
+  }
+
+  if (el.btnOpenPhonePair) {
+    el.btnOpenPhonePair.addEventListener("click", openPhonePairingModal);
+  }
+  if (el.btnClosePhoneModal) {
+    el.btnClosePhoneModal.addEventListener("click", () => el.modalPhonePair?.classList.add("hidden"));
+  }
+  if (el.modalPhonePair) {
+    el.modalPhonePair.addEventListener("click", (e) => {
+      if (e.target === el.modalPhonePair) el.modalPhonePair.classList.add("hidden");
+    });
+  }
+  if (el.btnCopyPhoneUrl) {
+    el.btnCopyPhoneUrl.addEventListener("click", () => {
+      if (el.phonePairUrl?.value) {
+        navigator.clipboard?.writeText(el.phonePairUrl.value).catch(() => {});
+        showToast("Kontrollerlenke kopiert!");
+      }
+    });
+  }
+  if (el.btnDisconnectPhone) {
+    el.btnDisconnectPhone.addEventListener("click", async () => {
+      await fetch("/api/blokkskudd/controller/disconnect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),
+      }).catch(() => {});
+      updatePhoneStatusUi(false);
+      showToast("Mobilkontroller frakoblet.");
+    });
+  }
+
+  updateHeaderBackButton();
 
     el.roomCodeDisplay.textContent = state.roomCode;
     el.hostHint.textContent = state.isHost ? "Du er vert" : `Tilkoblet som ${state.playerName}`;
@@ -543,6 +738,9 @@
             window.location.href = data.gameUrl;
             return;
           }
+
+          // Update live mobile controller indicator on every poll
+          updatePhoneStatusUi(Boolean(data.phoneControllerConnected));
 
           // Only mutate DOM if room state actually changed or initial render
           if (hasVersionChanged || !state.hasRenderedLobby) {
@@ -1117,6 +1315,98 @@
   } else {
     // No active room: show Create / Join Party entry view
     enterEntryView();
+  }
+
+  let lastPhoneConnectedState = null;
+
+  function updatePhoneStatusUi(connected) {
+    if (lastPhoneConnectedState === connected) return;
+    lastPhoneConnectedState = connected;
+    if (el.phoneCtrlStatus) {
+      el.phoneCtrlStatus.textContent = connected ? "Tilkoblet" : "Ikke tilkoblet";
+      el.phoneCtrlStatus.classList.toggle("is-on", connected);
+    }
+    if (el.btnOpenPhonePair) {
+      el.btnOpenPhonePair.textContent = connected ? "Mobil-status" : "Koble til mobil";
+    }
+    if (el.phoneModalStatus) {
+      el.phoneModalStatus.textContent = connected ? "Tilkoblet!" : "Venter på telefon…";
+      el.phoneModalStatus.style.color = connected ? "#34d399" : "#fbbf24";
+    }
+    if (el.phoneDisconnectWrap) {
+      el.phoneDisconnectWrap.classList.toggle("hidden", !connected);
+    }
+  }
+
+  function buildPhonePairUrl(pairCode, lanIp) {
+    const loc = window.location;
+    const isLocalHost = loc.hostname === "localhost" || loc.hostname === "127.0.0.1" || loc.hostname === "0.0.0.0";
+    const host = (isLocalHost && lanIp) ? lanIp : loc.hostname;
+    const portPart = loc.port ? `:${loc.port}` : "";
+    return `${loc.protocol}//${host}${portPart}/blokkskudd/controller.html?pair=${encodeURIComponent(pairCode)}`;
+  }
+
+  async function openPhonePairingModal() {
+    if (!state.roomCode || !state.playerId || !el.modalPhonePair) return;
+    el.modalPhonePair.classList.remove("hidden");
+    if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Laster QR-kode…";
+    try {
+      const resp = await fetch("/api/blokkskudd/controller/create-pair", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+          playerName: state.playerName || "Spiller",
+        }),
+      });
+      const data = await resp.json();
+      if (!data.ok) {
+        if (el.phoneQrWrap) el.phoneQrWrap.textContent = data.error || "Kunne ikke opprette kode.";
+        return;
+      }
+      const url = buildPhonePairUrl(data.pairCode, data.lanIp);
+      if (el.phonePairCode) el.phonePairCode.textContent = data.pairCode;
+      if (el.phonePairUrl) el.phonePairUrl.value = url;
+      if (el.phoneQrWrap && window.BlokkskuddQR) {
+        el.phoneQrWrap.innerHTML = window.BlokkskuddQR.renderSvg(url, 188);
+      }
+      lastPhoneConnectedState = null;
+      updatePhoneStatusUi(Boolean(data.connected));
+    } catch (_) {
+      if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Feil ved opprettelse av paringskode.";
+    }
+  }
+
+  if (el.btnOpenPhonePair) {
+    el.btnOpenPhonePair.addEventListener("click", openPhonePairingModal);
+  }
+  if (el.btnClosePhoneModal) {
+    el.btnClosePhoneModal.addEventListener("click", () => el.modalPhonePair?.classList.add("hidden"));
+  }
+  if (el.modalPhonePair) {
+    el.modalPhonePair.addEventListener("click", (e) => {
+      if (e.target === el.modalPhonePair) el.modalPhonePair.classList.add("hidden");
+    });
+  }
+  if (el.btnCopyPhoneUrl) {
+    el.btnCopyPhoneUrl.addEventListener("click", () => {
+      if (el.phonePairUrl?.value) {
+        navigator.clipboard?.writeText(el.phonePairUrl.value).catch(() => {});
+        showToast("Kontrollerlenke kopiert!");
+      }
+    });
+  }
+  if (el.btnDisconnectPhone) {
+    el.btnDisconnectPhone.addEventListener("click", async () => {
+      await fetch("/api/blokkskudd/controller/disconnect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),
+      }).catch(() => {});
+      updatePhoneStatusUi(false);
+      showToast("Mobilkontroller frakoblet.");
+    });
   }
 
   updateHeaderBackButton();

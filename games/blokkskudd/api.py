@@ -16,6 +16,7 @@ from collections import deque
 from typing import Any, Deque, Dict, List, Optional, Tuple
 
 from .maps import MAPS, raycast_boxes
+from .controller import ControllerHub, list_room_players, resolve_player_context
 
 _rooms: Dict[str, "BlokkskuddRoom"] = {}
 _rooms_lock = threading.RLock()
@@ -862,6 +863,8 @@ class BlokkskuddRoom:
                         req_w = telemetry.get("weapon")
                         if req_w in WEAPONS:
                             p["weapon"] = req_w
+                if isinstance(telemetry, dict):
+                    ControllerHub.update_hud(self.code, player_id, telemetry)
 
             # Update host-authoritative AI bots
             if player_id == self.host_id and isinstance(bot_states, list):
@@ -1000,6 +1003,7 @@ class BlokkskuddRoom:
                 "winnerId": self.winner_id,
                 "winnerTeam": self.winner_team,
                 "finishReason": self.finish_reason,
+                "phoneControllerConnected": ControllerHub.is_connected(self.code, player_id),
                 "serverTime": now,
             }
 
@@ -1113,6 +1117,22 @@ class BlokkskuddAPI:
                     for m in VALID_MODES
                 ],
             }
+
+        if path == "/api/blokkskudd/controller/poll":
+            room_code = (query.get("roomCode") or query.get("code") or [""])[0].strip().upper()
+            player_id = (query.get("playerId") or [""])[0].strip()
+            if not room_code or not player_id:
+                return 400, {"ok": False, "error": "Mangler roomCode eller playerId."}
+            return 200, ControllerHub.poll_input(room_code, player_id)
+
+        if path == "/api/blokkskudd/controller/room-players":
+            room_code = (query.get("roomCode") or query.get("code") or [""])[0].strip().upper()
+            if not room_code:
+                return 400, {"ok": False, "error": "Mangler romkode."}
+            players = list_room_players(room_code)
+            if not players:
+                return 404, {"ok": False, "error": f"Fant ingen aktive spillere i rom '{room_code}'."}
+            return 200, {"ok": True, "roomCode": room_code, "players": players}
 
         return None
 
@@ -1271,6 +1291,44 @@ class BlokkskuddAPI:
             if not room:
                 return 200, {"ok": True}
             ok = room.remove_player(player_id, forfeit=True)
+            return 200, {"ok": ok}
+
+        if path == "/api/blokkskudd/controller/create-pair":
+            code = str(body.get("roomCode", "")).strip().upper()
+            player_id = str(body.get("playerId", "")).strip()
+            player_name = str(body.get("playerName", "")).strip()
+            if not code or not player_id:
+                return 400, {"ok": False, "error": "Mangler roomCode eller playerId."}
+            ctx = resolve_player_context(code, player_id)
+            if not ctx:
+                return 404, {"ok": False, "error": "Fant ikke spilleren i aktivt rom."}
+            return 200, ControllerHub.create_pair(code, player_id, player_name or ctx.get("playerName", ""))
+
+        if path == "/api/blokkskudd/controller/pair":
+            pair_code = str(body.get("pairCode", "")).strip().upper()
+            code = str(body.get("roomCode", "")).strip().upper()
+            player_id = str(body.get("playerId", "")).strip()
+            res = ControllerHub.pair_device(
+                pair_code=pair_code or None,
+                room_code=code or None,
+                player_id=player_id or None,
+            )
+            if not res:
+                return 404, {"ok": False, "error": "Ugyldig paringskode eller fant ikke spilleren i rommet."}
+            return 200, res
+
+        if path == "/api/blokkskudd/controller/input":
+            token = str(body.get("controllerToken", "")).strip()
+            res = ControllerHub.update_input(token, body)
+            if not res:
+                return 401, {"ok": False, "disconnected": True, "error": "Kontrolleren er ikke lenger tilkoblet."}
+            return 200, res
+
+        if path == "/api/blokkskudd/controller/disconnect":
+            token = str(body.get("controllerToken", "")).strip() or None
+            code = str(body.get("roomCode", "")).strip().upper() or None
+            player_id = str(body.get("playerId", "")).strip() or None
+            ok = ControllerHub.disconnect(token=token, room_code=code, player_id=player_id)
             return 200, {"ok": ok}
 
         return None

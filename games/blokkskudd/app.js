@@ -409,7 +409,21 @@
       weaponId: "rifle",
       alive: true,
       lastKnownHealth: 100,
+      damageSeq: 0,
+      hitSeq: 0,
+      headshotSeq: 0,
     },
+
+    // Phone remote controller state
+    phoneConnected: false,
+    phoneModalOpen: false,
+    phonePollTimer: null,
+    phonePollActive: false,
+    phoneInput: null,
+    lastPhoneSessionId: null,
+    lastPhoneTotalYaw: 0,
+    lastPhoneTotalPitch: 0,
+    lastPhoneReloadSeq: 0,
 
     // Interpolated remote players
     remoteInterp: {},
@@ -518,6 +532,19 @@
     btnPlayAgain: document.getElementById("btnPlayAgain"),
     btnFinishToLobby: document.getElementById("btnFinishToLobby"),
     btnFinishLounge: document.getElementById("btnFinishLounge"),
+
+    btnLobbyPhone: document.getElementById("btnLobbyPhone"),
+    phoneLobbyStatus: document.getElementById("phoneLobbyStatus"),
+    btnPausePhone: document.getElementById("btnPausePhone"),
+    modalPhonePair: document.getElementById("modalPhonePair"),
+    btnClosePhoneModal: document.getElementById("btnClosePhoneModal"),
+    phoneQrWrap: document.getElementById("phoneQrWrap"),
+    phonePairCode: document.getElementById("phonePairCode"),
+    phoneModalStatus: document.getElementById("phoneModalStatus"),
+    phonePairUrl: document.getElementById("phonePairUrl"),
+    btnCopyPhoneUrl: document.getElementById("btnCopyPhoneUrl"),
+    phoneDisconnectWrap: document.getElementById("phoneDisconnectWrap"),
+    btnDisconnectPhone: document.getElementById("btnDisconnectPhone"),
   };
 
   function esc(str) {
@@ -716,11 +743,14 @@
       }
       if (me.alive && me.health < state.local.lastKnownHealth && room.status === "playing") {
         state.damageFlash = 0.45;
+        state.local.damageSeq += 1;
         soundFx.playDamage();
       }
       state.local.lastKnownHealth = me.health;
       state.local.alive = Boolean(me.alive);
     }
+
+    updatePhoneUi(Boolean(room.phoneControllerConnected));
 
     // Spawn tracers for remote shots
     for (const sh of room.recentShots || []) {
@@ -1039,6 +1069,8 @@
     }
     if (anyHit) {
       state.hitMarker = { timer: 0.16, headshot: anyHs };
+      state.local.hitSeq += 1;
+      if (anyHs) state.local.headshotSeq += 1;
       soundFx.playHit(anyHs);
     }
 
@@ -1547,8 +1579,42 @@
     if (activePlay && loc.alive) {
       applyArrowKeyAim(dt);
 
-      const fwd = (state.keys.KeyW ? 1 : 0) - (state.keys.KeyS ? 1 : 0);
-      const strafe = (state.keys.KeyD ? 1 : 0) - (state.keys.KeyA ? 1 : 0);
+      // Consume wireless phone controller delta aim & inputs seamlessly
+      const pIn = state.phoneConnected ? state.phoneInput : null;
+      let pFwd = 0;
+      let pStrafe = 0;
+      let pJump = false;
+      let pCrouch = false;
+      let pAds = false;
+      let pFire = false;
+      if (pIn) {
+        if (pIn.sessionId !== state.lastPhoneSessionId) {
+          state.lastPhoneSessionId = pIn.sessionId;
+          state.lastPhoneTotalYaw = Number(pIn.totalYaw) || 0;
+          state.lastPhoneTotalPitch = Number(pIn.totalPitch) || 0;
+          state.lastPhoneReloadSeq = Number(pIn.reloadSeq) || 0;
+        } else {
+          const dYaw = (Number(pIn.totalYaw) || 0) - state.lastPhoneTotalYaw;
+          const dPitch = (Number(pIn.totalPitch) || 0) - state.lastPhoneTotalPitch;
+          state.lastPhoneTotalYaw = Number(pIn.totalYaw) || 0;
+          state.lastPhoneTotalPitch = Number(pIn.totalPitch) || 0;
+          loc.yaw += dYaw;
+          loc.pitch = Math.max(-1.46, Math.min(1.46, loc.pitch + dPitch));
+        }
+        if ((Number(pIn.reloadSeq) || 0) > state.lastPhoneReloadSeq) {
+          state.lastPhoneReloadSeq = Number(pIn.reloadSeq) || 0;
+          startReload();
+        }
+        pFwd = Math.max(-1, Math.min(1, Number(pIn.moveZ) || 0));
+        pStrafe = Math.max(-1, Math.min(1, Number(pIn.moveX) || 0));
+        pJump = Boolean(pIn.jump);
+        pCrouch = Boolean(pIn.crouch);
+        pAds = Boolean(pIn.ads);
+        pFire = Boolean(pIn.fire);
+      }
+
+      const fwd = Math.max(-1, Math.min(1, ((state.keys.KeyW ? 1 : 0) - (state.keys.KeyS ? 1 : 0)) + pFwd));
+      const strafe = Math.max(-1, Math.min(1, ((state.keys.KeyD ? 1 : 0) - (state.keys.KeyA ? 1 : 0)) + pStrafe));
       const fX = Math.sin(loc.yaw);
       const fZ = -Math.cos(loc.yaw);
       const rX = Math.cos(loc.yaw);
@@ -1559,12 +1625,12 @@
       const wLen = Math.hypot(wishX, wishZ);
       if (wLen > 1) { wishX /= wLen; wishZ /= wLen; }
 
-      const wantJump = Boolean(state.keys.Space);
-      const wantCrouch = Boolean(state.keys.ShiftLeft || state.keys.ShiftRight || state.keys.KeyC);
+      const wantJump = Boolean(state.keys.Space || pJump);
+      const wantCrouch = Boolean(state.keys.ShiftLeft || state.keys.ShiftRight || state.keys.KeyC || pCrouch);
 
       stepEntityPhysics(loc, mapData, wishX, wishZ, wantJump, wantCrouch, wSpec.speedMult || 1.0, dt);
 
-      const wantAds = Boolean(state.mouseRightDown || state.keys.KeyQ || state.keys.KeyE);
+      const wantAds = Boolean(state.mouseRightDown || state.keys.KeyQ || state.keys.KeyE || pAds);
       const adsTarget = wantAds ? 1.0 : 0.0;
       loc.adsAlpha += (adsTarget - loc.adsAlpha) * Math.min(1, 14.0 * dt);
 
@@ -1573,7 +1639,7 @@
         loc.bobPhase += dt * (7.5 + speedHoriz * 0.45);
       }
 
-      const wantFire = Boolean(state.mouseLeftDown || state.keys.KeyF || state.keys.Enter);
+      const wantFire = Boolean(state.mouseLeftDown || state.keys.KeyF || state.keys.Enter || pFire);
       if (wantFire && (wSpec.auto || !state.firedSemiLatch)) {
         tryFireLocal();
         if (!wSpec.auto) state.firedSemiLatch = true;
@@ -1726,6 +1792,12 @@
           crouching: loc.crouching,
           sliding: loc.sliding,
           weapon: loc.weaponId,
+          ammo: loc.ammo,
+          magSize: (state.weapons[loc.weaponId]?.magSize) || 28,
+          reloading: loc.reloading,
+          damageSeq: loc.damageSeq,
+          hitSeq: loc.hitSeq,
+          headshotSeq: loc.headshotSeq,
         },
         shots,
         hits,
@@ -1974,6 +2046,121 @@
     el.btnHeaderBack.addEventListener("click", handleReturnToLounge);
     el.btnLeaveArena.addEventListener("click", handleReturnToLounge);
     el.btnFinishLounge.addEventListener("click", handleReturnToLounge);
+
+    el.btnLobbyPhone?.addEventListener("click", openPhonePairingModal);
+    el.btnPausePhone?.addEventListener("click", openPhonePairingModal);
+    el.btnClosePhoneModal?.addEventListener("click", closePhonePairingModal);
+    el.modalPhonePair?.addEventListener("click", (e) => {
+      if (e.target === el.modalPhonePair) closePhonePairingModal();
+    });
+    el.btnCopyPhoneUrl?.addEventListener("click", () => {
+      if (el.phonePairUrl?.value) {
+        navigator.clipboard?.writeText(el.phonePairUrl.value).catch(() => {});
+        el.btnCopyPhoneUrl.textContent = "Kopiert!";
+        setTimeout(() => { el.btnCopyPhoneUrl.textContent = "Kopier"; }, 1200);
+      }
+    });
+    el.btnDisconnectPhone?.addEventListener("click", async () => {
+      await apiPost("/api/blokkskudd/controller/disconnect", {
+        roomCode: state.roomCode,
+        playerId: state.playerId,
+      }).catch(() => {});
+      state.phoneInput = null;
+      updatePhoneUi(false);
+    });
+  }
+
+  function updatePhoneUi(connected) {
+    state.phoneConnected = connected;
+    if (el.btnLobbyPhone) el.btnLobbyPhone.classList.toggle("is-on", connected);
+    if (el.phoneLobbyStatus) el.phoneLobbyStatus.textContent = connected ? "Mobil tilkoblet" : "Mobilkontroller";
+    if (el.btnPausePhone) el.btnPausePhone.textContent = connected ? "📱 Mobil tilkoblet" : "📱 Mobilkontroller";
+    if (el.phoneModalStatus) {
+      el.phoneModalStatus.textContent = connected ? "Tilkoblet!" : "Venter på telefon…";
+      el.phoneModalStatus.style.color = connected ? "#34d399" : "#fbbf24";
+    }
+    el.phoneDisconnectWrap?.classList.toggle("hidden", !connected);
+
+    if (connected || state.phoneModalOpen) {
+      ensurePhonePollLoop();
+    } else {
+      state.phoneInput = null;
+      state.lastPhoneSessionId = null;
+    }
+  }
+
+  function buildPhonePairUrl(pairCode, lanIp) {
+    const loc = window.location;
+    const isLocalHost = loc.hostname === "localhost" || loc.hostname === "127.0.0.1" || loc.hostname === "0.0.0.0";
+    const host = (isLocalHost && lanIp) ? lanIp : loc.hostname;
+    const portPart = loc.port ? `:${loc.port}` : "";
+    return `${loc.protocol}//${host}${portPart}/blokkskudd/controller.html?pair=${encodeURIComponent(pairCode)}`;
+  }
+
+  async function openPhonePairingModal() {
+    if (!state.roomCode || !state.playerId) return;
+    state.phoneModalOpen = true;
+    el.modalPhonePair?.classList.remove("hidden");
+    if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Laster QR-kode…";
+    if (document.pointerLockElement === el.glCanvas) {
+      document.exitPointerLock?.();
+    }
+    ensurePhonePollLoop();
+
+    try {
+      const me = getMe();
+      const data = await apiPost("/api/blokkskudd/controller/create-pair", {
+        roomCode: state.roomCode,
+        playerId: state.playerId,
+        playerName: me?.name || "Spiller",
+      });
+      if (!data.ok) {
+        if (el.phoneQrWrap) el.phoneQrWrap.textContent = data.error || "Feil ved paring.";
+        return;
+      }
+      const url = buildPhonePairUrl(data.pairCode, data.lanIp);
+      if (el.phonePairCode) el.phonePairCode.textContent = data.pairCode;
+      if (el.phonePairUrl) el.phonePairUrl.value = url;
+      if (el.phoneQrWrap && window.BlokkskuddQR) {
+        el.phoneQrWrap.innerHTML = window.BlokkskuddQR.renderSvg(url, 188);
+      }
+      updatePhoneUi(Boolean(data.connected));
+    } catch (_) {
+      if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Nettverksfeil ved opprettelse av paringskode.";
+    }
+  }
+
+  function closePhonePairingModal() {
+    state.phoneModalOpen = false;
+    el.modalPhonePair?.classList.add("hidden");
+  }
+
+  function ensurePhonePollLoop() {
+    if (state.phonePollActive) return;
+    state.phonePollActive = true;
+
+    async function pollStep() {
+      if (!state.phoneConnected && !state.phoneModalOpen) {
+        state.phonePollActive = false;
+        return;
+      }
+      try {
+        const res = await apiGet(`/api/blokkskudd/controller/poll?roomCode=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.playerId)}`);
+        if (res?.ok) {
+          if (res.connected && res.input) {
+            state.phoneInput = res.input;
+            if (!state.phoneConnected) updatePhoneUi(true);
+          } else if (state.phoneConnected) {
+            state.phoneInput = null;
+            updatePhoneUi(false);
+          }
+        }
+      } catch (_) {}
+      const delay = state.phoneConnected ? 35 : 350;
+      state.phonePollTimer = setTimeout(pollStep, delay);
+    }
+
+    pollStep();
   }
 
   // ---------------- Boot ----------------

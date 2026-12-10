@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="no">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Blokkskudd Mobilkontroller</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/blokkskudd.svg?v=1.0" />
+  <link rel="stylesheet" href="controller.css?v=1.0" />
+</head>
+
+<body class="ctrl-body">
+  <!-- PAIRING VIEW -->
+  <main class="ctrl-pair-view" id="viewPair">
+    <div class="ctrl-pair-card">
+      <div class="ctrl-brand-row">
+        <img src="/assets/icons/blokkskudd.svg?v=1.0" alt="Blokkskudd" class="ctrl-logo" />
+        <div>
+          <h1>BLOKKSKUDD KONTROLLER</h1>
+          <p>Styr din 3D-spiller rett fra mobilen</p>
+        </div>
+      </div>
+
+      <form id="formPairCode" class="ctrl-section">
+        <label class="ctrl-lbl" for="inputPairCode">4-tegns paringskode fra laptopen</label>
+        <div class="ctrl-row">
+          <input type="text" id="inputPairCode" class="ctrl-input is-code" maxlength="6" placeholder="F.eks. A7K2" autocomplete="off" autocapitalize="characters" />
+          <button type="submit" class="ctrl-btn-primary" id="btnPairCode">Koble til</button>
+        </div>
+      </form>
+
+      <div class="ctrl-divider"><span>ELLER VELG VIA PARTY-ROM</span></div>
+
+      <form id="formRoomLookup" class="ctrl-section">
+        <label class="ctrl-lbl" for="inputRoomCode">Romkode i Pause Lounge / Blokkskudd</label>
+        <div class="ctrl-row">
+          <input type="text" id="inputRoomCode" class="ctrl-input is-code" maxlength="6" placeholder="F.eks. SAND" autocomplete="off" autocapitalize="characters" />
+          <button type="submit" class="ctrl-btn-secondary" id="btnFindPlayers">Finn spillere</button>
+        </div>
+      </form>
+
+      <div class="ctrl-player-picker hidden" id="roomPlayersWrap">
+        <div class="ctrl-lbl">Velg din bruker i rommet:</div>
+        <div class="ctrl-players-list" id="roomPlayersList"></div>
+      </div>
+
+      <div class="ctrl-error hidden" id="pairError"></div>
+    </div>
+  </main>
+
+  <!-- GAMEPAD VIEW -->
+  <div class="ctrl-pad-view hidden" id="viewGamepad">
+    <header class="ctrl-hud-bar">
+      <div class="ctrl-hud-left">
+        <span class="ctrl-dot" id="hudConnDot"></span>
+        <strong id="hudPlayerName">Spiller</strong>
+        <span class="ctrl-loc-pill" id="hudLocation">Pause Lounge</span>
+      </div>
+
+      <div class="ctrl-hud-center">
+        <span class="ctrl-hp-text" id="hudHpText">100 HP</span>
+        <div class="ctrl-hp-track">
+          <div class="ctrl-hp-fill" id="hudHpFill" style="width:100%;"></div>
+        </div>
+        <span class="ctrl-weapon-pill" id="hudWeaponPill">Stormrifle • 28</span>
+      </div>
+
+      <div class="ctrl-hud-right">
+        <button type="button" class="ctrl-mini-btn" id="btnGyro">Gyro: Av</button>
+        <button type="button" class="ctrl-mini-btn" id="btnSensMenu">⚙ Sens</button>
+        <button type="button" class="ctrl-mini-btn is-danger" id="btnDisconnect">✕</button>
+      </div>
+    </header>
+
+    <div class="ctrl-sens-drawer hidden" id="sensDrawer">
+      <label>
+        <span>Siktesensitivitet: <strong id="valTouchSens">1.0x</strong></span>
+        <input type="range" id="rangeTouchSens" min="0.4" max="2.5" step="0.1" value="1.0" />
+      </label>
+      <label>
+        <span>Gyro-sensitivitet: <strong id="valGyroSens">1.0x</strong></span>
+        <input type="range" id="rangeGyroSens" min="0.4" max="2.5" step="0.1" value="1.0" />
+      </label>
+    </div>
+
+    <div class="ctrl-touch-surface">
+      <!-- Left half: Floating Virtual Analog Stick -->
+      <div class="ctrl-zone ctrl-move-zone" id="moveZone">
+        <div class="ctrl-zone-hint">BEVEGELSE<br><small>Dra tommelen hvor som helst</small></div>
+        <div class="ctrl-stick-base hidden" id="stickBase">
+          <div class="ctrl-stick-knob" id="stickKnob"></div>
+        </div>
+      </div>
+
+      <!-- Right half: Touch Aim Trackpad + Action Buttons -->
+      <div class="ctrl-zone ctrl-aim-zone" id="aimZone">
+        <div class="ctrl-zone-hint">SIKTE<br><small>Sveip for å se rundt</small></div>
+
+        <div class="ctrl-buttons-cluster" id="buttonsCluster">
+          <button type="button" class="ctrl-act-btn is-ads" data-act="ads">SIKT<br><small>ADS</small></button>
+          <button type="button" class="ctrl-act-btn is-jump" data-act="jump">HOPP</button>
+          <button type="button" class="ctrl-act-btn is-crouch" data-act="crouch">SLIDE</button>
+          <button type="button" class="ctrl-act-btn is-reload" id="btnActReload">LAD<br><small id="lblReloadAmmo">28</small></button>
+          <button type="button" class="ctrl-act-btn is-fire" data-act="fire">SKYT</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctrl-damage-flash hidden" id="damageFlash"></div>
+    <div class="ctrl-rotate-banner hidden" id="rotateBanner">
+      <span>Tips: Snu telefonen horisontalt (liggende) for best kontrolleropplevelse!</span>
+      <button type="button" id="btnDismissRotate">OK</button>
+    </div>
+  </div>
+
+  <script src="controller.js?v=1.0"></script>
+</body>
+
+</html>
+

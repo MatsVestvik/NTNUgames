@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/game-lobby.css" />
   <link rel="stylesheet" href="/parallax-bg.css" />
   <link rel="stylesheet" href="/character/character-creator.css" />
-  <link rel="stylesheet" href="styles.css?v=1.0" />
+  <link rel="stylesheet" href="styles.css?v=1.1" />
 </head>
 
 <body class="blokkskudd-page">
@@ -40,6 +40,9 @@
       </div>
 
       <div class="bs-header-right">
+        <button type="button" class="bs-phone-btn" id="btnLobbyPhone" title="Koble til mobil som trådløs kontroller">
+          📱 <span id="phoneLobbyStatus">Mobilkontroller</span>
+        </button>
         <div class="bs-room-pill">
           <span class="bs-room-lbl">ROM</span>
           <strong id="lobbyRoomCode">----</strong>
@@ -322,6 +325,7 @@
 
         <div class="bs-pause-actions">
           <button type="button" class="bs-btn bs-btn-start" id="btnResumePlay">Fortsett kamp ▶</button>
+          <button type="button" class="bs-btn bs-btn-ready" id="btnPausePhone">📱 Mobilkontroller</button>
           <button type="button" class="bs-btn bs-btn-ready hidden" id="btnHostToLobby">Tilbake til lobby</button>
           <a href="/party/" class="bs-btn bs-btn-ghost" id="btnLeaveArena">Til Pause Lounge</a>
         </div>
@@ -348,9 +352,41 @@
     </div>
   </div>
 
+  <!-- Phone Controller Pairing Modal -->
+  <div class="hud-modal hidden" id="modalPhonePair" role="dialog" aria-modal="true" style="z-index: 95;">
+    <div class="hud-modal-card" style="max-width: 420px;">
+      <div class="hud-modal-head">
+        <h3>📱 Koble til mobilkontroller</h3>
+        <button type="button" class="bs-copy-btn" id="btnClosePhoneModal">Lukk</button>
+      </div>
+      <p style="margin:0 0 0.85rem;font-size:0.84rem;color:#94a3b8;line-height:1.4;">
+        Skann QR-koden med telefonen (samme Wi-Fi) eller åpne lenken og tast inn paringskoden for å bruke mobilen som 3D-kontroller:
+      </p>
+      <div class="bs-qr-box" id="phoneQrWrap">Laster QR-kode…</div>
+      <div class="bs-phone-meta-grid">
+        <div class="bs-phone-meta-box">
+          <span>PARINGSKODE</span>
+          <strong id="phonePairCode">----</strong>
+        </div>
+        <div class="bs-phone-meta-box">
+          <span>STATUS</span>
+          <strong id="phoneModalStatus">Venter på telefon…</strong>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.45rem;margin-bottom:0.7rem;">
+        <input type="text" id="phonePairUrl" class="bs-phone-url" readonly />
+        <button type="button" class="bs-copy-btn" id="btnCopyPhoneUrl">Kopier</button>
+      </div>
+      <div class="hidden" id="phoneDisconnectWrap">
+        <button type="button" class="bs-btn bs-btn-ghost" id="btnDisconnectPhone" style="width:100%;">Koble fra telefon</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/parallax-bg.js"></script>
+  <script src="qr.js?v=1.0"></script>
   <script src="renderer3d.js?v=1.0"></script>
-  <script src="app.js?v=1.0"></script>
+  <script src="app.js?v=1.1"></script>
 </body>
 
 </html>

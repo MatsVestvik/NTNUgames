@@ -500,6 +500,13 @@ class PartyRoom:
             all_ready = bool(self.players and all(p.get("is_ready", False) for p in self.players.values()))
 
             is_host_client = bool(client_player and client_player.get("is_host"))
+            phone_connected = False
+            if client_player_id:
+                try:
+                    from games.blokkskudd.controller import ControllerHub
+                    phone_connected = ControllerHub.is_connected(self.code, client_player_id)
+                except Exception:
+                    phone_connected = False
 
             return {
                 "ok": True,
@@ -515,6 +522,7 @@ class PartyRoom:
                 "isHost": is_host_client,
                 "me": client_player,
                 "kicked": bool(client_player_id and client_player_id in self.kicked_players),
+                "phoneControllerConnected": phone_connected,
                 "gameState": effective_game_state,
                 "serverTime": time.time(),
             }

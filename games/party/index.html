@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
   <link rel="stylesheet" href="/game-lobby.css?v=2.2" />
-  <link rel="stylesheet" href="/party/styles.css?v=3.4" />
+  <link rel="stylesheet" href="/party/styles.css?v=3.5" />
   <link rel="stylesheet" href="/character/character-creator.css?v=2.1" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.1" />
 </head>
@@ -94,6 +94,18 @@
             </div>
             <div class="lobby-character-wrap">
               <div id="skribblCustomizerLobby"></div>
+            </div>
+          </section>
+
+          <!-- Mobile Controller Pairing for Blokkskudd 3D -->
+          <section class="lobby-section lobby-phone-section" id="sectionPhoneController">
+            <div class="section-title-row">
+              <h3 class="section-title">📱 Mobilkontroller (Blokkskudd 3D)</h3>
+              <span class="phone-status-pill" id="phoneCtrlStatus">Ikke tilkoblet</span>
+            </div>
+            <div class="lobby-phone-row">
+              <span class="section-hint">Bruk telefonen din som trådløs styrestikke &amp; sikte</span>
+              <button type="button" class="copy-btn" id="btnOpenPhonePair">Koble til mobil</button>
             </div>
           </section>
 
@@ -284,9 +296,41 @@
     </main>
   </div>
 
+  <!-- Phone Controller Pairing Modal -->
+  <div class="party-phone-modal hidden" id="modalPhonePair" role="dialog" aria-modal="true" aria-labelledby="phoneModalTitle">
+    <div class="party-phone-card">
+      <div class="phone-modal-head">
+        <h3 id="phoneModalTitle">📱 Koble til mobilkontroller</h3>
+        <button type="button" class="copy-btn" id="btnClosePhoneModal">Lukk</button>
+      </div>
+      <p class="phone-modal-desc">
+        Skann QR-koden med mobilkameraet (samme Wi-Fi), eller åpne siden på telefonen og tast paringskoden:
+      </p>
+      <div class="phone-qr-box" id="phoneQrWrap">Laster QR-kode…</div>
+      <div class="phone-code-row">
+        <div class="phone-pair-code-box">
+          <span>PARINGSKODE</span>
+          <strong id="phonePairCode">----</strong>
+        </div>
+        <div class="phone-pair-status-box">
+          <span>STATUS</span>
+          <strong id="phoneModalStatus">Venter på telefon…</strong>
+        </div>
+      </div>
+      <div class="phone-url-row">
+        <input type="text" id="phonePairUrl" class="phone-url-input" readonly />
+        <button type="button" class="copy-btn" id="btnCopyPhoneUrl">Kopier</button>
+      </div>
+      <div class="phone-modal-actions hidden" id="phoneDisconnectWrap">
+        <button type="button" class="leave-btn" id="btnDisconnectPhone" style="width:100%;">Koble fra telefon</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/blokkskudd/qr.js?v=1.0"></script>
   <script src="/character/character-creator.js?v=2.2"></script>
   <script src="/game-lobby.js"></script>
-  <script src="/party/app.js?v=3.4"></script>
+  <script src="/party/app.js?v=3.5"></script>
   <script src="/parallax-bg.js?v=2.3"></script>
 </body>
 
