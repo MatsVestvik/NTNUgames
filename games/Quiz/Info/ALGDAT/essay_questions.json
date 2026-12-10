@@ -1359,7 +1359,7 @@
     },
     {
       "id": "ad_graf_7",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "medium",
       "source": "Modellert etter IDATT2101 2022 oppg. 4a",
@@ -1479,7 +1479,7 @@
     },
     {
       "id": "ad_graf_8",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "medium",
       "source": "Modellert etter IDATT2101 2022/2023/2025 oppg. 4",
@@ -1580,7 +1580,7 @@
     },
     {
       "id": "ad_graf_9",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "hard",
       "source": "Modellert etter IDATT2101 2020 oppg. 4b & 2023 oppg. 4a",
@@ -1702,7 +1702,7 @@
     },
     {
       "id": "ad_graf_10",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "medium",
       "source": "Modellert etter IDATT2101 2024 oppg. 4b & 2025 oppg. 4b",
@@ -1803,7 +1803,7 @@
     },
     {
       "id": "ad_graf_11",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "easy",
       "source": "IDATT2101 eksamen 2024/2025 oppg. 4d",
@@ -2185,7 +2185,7 @@
     },
     {
       "id": "ad_graf_16",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "medium",
       "source": "Modellert etter IDATT2101 eksamen (korteste vei / negativ kant)",
@@ -2269,7 +2269,7 @@
     },
     {
       "id": "ad_graf_17",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "hard",
       "source": "Modellert etter IDATT2101 eksamen (Ford-Fulkerson restnettverk)",
@@ -2362,7 +2362,7 @@
     },
     {
       "id": "ad_graf_18",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "medium",
       "source": "Modellert etter IDATT2101 eksamen 2023/2025 oppg. 4",
@@ -2476,7 +2476,7 @@
     },
     {
       "id": "ad_graf_19",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "medium",
       "source": "Modellert etter IDATT2101 eksamen (Prims algoritme)",
@@ -2591,7 +2591,7 @@
     },
     {
       "id": "ad_graf_20",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "medium",
       "source": "Modellert etter IDATT2101 eksamen (A*-algoritmen)",
@@ -2704,7 +2704,7 @@
     },
     {
       "id": "ad_graf_21",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "hard",
       "source": "Modellert etter IDATT2101 eksamen (Bellman-Ford & negativ sykel)",
@@ -2800,7 +2800,7 @@
     },
     {
       "id": "ad_graf_22",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "easy",
       "source": "Modellert etter IDATT2101 eksamen (BFS & korteste sti i uvektet graf)",
@@ -2907,7 +2907,7 @@
     },
     {
       "id": "ad_graf_23",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "medium",
       "source": "Modellert etter IDATT2101 eksamen (Kosarajus algoritme / SCC)",
@@ -3009,7 +3009,7 @@
     },
     {
       "id": "ad_graf_24",
-      "type": "graf",
+      "type": "kort",
       "category": "grafer",
       "difficulty": "hard",
       "source": "Modellert etter IDATT2101 eksamen 2023/2024 (maks flyt & min snitt)",

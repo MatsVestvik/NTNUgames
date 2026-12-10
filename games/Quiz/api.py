@@ -158,7 +158,6 @@ def list_subjects() -> List[Dict[str, Any]]:
             drofting_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "drofting")
             flervalg_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "flervalg")
             eksempel_kortsvar_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "eksempel_kortsvar")
-            graf_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "graf")
             short_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "kort")
             results.append({
                 "id": data.get("id", sid),
@@ -173,7 +172,6 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "droftingCount": drofting_cnt,
                 "flervalgCount": flervalg_cnt,
                 "eksempelKortsvarCount": eksempel_kortsvar_cnt,
-                "grafCount": graf_cnt,
                 "categories": data.get("categories", []),
             })
         else:
@@ -191,7 +189,6 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "droftingCount": 0,
                 "flervalgCount": 0,
                 "eksempelKortsvarCount": 0,
-                "grafCount": 0,
                 "categories": [],
             })
 
@@ -199,7 +196,7 @@ def list_subjects() -> List[Dict[str, Any]]:
     return results
 
 
-VALID_QUESTION_TYPES = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar", "graf")
+VALID_QUESTION_TYPES = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar")
 
 
 def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
@@ -860,7 +857,7 @@ class QuizAPI:
                 cs["avgBestScore"] = int(round(sum(scores) / len(scores))) if scores else None
                 formatted_cats.append(cs)
 
-            canonical_type_order = ["flervalg", "graf", "eksempel_kortsvar", "begrep", "kort", "drofting"]
+            canonical_type_order = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "drofting"]
             ordered_types = [t for t in canonical_type_order if t in type_stats] + [
                 t for t in type_stats if t not in canonical_type_order
             ]

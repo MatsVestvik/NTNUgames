@@ -308,7 +308,7 @@ def _call_gemini_batch(
     q_type = (question.get("type") or "kort").lower()
     is_drofting = q_type == "drofting"
     is_begrep = q_type == "begrep"
-    is_graf = q_type == "graf"
+    has_graph = bool(question.get("graph"))
     key_points = list(question.get("keyPoints") or [])
     kp_text = "\n".join(f"{i + 1}. {kp}" for i, kp in enumerate(key_points))
     answers_payload = [
@@ -334,7 +334,7 @@ def _call_gemini_batch(
             "Vage hverdagssvar eller forveksling med beslektede begreper skal trekkes tydelig.\n\n"
         )
         type_tag = ", BEGREPSOPPGAVE"
-    elif is_graf:
+    elif has_graph:
         type_extra = (
             "DETTE ER EN GRAFOPPGAVE (IDATT2101): Vurder om algoritmesporingen, kantvalgene, "
             "vekter/kapasiteter, avstander eller rekkefølgen er faglig korrekt ut fra grafen under. "

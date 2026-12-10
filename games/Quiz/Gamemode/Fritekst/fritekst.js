@@ -781,8 +781,8 @@
           ? `<span class="ft-flervalg-badge">${q.graph ? "Flervalg &bull; Graf" : (q.code ? "Flervalg &bull; Kompleksitet" : "Flervalg")}</span>`
           : (q.type === "eksempel_kortsvar"
             ? `<span class="ft-eksempel-badge">Eksempel &bull; Kortsvar</span>`
-            : (q.type === "graf"
-              ? `<span class="ft-graf-badge">Grafoppgave</span>`
+            : (q.graph
+              ? `<span class="ft-graf-badge">Redegjørelse &bull; Graf</span>`
               : ""))));
 
     if (g.phase === "writing" && q.type === "flervalg") {
@@ -1400,7 +1400,7 @@
         `
         : "";
 
-      const revealPromptHtml = (q.code || q.graph || q.type === "flervalg" || q.type === "graf")
+      const revealPromptHtml = (q.code || q.graph || q.type === "flervalg")
         ? `
           <div class="ft-prompt-box">
             <div class="ft-prompt-source">${esc(q.source || "")}</div>

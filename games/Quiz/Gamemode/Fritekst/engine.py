@@ -87,7 +87,7 @@ TIMER_SECONDS_BY_TYPE: Dict[str, Dict[str, int]] = {
     "begrep": {"kort": 60, "normal": 90, "lang": 150},
     "kort": {"kort": 90, "normal": 150, "lang": 240},
     "eksempel_kortsvar": {"kort": 120, "normal": 180, "lang": 300},
-    "graf": {"kort": 120, "normal": 210, "lang": 330},
+    "kort_graph": {"kort": 120, "normal": 210, "lang": 330},
     "drofting": {"kort": 180, "normal": 300, "lang": 480},
 }
 
@@ -101,6 +101,8 @@ def compute_question_timer_sec(question: Dict[str, Any], preset: str) -> int:
     if qtype == "flervalg":
         has_media = bool(str((question or {}).get("code") or "").strip() or (question or {}).get("graph"))
         key = "flervalg_code" if has_media else "flervalg_text"
+    elif qtype == "kort" and (question or {}).get("graph"):
+        key = "kort_graph"
     elif qtype in TIMER_SECONDS_BY_TYPE:
         key = qtype
     else:
@@ -399,7 +401,7 @@ class FritekstEngine:
         self.difficulty = str(settings.get("difficulty", "medium")).lower()
         if self.difficulty not in ("easy", "medium", "hard", "mixed"):
             self.difficulty = "medium"
-        valid_qtypes = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar", "graf")
+        valid_qtypes = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar")
         raw_qtypes = settings.get("questionTypes")
         selected_qtypes: set = set()
         if isinstance(raw_qtypes, list) and raw_qtypes:
@@ -470,7 +472,10 @@ class FritekstEngine:
         base_pool = list(self.essay_pool)
         if self.gamemode in ("typeracer", "kombo"):
             # TypeRacer & Kombo require prose passages rather than multiple-choice or visual graph tracing
-            prose_pool = [q for q in base_pool if (q.get("type") or "kort") not in ("flervalg", "graf")]
+            prose_pool = [
+                q for q in base_pool
+                if (q.get("type") or "kort") != "flervalg" and not q.get("graph")
+            ]
             if prose_pool:
                 base_pool = prose_pool
             allowed = {qt for qt in self.question_types if qt != "flervalg"}
