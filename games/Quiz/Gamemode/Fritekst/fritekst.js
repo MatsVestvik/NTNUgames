@@ -1400,7 +1400,7 @@
         `
         : "";
 
-      const revealPromptHtml = (q.code || q.graph || q.type === "flervalg")
+      const revealPromptHtml = (q.prompt || q.code || q.graph)
         ? `
           <div class="ft-prompt-box">
             <div class="ft-prompt-source">${esc(q.source || "")}</div>
