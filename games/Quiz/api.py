@@ -261,6 +261,7 @@ class QuizRoom:
         gamemode: str,
         round_grades: Dict[str, Dict[str, Any]],
         grader_label: str,
+        replace_latest: bool = False,
     ) -> None:
         with self.lock:
             user_map = dict(self.player_user_ids)
@@ -298,6 +299,7 @@ class QuizRoom:
                     response_time=resp_t,
                     grader_label=grader_label,
                     feedback=str(g.get("feedback") or ""),
+                    replace_latest=replace_latest,
                 )
             except Exception:
                 pass

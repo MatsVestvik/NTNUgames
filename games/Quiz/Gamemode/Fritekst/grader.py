@@ -7,7 +7,9 @@ when no API key is configured.
 
 import json
 import os
+import random
 import re
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -76,7 +78,17 @@ def _read_env_file() -> Dict[str, str]:
 
 
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
-FALLBACK_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-2.5-flash")
+FALLBACK_GEMINI_MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-flash-latest",
+)
+RETRYABLE_HTTP_CODES = {408, 429, 500, 502, 503, 504}
+MAX_TOTAL_GRADING_SECONDS = 32.0
+PER_REQUEST_TIMEOUT_SECONDS = 18.0
+_UNAVAILABLE_404_MODELS: set = set()
 
 
 def get_gemini_config() -> Tuple[Optional[str], str]:
@@ -171,7 +183,7 @@ def _grade_single_local(question: Dict[str, Any], answer_text: str) -> Dict[str,
     }
 
 
-def _extract_json_block(text: str) -> Optional[Dict[str, Any]]:
+def _extract_json_block(text: str) -> Optional[Any]:
     raw = (text or "").strip()
     if not raw:
         return None
@@ -181,13 +193,167 @@ def _extract_json_block(text: str) -> Optional[Dict[str, Any]]:
     try:
         return json.loads(raw)
     except Exception:
-        m = re.search(r"\{.*\}", raw, re.DOTALL)
-        if m:
-            try:
-                return json.loads(m.group(0))
-            except Exception:
-                return None
+        for pattern in (r"\{.*\}", r"\[.*\]"):
+            m = re.search(pattern, raw, re.DOTALL)
+            if m:
+                try:
+                    return json.loads(m.group(0))
+                except Exception:
+                    continue
     return None
+
+
+def _build_grades_response_schema() -> Dict[str, Any]:
+    """Return an OpenAPI-compatible responseSchema for deterministic Gemini JSON output."""
+    return {
+        "type": "OBJECT",
+        "properties": {
+            "grades": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "playerId": {"type": "STRING"},
+                        "pointScores": {"type": "ARRAY", "items": {"type": "INTEGER"}},
+                        "accuracy": {"type": "INTEGER"},
+                        "depth": {"type": "INTEGER"},
+                        "clarity": {"type": "INTEGER"},
+                        "factErrorPenalty": {"type": "INTEGER"},
+                        "feedback": {"type": "STRING"},
+                        "strengths": {"type": "ARRAY", "items": {"type": "STRING"}},
+                        "missing": {"type": "ARRAY", "items": {"type": "STRING"}},
+                        "errors": {"type": "ARRAY", "items": {"type": "STRING"}},
+                    },
+                    "required": [
+                        "playerId",
+                        "pointScores",
+                        "accuracy",
+                        "depth",
+                        "clarity",
+                        "factErrorPenalty",
+                        "feedback",
+                        "strengths",
+                        "missing",
+                        "errors",
+                    ],
+                },
+            }
+        },
+        "required": ["grades"],
+    }
+
+
+def _read_http_error_snippet(exc: urllib.error.HTTPError) -> str:
+    """Safely read up to 240 chars from an HTTPError body for single-line logging."""
+    try:
+        raw = exc.read()
+        if isinstance(raw, bytes):
+            text = raw.decode("utf-8", errors="replace")
+        else:
+            text = str(raw or "")
+        return re.sub(r"\s+", " ", text).strip()[:240]
+    except Exception:
+        return ""
+
+
+def _parse_retry_after(exc: urllib.error.HTTPError) -> Optional[float]:
+    """Parse numeric Retry-After header and clamp to 0.5..4.0 seconds."""
+    try:
+        headers = getattr(exc, "headers", None)
+        val = headers.get("Retry-After") if headers else None
+        if val is None:
+            return None
+        sec = float(str(val).strip())
+        return max(0.5, min(4.0, sec))
+    except Exception:
+        return None
+
+
+def _clean_grade_entry(entry: Dict[str, Any], num_key_points: int) -> Dict[str, Any]:
+    score = _compute_decomposed_score(entry, num_key_points)
+    if score is None:
+        try:
+            score = int(round(float(entry.get("score", 0))))
+        except (TypeError, ValueError):
+            score = 0
+        score = max(0, min(1000, score))
+    fb = str(entry.get("feedback") or "").strip()[:420]
+    strengths = [str(s).strip()[:120] for s in (entry.get("strengths") or []) if str(s).strip()][:3]
+    missing = [str(m).strip()[:120] for m in (entry.get("missing") or []) if str(m).strip()][:3]
+    errors = [str(err).strip()[:140] for err in (entry.get("errors") or []) if str(err).strip()][:3]
+    return {
+        "score": score,
+        "feedback": fb or "Vurdert av Gemini KI.",
+        "strengths": strengths,
+        "missing": missing,
+        "errors": errors,
+    }
+
+
+def _parse_grades_payload(
+    parsed: Any,
+    non_empty_submissions: Dict[str, str],
+    player_names: Dict[str, str],
+    num_key_points: int,
+) -> Optional[Dict[str, Dict[str, Any]]]:
+    """Flexibly parse array, dict, or flat single-object Gemini grade payloads."""
+    raw_entries: List[Tuple[Optional[str], Dict[str, Any]]] = []
+
+    if isinstance(parsed, list):
+        for item in parsed:
+            if isinstance(item, dict):
+                raw_entries.append((item.get("playerId") or item.get("playerName"), item))
+    elif isinstance(parsed, dict):
+        grades_val = parsed.get("grades")
+        if isinstance(grades_val, list):
+            for item in grades_val:
+                if isinstance(item, dict):
+                    raw_entries.append((item.get("playerId") or item.get("playerName"), item))
+        elif isinstance(grades_val, dict):
+            for k, v in grades_val.items():
+                if isinstance(v, dict):
+                    raw_entries.append((str(v.get("playerId") or k), v))
+        elif any(k in parsed for k in ("pointScores", "accuracy", "score", "feedback")):
+            raw_entries.append((parsed.get("playerId") or parsed.get("playerName"), parsed))
+        else:
+            for k, v in parsed.items():
+                if isinstance(v, dict) and any(f in v for f in ("pointScores", "accuracy", "score", "feedback")):
+                    raw_entries.append((str(v.get("playerId") or k), v))
+
+    if not raw_entries:
+        return None
+
+    pid_lower_map = {pid.strip().lower(): pid for pid in non_empty_submissions}
+    name_lower_map: Dict[str, str] = {}
+    for pid in non_empty_submissions:
+        pname = str(player_names.get(pid, "")).strip().lower()
+        if pname and pname not in name_lower_map:
+            name_lower_map[pname] = pid
+
+    cleaned: Dict[str, Dict[str, Any]] = {}
+    for raw_key, entry in raw_entries:
+        matched_pid: Optional[str] = None
+        if raw_key is not None:
+            key_str = str(raw_key).strip()
+            if key_str in non_empty_submissions:
+                matched_pid = key_str
+            else:
+                key_low = key_str.lower()
+                if key_low in pid_lower_map:
+                    matched_pid = pid_lower_map[key_low]
+                elif key_low in name_lower_map:
+                    matched_pid = name_lower_map[key_low]
+        if matched_pid and matched_pid not in cleaned:
+            cleaned[matched_pid] = _clean_grade_entry(entry, num_key_points)
+
+    if not cleaned and len(non_empty_submissions) == 1:
+        only_pid = next(iter(non_empty_submissions))
+        for _, entry in raw_entries:
+            if isinstance(entry, dict):
+                cleaned[only_pid] = _clean_grade_entry(entry, num_key_points)
+                break
+
+    return cleaned if cleaned else None
 
 
 def _compute_decomposed_score(entry: Dict[str, Any], num_key_points: int) -> Optional[int]:
@@ -303,6 +469,8 @@ def _call_gemini_batch(
     non_empty_submissions: Dict[str, str],
     player_names: Dict[str, str],
     difficulty: str,
+    use_schema: bool = True,
+    timeout_sec: float = PER_REQUEST_TIMEOUT_SECONDS,
 ) -> Optional[Dict[str, Dict[str, Any]]]:
     diff_label = DIFFICULTY_LABELS.get(difficulty, "Middels")
     q_type = (question.get("type") or "kort").lower()
@@ -376,8 +544,9 @@ def _call_gemini_batch(
         f"{json.dumps(answers_payload, ensure_ascii=False)}\n\n"
         "Returner KUN gyldig JSON i dette eksakte formatet (norsk språk, ingen emoji):\n"
         "{\n"
-        '  "grades": {\n'
-        '    "<playerId>": {\n'
+        '  "grades": [\n'
+        "    {\n"
+        '      "playerId": "<playerId>",\n'
         f'      "pointScores": {[0] * max(1, len(key_points))},\n'
         '      "accuracy": 0,\n'
         '      "depth": 0,\n'
@@ -388,17 +557,23 @@ def _call_gemini_batch(
         '      "missing": ["kort forbedringspunkt 1"],\n'
         '      "errors": ["kort konkret feil i svaret (eller tom liste hvis ingen feil)"]\n'
         "    }\n"
-        "  }\n"
+        "  ]\n"
         "}\n"
     )
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    gen_config: Dict[str, Any] = {
+        "temperature": 0.2,
+        "responseMimeType": "application/json",
+    }
+    if use_schema:
+        gen_config["responseSchema"] = _build_grades_response_schema()
+    if model.startswith("gemini-2.5-"):
+        gen_config["thinkingConfig"] = {"thinkingBudget": 0}
+
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.2,
-            "responseMimeType": "application/json",
-        },
+        "generationConfig": gen_config,
     }
     req = urllib.request.Request(
         url,
@@ -410,7 +585,7 @@ def _call_gemini_batch(
         method="POST",
     )
 
-    with urllib.request.urlopen(req, timeout=22) as resp:
+    with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
         data = json.loads(resp.read().decode("utf-8"))
 
     candidates = data.get("candidates") or []
@@ -421,36 +596,9 @@ def _call_gemini_batch(
         return None
     raw_text = "".join(str(p.get("text", "")) for p in parts)
     parsed = _extract_json_block(raw_text)
-    if not isinstance(parsed, dict):
+    if parsed is None:
         return None
-    grades_map = parsed.get("grades")
-    if not isinstance(grades_map, dict):
-        return None
-
-    cleaned: Dict[str, Dict[str, Any]] = {}
-    for pid in non_empty_submissions:
-        entry = grades_map.get(pid)
-        if not isinstance(entry, dict):
-            continue
-        score = _compute_decomposed_score(entry, len(key_points))
-        if score is None:
-            try:
-                score = int(round(float(entry.get("score", 0))))
-            except (TypeError, ValueError):
-                score = 0
-            score = max(0, min(1000, score))
-        fb = str(entry.get("feedback") or "").strip()[:420]
-        strengths = [str(s).strip()[:120] for s in (entry.get("strengths") or []) if str(s).strip()][:3]
-        missing = [str(m).strip()[:120] for m in (entry.get("missing") or []) if str(m).strip()][:3]
-        errors = [str(err).strip()[:140] for err in (entry.get("errors") or []) if str(err).strip()][:3]
-        cleaned[pid] = {
-            "score": score,
-            "feedback": fb or "Vurdert av Gemini KI.",
-            "strengths": strengths,
-            "missing": missing,
-            "errors": errors,
-        }
-    return cleaned if cleaned else None
+    return _parse_grades_payload(parsed, non_empty_submissions, player_names, len(key_points))
 
 
 def grade_answers(
@@ -483,29 +631,91 @@ def grade_answers(
         return results, "Gemini KI" if is_gemini_configured() else "Lokal vurdering"
 
     api_key, model = get_gemini_config()
+    auth_failed = False
     if api_key:
-        models_to_try = [model] + [m for m in FALLBACK_GEMINI_MODELS if m != model]
-        for cand_model in models_to_try:
-            try:
-                ai_grades = _call_gemini_batch(api_key, cand_model, question, non_empty, player_names, difficulty)
-                if ai_grades:
-                    for pid, text in non_empty.items():
-                        if pid in ai_grades:
-                            results[pid] = ai_grades[pid]
-                        else:
-                            results[pid] = _grade_single_local(question, text)
-                    return results, f"Gemini KI ({cand_model})"
-            except urllib.error.HTTPError as exc:
-                print(f"[Fritekst Grader] Gemini HTTP {exc.code} for {cand_model}: {exc}")
-                if exc.code == 404:
-                    continue
-                break
-            except (urllib.error.URLError, TimeoutError, Exception) as exc:
-                print(f"[Fritekst Grader] Gemini API fallback ({type(exc).__name__}): {exc}")
+        raw_models = [model] + [m for m in FALLBACK_GEMINI_MODELS if m != model]
+        models_to_try = [m for m in raw_models if m not in _UNAVAILABLE_404_MODELS]
+        if not models_to_try:
+            models_to_try = [model]
+
+        started_at = time.monotonic()
+        for idx, cand_model in enumerate(models_to_try):
+            max_attempts = 2 if idx < 2 else 1
+            use_schema = True
+
+            for attempt in range(max_attempts):
+                remaining = MAX_TOTAL_GRADING_SECONDS - (time.monotonic() - started_at)
+                if remaining < 4.0:
+                    break
+                req_timeout = min(PER_REQUEST_TIMEOUT_SECONDS, max(6.0, remaining))
+                try:
+                    ai_grades = _call_gemini_batch(
+                        api_key,
+                        cand_model,
+                        question,
+                        non_empty,
+                        player_names,
+                        difficulty,
+                        use_schema=use_schema,
+                        timeout_sec=req_timeout,
+                    )
+                    if ai_grades:
+                        for pid, text in non_empty.items():
+                            if pid in ai_grades:
+                                results[pid] = ai_grades[pid]
+                            else:
+                                results[pid] = _grade_single_local(question, text)
+                        return results, f"Gemini KI ({cand_model})"
+
+                    print(f"[Fritekst Grader] Tom/ugyldig JSON fra {cand_model} (forsøk {attempt + 1}/{max_attempts}, schema={use_schema})")
+                    if attempt + 1 < max_attempts:
+                        use_schema = False
+                        rem_sleep = min(0.6, MAX_TOTAL_GRADING_SECONDS - (time.monotonic() - started_at) - 4.0)
+                        if rem_sleep > 0.1:
+                            time.sleep(rem_sleep)
+                            continue
+                    break
+                except urllib.error.HTTPError as exc:
+                    snippet = _read_http_error_snippet(exc)
+                    print(f"[Fritekst Grader] Gemini HTTP {exc.code} for {cand_model} (forsøk {attempt + 1}/{max_attempts}): {snippet or exc}")
+                    if exc.code in (401, 403):
+                        auth_failed = True
+                        break
+                    if exc.code == 404:
+                        _UNAVAILABLE_404_MODELS.add(cand_model)
+                        break
+                    if exc.code == 400 and use_schema:
+                        use_schema = False
+                        continue
+                    if exc.code in RETRYABLE_HTTP_CODES and attempt + 1 < max_attempts:
+                        delay = _parse_retry_after(exc)
+                        if delay is None:
+                            delay = 0.85 * (attempt + 1) + random.uniform(0.05, 0.35)
+                        budget_left = MAX_TOTAL_GRADING_SECONDS - (time.monotonic() - started_at) - 4.0
+                        if budget_left > 0.3:
+                            time.sleep(min(delay, budget_left))
+                            continue
+                    break
+                except (urllib.error.URLError, TimeoutError, OSError, Exception) as exc:
+                    print(f"[Fritekst Grader] Gemini feil for {cand_model} ({type(exc).__name__}, forsøk {attempt + 1}/{max_attempts}): {exc}")
+                    if attempt + 1 < max_attempts:
+                        delay = 0.85 + random.uniform(0.05, 0.3)
+                        budget_left = MAX_TOTAL_GRADING_SECONDS - (time.monotonic() - started_at) - 4.0
+                        if budget_left > 0.3:
+                            time.sleep(min(delay, budget_left))
+                            continue
+                    break
+
+            if auth_failed or (MAX_TOTAL_GRADING_SECONDS - (time.monotonic() - started_at)) < 4.0:
                 break
 
     # Local rubric fallback
     for pid, text in non_empty.items():
         results[pid] = _grade_single_local(question, text)
-    label = "Lokal vurdering (legg til GEMINI_API_KEY i .env for KI-agent)" if not api_key else "Lokal vurdering (KI midlertidig utilgjengelig)"
+    if not api_key:
+        label = "Lokal vurdering (legg til GEMINI_API_KEY i .env for KI-agent)"
+    elif auth_failed:
+        label = "Lokal vurdering (ugyldig eller blokkert API-nøkkel)"
+    else:
+        label = "Lokal vurdering (KI midlertidig utilgjengelig)"
     return results, label

@@ -13,7 +13,7 @@ import re
 import threading
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from games.Quiz.Gamemode.Fritekst.grader import grade_answers, is_gemini_configured
 
@@ -370,9 +370,7 @@ class FritekstEngine:
         player_order: List[str],
         settings: Dict[str, Any],
         on_async_update: Optional[Callable[[], None]] = None,
-        on_round_recorded: Optional[
-            Callable[[str, Dict[str, Any], str, Dict[str, Dict[str, Any]], str], None]
-        ] = None,
+        on_round_recorded: Optional[Callable[..., None]] = None,
         excluded_question_ids: Optional[set] = None,
         question_best_scores: Optional[Dict[str, int]] = None,
     ) -> None:
@@ -452,6 +450,9 @@ class FritekstEngine:
         self.round_grades: Dict[str, Dict[str, Any]] = {}
         self.grader_label: str = "Gemini KI" if is_gemini_configured() else "Lokal vurdering"
         self.grading_round_token: int = 0
+        self.used_local_fallback: bool = False
+        self._last_grade_ctx: Optional[Dict[str, Any]] = None
+        self._last_round_applied: Dict[str, Tuple[int, bool]] = {}
 
         self.phase_started_at: float = time.time()
         self.phase_deadline: Optional[float] = None
@@ -612,6 +613,9 @@ class FritekstEngine:
         self.ready_read_ids = set()
         self.ready_next_ids = set()
         self.round_grades = {}
+        self.used_local_fallback = False
+        self._last_grade_ctx = None
+        self._last_round_applied = {}
         self._init_race_progress()
 
         now = time.time()
@@ -666,11 +670,24 @@ class FritekstEngine:
         question: Dict[str, Any],
         grades_map: Dict[str, Dict[str, Any]],
         grader_label: str,
+        replace_latest: bool = False,
     ) -> None:
         if not self.on_round_recorded:
             return
         try:
-            self.on_round_recorded(self.subject_id, question, self.gamemode, grades_map, grader_label)
+            self.on_round_recorded(
+                self.subject_id,
+                question,
+                self.gamemode,
+                grades_map,
+                grader_label,
+                replace_latest=replace_latest,
+            )
+        except TypeError:
+            try:
+                self.on_round_recorded(self.subject_id, question, self.gamemode, grades_map, grader_label)
+            except Exception:
+                pass
         except Exception:
             pass
 
@@ -852,14 +869,51 @@ class FritekstEngine:
             names_snapshot = {pid: self.players.get(pid, {}).get("name", "Spiller") for pid in self.player_order}
             diff_snapshot = question_snapshot.get("difficulty", self.difficulty)
             race_snapshot = {pid: dict(self.race_progress.get(pid) or {}) for pid in self.player_order}
+            self.used_local_fallback = False
+            self._last_round_applied = {}
+            self._last_grade_ctx = {
+                "question": question_snapshot,
+                "subs": subs_snapshot,
+                "names": names_snapshot,
+                "difficulty": diff_snapshot,
+                "race_snapshot": race_snapshot,
+            }
             self.last_event = "KI-agent vurderer svarene..."
 
         t = threading.Thread(
             target=self._run_grading_worker,
-            args=(token, question_snapshot, subs_snapshot, names_snapshot, diff_snapshot, race_snapshot),
+            args=(token, question_snapshot, subs_snapshot, names_snapshot, diff_snapshot, race_snapshot, False),
             daemon=True,
         )
         t.start()
+
+    def _retry_grading(self) -> Dict[str, Any]:
+        with self._grade_lock:
+            if self.phase != "reveal" or not self.used_local_fallback or not is_gemini_configured() or not self._last_grade_ctx:
+                return {"ok": False, "error": "Kan ikke prøve KI-vurdering på nytt nå."}
+            ctx = self._last_grade_ctx
+            self.phase = "grading"
+            self.phase_deadline = None
+            self.ready_next_ids = set()
+            self.grading_round_token += 1
+            token = self.grading_round_token
+            self.last_event = "Prøver KI-vurdering på nytt..."
+
+        t = threading.Thread(
+            target=self._run_grading_worker,
+            args=(
+                token,
+                ctx["question"],
+                ctx["subs"],
+                ctx["names"],
+                ctx["difficulty"],
+                ctx["race_snapshot"],
+                True,
+            ),
+            daemon=True,
+        )
+        t.start()
+        return {"ok": True}
 
     def _run_grading_worker(
         self,
@@ -869,6 +923,7 @@ class FritekstEngine:
         names: Dict[str, str],
         difficulty: str,
         race_snapshot: Dict[str, Dict[str, Any]],
+        is_retry: bool = False,
     ) -> None:
         grades, label = grade_answers(question, subs, names, difficulty)
         with self._grade_lock:
@@ -879,6 +934,12 @@ class FritekstEngine:
             results_map: Dict[str, bool] = {}
 
             for pid in self.player_order:
+                if is_retry and pid in self._last_round_applied and pid in self.players:
+                    prev_pts, prev_passed = self._last_round_applied[pid]
+                    self.players[pid]["score"] -= prev_pts
+                    if prev_passed:
+                        self.players[pid]["correctCount"] = max(0, self.players[pid].get("correctCount", 0) - 1)
+
                 g = dict(grades.get(pid) or {"score": 0, "feedback": "Ingen vurdering.", "strengths": [], "missing": []})
                 ai_score = max(0, min(1000, int(g.get("score", 0))))
 
@@ -905,30 +966,36 @@ class FritekstEngine:
                     passed = ai_score >= 500
 
                 enriched[pid] = g
+                self._last_round_applied[pid] = (pts_to_add, passed)
                 if pid in self.players:
                     self.players[pid]["score"] += pts_to_add
-                    self.players[pid]["answeredCount"] = self.players[pid].get("answeredCount", 0) + 1
+                    if not is_retry:
+                        self.players[pid]["answeredCount"] = self.players[pid].get("answeredCount", 0) + 1
                     if passed:
                         self.players[pid]["correctCount"] = self.players[pid].get("correctCount", 0) + 1
                 results_map[pid] = passed
 
             self.round_grades = enriched
             self.grader_label = label
+            self.used_local_fallback = bool(is_gemini_configured() and str(label or "").startswith("Lokal vurdering"))
 
-            c_name = self.cat_by_id.get(question.get("category", ""), {}).get("name", question.get("category", ""))
-            self.history.append({
-                "round": self.current_round,
-                "type": question.get("type", "kort"),
-                "question": question.get("prompt", ""),
-                "code": question.get("code", ""),
-                "graph": question.get("graph"),
-                "category": c_name,
-                "source": question.get("source", ""),
-                "correctAnswer": f"Løsningsforslag ({question.get('difficulty', 'medium')})",
-                "explanation": question.get("modelAnswer", ""),
-                "value": f"Runde {self.current_round}",
-                "results": results_map,
-            })
+            if is_retry and self.history and self.history[-1].get("round") == self.current_round:
+                self.history[-1]["results"] = results_map
+            else:
+                c_name = self.cat_by_id.get(question.get("category", ""), {}).get("name", question.get("category", ""))
+                self.history.append({
+                    "round": self.current_round,
+                    "type": question.get("type", "kort"),
+                    "question": question.get("prompt", ""),
+                    "code": question.get("code", ""),
+                    "graph": question.get("graph"),
+                    "category": c_name,
+                    "source": question.get("source", ""),
+                    "correctAnswer": f"Løsningsforslag ({question.get('difficulty', 'medium')})",
+                    "explanation": question.get("modelAnswer", ""),
+                    "value": f"Runde {self.current_round}",
+                    "results": results_map,
+                })
 
             self.phase = "reveal"
             self.ready_next_ids = set()
@@ -937,7 +1004,7 @@ class FritekstEngine:
             self.last_event = f"Vurdering ferdig – {label}"
             recorded_grades = dict(enriched)
 
-        self._notify_round_recorded(question, recorded_grades, label)
+        self._notify_round_recorded(question, recorded_grades, label, replace_latest=is_retry)
 
         if self.on_async_update:
             try:
@@ -1097,6 +1164,11 @@ class FritekstEngine:
             elif self.phase == "racing" and self.gamemode == "typeracer":
                 self._finish_typeracer_round()
             return {"ok": True}
+
+        if action == "retry_grading":
+            if not (is_host or len(self.player_order) <= 1):
+                return {"ok": False, "error": "Bare verten kan prøve KI-vurdering på nytt."}
+            return self._retry_grading()
 
         if action == "ready_next":
             if self.phase != "reveal" or player_id not in self.players:
@@ -1262,6 +1334,13 @@ class FritekstEngine:
             "roundResults": round_results,
             "graderLabel": self.grader_label,
             "geminiConfigured": is_gemini_configured(),
+            "canRetryAi": bool(
+                self.phase == "reveal"
+                and self.used_local_fallback
+                and is_gemini_configured()
+                and self._last_grade_ctx is not None
+            ),
+            "isLocalFallback": bool(self.used_local_fallback),
             "lastEvent": self.last_event,
             "history": self.history if self.phase == "finished" else [],
         }

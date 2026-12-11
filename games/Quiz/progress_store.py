@@ -258,6 +258,7 @@ def record_attempt(
     response_time: Optional[float] = None,
     grader_label: str = "",
     feedback: str = "",
+    replace_latest: bool = False,
 ) -> None:
     """Persist a single graded question attempt for a logged-in user."""
     if not user_id or not question_id:
@@ -273,9 +274,46 @@ def record_attempt(
         except (TypeError, ValueError):
             resp_val = None
 
+    subj_clean = str(subject_id or "").strip().upper()
+    qid_clean = str(question_id).strip()
+    label_clean = str(grader_label or "")[:80]
+    fb_clean = str(feedback or "")[:400]
+
     with _db_lock:
         conn = _get_conn()
         try:
+            if replace_latest:
+                existing = conn.execute(
+                    """
+                    SELECT id
+                    FROM question_attempts
+                    WHERE user_id = ? AND subject_id = ? AND question_id = ? AND answered_at >= ?
+                    ORDER BY answered_at DESC, id DESC
+                    LIMIT 1
+                    """,
+                    (int(user_id), subj_clean, qid_clean, now - 900.0),
+                ).fetchone()
+                if existing:
+                    conn.execute(
+                        """
+                        UPDATE question_attempts
+                        SET score = ?, is_correct = ?, response_time = ?,
+                            grader_label = ?, feedback = ?, answered_at = ?
+                        WHERE id = ?
+                        """,
+                        (
+                            int(score),
+                            is_corr_val,
+                            resp_val,
+                            label_clean,
+                            fb_clean,
+                            now,
+                            int(existing["id"]),
+                        ),
+                    )
+                    conn.commit()
+                    return
+
             conn.execute(
                 """
                 INSERT INTO question_attempts (
@@ -285,16 +323,16 @@ def record_attempt(
                 """,
                 (
                     int(user_id),
-                    str(subject_id or "").strip().upper(),
-                    str(question_id).strip(),
+                    subj_clean,
+                    qid_clean,
                     str(question_type or "kort").strip().lower(),
                     str(category_id or "").strip(),
                     str(gamemode or "fritekst").strip().lower(),
                     int(score),
                     is_corr_val,
                     resp_val,
-                    str(grader_label or "")[:80],
-                    str(feedback or "")[:400],
+                    label_clean,
+                    fb_clean,
                     now,
                 ),
             )

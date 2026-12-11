@@ -723,6 +723,33 @@
   flex-wrap: wrap;
 }
 
+.ft-fallback-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  color: #fde68a;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.ft-retry-ai-btn {
+  padding: 0.38rem 0.8rem;
+  font-size: 0.82rem;
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fef3c7;
+}
+
+.ft-retry-ai-btn:hover:not(:disabled) {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.7);
+}
+
 .ft-meta-line {
   display: flex;
   align-items: center;

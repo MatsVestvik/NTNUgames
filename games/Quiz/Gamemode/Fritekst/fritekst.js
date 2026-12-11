@@ -817,7 +817,7 @@
     } else if (g.phase === "racing") {
       renderKey = `racing:${gm}:${g.currentRound}:${myRaceDone}:${g.myLocked}:${isHost}:${players.length > 1}`;
     } else if (g.phase === "reveal") {
-      renderKey = `reveal:${gm}:${g.currentRound}:${isHost}:${players.length > 1}`;
+      renderKey = `reveal:${gm}:${g.currentRound}:${isHost}:${players.length > 1}:${g.graderLabel || ""}:${Boolean(g.canRetryAi)}`;
     } else {
       renderKey = `${g.phase}:${gm}:${g.currentRound}:${state.version}`;
     }
@@ -1427,6 +1427,16 @@
         ? "Klar (venter på andre)"
         : (isLastRound ? "Klar til sluttresultat" : "Klar til neste runde");
 
+      const showRetryAiBanner = Boolean(g.canRetryAi && (isHost || players.length <= 1));
+      const fallbackBannerHtml = showRetryAiBanner
+        ? `
+          <div class="ft-fallback-banner">
+            <span>KI-tjenesten var midlertidig opptatt – lokal vurdering ble brukt.</span>
+            <button type="button" class="qz-ghost-btn ft-retry-ai-btn" id="btnFtRetryAi">Prøv KI-vurdering på nytt</button>
+          </div>
+        `
+        : "";
+
       container.innerHTML = `
         <div class="qz-stage-card ft-stage">
           <div class="ft-top-meta">
@@ -1439,6 +1449,7 @@
             <span class="qz-muted">${esc(g.graderLabel || "Vurdering")}</span>
           </div>
 
+          ${fallbackBannerHtml}
           ${revealPromptHtml}
           ${mcRevealGridHtml}
 
@@ -1457,6 +1468,14 @@
         </div>
       `;
 
+      container.querySelector("#btnFtRetryAi")?.addEventListener("click", (e) => {
+        const btn = e.currentTarget;
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Prøver KI...";
+        }
+        sendAction("retry_grading", {});
+      });
       container.querySelectorAll("[data-ft-ready-btn]").forEach((btn) => {
         btn.addEventListener("click", () => sendAction("ready_next", {}));
       });
