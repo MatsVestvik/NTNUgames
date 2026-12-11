@@ -3855,6 +3855,1205 @@
       "keyPoints": [
         "BFS går nivå for nivå: S, A, B, C, D"
       ]
+    },
+    {
+      "id": "ad_beg_graf_1",
+      "type": "begrep",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 9.5 – Grafteori",
+      "prompt": "Forklar kort hva som menes med en rettet asyklisk graf (DAG), og nevn et typisk problem den brukes til å modellere.",
+      "code": "",
+      "modelAnswer": "En rettet asyklisk graf (DAG – Directed Acyclic Graph) er en graf der alle kanter har en retning (piler), og der det ikke finnes noen rettede sykler – altså umulig å starte i en node og følge piler tilbake til samme node. DAG-er brukes typisk til å modellere avhengigheter, som byggerekkefølge, kursforkunnskaper eller oppgaveplanlegging, og kan alltid sorteres topologisk i lineær tid Θ(N + K).",
+      "keyPoints": [
+        "Graf med rettede kanter",
+        "Inneholder ingen rettede sykler (rundturer)",
+        "Kan alltid sorteres topologisk (f.eks. modellere avhengigheter/oppgaver)"
+      ]
+    },
+    {
+      "id": "ad_beg_graf_2",
+      "type": "begrep",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 9.9 – Minimale spenntrær",
+      "prompt": "Hva er et minimalt spenntre (MST) i en sammenhengende, urettet, vektet graf?",
+      "code": "",
+      "modelAnswer": "Et spenntre for en sammenhengende graf med N noder er en sykelfri delgraf som forbinder alle N nodene ved hjelp av nøyaktig N - 1 kanter. Et minimalt spenntre (MST) er et spenntre der summen av kantvektene er minst mulig blant alle gyldige spenntrær.",
+      "keyPoints": [
+        "Forbinder alle N nodene (sammenhengende) uten sykler",
+        "Har nøyaktig N - 1 kanter",
+        "Har lavest mulig samlet kantvekt"
+      ]
+    },
+    {
+      "id": "ad_beg_graf_3",
+      "type": "begrep",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 9.6 – Sterkt sammenhengende grafer",
+      "prompt": "Hva menes med en sterkt sammenhengende komponent (SCC) i en rettet graf?",
+      "code": "",
+      "modelAnswer": "En sterkt sammenhengende komponent (SCC) er en maksimal delmengde noder C i en rettet graf slik at for ethvert par av noder u og v i C finnes det både en rettet sti fra u til v og en rettet sti fra v til u. Krymper man hver SCC til én supernode, blir den resulterende komponentgrafen alltid en DAG.",
+      "keyPoints": [
+        "Delmengde noder der alle kan nå hverandre i begge retninger via rettede stier",
+        "Maksimal delmengde (kan ikke utvides uten å miste egenskapen)",
+        "En SCC med flere enn én node inneholder alltid en rettet sykel"
+      ]
+    },
+    {
+      "id": "ad_beg_graf_4",
+      "type": "begrep",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 9.10 – Maksimal flyt",
+      "prompt": "Hva er et restnettverk (residualnettverk) i Ford-Fulkerson-metoden for maksimal flyt?",
+      "code": "",
+      "modelAnswer": "Restnettverket G_f viser hvor mye ekstra flyt som fortsatt kan sendes gjennom et flytnettverk gitt gjeldende flyt f. For hver kant u -> v med kapasitet c(u, v) og flyt f(u, v) har restnettverket en fremoverkant u -> v med restkapasitet c(u, v) - f(u, v), og en bakoverkant v -> u med restkapasitet f(u, v) slik at tidligere sendt flyt kan kanselleres og omdirigeres.",
+      "keyPoints": [
+        "Viser gjenværende ledig kapasitet langs fremoverkanter: c(u, v) - f(u, v)",
+        "Inneholder bakoverkanter v -> u med kapasitet lik allerede sendt flyt f(u, v)",
+        "Gjør det mulig å finne flytøkende veier og omdirigere ugunstige tidlige valg"
+      ]
+    },
+    {
+      "id": "ad_beg_graf_5",
+      "type": "begrep",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 pensum – A* & ALT",
+      "prompt": "Hva betyr det at en heuristikk h(n) er tillatelig (admissible) i A*-algoritmen?",
+      "code": "",
+      "modelAnswer": "En heuristikk h(n) er tillatelig dersom den aldri overestimerer den sanne gjenværende korteste avstanden fra node n til målnoden M, altså h(n) <= d(n, M) for alle noder n (og h(M) = 0). En tillatelig heuristikk garanterer at A* finner den optimale korteste stien når målet hentes ut av prioritetskøen.",
+      "keyPoints": [
+        "Overestimerer aldri sann korteste avstand til målet: h(n) <= d(n, M)",
+        "Sikrer at A* finner garantert korteste sti (optimalitet)"
+      ]
+    },
+    {
+      "id": "ad_beg_graf_6",
+      "type": "begrep",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 9.5 – Topologisk sortering",
+      "prompt": "Hva er en topologisk sortering av en graf, og når eksisterer en slik sortering?",
+      "code": "",
+      "modelAnswer": "En topologisk sortering er en lineær rekkefølge av alle nodene i en rettet graf slik at for hver rettet kant u -> v kommer node u før node v i rekkefølgen. En topologisk sortering eksisterer hvis og bare hvis grafen er en DAG (rettet og uten sykler), og den trenger ikke være unik.",
+      "keyPoints": [
+        "Lineær ordning av noder der u kommer før v for hver rettet kant u -> v",
+        "Eksisterer hvis og bare hvis grafen ikke har rettede sykler (er en DAG)"
+      ]
+    },
+    {
+      "id": "ad_graf_25",
+      "type": "kort",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 9.4 – Dybde-først-søk (DFS)",
+      "prompt": "Kjør dybde-først-søk (DFS) fra startnode A i den rettede grafen under (besøk naboer i alfabetisk rekkefølge). Oppgi oppdagelsestid d[v] og ferdigstillingstid f[v] for hver node, og pek ut hvilken kant som er en bakoverkant (og dermed avslører en sykel).",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": false,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 85,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "B",
+            "x": 235,
+            "y": 75
+          },
+          {
+            "id": "C",
+            "x": 235,
+            "y": 245
+          },
+          {
+            "id": "D",
+            "x": 415,
+            "y": 75
+          },
+          {
+            "id": "E",
+            "x": 415,
+            "y": 245
+          },
+          {
+            "id": "F",
+            "x": 545,
+            "y": 160
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          },
+          {
+            "from": "A",
+            "to": "C"
+          },
+          {
+            "from": "B",
+            "to": "D"
+          },
+          {
+            "from": "D",
+            "to": "E"
+          },
+          {
+            "from": "E",
+            "to": "B"
+          },
+          {
+            "from": "D",
+            "to": "F"
+          },
+          {
+            "from": "C",
+            "to": "F"
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A->B",
+            "B->D",
+            "D->E",
+            "D->F",
+            "A->C"
+          ],
+          "cycleEdges": [
+            "E->B"
+          ],
+          "nodeBadges": {
+            "A": "1/12",
+            "B": "2/9",
+            "D": "3/8",
+            "E": "4/5",
+            "F": "6/7",
+            "C": "10/11"
+          },
+          "caption": "Bakoverkanten E → B (til aktiv node B på stakken) avslører sykelen B → D → E → B."
+        }
+      },
+      "modelAnswer": "Alfabetisk DFS fra A (teller t starter på 1):\n• d[A]=1 → går til B (d[B]=2) → går til D (d[D]=3) → går til E (d[E]=4).\n• Fra E sees kanten E → B: B er fortsatt aktiv (grå) på rekursjonsstakken! Derfor er E → B en bakoverkant som beviser sykelen B → D → E → B.\n• E blir ferdig: f[E]=5.\n• Tilbake i D besøkes neste nabo F: d[F]=6, f[F]=7.\n• D og B blir ferdige: f[D]=8, f[B]=9.\n• Tilbake i A besøkes C: d[C]=10. Kanten C → F går til en allerede ferdigbehandlet (svart) node og danner ingen ny sykel. C blir ferdig (f[C]=11), og til slutt A (f[A]=12).\n\nTidsstempler (d/f): A(1/12), B(2/9), D(3/8), E(4/5), F(6/7), C(10/11).",
+      "keyPoints": [
+        "Oppdagelsestider d[v]: A=1, B=2, D=3, E=4, F=6, C=10",
+        "Ferdigstillingstider f[v]: E=5, F=7, D=8, B=9, C=11, A=12",
+        "E -> B er en bakoverkant til en aktiv node og avslører sykelen B -> D -> E -> B",
+        "C -> F peker til allerede ferdigbehandlet node (tverr-/krysskant)"
+      ]
+    },
+    {
+      "id": "ad_graf_26",
+      "type": "kort",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 9.8.4 – Bellman-Ford",
+      "prompt": "Kjør Bellman-Fords algoritme fra startnode S på grafen under (som inneholder en negativ kant, men ingen negativ sykel). Skriv opp endelig korteste avstand d[v] og sti til hver node, og forklar kort hvilken oppdatering den negative kanten forårsaker.",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 80,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 235,
+            "y": 75
+          },
+          {
+            "id": "B",
+            "x": 235,
+            "y": 245
+          },
+          {
+            "id": "C",
+            "x": 405,
+            "y": 75
+          },
+          {
+            "id": "D",
+            "x": 405,
+            "y": 245
+          },
+          {
+            "id": "E",
+            "x": 545,
+            "y": 160
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A",
+            "weight": 3
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "weight": 5
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "weight": -4
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "weight": 4
+          },
+          {
+            "from": "B",
+            "to": "D",
+            "weight": 2
+          },
+          {
+            "from": "D",
+            "to": "C",
+            "weight": -1
+          },
+          {
+            "from": "C",
+            "to": "E",
+            "weight": 3
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "weight": 8
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "S->B",
+            "B->A",
+            "A->C",
+            "B->D",
+            "C->E"
+          ],
+          "nodeBadges": {
+            "S": "d=0",
+            "B": "d=5",
+            "A": "d=1",
+            "D": "d=7",
+            "C": "d=5",
+            "E": "d=8"
+          },
+          "caption": "Kanten B->A (-4) senker A fra 3 til 1, som igjen senker C til 5 og E til 8."
+        }
+      },
+      "modelAnswer": "Bellman-Ford relakserer alle kanter i inntil N - 1 = 5 runder fra S (start: S=0, øvrige = ∞):\n• Direkte fra S gir A = 3 og B = 5.\n• Via den negative kanten B → A (-4): 5 + (-4) = 1 < 3 ⇒ d[A] senkes til 1 (forgjenger B)!\n• Videre gir B → D (2): d[D] = 5 + 2 = 7.\n• Til C: via A → C (1 + 4 = 5) slår både gammel A-vei og D → C (7 - 1 = 6) ⇒ d[C] = 5.\n• Til E: via C → E (5 + 3 = 8) slår D → E (7 + 8 = 15) ⇒ d[E] = 8.\n• På siste kontrollrunde kan ingen kanter slakkes videre (ingen negativ sykel).\n\nEndelige avstander: S=0, A=1 (S→B→A), B=5 (S→B), C=5 (S→B→A→C), D=7 (S→B→D), E=8 (S→B→A→C→E).",
+      "keyPoints": [
+        "d[B] = 5, og den negative kanten B -> A (-4) oppdaterer d[A] fra 3 til 1",
+        "d[D] = 7 (via B), d[C] = 5 (via A, bedre enn 6 via D)",
+        "d[E] = 8 (S -> B -> A -> C -> E)",
+        "Ingen negativ sykel i grafen"
+      ]
+    },
+    {
+      "id": "ad_graf_27",
+      "type": "kort",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "Modellert etter IDATT2101 2024 oppg. 3a – ALT-algoritmen",
+      "prompt": "I grafen under brukes node L som landemerke for ALT-algoritmen (A*, Landmarks, Triangle inequality) når vi skal søke fra startnode S til målnode M. Regn ut avstandene d(L, v) fra landemerket L til alle nodene, beregn ALT-heuristikken h_L(v) = |d(L, M) - d(L, v)| for S, A, B og M, og vis at heuristikken er tillatelig (admissible).",
+      "code": "",
+      "graph": {
+        "directed": false,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "L",
+            "x": 75,
+            "y": 160
+          },
+          {
+            "id": "A",
+            "x": 230,
+            "y": 75
+          },
+          {
+            "id": "S",
+            "x": 230,
+            "y": 245,
+            "role": "start"
+          },
+          {
+            "id": "B",
+            "x": 405,
+            "y": 245
+          },
+          {
+            "id": "M",
+            "x": 545,
+            "y": 160,
+            "role": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "L",
+            "to": "A",
+            "weight": 4
+          },
+          {
+            "from": "L",
+            "to": "S",
+            "weight": 6
+          },
+          {
+            "from": "A",
+            "to": "S",
+            "weight": 3
+          },
+          {
+            "from": "A",
+            "to": "M",
+            "weight": 7
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "weight": 5
+          },
+          {
+            "from": "B",
+            "to": "M",
+            "weight": 3
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "S--B",
+            "B--M"
+          ],
+          "nodeBadges": {
+            "L": "dL=0",
+            "A": "dL=4, h=7",
+            "S": "dL=6, h=5",
+            "B": "dL=11, h=0",
+            "M": "dL=11, h=0"
+          },
+          "caption": "d(L, M)=11. h_L(S)=|11-6|=5 <= d(S,M)=8, h_L(A)=7 <= 7, h_L(B)=0 <= 3."
+        }
+      },
+      "modelAnswer": "1. Prekalkulerte avstander fra landemerket L:\n• d(L, L) = 0\n• d(L, A) = 4\n• d(L, S) = 6 (direkte 6 slår L–A–S = 7)\n• d(L, M) = 11 (via L–A–M = 4 + 7 = 11, som slår 6 + 5 + 3 = 14)\n• d(L, B) = 11 (via L–S–B = 6 + 5 = 11, som slår L–A–M–B = 14)\n\n2. ALT nedre grense ved trekantulikheten h_L(v) = |d(L, M) - d(L, v)|:\n• h_L(S) = |11 - 6| = 5\n• h_L(A) = |11 - 4| = 7\n• h_L(B) = |11 - 11| = 0\n• h_L(M) = |11 - 11| = 0\n\n3. Kontroll av tillatelighet (h_L(v) <= sann d(v, M)):\n• Sann d(S, M) = 8 (via S–B–M = 5 + 3): 5 <= 8 ✓\n• Sann d(A, M) = 7: 7 <= 7 ✓\n• Sann d(B, M) = 3: 0 <= 3 ✓\nFordi d(L, M) <= d(L, v) + d(v, M) og d(L, v) <= d(L, M) + d(M, v) (urettet graf) gjelder alltid h_L(v) <= d(v, M).",
+      "keyPoints": [
+        "Avstander fra L: A=4, S=6, M=11, B=11",
+        "Heuristikkverdier: h_L(S)=5, h_L(A)=7, h_L(B)=0, h_L(M)=0",
+        "Sammenligner med sann avstand til M (8 fra S, 7 fra A, 3 fra B) og viser h_L(v) <= d(v, M)",
+        "Begrunner dette med trekantulikheten for korteste vei"
+      ]
+    },
+    {
+      "id": "ad_graf_28",
+      "type": "kort",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Modellert etter IDATT2101 2019/2020/2025 oppg. 4",
+      "prompt": "Se på den urettede grafen under. Kan det finnes et minimalt spenntre for hele grafen? Begrunn svaret, og finn i stedet en minimal spennskog (minimum spanning forest) med hvilke kanter som velges og den totale vekten.",
+      "code": "",
+      "graph": {
+        "directed": false,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 95,
+            "y": 80
+          },
+          {
+            "id": "B",
+            "x": 95,
+            "y": 240
+          },
+          {
+            "id": "C",
+            "x": 245,
+            "y": 160
+          },
+          {
+            "id": "D",
+            "x": 375,
+            "y": 160
+          },
+          {
+            "id": "E",
+            "x": 525,
+            "y": 80
+          },
+          {
+            "id": "F",
+            "x": 525,
+            "y": 240
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "weight": 5
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "weight": 2
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": 3
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "weight": 4
+          },
+          {
+            "from": "D",
+            "to": "F",
+            "weight": 6
+          },
+          {
+            "from": "E",
+            "to": "F",
+            "weight": 1
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "A--C",
+            "B--C",
+            "E--F",
+            "D--E"
+          ],
+          "nodeGroups": {
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 1,
+            "E": 1,
+            "F": 1
+          },
+          "caption": "Usammenhengende (2 komponenter): intet spenntre! Minimal spennskog har 4 kanter og totalvekt 10."
+        }
+      },
+      "modelAnswer": "Nei, grafen har IKKE noe spenntre (verken minimalt eller annet) fordi den ikke er sammenhengende: det går ingen kanter mellom komponenten {A, B, C} og komponenten {D, E, F}. Et spenntre over 6 noder krever at alle noder er forbundet i én komponent med 6 - 1 = 5 kanter.\n\nMinimal spennskog (én MST per sammenhengende komponent, funnet av Kruskals algoritme):\n• For {A, B, C}: velg (A, C)=2 og (B, C)=3 (forkast (A, B)=5). Delvekt = 5.\n• For {D, E, F}: velg (E, F)=1 og (D, E)=4 (forkast (D, F)=6). Delvekt = 5.\n\nTotalt 4 kanter i spennskogen med samlet vekt 2 + 3 + 1 + 4 = 10.",
+      "keyPoints": [
+        "Ikke mulig å lage et spenntre fordi grafen ikke er sammenhengende (2 komponenter: {A,B,C} og {D,E,F})",
+        "Kruskal gir i stedet en minimal spennskog med N - 2 = 4 kanter",
+        "Velger (A,C)=2, (B,C)=3, (E,F)=1, (D,E)=4 med totalvekt 10"
+      ]
+    },
+    {
+      "id": "ad_graf_29",
+      "type": "kort",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 9.10 – Anvendelse av maks flyt (bipartitt matching)",
+      "prompt": "Tre studenter (u1, u2, u3) skal matches til tre prosjekter (p1, p2, p3). Pilene mellom studenter og prosjekter viser hvem som kan ta hvilke prosjekter, og for å finne maksimal matching modellerer vi problemet som et flytnettverk der hver kant har kapasitet 1 (fra kilde K til sluk S). Finn maksimal flyt og oppgi en gyldig matching av studentene.",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 340,
+        "nodes": [
+          {
+            "id": "K",
+            "x": 70,
+            "y": 170,
+            "role": "start"
+          },
+          {
+            "id": "u1",
+            "x": 210,
+            "y": 60
+          },
+          {
+            "id": "u2",
+            "x": 210,
+            "y": 170
+          },
+          {
+            "id": "u3",
+            "x": 210,
+            "y": 280
+          },
+          {
+            "id": "p1",
+            "x": 410,
+            "y": 60
+          },
+          {
+            "id": "p2",
+            "x": 410,
+            "y": 170
+          },
+          {
+            "id": "p3",
+            "x": 410,
+            "y": 280
+          },
+          {
+            "id": "S",
+            "x": 550,
+            "y": 170,
+            "role": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "K",
+            "to": "u1",
+            "weight": 1
+          },
+          {
+            "from": "K",
+            "to": "u2",
+            "weight": 1
+          },
+          {
+            "from": "K",
+            "to": "u3",
+            "weight": 1
+          },
+          {
+            "from": "u1",
+            "to": "p1",
+            "weight": 1
+          },
+          {
+            "from": "u1",
+            "to": "p2",
+            "weight": 1
+          },
+          {
+            "from": "u2",
+            "to": "p2",
+            "weight": 1
+          },
+          {
+            "from": "u3",
+            "to": "p2",
+            "weight": 1
+          },
+          {
+            "from": "u3",
+            "to": "p3",
+            "weight": 1
+          },
+          {
+            "from": "p1",
+            "to": "S",
+            "weight": 1
+          },
+          {
+            "from": "p2",
+            "to": "S",
+            "weight": 1
+          },
+          {
+            "from": "p3",
+            "to": "S",
+            "weight": 1
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "K->u1",
+            "u1->p1",
+            "p1->S",
+            "K->u2",
+            "u2->p2",
+            "p2->S",
+            "K->u3",
+            "u3->p3",
+            "p3->S"
+          ],
+          "caption": "Maksimal flyt = 3 gir full matching: u1→p1, u2→p2, u3→p3 (u2 kan kun ha p2)."
+        }
+      },
+      "modelAnswer": "Hver kant har kapasitet 1, og hvert flytøkende gjennomløp matcher én student til ett prosjekt:\n• K → u2 → p2 → S (+1): nødvendig fordi u2 bare har kant til p2.\n• K → u1 → p1 → S (+1)\n• K → u3 → p3 → S (+1)\n(Hvis man først valgte u1 → p2, ville bakoverkanten p2 → u1 i restnettverket la u2 → p2 → u1 → p1 → S rette det opp til flyt 3.)\n\nMaksimal flyt = 3, som gir full matching: u1 ↔ p1, u2 ↔ p2, u3 ↔ p3.",
+      "keyPoints": [
+        "Maksimal flyt fra K til S er 3",
+        "Gir full matching: u1->p1, u2->p2, u3->p3",
+        "Kan begrunne at u2 må ha p2, eller vise bruk av flytøkende veier med kapasitet 1"
+      ]
+    },
+    {
+      "id": "ad_graf_30",
+      "type": "kort",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 eksamen 2023 oppg. 2b – Dijkstra prioritetskø",
+      "prompt": "Dijkstras algoritme trenger en prioritetskø på en graf med N noder og K kanter. Sammenlign implementasjon med binær min-heap mot en enkel usortert tabell/array. Vil én av dem alltid være raskest, eller avhenger det av grafens tetthet?",
+      "code": "",
+      "modelAnswer": "Det avhenger av hvor tett grafen er (forholdet mellom K og N):\n• Usortert tabell: Finne minimumskandidat koster O(N) per uthenting (N ganger ⇒ O(N²)), mens å senke avstand/prioritet koster O(1) per kant (K ganger ⇒ O(K)). Total kjøretid: O(N² + K) = O(N²).\n• Binær heap: Både hent_min og oppdater_prioritet/sett_inn koster O(log N), altså totalt O((N + K) log N).\n\nKonklusjon:\n• For glisne grafer (K << N² / log N, f.eks. K = O(N)) er binær heap klart raskest (O(N log N) mot O(N²)).\n• For veldig tette grafer (K ≈ N²) blir heap O(N² log N), mens enkel tabell er raskere med O(N²)!",
+      "keyPoints": [
+        "Binær heap gir O((N + K) log N), enkel tabell gir O(N²)",
+        "Binær heap er klart best på glisne grafer (få kanter i forhold til N²)",
+        "Enkel tabell slår binær heap på svært tette grafer der K ≈ N² (slipper log N-faktor per kant)"
+      ]
+    },
+    {
+      "id": "ad_graf_31",
+      "type": "kort",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 9.10.2–9.10.3 – Edmonds-Karp vs Ford-Fulkerson",
+      "prompt": "Hva er forskjellen på generell Ford-Fulkerson og Edmonds-Karp-algoritmen for maksimal flyt, og hvorfor kan generell Ford-Fulkerson være treg eller problematisk på visse nettverk?",
+      "code": "",
+      "modelAnswer": "Ford-Fulkerson er en generell metode som gjentatte ganger velger en vilkårlig flytøkende vei fra kilde til sluk i restnettverket. Edmonds-Karp er spesialiseringen der man alltid bruker bredde-først-søk (BFS) for å finne den flytøkende veien med færrest antall kanter.\n\n• Generell Ford-Fulkerson har kjøretid O(K · f_max) ved heltallige kapasiteter (avhenger av flytverdien f_max!), slik at dårlige veivalg kan øke flyten med bare +1 per steg i patologiske nettverk (og med irrasjonelle kapasiteter risikerer den å ikke terminere).\n• Edmonds-Karp har garantert polynomisk kjøretid O(N · K²), helt uavhengig av hvor store kapasitetene er.",
+      "keyPoints": [
+        "Edmonds-Karp velger alltid flytøkende vei med færrest kanter ved hjelp av BFS",
+        "Ford-Fulkerson kan ta O(K · f_max) steg (avhengig av kapasitetsstørrelsen)",
+        "Edmonds-Karp garanterer kjøretid O(N · K²) uavhengig av kapasitetsverdier"
+      ]
+    },
+    {
+      "id": "ad_graf_32",
+      "type": "kort",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 9.9.1 – Kruskals algoritme & Union-Find",
+      "prompt": "I Kruskals algoritme sorteres alle K kanter etter vekt i O(K log K), og deretter sjekker vi for hver kant om den danner en sykel. Hvordan gjøres sykelsjekken effektivt med Union-Find (disjunkte mengder), og hva blir den totale kjøretiden?",
+      "code": "",
+      "modelAnswer": "Vi starter med at hver av de N nodene ligger i sin egen disjunkte delmengde (tre). Når Kruskals algoritme vurderer en kant (u, v):\n1. Find(u) og Find(v) finner rotrepresentantene til komponentene til u og v. Hvis Find(u) == Find(v), ligger de allerede i samme komponent, og kanten ville dannet en sykel – så den forkastes.\n2. Ellers legges kanten til i spenntreet, og Union(u, v) slår de to komponentene sammen.\n\nMed vekting/rangering etter størrelse (union by rank/size) og stikompression (path compression) tar hver Find/Union nærmest konstant tid O(α(N)) ≈ O(1), slik at hele Kruskals algoritme domineres av kantsorteringen og får total kjøretid O(K log K) (eller O(K log N)). (Uten Union-Find ville et graf-søk per kant tatt O(N · K).)",
+      "keyPoints": [
+        "Hver node starter i sin egen mengde; Find(u) == Find(v) avslører sykel",
+        "Union(u, v) slår komponentene sammen når kanten godtas",
+        "Med union-by-rank og path compression tar Find/Union praktisk talt O(1), og total tid blir O(K log K)"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_9",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "Hafting & Ljosland kap. 9.4 – DFS-sporing (flervalg)",
+      "prompt": "Vi kjører dybde-først-søk (DFS) fra startnode S og besøker alltid naboer i alfabetisk rekkefølge. I hvilken rekkefølge blir nodene FØRST oppdaget?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": false,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 85,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 230,
+            "y": 75
+          },
+          {
+            "id": "B",
+            "x": 230,
+            "y": 245
+          },
+          {
+            "id": "C",
+            "x": 400,
+            "y": 75
+          },
+          {
+            "id": "D",
+            "x": 400,
+            "y": 245
+          },
+          {
+            "id": "E",
+            "x": 540,
+            "y": 160
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A"
+          },
+          {
+            "from": "S",
+            "to": "B"
+          },
+          {
+            "from": "A",
+            "to": "C"
+          },
+          {
+            "from": "A",
+            "to": "D"
+          },
+          {
+            "from": "C",
+            "to": "E"
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "S->A",
+            "A->C",
+            "C->E",
+            "A->D",
+            "S->B"
+          ],
+          "nodeBadges": {
+            "S": "1",
+            "A": "2",
+            "C": "3",
+            "E": "4",
+            "D": "5",
+            "B": "6"
+          },
+          "caption": "DFS går i dybden først: S → A → C → E, tilbake til D, så S → B."
+        }
+      },
+      "options": [
+        "S, A, B, C, D, E",
+        "S, A, C, E, D, B",
+        "S, A, D, C, E, B",
+        "S, B, A, C, D, E"
+      ],
+      "correctIndex": 1,
+      "modelAnswer": "DFS besøker S, går til første nabo A, så første nabo C, så E (ferdig), tilbake til A for D (ferdig), tilbake til S for B ⇒ S, A, C, E, D, B. (S, A, B, C, D, E ville vært BFS.)",
+      "keyPoints": [
+        "DFS oppdager nodene i rekkefølgen S, A, C, E, D, B"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_10",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 2019 eksamen – Eulersti & Eulerkrets (flervalg)",
+      "prompt": "Se på den sammenhengende urettede grafen under. Hva gjelder for Eulersti (besøker hver kant én gang) og Eulerkrets (besøker hver kant én gang og slutter i startnoden)?",
+      "code": "",
+      "graph": {
+        "directed": false,
+        "weighted": false,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 120,
+            "y": 85
+          },
+          {
+            "id": "B",
+            "x": 310,
+            "y": 85
+          },
+          {
+            "id": "C",
+            "x": 310,
+            "y": 235
+          },
+          {
+            "id": "D",
+            "x": 120,
+            "y": 235
+          },
+          {
+            "id": "E",
+            "x": 500,
+            "y": 160
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B"
+          },
+          {
+            "from": "B",
+            "to": "C"
+          },
+          {
+            "from": "C",
+            "to": "D"
+          },
+          {
+            "from": "D",
+            "to": "A"
+          },
+          {
+            "from": "B",
+            "to": "E"
+          },
+          {
+            "from": "C",
+            "to": "E"
+          }
+        ],
+        "solution": {
+          "nodeBadges": {
+            "A": "deg=2",
+            "D": "deg=2",
+            "E": "deg=2",
+            "B": "deg=3 (odde)",
+            "C": "deg=3 (odde)"
+          },
+          "caption": "Nøyaktig 2 noder har odde grad (B=3, C=3) → har Eulersti (mellom B og C), men ingen Eulerkrets."
+        }
+      },
+      "options": [
+        "Har både Eulerkrets og Eulersti",
+        "Har Eulersti, men IKKE Eulerkrets",
+        "Har verken Eulersti eller Eulerkrets",
+        "Har Eulerkrets, men ikke Eulersti"
+      ],
+      "correctIndex": 1,
+      "modelAnswer": "Nodegradene er A:2, D:2, E:2, B:3 og C:3. Siden grafen er sammenhengende og har nøyaktig 2 noder av odde grad (B og C), har den en Eulersti (f.eks. B–A–D–C–B–E–C), men ingen Eulerkrets (som krever 0 noder med odde grad).",
+      "keyPoints": [
+        "Sammenhengende med nøyaktig 2 noder av odde grad ⇒ Eulersti, men ingen Eulerkrets"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_11",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "IDATT2101 pensum – Korteste vei i DAG (flervalg)",
+      "prompt": "Grafen under er en rettet asyklisk graf (DAG) med en negativ kant. Hva er korteste avstand fra S til T, og hvor raskt kan problemet løses på en vilkårlig vektet DAG?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "S",
+            "x": 80,
+            "y": 160,
+            "role": "start"
+          },
+          {
+            "id": "A",
+            "x": 245,
+            "y": 75
+          },
+          {
+            "id": "B",
+            "x": 245,
+            "y": 245
+          },
+          {
+            "id": "C",
+            "x": 405,
+            "y": 160
+          },
+          {
+            "id": "T",
+            "x": 545,
+            "y": 160,
+            "role": "end"
+          }
+        ],
+        "edges": [
+          {
+            "from": "S",
+            "to": "A",
+            "weight": 5
+          },
+          {
+            "from": "S",
+            "to": "B",
+            "weight": 2
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "weight": -4
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": 3
+          },
+          {
+            "from": "C",
+            "to": "T",
+            "weight": 2
+          },
+          {
+            "from": "B",
+            "to": "T",
+            "weight": 7
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "S->A",
+            "A->C",
+            "C->T"
+          ],
+          "nodeBadges": {
+            "S": "0",
+            "A": "5",
+            "B": "2",
+            "C": "1",
+            "T": "3"
+          },
+          "caption": "S → A → C → T = 5 + (-4) + 2 = 3. Løses i Θ(N + K) ved topologisk relaksering."
+        }
+      },
+      "options": [
+        "Avstand 7, kjøretid Θ((N + K) log N)",
+        "Avstand 3, kjøretid Θ(N + K) med topologisk sortering",
+        "Avstand 3, men krever Bellman-Ford på Θ(N · K)",
+        "Avstand 9, fordi negative kanter ikke er tillatt i DAG-er"
+      ],
+      "correctIndex": 1,
+      "modelAnswer": "På en DAG kan vi sortere topologisk og relaksere utgående kanter i én gjennomgang i tid Θ(N + K) – også med negative kanter! Korteste vei er S → A → C → T = 5 + (-4) + 2 = 3.",
+      "keyPoints": [
+        "Korteste avstand er 3 via S->A->C->T, funnet i Θ(N + K) via topologisk sortering"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_12",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Hafting & Ljosland kap. 9.2 – Grafrepresentasjon (flervalg)",
+      "prompt": "Tenk deg at den rettede grafen under med N = 4 noder og K = 4 kanter lagres i en nabomatrise (0/1). Hvor mange 1-ere inneholder matrisen, og hva er minnebruken for en generell graf med N noder?",
+      "code": "",
+      "graph": {
+        "directed": true,
+        "weighted": false,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "0",
+            "x": 140,
+            "y": 80
+          },
+          {
+            "id": "1",
+            "x": 460,
+            "y": 80
+          },
+          {
+            "id": "2",
+            "x": 460,
+            "y": 240
+          },
+          {
+            "id": "3",
+            "x": 140,
+            "y": 240
+          }
+        ],
+        "edges": [
+          {
+            "from": "0",
+            "to": "1"
+          },
+          {
+            "from": "0",
+            "to": "2"
+          },
+          {
+            "from": "1",
+            "to": "2"
+          },
+          {
+            "from": "2",
+            "to": "3"
+          }
+        ],
+        "solution": {
+          "highlightEdges": [
+            "0->1",
+            "0->2",
+            "1->2",
+            "2->3"
+          ],
+          "caption": "4 rettede kanter = nøyaktig 4 énere i en 4×4 nabomatrise; minnebruk er alltid Θ(N²)."
+        }
+      },
+      "options": [
+        "4 énere, minnebruk Θ(N + K)",
+        "4 énere, minnebruk Θ(N²)",
+        "8 énere, minnebruk Θ(N²)",
+        "8 énere, minnebruk Θ(N · K)"
+      ],
+      "correctIndex": 1,
+      "modelAnswer": "I en rettet graf gir hver rettet kant u -> v nøyaktig én 1-er i celle [u][v] (ikke symmetrisk som i en urettet graf). Dermed har matrisen 4 énere. En nabomatrise allokerer alltid en N × N-tabell uavhengig av antall kanter ⇒ Θ(N²) minne.",
+      "keyPoints": [
+        "Rettet graf har K=4 énere; nabomatrise bruker alltid Θ(N²) minne"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_13",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "IDATT2101 eksamensøving – Spenntre i usammenhengende graf (flervalg)",
+      "prompt": "Hvor mange kanter er det i et minimalt spenntre (MST) for grafen under?",
+      "code": "",
+      "graph": {
+        "directed": false,
+        "weighted": true,
+        "width": 620,
+        "height": 320,
+        "nodes": [
+          {
+            "id": "A",
+            "x": 95,
+            "y": 85
+          },
+          {
+            "id": "B",
+            "x": 95,
+            "y": 235
+          },
+          {
+            "id": "C",
+            "x": 265,
+            "y": 160
+          },
+          {
+            "id": "D",
+            "x": 455,
+            "y": 85
+          },
+          {
+            "id": "E",
+            "x": 455,
+            "y": 235
+          }
+        ],
+        "edges": [
+          {
+            "from": "A",
+            "to": "B",
+            "weight": 4
+          },
+          {
+            "from": "A",
+            "to": "C",
+            "weight": 2
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "weight": 1
+          },
+          {
+            "from": "D",
+            "to": "E",
+            "weight": 3
+          }
+        ],
+        "solution": {
+          "nodeGroups": {
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 1,
+            "E": 1
+          },
+          "caption": "Komponent {A, B, C} er ikke koblet til {D, E} → grafen er usammenhengende og har intet spenntre!"
+        }
+      },
+      "options": [
+        "4 kanter (med vekt 6)",
+        "3 kanter (med vekt 6)",
+        "Det finnes ikke noe spenntre fordi grafen er usammenhengende",
+        "5 kanter (én for hver node)"
+      ],
+      "correctIndex": 2,
+      "modelAnswer": "Grafen består av to adskilte komponenter ({A, B, C} og {D, E}). Siden alle noder ikke er forbundet, finnes det intet spenntre for grafen (man kan bare danne en minimal spennskog med 3 kanter).",
+      "keyPoints": [
+        "Usammenhengende graf har intet spenntre"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_14",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "easy",
+      "source": "IDATT2101 pensum – MST med negative vekter (flervalg)",
+      "prompt": "Fungerer Kruskals og Prims algoritmer korrekt hvis den urettede grafen har kanter med NEGATIVE vekter?",
+      "code": "",
+      "options": [
+        "Nei, begge feiler på negative kanter akkurat som Dijkstras algoritme",
+        "Ja, både Kruskal og Prim finner fortsatt et korrekt minimalt spenntre",
+        "Bare Kruskal virker; Prim feiler når kanter er negative",
+        "Bare Prim virker; Kruskal havner i uendelig sykel"
+      ],
+      "correctIndex": 1,
+      "modelAnswer": "Ja! Til forskjell fra Dijkstra (korteste vei) bruker både Kruskal og Prim snitt-egenskapen (cut property) der kun den relative rekkefølgen på kantvektene betyr noe. Å legge til en konstant C på alle kanter endrer ikke hvilket spenntre som er minimalt.",
+      "keyPoints": [
+        "Både Kruskal og Prim virker helt fint med negative kantvekter"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_15",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "medium",
+      "source": "Modellert etter IDATT2101 2022 oppg. 5a – Topologisk sortering & SCC (flervalg)",
+      "prompt": "En rettet graf G med N = 10 noder kan sorteres topologisk (på flere ulike måter). Hvor mange sterkt sammenhengende komponenter (SCC) har grafen G?",
+      "code": "",
+      "options": [
+        "1 sterkt sammenhengende komponent",
+        "Avhenger av hvor mange gyldige topologiske sorteringer som finnes",
+        "Nøyaktig 10 sterkt sammenhengende komponenter (én per node)",
+        "0 sterkt sammenhengende komponenter"
+      ],
+      "correctIndex": 2,
+      "modelAnswer": "Når en graf kan sorteres topologisk, er den en DAG uten rettede sykler. Dermed kan ingen SCC ha flere enn én node (da ville to noder kunnet nå hverandre i en sykel). Altså er hver av de 10 nodene sin egen SCC ⇒ nøyaktig 10 SCC-er.",
+      "keyPoints": [
+        "DAG uten sykler betyr N singleton-SCC-er, altså nøyaktig 10"
+      ]
+    },
+    {
+      "id": "ad_mc_graf_16",
+      "type": "flervalg",
+      "category": "grafer",
+      "difficulty": "hard",
+      "source": "Hafting & Ljosland kap. 9.10.3 – Edmonds-Karp kompleksitet (flervalg)",
+      "prompt": "Hva er den verste-tilfelle asymptotiske kjøretiden til Edmonds-Karp-algoritmen (Ford-Fulkerson med BFS) på en graf med N noder og K kanter?",
+      "code": "",
+      "options": [
+        "O((N + K) log N)",
+        "O(N · K²)",
+        "O(K² · log N)",
+        "O(N³)"
+      ],
+      "correctIndex": 1,
+      "modelAnswer": "Med BFS for korteste forøkende sti gjøres maks O(N · K) iterasjoner (avstanden fra kilde i antall kanter øker monotont for kritiske kanter), og hvert BFS tar O(K) tid ⇒ total kjøretid O(N · K²).",
+      "keyPoints": [
+        "Edmonds-Karp kjører i verste fall O(N · K²)"
+      ]
     }
   ]
 }
