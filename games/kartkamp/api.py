@@ -1,8 +1,7 @@
 """
-Kartkamp 3D API - Mario Kart-inspired multiplayer 3D racing backend.
-Handles room lobbies, 4 tracks, 100cc/150cc/200cc classes, 1-16 players + smart bots,
-9 items with rank-weighted odds, projectiles & hazards, checkpoint lap validation,
-real-time player telemetry sync, and wireless phone wheel integration.
+Kartkamp 3D API - First-person Formula 1-inspired multiplayer & splitscreen 3D racing backend.
+Handles room lobbies, 4 tracks, F3/F2/F1 classes, 1-16 players + AI bots, 2P splitscreen,
+checkpoint lap validation, real-time player telemetry sync, and wireless phone wheel integration.
 """
 
 from __future__ import annotations
@@ -47,71 +46,26 @@ PLAYER_PALETTE = [
 ]
 
 CC_CLASSES: Dict[str, Dict[str, Any]] = {
-    "100cc": {"label": "100cc (Enkel)", "speedMult": 0.88, "baseMaxSpeed": 32.0},
-    "150cc": {"label": "150cc (Standard)", "speedMult": 1.00, "baseMaxSpeed": 37.0},
-    "200cc": {"label": "200cc (Lynrask)", "speedMult": 1.18, "baseMaxSpeed": 44.0},
+    "f3": {"label": "F3 (Trening)", "speedMult": 0.90, "baseMaxSpeed": 33.0},
+    "f2": {"label": "F2 (Grand Prix)", "speedMult": 1.00, "baseMaxSpeed": 40.0},
+    "f1": {"label": "F1 (Hyper-fart)", "speedMult": 1.18, "baseMaxSpeed": 48.0},
 }
+CC_ALIASES: Dict[str, str] = {"100cc": "f3", "150cc": "f2", "200cc": "f1"}
 
 BOT_NAMES = [
-    "Bot-Mario", "Bot-Luigi", "Bot-Yoshi", "Bot-Toad",
-    "Bot-Peach", "Bot-Bowser", "Bot-Kongs", "Bot-Koopa",
+    "Verstappen", "Norris", "Leclerc", "Hamilton",
+    "Piastri", "Russell", "Sainz", "Alonso",
 ]
 VALID_BOT_DIFFICULTIES = ("easy", "medium", "hard")
 
-ITEMS: Dict[str, Dict[str, Any]] = {
-    "mushroom": {"id": "mushroom", "name": "Turbo-sopp", "emoji": "🍄", "charges": 1, "color": "#ef4444"},
-    "triple_mushroom": {"id": "triple_mushroom", "name": "Trippel-sopp", "emoji": "🍄×3", "charges": 3, "color": "#f97316"},
-    "banana": {"id": "banana", "name": "Bananskall", "emoji": "🍌", "charges": 1, "color": "#facc15"},
-    "green_shell": {"id": "green_shell", "name": "Grønt skall", "emoji": "🐢", "charges": 1, "color": "#22c55e"},
-    "red_shell": {"id": "red_shell", "name": "Rødt skall", "emoji": "🎯", "charges": 1, "color": "#f43f5e"},
-    "blue_shell": {"id": "blue_shell", "name": "Blått piggskall", "emoji": "💠", "charges": 1, "color": "#38bdf8"},
-    "star": {"id": "star", "name": "Superstjerne", "emoji": "⭐", "charges": 1, "color": "#fde047"},
-    "lightning": {"id": "lightning", "name": "Lynnedslag", "emoji": "⚡", "charges": 1, "color": "#eab308"},
-    "shield": {"id": "shield", "name": "Bobleskjold", "emoji": "🛡️", "charges": 1, "color": "#60a5fa"},
-}
-
-ITEM_ROLL_POOL = list(ITEMS.keys())
+ITEMS: Dict[str, Dict[str, Any]] = {}
 
 ROOM_TTL_SECONDS = 3600.0
 BOT_AI_TUNING = {
-    "easy": {"speedFactor": 0.78, "steerRate": 2.4, "itemDelay": 3.4, "rubberBand": 0.03},
-    "medium": {"speedFactor": 0.90, "steerRate": 3.2, "itemDelay": 2.2, "rubberBand": 0.06},
-    "hard": {"speedFactor": 0.99, "steerRate": 4.2, "itemDelay": 1.3, "rubberBand": 0.10},
+    "easy": {"speedFactor": 0.78, "steerRate": 2.6, "rubberBand": 0.03},
+    "medium": {"speedFactor": 0.91, "steerRate": 3.5, "rubberBand": 0.06},
+    "hard": {"speedFactor": 1.00, "steerRate": 4.6, "rubberBand": 0.10},
 }
-
-
-def roll_item_for_rank(rank: int, total_racers: int) -> str:
-    """Weighted Mario Kart-style item odds based on current race placement."""
-    n = max(1, total_racers)
-    rel = (rank - 1) / max(1, n - 1) if n > 1 else 0.5
-    if rank == 1:
-        table = [("banana", 36), ("green_shell", 30), ("shield", 22), ("mushroom", 12)]
-    elif rel < 0.55:
-        table = [
-            ("red_shell", 26),
-            ("mushroom", 22),
-            ("green_shell", 16),
-            ("triple_mushroom", 14),
-            ("shield", 12),
-            ("banana", 10),
-        ]
-    else:
-        table = [
-            ("triple_mushroom", 28),
-            ("star", 22),
-            ("red_shell", 18),
-            ("blue_shell", 14),
-            ("lightning", 10),
-            ("mushroom", 8),
-        ]
-    total_w = sum(w for _, w in table)
-    pick = random.uniform(0, total_w)
-    acc = 0.0
-    for item_id, w in table:
-        acc += w
-        if pick <= acc:
-            return item_id
-    return table[0][0]
 
 
 def _normalize_angle(a: float) -> float:
@@ -153,11 +107,12 @@ class KartkampRoom:
         host_color: str = "#ef4444",
         track_id: str = "gloshaugen",
         laps: int = 3,
-        cc_class: str = "150cc",
+        cc_class: str = "f2",
         bot_count: int = 3,
         bot_difficulty: str = "medium",
         host_avatar: str = "",
         host_id: Optional[str] = None,
+        splitscreen: bool = False,
     ) -> None:
         self.code = code
         self.lock = threading.RLock()
@@ -167,9 +122,11 @@ class KartkampRoom:
 
         self.track_id = track_id if track_id in TRACKS else "gloshaugen"
         self.laps = max(1, min(7, int(laps or 3)))
-        self.cc_class = cc_class if cc_class in CC_CLASSES else "150cc"
+        norm_cc = CC_ALIASES.get(cc_class, cc_class)
+        self.cc_class = norm_cc if norm_cc in CC_CLASSES else "f2"
         self.bot_count = max(0, min(7, int(bot_count if bot_count is not None else 3)))
         self.bot_difficulty = bot_difficulty if bot_difficulty in VALID_BOT_DIFFICULTIES else "medium"
+        self.splitscreen = bool(splitscreen)
 
         self.status = "lobby"  # lobby | countdown | racing | finished
         self.countdown_ends_at = 0.0
@@ -183,9 +140,10 @@ class KartkampRoom:
         self.players: Dict[str, Dict[str, Any]] = {}
         self.player_order: List[str] = []
         self.host_id = host_id or f"kk_{uuid.uuid4().hex[:8]}"
+        self.local_p2_id: Optional[str] = None
 
         self.box_respawn_until: Dict[str, float] = {}
-        self.hazards: List[Dict[str, Any]] = []  # bananas, shells
+        self.hazards: List[Dict[str, Any]] = []
         self.next_hazard_id = 1
 
         self.players[self.host_id] = self._make_racer(
@@ -198,7 +156,46 @@ class KartkampRoom:
             slot=0,
         )
         self.player_order.append(self.host_id)
+        self._sync_splitscreen_player()
         self._sync_bots()
+
+    def _sync_splitscreen_player(self) -> None:
+        if self.splitscreen:
+            if not self.local_p2_id:
+                self.local_p2_id = f"{self.host_id}_p2"
+            p2 = self.players.get(self.local_p2_id)
+            used_colors = {
+                p["color"] for pid, p in self.players.items()
+                if pid != self.local_p2_id and not p.get("isBot") and not p.get("left")
+            }
+            p2_color = PLAYER_PALETTE[1]["color"]
+            for pal in PLAYER_PALETTE:
+                if pal["color"] not in used_colors:
+                    p2_color = pal["color"]
+                    break
+            if not p2:
+                self.players[self.local_p2_id] = self._make_racer(
+                    pid=self.local_p2_id,
+                    name="Spiller 2",
+                    color=p2_color,
+                    avatar="",
+                    is_host=False,
+                    is_bot=False,
+                    slot=1,
+                )
+            else:
+                p2["left"] = False
+            if self.local_p2_id not in self.player_order:
+                if self.host_id in self.player_order:
+                    h_idx = self.player_order.index(self.host_id)
+                    self.player_order.insert(h_idx + 1, self.local_p2_id)
+                else:
+                    self.player_order.append(self.local_p2_id)
+        else:
+            if self.local_p2_id and self.local_p2_id in self.players:
+                self.players.pop(self.local_p2_id, None)
+            if self.local_p2_id and self.local_p2_id in self.player_order:
+                self.player_order = [pid for pid in self.player_order if pid != self.local_p2_id]
 
     def _make_racer(
         self,
@@ -403,12 +400,20 @@ class KartkampRoom:
             p["left"] = True
             if player_id == self.host_id:
                 next_host = next(
-                    (pid for pid in self.player_order if not self.players[pid].get("isBot") and not self.players[pid].get("left")),
+                    (
+                        pid for pid in self.player_order
+                        if pid != self.local_p2_id
+                        and not self.players[pid].get("isBot")
+                        and not self.players[pid].get("left")
+                    ),
                     None,
                 )
                 if next_host:
                     self.host_id = next_host
                     self.players[next_host]["isHost"] = True
+                if self.splitscreen:
+                    self.splitscreen = False
+                    self._sync_splitscreen_player()
             self._sync_bots()
             self.bump()
 
@@ -426,7 +431,8 @@ class KartkampRoom:
                 except (TypeError, ValueError):
                     pass
             if "ccClass" in settings:
-                cc = str(settings["ccClass"]).strip().lower()
+                cc_raw = str(settings["ccClass"]).strip().lower()
+                cc = CC_ALIASES.get(cc_raw, cc_raw)
                 if cc in CC_CLASSES:
                     self.cc_class = cc
             if "botCount" in settings:
@@ -438,6 +444,9 @@ class KartkampRoom:
                 bd = str(settings["botDifficulty"]).strip().lower()
                 if bd in VALID_BOT_DIFFICULTIES:
                     self.bot_difficulty = bd
+            if "splitscreen" in settings:
+                self.splitscreen = bool(settings["splitscreen"])
+            self._sync_splitscreen_player()
             self._sync_bots()
             self._reset_racers_for_start()
             self.bump()
@@ -515,131 +524,6 @@ class KartkampRoom:
         for idx, p in enumerate(active):
             p["rank"] = idx + 1
 
-    def _finalize_item_roulette(self, p: Dict[str, Any], now: float) -> None:
-        if p.get("pendingItem") and now >= float(p.get("itemRollUntil", 0.0)):
-            item_id = p["pendingItem"]
-            spec = ITEMS.get(item_id, ITEMS["mushroom"])
-            p["item"] = item_id
-            p["itemCharges"] = int(spec["charges"])
-            p["pendingItem"] = None
-            p["itemRollUntil"] = 0.0
-            p["pickupSeq"] = int(p.get("pickupSeq", 0)) + 1
-
-    def _apply_hit_to_racer(self, victim: Dict[str, Any], attacker_name: str, reason: str, now: float, shrink: bool = False) -> None:
-        if victim.get("finished"):
-            return
-        if now < float(victim.get("starUntil", 0.0)):
-            return
-        if now < float(victim.get("shieldUntil", 0.0)):
-            victim["shieldUntil"] = 0.0
-            victim["hitSeq"] = int(victim.get("hitSeq", 0)) + 1
-            self._push_event("shield", f"🛡️ {victim['name']} blokkerte {reason} med bobleskjold!", target_id=victim["id"])
-            return
-        victim["spinUntil"] = max(float(victim.get("spinUntil", 0.0)), now + 1.35)
-        victim["speed"] *= 0.35
-        if shrink:
-            victim["shrinkUntil"] = max(float(victim.get("shrinkUntil", 0.0)), now + 4.5)
-        victim["hitSeq"] = int(victim.get("hitSeq", 0)) + 1
-        self._push_event("hit", f"💥 {victim['name']} ble truffet av {attacker_name} ({reason})!", target_id=victim["id"])
-
-    def _use_item(self, p: Dict[str, Any], track: Dict[str, Any], now: float) -> None:
-        self._finalize_item_roulette(p, now)
-        item_id = p.get("item")
-        if not item_id or int(p.get("itemCharges", 0)) <= 0:
-            return
-
-        charges = int(p["itemCharges"]) - 1
-        if charges <= 0:
-            p["item"] = None
-            p["itemCharges"] = 0
-        else:
-            p["itemCharges"] = charges
-
-        yaw = float(p["yaw"])
-        fx = math.sin(yaw)
-        fz = math.cos(yaw)
-
-        if item_id in ("mushroom", "triple_mushroom"):
-            dur = 1.6 if item_id == "mushroom" else 1.35
-            p["boostUntil"] = max(float(p.get("boostUntil", 0.0)), now + dur)
-            p["boostSeq"] = int(p.get("boostSeq", 0)) + 1
-        elif item_id == "star":
-            p["starUntil"] = max(float(p.get("starUntil", 0.0)), now + 6.0)
-            p["boostSeq"] = int(p.get("boostSeq", 0)) + 1
-            self._push_event("star", f"⭐ {p['name']} aktiverte Superstjerne!", actor_id=p["id"])
-        elif item_id == "shield":
-            p["shieldUntil"] = max(float(p.get("shieldUntil", 0.0)), now + 24.0)
-            p["boostSeq"] = int(p.get("boostSeq", 0)) + 1
-        elif item_id == "lightning":
-            p["boostSeq"] = int(p.get("boostSeq", 0)) + 1
-            my_rank = int(p.get("rank", 99))
-            for other in self.players.values():
-                if other["id"] != p["id"] and not other.get("left") and not other.get("finished"):
-                    if int(other.get("rank", 99)) < my_rank or my_rank == 1:
-                        self._apply_hit_to_racer(other, p["name"], "Lynnedslag", now, shrink=True)
-            self._push_event("lightning", f"⚡ {p['name']} slapp løs lynnedslag!", actor_id=p["id"])
-        elif item_id == "banana":
-            hid = f"hz_{self.next_hazard_id}"
-            self.next_hazard_id += 1
-            self.hazards.append({
-                "id": hid,
-                "kind": "banana",
-                "ownerId": p["id"],
-                "ownerName": p["name"],
-                "x": round(p["x"] - fx * 3.2, 2),
-                "y": round(p["y"] + 0.35, 2),
-                "z": round(p["z"] - fz * 3.2, 2),
-                "vx": 0.0,
-                "vz": 0.0,
-                "bounces": 0,
-                "trackIdx": p.get("trackIdx", 0),
-                "targetId": None,
-                "bornAt": now,
-                "expiresAt": now + 35.0,
-            })
-        elif item_id in ("green_shell", "red_shell", "blue_shell"):
-            target_id = None
-            if item_id == "red_shell":
-                my_rank = int(p.get("rank", 1))
-                candidates = [
-                    o for o in self.players.values()
-                    if o["id"] != p["id"] and not o.get("left") and not o.get("finished")
-                    and int(o.get("rank", 99)) < my_rank
-                ]
-                if candidates:
-                    candidates.sort(key=lambda o: (my_rank - int(o["rank"])))
-                    target_id = candidates[0]["id"]
-            elif item_id == "blue_shell":
-                leaders = [
-                    o for o in self.players.values()
-                    if o["id"] != p["id"] and not o.get("left") and not o.get("finished")
-                ]
-                if leaders:
-                    leaders.sort(key=lambda o: int(o.get("rank", 99)))
-                    target_id = leaders[0]["id"]
-                self._push_event("blue_shell", f"💠 {p['name']} sendte et Blått Piggskall mot 1. plass!", actor_id=p["id"])
-
-            spd = 58.0 if item_id == "green_shell" else (63.0 if item_id == "red_shell" else 78.0)
-            hid = f"hz_{self.next_hazard_id}"
-            self.next_hazard_id += 1
-            self.hazards.append({
-                "id": hid,
-                "kind": item_id,
-                "ownerId": p["id"],
-                "ownerName": p["name"],
-                "x": round(p["x"] + fx * 3.2, 2),
-                "y": round(p["y"] + (1.2 if item_id == "blue_shell" else 0.5), 2),
-                "z": round(p["z"] + fz * 3.2, 2),
-                "vx": round(fx * spd, 2),
-                "vz": round(fz * spd, 2),
-                "speed": spd,
-                "bounces": 0,
-                "trackIdx": p.get("trackIdx", 0),
-                "targetId": target_id,
-                "bornAt": now,
-                "expiresAt": now + (10.0 if item_id == "green_shell" else 14.0),
-            })
-
     def _step_bot(self, p: Dict[str, Any], track: Dict[str, Any], dt: float, now: float) -> None:
         pts = track["points"]
         n = len(pts)
@@ -655,26 +539,13 @@ class KartkampRoom:
         target_speed = cc_max * (tuning["speedFactor"] + rb)
         if p.get("finished"):
             target_speed = cc_max * 0.45
-        if now < float(p.get("spinUntil", 0.0)):
-            target_speed = 8.0
-        elif now < float(p.get("starUntil", 0.0)):
-            target_speed = cc_max * 1.25
         elif now < float(p.get("boostUntil", 0.0)):
-            target_speed = cc_max * 1.32
-        elif now < float(p.get("shrinkUntil", 0.0)):
-            target_speed *= 0.72
+            target_speed = cc_max * 1.28
 
         curr_idx = int(p.get("trackIdx", 0))
         look_ahead_idx = (curr_idx + 4) % n
         aim_pt = pts[look_ahead_idx]
         lane_off = float(p.get("botLaneOffset", 0.0))
-
-        # Slight avoidance of nearby bananas
-        for h in self.hazards:
-            if h["kind"] == "banana":
-                if (h["x"] - p["x"]) ** 2 + (h["z"] - p["z"]) ** 2 < 225.0:
-                    lane_off = -3.8 if lane_off >= 0 else 3.8
-                    break
 
         tx = aim_pt["x"] + aim_pt["nx"] * lane_off
         tz = aim_pt["z"] + aim_pt["nz"] * lane_off
@@ -685,11 +556,10 @@ class KartkampRoom:
         p["yaw"] = _normalize_angle(p["yaw"] + turn)
         p["steer"] = max(-1.0, min(1.0, err * 1.6))
 
-        # Slow slightly in tight turns
         if abs(err) > 0.55:
             target_speed *= 0.85
 
-        accel = 28.0 if target_speed > p["speed"] else 34.0
+        accel = 32.0 if target_speed > p["speed"] else 38.0
         if p["speed"] < target_speed:
             p["speed"] = min(target_speed, p["speed"] + accel * dt)
         else:
@@ -712,137 +582,7 @@ class KartkampRoom:
             if (p["x"] - pad["x"]) ** 2 + (p["z"] - pad["z"]) ** 2 < pad["radius"] ** 2:
                 p["boostUntil"] = max(float(p.get("boostUntil", 0.0)), now + 1.25)
 
-        p["speedKmh"] = int(round(abs(p["speed"]) * 3.1))
-
-        # Use bot items intelligently after a short delay
-        if p.get("item") and not p.get("finished"):
-            if p.get("botUseItemAt", 0.0) <= 0.0:
-                p["botUseItemAt"] = now + random.uniform(1.2, tuning["itemDelay"])
-            elif now >= p["botUseItemAt"]:
-                self._use_item(p, track, now)
-                p["botUseItemAt"] = now + 0.9 if p.get("item") else 0.0
-
-    def _step_hazards(self, track: Dict[str, Any], dt: float, now: float) -> None:
-        alive_hazards: List[Dict[str, Any]] = []
-        total_len = track["length"]
-        pts = track["points"]
-        n = len(pts)
-
-        for h in self.hazards:
-            if now >= h["expiresAt"]:
-                continue
-
-            kind = h["kind"]
-            if kind in ("green_shell", "red_shell", "blue_shell"):
-                spd = float(h.get("speed", 60.0))
-                if kind == "red_shell":
-                    tgt = self.players.get(h.get("targetId") or "")
-                    if tgt and not tgt.get("left") and not tgt.get("finished"):
-                        d_tgt = math.hypot(tgt["x"] - h["x"], tgt["z"] - h["z"])
-                        if d_tgt < 26.0:
-                            ang = math.atan2(tgt["x"] - h["x"], tgt["z"] - h["z"])
-                            h["vx"] = math.sin(ang) * spd
-                            h["vz"] = math.cos(ang) * spd
-                        else:
-                            proj = project_point_to_track(track, h["x"], h["z"], hint_idx=h.get("trackIdx"))
-                            h["trackIdx"] = proj["idx"]
-                            aim_pt = pts[(proj["idx"] + 4) % n]
-                            ang = math.atan2(aim_pt["x"] - h["x"], aim_pt["z"] - h["z"])
-                            h["vx"] = math.sin(ang) * spd
-                            h["vz"] = math.cos(ang) * spd
-                    else:
-                        proj = project_point_to_track(track, h["x"], h["z"], hint_idx=h.get("trackIdx"))
-                        h["trackIdx"] = proj["idx"]
-                        h["vx"] = proj["tx"] * spd
-                        h["vz"] = proj["tz"] * spd
-
-                elif kind == "blue_shell":
-                    tgt = self.players.get(h.get("targetId") or "")
-                    if not tgt or tgt.get("left") or tgt.get("finished"):
-                        active = [o for o in self.players.values() if not o.get("left") and not o.get("finished")]
-                        if active:
-                            active.sort(key=lambda o: int(o.get("rank", 99)))
-                            tgt = active[0]
-                            h["targetId"] = tgt["id"]
-                    if tgt:
-                        d_tgt = math.hypot(tgt["x"] - h["x"], tgt["z"] - h["z"])
-                        if d_tgt < 32.0:
-                            ang = math.atan2(tgt["x"] - h["x"], tgt["z"] - h["z"])
-                            h["vx"] = math.sin(ang) * spd
-                            h["vz"] = math.cos(ang) * spd
-                        else:
-                            proj = project_point_to_track(track, h["x"], h["z"], hint_idx=h.get("trackIdx"))
-                            h["trackIdx"] = proj["idx"]
-                            aim_pt = pts[(proj["idx"] + 5) % n]
-                            ang = math.atan2(aim_pt["x"] - h["x"], aim_pt["z"] - h["z"])
-                            h["vx"] = math.sin(ang) * spd
-                            h["vz"] = math.cos(ang) * spd
-
-                h["x"] += h["vx"] * dt
-                h["z"] += h["vz"] * dt
-                proj = project_point_to_track(track, h["x"], h["z"], hint_idx=h.get("trackIdx"))
-                h["trackIdx"] = proj["idx"]
-                h["y"] = proj["y"] + (1.4 if kind == "blue_shell" else 0.5)
-
-                if kind == "green_shell":
-                    half_w = proj["width"] * 0.5
-                    if abs(proj["lat"]) > half_w:
-                        # Reflect shell off track edge
-                        dot_n = h["vx"] * proj["nx"] + h["vz"] * proj["nz"]
-                        h["vx"] -= 2.0 * dot_n * proj["nx"]
-                        h["vz"] -= 2.0 * dot_n * proj["nz"]
-                        clamped_lat = max(-half_w + 0.4, min(half_w - 0.4, proj["lat"]))
-                        h["x"] += proj["nx"] * (clamped_lat - proj["lat"])
-                        h["z"] += proj["nz"] * (clamped_lat - proj["lat"])
-                        h["bounces"] = int(h.get("bounces", 0)) + 1
-                        if h["bounces"] > 4:
-                            continue
-
-            # Check collision against racers
-            hit_someone = False
-            grace = (now - float(h["bornAt"])) < 0.45
-            hit_radius = 2.6 if kind != "blue_shell" else 3.2
-            for p in self.players.values():
-                if p.get("left") or p.get("finished"):
-                    continue
-                if grace and p["id"] == h.get("ownerId"):
-                    continue
-                if kind == "blue_shell" and p["id"] != h.get("targetId"):
-                    continue
-                if (p["x"] - h["x"]) ** 2 + (p["z"] - h["z"]) ** 2 <= hit_radius ** 2:
-                    if kind == "blue_shell":
-                        # Blast nearby racers within 6.5m
-                        for other in self.players.values():
-                            if not other.get("left") and not other.get("finished"):
-                                if (other["x"] - h["x"]) ** 2 + (other["z"] - h["z"]) ** 2 <= 6.5 ** 2:
-                                    self._apply_hit_to_racer(other, h["ownerName"], "Blått piggskall", now)
-                    else:
-                        label = {"banana": "Bananskall", "green_shell": "Grønt skall", "red_shell": "Rødt skall"}.get(kind, "Gjenstand")
-                        self._apply_hit_to_racer(p, h["ownerName"], label, now)
-                    hit_someone = True
-                    break
-
-            if not hit_someone:
-                alive_hazards.append(h)
-
-        self.hazards = alive_hazards
-
-    def _step_item_boxes(self, track: Dict[str, Any], now: float) -> None:
-        active_racers = [p for p in self.players.values() if not p.get("left") and not p.get("finished")]
-        total_racers = max(1, len(active_racers))
-        for box in track["itemBoxes"]:
-            bid = box["id"]
-            if self.box_respawn_until.get(bid, 0.0) > now:
-                continue
-            bx, bz = box["x"], box["z"]
-            for p in active_racers:
-                if (p["x"] - bx) ** 2 + (p["z"] - bz) ** 2 <= 2.75 ** 2:
-                    self.box_respawn_until[bid] = now + 4.0
-                    if not p.get("item") and not p.get("pendingItem"):
-                        p["pendingItem"] = roll_item_for_rank(int(p.get("rank", 1)), total_racers)
-                        p["itemRollUntil"] = now + 1.15
-                        p["pickupSeq"] = int(p.get("pickupSeq", 0)) + 1
-                    break
+        p["speedKmh"] = int(round(abs(p["speed"]) * 5.2))
 
     def _step(self, now: Optional[float] = None) -> None:
         with self.lock:
@@ -875,22 +615,11 @@ class KartkampRoom:
                     p = self.players.get(pid)
                     if not p or p.get("left"):
                         continue
-                    self._finalize_item_roulette(p, t_step)
                     if p.get("isBot"):
                         self._step_bot(p, track, dt, t_step)
                     self._update_racer_progress(p, track, t_step)
 
                 self._recompute_ranks()
-                self._step_item_boxes(track, t_step)
-                self._step_hazards(track, dt, t_step)
-
-            # Star ramming check for all racers
-            racers_list = [p for p in self.players.values() if not p.get("left") and not p.get("finished")]
-            for p in racers_list:
-                if now < float(p.get("starUntil", 0.0)):
-                    for o in racers_list:
-                        if o["id"] != p["id"] and (p["x"] - o["x"]) ** 2 + (p["z"] - o["z"]) ** 2 <= 3.0 ** 2:
-                            self._apply_hit_to_racer(o, p["name"], "Superstjerne", now)
 
             # Check race completion
             humans = [p for p in self.players.values() if not p.get("isBot") and not p.get("left")]
@@ -916,6 +645,33 @@ class KartkampRoom:
                     })
                 self.bump()
 
+    def _apply_client_telemetry(self, p: Dict[str, Any], payload: Dict[str, Any], track: Dict[str, Any], now: float) -> None:
+        try:
+            p["x"] = round(max(-400.0, min(400.0, float(payload.get("x", p["x"])))), 2)
+            p["y"] = round(max(-50.0, min(150.0, float(payload.get("y", p["y"])))), 2)
+            p["z"] = round(max(-400.0, min(400.0, float(payload.get("z", p["z"])))), 2)
+            p["yaw"] = round(float(payload.get("yaw", p["yaw"])), 4)
+            p["speed"] = round(float(payload.get("speed", p["speed"])), 2)
+            p["speedKmh"] = max(0, min(380, int(round(float(payload.get("speedKmh", abs(p["speed"]) * 5.2))))))
+            p["steer"] = round(max(-1.0, min(1.0, float(payload.get("steer", 0.0)))), 3)
+            p["driftDir"] = 0
+            p["driftTier"] = 0
+        except (TypeError, ValueError):
+            pass
+
+        if payload.get("boostTriggered"):
+            p["boostUntil"] = max(float(p.get("boostUntil", 0.0)), now + 1.1)
+            p["boostSeq"] = int(p.get("boostSeq", 0)) + 1
+        else:
+            for pad in track["boostPads"]:
+                if (p["x"] - pad["x"]) ** 2 + (p["z"] - pad["z"]) ** 2 < pad["radius"] ** 2:
+                    if now >= float(p.get("boostUntil", 0.0)) - 0.5:
+                        p["boostUntil"] = max(float(p.get("boostUntil", 0.0)), now + 1.25)
+                        p["boostSeq"] = int(p.get("boostSeq", 0)) + 1
+                    break
+
+        self._update_racer_progress(p, track, now)
+
     def sync_player(self, player_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         with self.lock:
             now = time.time()
@@ -924,42 +680,12 @@ class KartkampRoom:
             if not p or p.get("left"):
                 return {"ok": False, "error": "Spiller ikke funnet i rommet."}
 
+            track = get_track(self.track_id)
             if self.status == "racing" and not p.get("finished"):
-                try:
-                    p["x"] = round(max(-400.0, min(400.0, float(payload.get("x", p["x"])))), 2)
-                    p["y"] = round(max(-50.0, min(150.0, float(payload.get("y", p["y"])))), 2)
-                    p["z"] = round(max(-400.0, min(400.0, float(payload.get("z", p["z"])))), 2)
-                    p["yaw"] = round(float(payload.get("yaw", p["yaw"])), 4)
-                    p["speed"] = round(float(payload.get("speed", p["speed"])), 2)
-                    p["speedKmh"] = max(0, min(260, int(round(float(payload.get("speedKmh", abs(p["speed"]) * 3.6))))))
-                    p["steer"] = round(max(-1.0, min(1.0, float(payload.get("steer", 0.0)))), 3)
-                    p["driftDir"] = int(payload.get("driftDir", 0) or 0)
-                    p["driftTier"] = max(0, min(3, int(payload.get("driftTier", 0) or 0)))
-                except (TypeError, ValueError):
-                    pass
-
-                track = get_track(self.track_id)
-                self._finalize_item_roulette(p, now)
-
-                # Local mini-turbo / boost pad notification from client
-                if payload.get("boostTriggered"):
-                    p["boostUntil"] = max(float(p.get("boostUntil", 0.0)), now + 1.1)
-                    p["boostSeq"] = int(p.get("boostSeq", 0)) + 1
-
-                # Item activation from keyboard or phone wheel
-                client_item_seq = int(payload.get("useItemSeq", 0) or 0)
-                phone_poll = KartControllerHub.poll_for_host(self.code, player_id)
-                phone_item_seq = int((phone_poll.get("input") or {}).get("itemSeq", 0) or 0) if phone_poll.get("connected") else 0
-                combined_item_seq = max(client_item_seq, phone_item_seq)
-                if combined_item_seq > int(p.get("lastItemSeq", 0)):
-                    p["lastItemSeq"] = combined_item_seq
-                    self._use_item(p, track, now)
-
-                self._update_racer_progress(p, track, now)
+                self._apply_client_telemetry(p, payload, track, now)
                 self._recompute_ranks()
-            else:
-                phone_poll = KartControllerHub.poll_for_host(self.code, player_id)
 
+            phone_poll = KartControllerHub.poll_for_host(self.code, player_id)
             p["lastSyncAt"] = now
             self.last_active = now
 
@@ -971,18 +697,46 @@ class KartkampRoom:
                 "lap": p["lap"],
                 "totalLaps": self.laps,
                 "speedKmh": p["speedKmh"],
-                "item": p["item"] or p["pendingItem"],
-                "itemCharges": p["itemCharges"],
-                "itemRolling": bool(p.get("pendingItem") and p.get("itemRollUntil", 0.0) > now),
-                "driftTier": p["driftTier"],
+                "item": None,
+                "itemCharges": 0,
+                "itemRolling": False,
+                "driftTier": 0,
                 "hitSeq": p["hitSeq"],
                 "boostSeq": p["boostSeq"],
-                "pickupSeq": p["pickupSeq"],
+                "pickupSeq": 0,
             })
+
+            p2_phone_poll: Dict[str, Any] = {"connected": False, "input": None}
+            if self.splitscreen and self.local_p2_id and player_id == self.host_id:
+                p2 = self.players.get(self.local_p2_id)
+                if p2 and not p2.get("left"):
+                    p2_payload = payload.get("p2")
+                    if self.status == "racing" and not p2.get("finished") and isinstance(p2_payload, dict):
+                        self._apply_client_telemetry(p2, p2_payload, track, now)
+                        self._recompute_ranks()
+                    p2_phone_poll = KartControllerHub.poll_for_host(self.code, self.local_p2_id)
+                    p2["lastSyncAt"] = now
+                    KartControllerHub.update_hud(self.code, self.local_p2_id, {
+                        "status": self.status,
+                        "rank": p2["rank"],
+                        "totalRacers": active_count,
+                        "lap": p2["lap"],
+                        "totalLaps": self.laps,
+                        "speedKmh": p2["speedKmh"],
+                        "item": None,
+                        "itemCharges": 0,
+                        "itemRolling": False,
+                        "driftTier": 0,
+                        "hitSeq": p2["hitSeq"],
+                        "boostSeq": p2["boostSeq"],
+                        "pickupSeq": 0,
+                    })
 
             state = self.get_public_state(viewer_id=player_id, include_track=False)
             state["phoneConnected"] = bool(phone_poll.get("connected"))
             state["phoneInput"] = phone_poll.get("input")
+            state["p2PhoneConnected"] = bool(p2_phone_poll.get("connected"))
+            state["p2PhoneInput"] = p2_phone_poll.get("input")
             return {"ok": True, "state": state}
 
     def get_public_state(self, viewer_id: Optional[str] = None, include_track: bool = True) -> Dict[str, Any]:
@@ -1035,20 +789,11 @@ class KartkampRoom:
 
             racers_sorted = sorted(racers, key=lambda r: (r["rank"], r["slot"]))
 
-            hidden_boxes = [bid for bid, until in self.box_respawn_until.items() if until > now]
-            hazards_pub = [
-                {
-                    "id": h["id"],
-                    "kind": h["kind"],
-                    "x": round(h["x"], 2),
-                    "y": round(h["y"], 2),
-                    "z": round(h["z"], 2),
-                    "vx": round(h.get("vx", 0.0), 2),
-                    "vz": round(h.get("vz", 0.0), 2),
-                }
-                for h in self.hazards
-            ]
-
+            p2_obj = (
+                next((r for r in racers if r["id"] == self.local_p2_id), None)
+                if self.splitscreen and self.local_p2_id
+                else None
+            )
             me_obj = next((r for r in racers if r["id"] == viewer_id), None) if viewer_id else None
             out: Dict[str, Any] = {
                 "ok": True,
@@ -1057,6 +802,8 @@ class KartkampRoom:
                 "version": self.version,
                 "hostId": self.host_id,
                 "isHost": bool(viewer_id and viewer_id == self.host_id),
+                "splitscreen": self.splitscreen,
+                "localP2Id": self.local_p2_id if self.splitscreen else None,
                 "trackId": self.track_id,
                 "laps": self.laps,
                 "ccClass": self.cc_class,
@@ -1067,10 +814,11 @@ class KartkampRoom:
                 "raceElapsed": round(max(0.0, now - self.race_started_at), 2) if self.status in ("racing", "finished") and self.race_started_at > 0 else 0.0,
                 "racers": racers_sorted,
                 "me": me_obj,
-                "hiddenBoxes": hidden_boxes,
-                "hazards": hazards_pub,
+                "p2": p2_obj,
+                "hiddenBoxes": [],
+                "hazards": [],
                 "events": list(self.recent_events[-6:]),
-                "itemsMeta": ITEMS,
+                "itemsMeta": {},
                 "tracksSummary": list_tracks_summary(),
             }
             if include_track:
@@ -1124,9 +872,10 @@ class KartkampAPI:
             avatar = str(body.get("avatar") or "")
             track_id = str(body.get("trackId") or "gloshaugen").strip().lower()
             laps = int(body.get("laps", 3) or 3)
-            cc_class = str(body.get("ccClass") or "150cc").strip().lower()
+            cc_class = str(body.get("ccClass") or "f2").strip().lower()
             bot_count = int(body.get("botCount", 3) if body.get("botCount") is not None else 3)
             bot_diff = str(body.get("botDifficulty") or "medium").strip().lower()
+            splitscreen = bool(body.get("splitscreen", False))
 
             code = _gen_room_code()
             room = KartkampRoom(
@@ -1139,6 +888,7 @@ class KartkampAPI:
                 bot_count=bot_count,
                 bot_difficulty=bot_diff,
                 host_avatar=avatar,
+                splitscreen=splitscreen,
             )
             with _rooms_lock:
                 _rooms[code] = room

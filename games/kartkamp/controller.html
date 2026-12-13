@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Kartkamp 3D • Mobilratt</title>
+  <title>Kartkamp F1 • Mobilratt</title>
   <link rel="icon" type="image/svg+xml" href="/assets/icons/kartkamp.svg?v=1.0" />
-  <link rel="stylesheet" href="controller.css?v=1.1" />
+  <link rel="stylesheet" href="controller.css?v=1.2" />
 </head>
 
 <body class="ctrl-body">
@@ -56,6 +56,7 @@
         <span class="ctrl-dot" id="hudColorDot"></span>
         <span class="ctrl-stat-pill is-rank" id="hudRank">1.</span>
         <span class="ctrl-stat-pill" id="hudLap">R 1/3</span>
+        <span class="ctrl-stat-pill is-speed" id="hudSpeed">0 km/t</span>
         <strong class="ctrl-hud-name" id="hudPlayerName">Spiller</strong>
       </div>
 
@@ -74,15 +75,28 @@
     </div>
 
     <div class="ctrl-cockpit">
-      <!-- Left: Steering Wheel / Touch Steer Pad -->
+      <!-- Left: F1 Yoke Steering Wheel / Touch Steer Pad -->
       <section class="ctrl-left-zone" id="steerZone">
         <div class="ctrl-gyro-wrap" id="gyroVisualWrap">
-          <svg viewBox="0 0 180 180" class="ctrl-wheel-svg" id="wheelSvg">
-            <circle cx="90" cy="90" r="76" fill="none" stroke="#334155" stroke-width="18" />
-            <circle cx="90" cy="90" r="76" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="16 220" stroke-dashoffset="42" />
-            <path d="M22 90 H158 M90 90 V162" stroke="#475569" stroke-width="14" stroke-linecap="round" />
-            <circle cx="90" cy="90" r="22" fill="#0f172a" stroke="#facc15" stroke-width="4" />
-            <text x="90" y="95" text-anchor="middle" fill="#fde047" font-size="14" font-weight="900">KK</text>
+          <svg viewBox="0 0 220 132" class="ctrl-wheel-svg" id="wheelSvg">
+            <!-- Carbon F1 Yoke Steering Wheel -->
+            <path d="M 26 30 L 68 12 L 152 12 L 194 30 L 204 72 L 188 118 L 148 118 L 138 92 L 82 92 L 72 118 L 32 118 L 16 72 Z"
+                  fill="#0f172a" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
+            <rect x="20" y="38" width="20" height="68" rx="9" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <rect x="180" y="38" width="20" height="68" rx="9" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            <rect x="34" y="30" width="20" height="5" rx="2.5" fill="#ef4444" />
+            <rect x="166" y="30" width="20" height="5" rx="2.5" fill="#ef4444" />
+            <!-- Shift LEDs -->
+            <circle cx="72" cy="22" r="4" fill="#22c55e" />
+            <circle cx="84" cy="22" r="4" fill="#22c55e" />
+            <circle cx="96" cy="22" r="4" fill="#22c55e" />
+            <circle cx="108" cy="22" r="4" fill="#ef4444" />
+            <circle cx="120" cy="22" r="4" fill="#ef4444" />
+            <circle cx="132" cy="22" r="4" fill="#c084fc" />
+            <circle cx="144" cy="22" r="4" fill="#c084fc" />
+            <!-- Center Emblem -->
+            <rect x="74" y="38" width="72" height="44" rx="8" fill="#020617" stroke="#334155" stroke-width="2" />
+            <text x="110" y="66" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900">F1</text>
           </svg>
           <div class="ctrl-steer-meter">
             <div class="ctrl-steer-indicator" id="gyroSteerFill"></div>
@@ -100,20 +114,8 @@
         </div>
       </section>
 
-      <!-- Right: Item, Drift, Brake / Gas & Look Back -->
+      <!-- Right: Clean F1 Pedals & Look Back -->
       <section class="ctrl-right-zone">
-        <div class="ctrl-action-row">
-          <button type="button" class="ctrl-pad-btn is-item" id="btnActItem">
-            <span class="ctrl-item-emoji" id="ctrlItemEmoji">—</span>
-            <span class="ctrl-item-name" id="ctrlItemName">Ingen gjenstand</span>
-            <span class="ctrl-item-charges hidden" id="ctrlItemCharges">×3</span>
-          </button>
-          <button type="button" class="ctrl-pad-btn is-drift" id="btnActDrift">
-            <strong>DRIFT</strong>
-            <small id="lblDriftTier">Hold i sving</small>
-          </button>
-        </div>
-
         <div class="ctrl-pedals-row">
           <button type="button" class="ctrl-pad-btn is-brake" id="btnActBrake">BREMS</button>
           <button type="button" class="ctrl-pad-btn is-gas hidden" id="btnActGas">GASS</button>
@@ -138,7 +140,7 @@
     </div>
   </div>
 
-  <script src="controller.js?v=1.1"></script>
+  <script src="controller.js?v=1.2"></script>
 </body>
 
 </html>

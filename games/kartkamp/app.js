@@ -1,6 +1,6 @@
 /**
- * Kartkamp 3D - Client Game Loop, 60 FPS Kart Physics, Drift Mini-Turbo,
- * Phone Wheel Sync, 2D Minimap & Web Audio Synthesizer
+ * Kartkamp F1 - First-Person Formula 1 & Splitscreen Client
+ * 60 FPS High-Grip F1 Physics, Cockpit Wheel HUD, Dual Phone Wheel Sync & Minimap
  */
 (() => {
   "use strict";
@@ -13,16 +13,20 @@
     roomCode: urlRoom || "",
     playerId: urlPlayer || "",
     playerName: localStorage.getItem("party_player_name") || "Spiller 1",
+    p2Id: null,
     game: null,
     track: null,
     phoneConnected: false,
     phoneInput: null,
+    p2PhoneConnected: false,
+    p2PhoneInput: null,
+    pairingTargetId: null,
+    pairingTargetName: "",
     soundEnabled: true,
-    useItemSeq: 0,
     lastToastSeq: 0,
     lastHitSeq: 0,
     lastBoostSeq: 0,
-    lastPickupSeq: 0,
+    lastP2BoostSeq: 0,
     paused: false,
     syncInFlight: false,
     lastServerVersion: 0,
@@ -32,25 +36,23 @@
     lobbyPollTimer: null,
   };
 
-  // Local driving physics state (zero-latency 60 FPS)
-  const phys = {
-    x: 0,
-    y: 0,
-    z: 68,
-    yaw: 1.57,
-    speed: 0,
-    steer: 0,
-    trackIdx: 0,
-    driftDir: 0,      // -1 left, +1 right, 0 none
-    driftTime: 0,
-    driftTier: 0,     // 0..3
-    prevShift: false,
-    prevItemKey: false,
-    prevPhoneItemSeq: 0,
-    localBoostUntil: 0,
-    pendingBoostNotify: false,
-    rescueMsgUntil: 0,
-  };
+  function createCarPhys() {
+    return {
+      x: 0,
+      y: 0,
+      z: 68,
+      yaw: 1.57,
+      speed: 0,
+      steer: 0,
+      trackIdx: 0,
+      localBoostUntil: 0,
+      pendingBoostNotify: false,
+      rescueMsgUntil: 0,
+    };
+  }
+
+  const phys1 = createCarPhys();
+  const phys2 = createCarPhys();
 
   const keys = {};
   let renderer = null;
@@ -60,19 +62,6 @@
   let lastFrameMs = performance.now();
   let lastCountdownNum = -1;
 
-  const ITEMS_META = {
-    mushroom: { emoji: "🍄", name: "Turbo-sopp" },
-    triple_mushroom: { emoji: "🍄", name: "Trippel-sopp" },
-    banana: { emoji: "🍌", name: "Bananskall" },
-    green_shell: { emoji: "🐢", name: "Grønt skall" },
-    red_shell: { emoji: "🎯", name: "Rødt skall" },
-    blue_shell: { emoji: "💠", name: "Blått piggskall" },
-    star: { emoji: "⭐", name: "Superstjerne" },
-    lightning: { emoji: "⚡", name: "Lynnedslag" },
-    shield: { emoji: "🛡️", name: "Bobleskjold" },
-  };
-  const ROULETTE_EMOJIS = ["🍄", "🍌", "🐢", "🎯", "💠", "⭐", "⚡", "🛡️"];
-
   const el = {
     viewLobby: document.getElementById("viewLobby"),
     viewRace: document.getElementById("viewRace"),
@@ -81,6 +70,7 @@
     trackSelector: document.getElementById("trackSelector"),
     selLaps: document.getElementById("selLaps"),
     selCcClass: document.getElementById("selCcClass"),
+    selSplitscreen: document.getElementById("selSplitscreen"),
     selBotCount: document.getElementById("selBotCount"),
     selBotDiff: document.getElementById("selBotDiff"),
     lobbyPlayersList: document.getElementById("lobbyPlayersList"),
@@ -93,6 +83,7 @@
     phoneLobbyStatus: document.getElementById("phoneLobbyStatus"),
     phoneHeroState: document.getElementById("phoneHeroState"),
     btnOpenPhonePairSide: document.getElementById("btnOpenPhonePairSide"),
+    btnOpenPhonePairP2: document.getElementById("btnOpenPhonePairP2"),
 
     modalPhonePair: document.getElementById("modalPhonePair"),
     btnClosePhoneModal: document.getElementById("btnClosePhoneModal"),
@@ -106,22 +97,30 @@
 
     kkCanvas: document.getElementById("kkCanvas"),
     kkNametags: document.getElementById("kkNametags"),
+    kkHud: document.getElementById("kkHud"),
     kkMinimap: document.getElementById("kkMinimap"),
+    hudSingle: document.getElementById("hudSingle"),
+    hudSplit: document.getElementById("hudSplit"),
+    hudWheelSingle: document.getElementById("hudWheelSingle"),
+    hudWheelP1: document.getElementById("hudWheelP1"),
+    hudWheelP2: document.getElementById("hudWheelP2"),
     hudRankNum: document.getElementById("hudRankNum"),
     hudRankTotal: document.getElementById("hudRankTotal"),
     hudLap: document.getElementById("hudLap"),
     hudTimer: document.getElementById("hudTimer"),
-    hudItemBox: document.getElementById("hudItemBox"),
-    hudItemEmoji: document.getElementById("hudItemEmoji"),
-    hudItemCharges: document.getElementById("hudItemCharges"),
-    hudItemName: document.getElementById("hudItemName"),
+    hudP1Rank: document.getElementById("hudP1Rank"),
+    hudP1Total: document.getElementById("hudP1Total"),
+    hudP1Lap: document.getElementById("hudP1Lap"),
+    hudP1Timer: document.getElementById("hudP1Timer"),
+    hudP2Rank: document.getElementById("hudP2Rank"),
+    hudP2Total: document.getElementById("hudP2Total"),
+    hudP2Lap: document.getElementById("hudP2Lap"),
     hudCountdown: document.getElementById("hudCountdown"),
     hudEventToast: document.getElementById("hudEventToast"),
-    hudSpeedNum: document.getElementById("hudSpeedNum"),
-    hudDriftFill: document.getElementById("hudDriftFill"),
-    hudDriftLabel: document.getElementById("hudDriftLabel"),
     btnRacePhone: document.getElementById("btnRacePhone"),
     hudPhoneState: document.getElementById("hudPhoneState"),
+    btnRacePhoneP2: document.getElementById("btnRacePhoneP2"),
+    hudPhoneStateP2: document.getElementById("hudPhoneStateP2"),
     btnSoundToggle: document.getElementById("btnSoundToggle"),
     btnPauseMenu: document.getElementById("btnPauseMenu"),
 
@@ -239,27 +238,110 @@
     return `${loc.protocol}//${host}${portPart}/kartkamp/controller.html?pair=${encodeURIComponent(pairCode)}`;
   }
 
-  function updatePhoneBadgeUi(connected) {
+  function mountF1WheelHud(mountEl, accentColor = "#ef4444") {
+    if (!mountEl) return;
+    const ledX = [60, 74, 88, 102, 116, 130, 144, 158, 172, 186];
+    const ledColors = [
+      "#22c55e", "#22c55e", "#22c55e", "#22c55e",
+      "#ef4444", "#ef4444", "#ef4444",
+      "#c084fc", "#c084fc", "#c084fc",
+    ];
+    const ledsSvg = ledX.map((cx, i) =>
+      `<circle class="f1-rpm-led" data-led="${i}" cx="${cx}" cy="24" r="4.2" fill="${ledColors[i]}" />`
+    ).join("");
+
+    mountEl.innerHTML = `
+      <div class="f1-wheel-shell">
+        <svg class="f1-wheel-svg" viewBox="0 0 248 134" aria-hidden="true">
+          <!-- Carbon Fiber F1 Yoke Body -->
+          <path d="M 32 34 L 78 14 L 170 14 L 216 34 L 228 76 L 210 124 L 166 124 L 154 96 L 94 96 L 82 124 L 38 124 L 20 76 Z"
+                fill="#0f172a" stroke="#334155" stroke-width="3.2" stroke-linejoin="round" />
+          <!-- Side Rubber Grips -->
+          <rect x="24" y="42" width="22" height="72" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2" />
+          <rect x="202" y="42" width="22" height="72" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2" />
+          <!-- Top Accent Stripes -->
+          <rect x="38" y="34" width="24" height="5" rx="2.5" fill="${accentColor}" />
+          <rect x="186" y="34" width="24" height="5" rx="2.5" fill="${accentColor}" />
+          <!-- Shift RPM LEDs -->
+          ${ledsSvg}
+          <!-- Center Telemetry OLED Display -->
+          <rect x="78" y="36" width="92" height="54" rx="8" fill="#020617" stroke="#334155" stroke-width="2" />
+          <text x="100" y="69" text-anchor="middle" fill="#fde047" font-family="system-ui,sans-serif" font-weight="900" font-size="24" class="f1-gear-txt">N</text>
+          <line x1="118" y1="44" x2="118" y2="82" stroke="#1e293b" stroke-width="1.5" />
+          <text x="145" y="65" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-weight="900" font-size="21" class="f1-kmh-txt">0</text>
+          <text x="145" y="80" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-weight="700" font-size="9">KM/T</text>
+          <!-- Rotary Dials -->
+          <circle cx="62" cy="70" r="8" fill="#1e293b" stroke="#ef4444" stroke-width="2" />
+          <circle cx="186" cy="70" r="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+        </svg>
+      </div>
+    `;
+  }
+
+  function updateF1WheelHud(mountEl, p, maxRefSpeed) {
+    if (!mountEl) return;
+    const shell = mountEl.querySelector(".f1-wheel-shell");
+    const gearEl = mountEl.querySelector(".f1-gear-txt");
+    const kmhEl = mountEl.querySelector(".f1-kmh-txt");
+    const leds = mountEl.querySelectorAll(".f1-rpm-led");
+    if (shell) {
+      const deg = Math.max(-40, Math.min(40, (p.steer || 0) * 38));
+      shell.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+    }
+    const spdAbs = Math.abs(p.speed || 0);
+    const kmh = Math.round(spdAbs * 5.2);
+    if (kmhEl) kmhEl.textContent = String(kmh);
+    let gear = "N";
+    let rpmRatio = 0;
+    if (p.speed < -0.5) {
+      gear = "R";
+      rpmRatio = Math.min(1, spdAbs / 14);
+    } else if (kmh >= 4) {
+      const ratio = Math.min(1.18, spdAbs / Math.max(20, maxRefSpeed));
+      const gNum = Math.min(8, Math.max(1, Math.ceil(ratio * 7.2)));
+      gear = String(gNum);
+      const gearStart = (gNum - 1) / 7.2;
+      const gearSpan = 1 / 7.2;
+      rpmRatio = Math.min(1, Math.max(0.22, (ratio - gearStart) / gearSpan));
+    }
+    if (gearEl) gearEl.textContent = gear;
+    const litCount = Math.round(rpmRatio * leds.length);
+    leds.forEach((led, idx) => {
+      led.classList.toggle("is-lit", idx < litCount);
+    });
+  }
+
+  function updatePhoneBadgeUi(connected, p2Connected = state.p2PhoneConnected) {
     state.phoneConnected = Boolean(connected);
+    state.p2PhoneConnected = Boolean(p2Connected);
     if (el.btnLobbyPhone) el.btnLobbyPhone.classList.toggle("is-connected", state.phoneConnected);
     if (el.phoneLobbyStatus) el.phoneLobbyStatus.textContent = state.phoneConnected ? "Mobilratt klar ✓" : "Mobilratt";
     if (el.phoneHeroState) {
-      el.phoneHeroState.textContent = state.phoneConnected ? "Tilkoblet ✓" : "Ikke tilkoblet";
+      el.phoneHeroState.textContent = state.phoneConnected ? "P1 tilkoblet ✓" : "Ikke tilkoblet";
       el.phoneHeroState.style.color = state.phoneConnected ? "#34d399" : "#fbbf24";
     }
     if (el.btnRacePhone) el.btnRacePhone.classList.toggle("is-connected", state.phoneConnected);
-    if (el.hudPhoneState) el.hudPhoneState.textContent = state.phoneConnected ? "Ratt ✓" : "Mobil";
+    if (el.hudPhoneState) el.hudPhoneState.textContent = state.phoneConnected ? "P1 Ratt ✓" : "P1 Mobil";
+    if (el.btnRacePhoneP2) el.btnRacePhoneP2.classList.toggle("is-connected", state.p2PhoneConnected);
+    if (el.hudPhoneStateP2) el.hudPhoneStateP2.textContent = state.p2PhoneConnected ? "P2 Ratt ✓" : "P2 Mobil";
+    const modalConn = (state.pairingTargetId && state.pairingTargetId === state.p2Id)
+      ? state.p2PhoneConnected
+      : state.phoneConnected;
     if (el.phoneModalStatus) {
-      el.phoneModalStatus.textContent = state.phoneConnected ? "Tilkoblet!" : "Venter på telefon…";
-      el.phoneModalStatus.style.color = state.phoneConnected ? "#34d399" : "#fbbf24";
+      el.phoneModalStatus.textContent = modalConn ? "Tilkoblet!" : "Venter på telefon…";
+      el.phoneModalStatus.style.color = modalConn ? "#34d399" : "#fbbf24";
     }
     if (el.phoneDisconnectWrap) {
-      el.phoneDisconnectWrap.classList.toggle("hidden", !state.phoneConnected);
+      el.phoneDisconnectWrap.classList.toggle("hidden", !modalConn);
     }
   }
 
-  async function openPhonePairingModal() {
-    if (!state.roomCode || !state.playerId || !el.modalPhonePair) return;
+  async function openPhonePairingModal(targetPlayerId = null, targetPlayerName = null) {
+    const pid = targetPlayerId || state.playerId;
+    const pname = targetPlayerName || state.playerName || "Spiller 1";
+    if (!state.roomCode || !pid || !el.modalPhonePair) return;
+    state.pairingTargetId = pid;
+    state.pairingTargetName = pname;
     el.modalPhonePair.classList.remove("hidden");
     if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Laster QR-kode…";
     try {
@@ -268,8 +350,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           roomCode: state.roomCode,
-          playerId: state.playerId,
-          playerName: state.playerName || "Spiller",
+          playerId: pid,
+          playerName: pname,
         }),
       });
       const data = await resp.json();
@@ -283,7 +365,11 @@
       if (el.phoneQrWrap && window.BlokkskuddQR) {
         el.phoneQrWrap.innerHTML = window.BlokkskuddQR.renderSvg(url, 188);
       }
-      updatePhoneBadgeUi(Boolean(data.connected));
+      if (pid === state.p2Id) {
+        updatePhoneBadgeUi(state.phoneConnected, Boolean(data.connected));
+      } else {
+        updatePhoneBadgeUi(Boolean(data.connected), state.p2PhoneConnected);
+      }
     } catch (_) {
       if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Feil ved opprettelse av paringskode.";
     }
@@ -376,8 +462,15 @@
 
     if (el.selLaps) { el.selLaps.value = String(g.laps); el.selLaps.disabled = !isHost; }
     if (el.selCcClass) { el.selCcClass.value = g.ccClass; el.selCcClass.disabled = !isHost; }
+    if (el.selSplitscreen) {
+      el.selSplitscreen.value = g.splitscreen ? "split" : "single";
+      el.selSplitscreen.disabled = !isHost;
+    }
     if (el.selBotCount) { el.selBotCount.value = String(g.botCount); el.selBotCount.disabled = !isHost; }
     if (el.selBotDiff) { el.selBotDiff.value = g.botDifficulty; el.selBotDiff.disabled = !isHost; }
+
+    state.p2Id = g.localP2Id || null;
+    el.btnOpenPhonePairP2?.classList.toggle("hidden", !(g.splitscreen && g.localP2Id));
 
     // Players
     const racers = g.racers || [];
@@ -387,7 +480,7 @@
         <div class="kk-player-row">
           <div class="kk-player-left">
             <span class="kk-color-swatch" style="background:${r.color}"></span>
-            <span>${r.name}${r.id === state.playerId ? " (Deg)" : ""}</span>
+            <span>${r.name}${r.id === state.playerId ? " (Deg)" : (r.id === state.p2Id ? " (P2)" : "")}</span>
           </div>
           <div style="display:flex;gap:0.35rem;align-items:center;">
             ${r.phoneConnected ? `<span class="kk-tag-badge is-phone">📱 Mobilratt</span>` : ""}
@@ -398,9 +491,11 @@
       `).join("");
     }
 
-    if (g.me) {
-      updatePhoneBadgeUi(Boolean(g.me.phoneConnected));
-    }
+    const p2Obj = g.p2 || racers.find((r) => r.id === state.p2Id);
+    updatePhoneBadgeUi(
+      Boolean(g.me && g.me.phoneConnected),
+      Boolean(p2Obj && p2Obj.phoneConnected)
+    );
   }
 
   async function updateSettings(patch) {
@@ -418,6 +513,19 @@
     } catch (_) {}
   }
 
+  function resetCarPhysFromRacer(p, racer) {
+    if (!racer) return;
+    p.x = racer.x;
+    p.y = racer.y;
+    p.z = racer.z;
+    p.yaw = racer.yaw;
+    p.speed = 0;
+    p.steer = 0;
+    p.trackIdx = 0;
+    p.localBoostUntil = 0;
+    p.pendingBoostNotify = false;
+  }
+
   function enterRaceView(g) {
     el.viewLobby.classList.add("hidden");
     el.viewRace.classList.remove("hidden");
@@ -429,23 +537,24 @@
       state.track = g.track;
       renderer.setTrack(g.track);
     }
+    state.p2Id = g.localP2Id || null;
+    const isSplit = Boolean(g.splitscreen && state.p2Id);
+    el.hudSingle?.classList.toggle("hidden", isSplit);
+    el.hudSplit?.classList.toggle("hidden", !isSplit);
+    el.kkHud?.classList.toggle("is-splitscreen", isSplit);
+    el.btnRacePhoneP2?.classList.toggle("hidden", !isSplit);
+
     const me = g.me || (g.racers || []).find((r) => r.id === state.playerId);
     if (me) {
-      phys.x = me.x;
-      phys.y = me.y;
-      phys.z = me.z;
-      phys.yaw = me.yaw;
-      phys.speed = 0;
-      phys.driftDir = 0;
-      phys.driftTime = 0;
-      phys.driftTier = 0;
-      phys.trackIdx = 0;
-      phys.localBoostUntil = 0;
+      resetCarPhysFromRacer(phys1, me);
       state.lastHitSeq = me.hitSeq || 0;
       state.lastBoostSeq = me.boostSeq || 0;
-      state.lastPickupSeq = me.pickupSeq || 0;
     }
-    renderer.camInit = false;
+    const p2 = g.p2 || (state.p2Id ? (g.racers || []).find((r) => r.id === state.p2Id) : null);
+    if (p2) {
+      resetCarPhysFromRacer(phys2, p2);
+      state.lastP2BoostSeq = p2.boostSeq || 0;
+    }
   }
 
   function enterLobbyView(g) {
@@ -489,157 +598,102 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 60 FPS LOCAL KART PHYSICS
+  // 60 FPS LOCAL F1 PHYSICS (SINGLE & SPLITSCREEN)
   // ---------------------------------------------------------------------------
-  function stepLocalPhysics(dt) {
-    const g = state.game;
-    const track = state.track;
-    if (!g || !track) return;
+  function readPlayerInput(slot, isSplitscreen) {
+    let kbThrottle = 0;
+    let kbBrake = 0;
+    let kbSteer = 0;
+    let kbLookBack = false;
 
-    const meServer = (g.racers || []).find((r) => r.id === state.playerId);
-    const nowSec = performance.now() * 0.001;
+    if (slot === 1) {
+      kbThrottle = (keys["KeyW"] || (!isSplitscreen && keys["ArrowUp"])) ? 1 : 0;
+      kbBrake = (keys["KeyS"] || (!isSplitscreen && keys["ArrowDown"])) ? 1 : 0;
+      const right = Boolean(keys["KeyD"] || (!isSplitscreen && keys["ArrowRight"]));
+      const left = Boolean(keys["KeyA"] || (!isSplitscreen && keys["ArrowLeft"]));
+      kbSteer = (right ? 1 : 0) - (left ? 1 : 0);
+      kbLookBack = Boolean(keys["KeyC"]);
+    } else {
+      kbThrottle = keys["ArrowUp"] ? 1 : 0;
+      kbBrake = keys["ArrowDown"] ? 1 : 0;
+      kbSteer = (keys["ArrowRight"] ? 1 : 0) - (keys["ArrowLeft"] ? 1 : 0);
+      kbLookBack = Boolean(keys["KeyM"] || keys["Enter"] || keys["Numpad0"]);
+    }
 
+    const phoneConn = slot === 1 ? state.phoneConnected : state.p2PhoneConnected;
+    const phoneIn = slot === 1 ? state.phoneInput : state.p2PhoneInput;
+    let phThrottle = 0, phBrake = 0, phSteer = 0, phLookBack = false;
+    if (phoneConn && phoneIn) {
+      phThrottle = Number(phoneIn.throttle || 0);
+      phBrake = Number(phoneIn.brake || 0);
+      phSteer = Number(phoneIn.steer || 0);
+      phLookBack = Boolean(phoneIn.lookBack);
+    }
+
+    return {
+      throttle: Math.max(kbThrottle, phThrottle),
+      brake: Math.max(kbBrake, phBrake),
+      steerIn: Math.max(-1, Math.min(1, Math.abs(kbSteer) > Math.abs(phSteer) ? kbSteer : phSteer)),
+      lookBack: kbLookBack || phLookBack,
+    };
+  }
+
+  function stepCarPhysics(phys, g, meServer, otherId, otherPhys, track, dt, nowSec, input) {
     if (g.status === "finished") {
-      phys.speed *= Math.exp(-3.0 * dt);
+      phys.speed *= Math.exp(-3.2 * dt);
       phys.x += Math.sin(phys.yaw) * phys.speed * dt;
       phys.z += Math.cos(phys.yaw) * phys.speed * dt;
       const proj = projectPointLocal(track, phys.x, phys.z, phys.trackIdx);
       phys.trackIdx = proj.idx;
       phys.y = proj.y;
-      updateEngineSound(0, false);
       return;
     }
 
     if (g.status !== "racing") {
-      updateEngineSound(0, false);
       return;
     }
 
     if (meServer && meServer.finished) {
-      // Gently cruise to a stop past finish line
-      phys.speed *= Math.exp(-2.2 * dt);
+      phys.speed *= Math.exp(-2.4 * dt);
       phys.x += Math.sin(phys.yaw) * phys.speed * dt;
       phys.z += Math.cos(phys.yaw) * phys.speed * dt;
       const proj = projectPointLocal(track, phys.x, phys.z, phys.trackIdx);
       phys.trackIdx = proj.idx;
       phys.y = proj.y;
-      updateEngineSound(Math.abs(phys.speed), false);
       return;
     }
 
-    // Merge Keyboard + Phone Wheel Inputs
-    let kbThrottle = (keys["KeyW"] || keys["ArrowUp"]) ? 1 : 0;
-    let kbBrake = (keys["KeyS"] || keys["ArrowDown"]) ? 1 : 0;
-    let kbSteer = ((keys["KeyD"] || keys["ArrowRight"]) ? 1 : 0) - ((keys["KeyA"] || keys["ArrowLeft"]) ? 1 : 0);
-    let kbDrift = Boolean(keys["ShiftLeft"] || keys["ShiftRight"]);
-    let kbItem = Boolean(keys["Space"] || keys["KeyE"]);
-
-    let phThrottle = 0, phBrake = 0, phSteer = 0, phDrift = false;
-    if (state.phoneConnected && state.phoneInput) {
-      phThrottle = Number(state.phoneInput.throttle || 0);
-      phBrake = Number(state.phoneInput.brake || 0);
-      phSteer = Number(state.phoneInput.steer || 0);
-      phDrift = Boolean(state.phoneInput.drift);
-    }
-
-    const throttle = Math.max(kbThrottle, phThrottle);
-    const brake = Math.max(kbBrake, phBrake);
-    let steerIn = Math.abs(kbSteer) > Math.abs(phSteer) ? kbSteer : phSteer;
-    steerIn = Math.max(-1, Math.min(1, steerIn));
-    const holdingDrift = kbDrift || phDrift;
-
-    // Trigger item via keyboard edge
-    if (kbItem && !phys.prevItemKey) {
-      state.useItemSeq += 1;
-    }
-    phys.prevItemKey = kbItem;
-
-    // Spinout lock if hit by hazard
-    const spinning = Boolean(meServer && meServer.spinActive);
-    const starActive = Boolean(meServer && meServer.starActive);
-    const shrinkActive = Boolean(meServer && meServer.shrinkActive);
+    const { throttle, brake, steerIn } = input;
     const serverBoost = Boolean(meServer && meServer.boostActive);
     const localBoost = nowSec < phys.localBoostUntil;
-    const isBoosting = serverBoost || localBoost || starActive;
+    const isBoosting = serverBoost || localBoost;
 
-    const ccMax = (g.ccSpec && g.ccSpec.baseMaxSpeed) ? g.ccSpec.baseMaxSpeed : 37.0;
-    let maxFwd = ccMax;
-    if (starActive) maxFwd *= 1.28;
-    else if (isBoosting) maxFwd *= 1.36;
-    if (shrinkActive) maxFwd *= 0.72;
-
+    const ccMax = (g.ccSpec && g.ccSpec.baseMaxSpeed) ? g.ccSpec.baseMaxSpeed : 40.0;
+    const maxFwd = isBoosting ? ccMax * 1.28 : ccMax;
     const grip = track.grip || 1.0;
 
-    if (spinning) {
-      phys.speed *= Math.exp(-3.5 * dt);
-      phys.driftDir = 0;
-      phys.driftTime = 0;
-      phys.driftTier = 0;
+    // Crisp F1 steering response
+    phys.steer += (steerIn - phys.steer) * (1 - Math.exp(-16 * dt));
+
+    const speedTurnFactor = Math.min(1.0, Math.abs(phys.speed) / 8.0);
+    const revSign = phys.speed < -0.5 ? -1 : 1;
+    const turnRate = -steerIn * (2.32 * (0.90 + 0.10 * grip)) * speedTurnFactor * revSign;
+    phys.yaw += turnRate * dt;
+
+    // High-grip F1 acceleration & carbon-ceramic braking
+    if (isBoosting) {
+      phys.speed += (maxFwd - phys.speed) * (1 - Math.exp(-7.0 * dt));
+    } else if (throttle > 0.05) {
+      const accel = (38.0 + 14.0 * grip) * throttle;
+      phys.speed = Math.min(maxFwd, phys.speed + accel * dt);
+    } else if (brake > 0.05) {
+      if (phys.speed > 1.0) {
+        phys.speed = Math.max(0, phys.speed - 62.0 * brake * dt);
+      } else {
+        phys.speed = Math.max(-15.0, phys.speed - 24.0 * brake * dt);
+      }
     } else {
-      // Drift Mini-Turbo state machine
-      if (holdingDrift && phys.speed > 13.0) {
-        if (phys.driftDir === 0 && Math.abs(steerIn) > 0.12) {
-          phys.driftDir = steerIn > 0 ? 1 : -1;
-          phys.driftTime = 0;
-          phys.driftTier = 0;
-          playTone(260, 0.08, "sine", 0.08);
-        }
-        if (phys.driftDir !== 0) {
-          // Charge faster when steering into the drift
-          const chargeRate = (steerIn * phys.driftDir > 0) ? 1.25 : 0.72;
-          phys.driftTime += dt * chargeRate;
-          const prevTier = phys.driftTier;
-          if (phys.driftTime >= 2.2) phys.driftTier = 3;
-          else if (phys.driftTime >= 1.35) phys.driftTier = 2;
-          else if (phys.driftTime >= 0.55) phys.driftTier = 1;
-          if (phys.driftTier > prevTier) {
-            playTone(420 + phys.driftTier * 140, 0.1, "triangle", 0.12);
-          }
-        }
-      } else if (phys.driftDir !== 0) {
-        // Released drift! Trigger Mini-Turbo if charged
-        if (phys.driftTier > 0) {
-          const boostDur = phys.driftTier === 1 ? 0.85 : (phys.driftTier === 2 ? 1.45 : 2.15);
-          phys.localBoostUntil = Math.max(phys.localBoostUntil, nowSec + boostDur);
-          phys.pendingBoostNotify = true;
-          playBoostSound();
-        }
-        phys.driftDir = 0;
-        phys.driftTime = 0;
-        phys.driftTier = 0;
-      }
-
-      // Smooth visual steer
-      phys.steer += (steerIn - phys.steer) * (1 - Math.exp(-14 * dt));
-
-      // Turning rate (right steer = negative yaw change when forward = (+sin(yaw), +cos(yaw)))
-      const speedTurnFactor = Math.min(1.0, Math.abs(phys.speed) / 9.0);
-      const revSign = phys.speed < -0.5 ? -1 : 1;
-      let turnRate = 0;
-      if (phys.driftDir !== 0) {
-        // Base curve in drift direction + counter/tighten control
-        turnRate = -(phys.driftDir * 1.45 + steerIn * 0.85) * speedTurnFactor;
-      } else {
-        turnRate = -steerIn * (2.05 * (0.85 + 0.15 * grip)) * speedTurnFactor * revSign;
-      }
-      phys.yaw += turnRate * dt;
-
-      // Forward / Reverse acceleration
-      if (isBoosting) {
-        phys.speed += (maxFwd - phys.speed) * (1 - Math.exp(-6.0 * dt));
-      } else if (throttle > 0.05) {
-        const accel = (30.0 + 12.0 * grip) * throttle;
-        phys.speed = Math.min(maxFwd, phys.speed + accel * dt);
-      } else if (brake > 0.05) {
-        if (phys.speed > 1.0) {
-          phys.speed = Math.max(0, phys.speed - 44.0 * brake * dt);
-        } else {
-          phys.speed = Math.max(-14.0, phys.speed - 22.0 * brake * dt);
-        }
-      } else {
-        // Coasting drag
-        phys.speed *= Math.exp(-(1.25 * grip) * dt);
-      }
+      phys.speed *= Math.exp(-(1.35 * grip) * dt);
     }
 
     phys.x += Math.sin(phys.yaw) * phys.speed * dt;
@@ -652,10 +706,10 @@
     const halfW = proj.width * 0.5;
     const absLat = Math.abs(proj.lat);
 
-    if (absLat > halfW * 0.96 && !isBoosting && !starActive) {
-      const slowCap = maxFwd * (track.offroadSlowdown || 0.62);
+    if (absLat > halfW * 0.96 && !isBoosting) {
+      const slowCap = maxFwd * (track.offroadSlowdown || 0.68);
       if (phys.speed > slowCap) {
-        phys.speed = Math.max(slowCap, phys.speed - 38.0 * dt);
+        phys.speed = Math.max(slowCap, phys.speed - 40.0 * dt);
       }
     }
 
@@ -665,24 +719,19 @@
         const clamped = Math.sign(proj.lat) * wallLimit;
         phys.x += proj.nx * (clamped - proj.lat);
         phys.z += proj.nz * (clamped - proj.lat);
-        phys.speed *= 0.88;
-        // Gently nudge heading back along track tangent
+        phys.speed *= 0.90;
         const trackYaw = Math.atan2(proj.tx, proj.tz);
         let diff = trackYaw - phys.yaw;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        phys.yaw += diff * 0.25;
+        phys.yaw += diff * 0.28;
       }
     } else if (absLat > halfW + 2.6) {
-      // Rainbow Road: fell off the sky track -> Lakitu-style rescue back to center!
       phys.x = track.points[proj.idx].x;
       phys.z = track.points[proj.idx].z;
       phys.y = track.points[proj.idx].y + 0.5;
       phys.yaw = Math.atan2(proj.tx, proj.tz);
-      phys.speed = 6.0;
-      phys.driftDir = 0;
-      phys.driftTime = 0;
-      phys.driftTier = 0;
+      phys.speed = 8.0;
       playHitSound();
       showToast("✨ Reddet tilbake på Regnbueveien!");
     }
@@ -699,11 +748,14 @@
       }
     }
 
-    // Soft kart-to-kart bump
+    // Soft F1 wheel-to-wheel bump
+    const myId = meServer ? meServer.id : null;
     for (const r of (g.racers || [])) {
-      if (r.id === state.playerId) continue;
-      const dx = phys.x - r.x;
-      const dz = phys.z - r.z;
+      if (r.id === myId) continue;
+      const rx = (otherId && r.id === otherId && otherPhys) ? otherPhys.x : r.x;
+      const rz = (otherId && r.id === otherId && otherPhys) ? otherPhys.z : r.z;
+      const dx = phys.x - rx;
+      const dz = phys.z - rz;
       const d = Math.hypot(dx, dz);
       if (d > 0.05 && d < 2.2) {
         const push = (2.2 - d) * 0.55;
@@ -711,8 +763,32 @@
         phys.z += (dz / d) * push;
       }
     }
+  }
 
-    updateEngineSound(Math.abs(phys.speed), true);
+  function stepLocalPhysics(dt) {
+    const g = state.game;
+    const track = state.track;
+    if (!g || !track) return;
+
+    const nowSec = performance.now() * 0.001;
+    const isSplit = Boolean(g.splitscreen && state.p2Id);
+    const racers = g.racers || [];
+    const me1 = racers.find((r) => r.id === state.playerId);
+    const me2 = isSplit ? racers.find((r) => r.id === state.p2Id) : null;
+
+    const in1 = readPlayerInput(1, isSplit);
+    stepCarPhysics(phys1, g, me1, state.p2Id, isSplit ? phys2 : null, track, dt, nowSec, in1);
+
+    if (isSplit && me2) {
+      const in2 = readPlayerInput(2, true);
+      stepCarPhysics(phys2, g, me2, state.playerId, phys1, track, dt, nowSec, in2);
+    }
+
+    const engineActive = g.status === "racing" && (!me1 || !me1.finished || (isSplit && (!me2 || !me2.finished)));
+    const maxEngSpd = isSplit
+      ? Math.max(Math.abs(phys1.speed), Math.abs(phys2.speed))
+      : Math.abs(phys1.speed);
+    updateEngineSound(maxEngSpd, engineActive);
   }
 
   // ---------------------------------------------------------------------------
@@ -761,15 +837,19 @@
     ctx.fillRect(sx - 3, sy - 3, 6, 6);
 
     // Racers dots
+    const isSplit = Boolean(g.splitscreen && state.p2Id);
     for (const r of (g.racers || [])) {
-      const rx = (r.id === state.playerId) ? phys.x : r.x;
-      const rz = (r.id === state.playerId) ? phys.z : r.z;
+      let rx = r.x, rz = r.z;
+      const isMe = r.id === state.playerId;
+      const isP2 = isSplit && r.id === state.p2Id;
+      if (isMe) { rx = phys1.x; rz = phys1.z; }
+      else if (isP2) { rx = phys2.x; rz = phys2.z; }
       const [mx, my] = toMm(rx, rz);
       ctx.beginPath();
-      ctx.arc(mx, my, r.id === state.playerId ? 5.5 : 3.8, 0, Math.PI * 2);
+      ctx.arc(mx, my, (isMe || isP2) ? 5.5 : 3.8, 0, Math.PI * 2);
       ctx.fillStyle = r.color || "#ffffff";
       ctx.fill();
-      if (r.id === state.playerId) {
+      if (isMe || isP2) {
         ctx.lineWidth = 2;
         ctx.strokeStyle = "#ffffff";
         ctx.stroke();
@@ -780,14 +860,20 @@
   function updateHud(g) {
     if (!g) return;
     const racers = g.racers || [];
+    const isSplit = Boolean(g.splitscreen && state.p2Id);
     const me = racers.find((r) => r.id === state.playerId);
+    const p2 = isSplit ? racers.find((r) => r.id === state.p2Id) : null;
+    const ccMax = (g.ccSpec && g.ccSpec.baseMaxSpeed) ? g.ccSpec.baseMaxSpeed : 40.0;
 
     if (me) {
       if (el.hudRankNum) el.hudRankNum.textContent = String(me.rank || 1);
       if (el.hudRankTotal) el.hudRankTotal.textContent = `/ ${racers.length}`;
       if (el.hudLap) el.hudLap.textContent = `${Math.min(g.laps, me.lap || 1)} / ${g.laps}`;
 
-      // Sound cues on server seq increments
+      if (el.hudP1Rank) el.hudP1Rank.textContent = `${me.rank || 1}.`;
+      if (el.hudP1Total) el.hudP1Total.textContent = `/ ${racers.length}`;
+      if (el.hudP1Lap) el.hudP1Lap.textContent = `${Math.min(g.laps, me.lap || 1)} / ${g.laps}`;
+
       if ((me.hitSeq || 0) > state.lastHitSeq) {
         state.lastHitSeq = me.hitSeq;
         playHitSound();
@@ -796,37 +882,21 @@
         state.lastBoostSeq = me.boostSeq;
         playBoostSound();
       }
-      if ((me.pickupSeq || 0) > state.lastPickupSeq) {
-        state.lastPickupSeq = me.pickupSeq;
-        playTone(680, 0.1, "sine", 0.12);
-      }
+    }
 
-      // Item Roulette UI
-      if (me.itemRolling) {
-        el.hudItemBox?.classList.add("is-rolling");
-        const tickIdx = Math.floor(performance.now() / 85) % ROULETTE_EMOJIS.length;
-        if (el.hudItemEmoji) el.hudItemEmoji.textContent = ROULETTE_EMOJIS[tickIdx];
-        if (el.hudItemName) el.hudItemName.textContent = "Trekker gjenstand...";
-        el.hudItemCharges?.classList.add("hidden");
-      } else if (me.item && ITEMS_META[me.item]) {
-        el.hudItemBox?.classList.remove("is-rolling");
-        const spec = ITEMS_META[me.item];
-        if (el.hudItemEmoji) el.hudItemEmoji.textContent = spec.emoji;
-        if (el.hudItemName) el.hudItemName.textContent = spec.name;
-        if (el.hudItemCharges) {
-          const ch = Number(me.itemCharges || 0);
-          el.hudItemCharges.textContent = `×${ch}`;
-          el.hudItemCharges.classList.toggle("hidden", ch <= 1);
-        }
-      } else {
-        el.hudItemBox?.classList.remove("is-rolling");
-        if (el.hudItemEmoji) el.hudItemEmoji.textContent = "—";
-        if (el.hudItemName) el.hudItemName.textContent = "Ingen gjenstand";
-        el.hudItemCharges?.classList.add("hidden");
+    if (p2) {
+      if (el.hudP2Rank) el.hudP2Rank.textContent = `${p2.rank || 2}.`;
+      if (el.hudP2Total) el.hudP2Total.textContent = `/ ${racers.length}`;
+      if (el.hudP2Lap) el.hudP2Lap.textContent = `${Math.min(g.laps, p2.lap || 1)} / ${g.laps}`;
+      if ((p2.boostSeq || 0) > state.lastP2BoostSeq) {
+        state.lastP2BoostSeq = p2.boostSeq;
+        playBoostSound();
       }
     }
 
-    if (el.hudTimer) el.hudTimer.textContent = formatRaceTime(g.raceElapsed || 0);
+    const timerText = formatRaceTime(g.raceElapsed || 0);
+    if (el.hudTimer) el.hudTimer.textContent = timerText;
+    if (el.hudP1Timer) el.hudP1Timer.textContent = timerText;
 
     // Countdown banner
     if (g.status === "countdown") {
@@ -857,35 +927,34 @@
       }
     }
 
-    // Speed & Drift bar
-    const kmh = Math.max(0, Math.round(Math.abs(phys.speed) * 3.6));
-    if (el.hudSpeedNum) el.hudSpeedNum.textContent = String(kmh);
-    if (el.hudDriftFill && el.hudDriftLabel) {
-      if (phys.driftDir !== 0) {
-        const pct = Math.min(100, Math.round((phys.driftTime / 2.2) * 100));
-        el.hudDriftFill.style.width = `${pct}%`;
-        el.hudDriftFill.style.background = phys.driftTier === 3 ? "#c084fc" : (phys.driftTier === 2 ? "#f97316" : "#38bdf8");
-        el.hudDriftLabel.textContent = phys.driftTier > 0 ? `MINI-TURBO NIVÅ ${phys.driftTier}!` : "Lader drift...";
-      } else {
-        el.hudDriftFill.style.width = "0%";
-        el.hudDriftLabel.textContent = state.phoneConnected ? "MOBILRATT AKTIVT" : "SHIFT for å drifte";
-      }
+    // F1 Cockpit Steering Wheels + Gear + RPM LEDs + Speed
+    if (isSplit) {
+      updateF1WheelHud(el.hudWheelP1, phys1, ccMax);
+      updateF1WheelHud(el.hudWheelP2, phys2, ccMax);
+    } else {
+      updateF1WheelHud(el.hudWheelSingle, phys1, ccMax);
     }
 
-    updatePhoneBadgeUi(state.phoneConnected);
+    updatePhoneBadgeUi(state.phoneConnected, state.p2PhoneConnected);
     drawMinimap(g);
   }
 
-  function updateNametags(g) {
+  function updateNametags(g, views) {
     if (!renderer || !el.kkNametags || !g) return;
     const html = [];
-    for (const r of (g.racers || [])) {
-      if (r.id === state.playerId) continue;
-      const p = renderer.projectToScreen(r.x, r.y + 2.35, r.z);
-      if (!p || p.dist > 140) continue;
-      html.push(
-        `<div class="kk-nametag" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;border-color:${r.color};">${r.rank}. ${r.name}</div>`
-      );
+    for (let vi = 0; vi < views.length; vi++) {
+      const viewerId = views[vi].playerId;
+      for (const r of (g.racers || [])) {
+        if (r.id === viewerId) continue;
+        let rx = r.x, ry = r.y, rz = r.z;
+        if (r.id === state.playerId) { rx = phys1.x; ry = phys1.y; rz = phys1.z; }
+        else if (r.id === state.p2Id) { rx = phys2.x; ry = phys2.y; rz = phys2.z; }
+        const p = renderer.projectWorldToScreen(rx, ry + 1.85, rz, vi);
+        if (!p || p.dist > 140) continue;
+        html.push(
+          `<div class="kk-nametag" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;border-color:${r.color};">${r.rank}. ${r.name}</div>`
+        );
+      }
     }
     el.kkNametags.innerHTML = html.join("");
   }
@@ -893,6 +962,18 @@
   // ---------------------------------------------------------------------------
   // ANIMATION & SERVER SYNC LOOPS
   // ---------------------------------------------------------------------------
+  function buildLocalPose(p, nowSec) {
+    return {
+      x: p.x,
+      y: p.y,
+      z: p.z,
+      yaw: p.yaw,
+      speed: p.speed,
+      steer: p.steer,
+      boostActive: nowSec < p.localBoostUntil,
+    };
+  }
+
   function animationLoop(nowMs) {
     requestAnimationFrame(animationLoop);
     const dt = Math.min(0.05, Math.max(0.004, (nowMs - lastFrameMs) * 0.001));
@@ -902,22 +983,26 @@
 
     stepLocalPhysics(dt);
     const nowSec = nowMs * 0.001;
-    const lookBack = Boolean(keys["KeyC"] || (state.phoneConnected && state.phoneInput && state.phoneInput.lookBack));
-    const localPose = {
-      x: phys.x,
-      y: phys.y,
-      z: phys.z,
-      yaw: phys.yaw,
-      steer: phys.steer,
-      driftDir: phys.driftDir,
-      driftTier: phys.driftTier,
-      boostActive: nowSec < phys.localBoostUntil,
-      spinActive: false,
-    };
+    const isSplit = Boolean(state.game.splitscreen && state.p2Id);
+    const lookBack1 = Boolean(keys["KeyC"] || (state.phoneConnected && state.phoneInput && state.phoneInput.lookBack));
+    const views = [
+      { playerId: state.playerId, localPose: buildLocalPose(phys1, nowSec), lookBack: lookBack1 },
+    ];
+    if (isSplit) {
+      const lookBack2 = Boolean(
+        keys["KeyM"] || keys["Enter"] || keys["Numpad0"]
+        || (state.p2PhoneConnected && state.p2PhoneInput && state.p2PhoneInput.lookBack)
+      );
+      views.push({
+        playerId: state.p2Id,
+        localPose: buildLocalPose(phys2, nowSec),
+        lookBack: lookBack2,
+      });
+    }
 
-    renderer.render(state.game, state.playerId, localPose, { dt, lookBack });
+    renderer.render(state.game, views, { dt });
     updateHud(state.game);
-    updateNametags(state.game);
+    updateNametags(state.game, views);
   }
 
   async function pollLobbyOrState() {
@@ -967,26 +1052,38 @@
     if (state.game.status !== "countdown" && state.game.status !== "racing") return;
     state.syncInFlight = true;
     try {
-      const boostTrig = phys.pendingBoostNotify;
-      phys.pendingBoostNotify = false;
+      const boostTrig1 = phys1.pendingBoostNotify;
+      phys1.pendingBoostNotify = false;
+      const bodyPayload = {
+        roomCode: state.roomCode,
+        playerId: state.playerId,
+        x: phys1.x,
+        y: phys1.y,
+        z: phys1.z,
+        yaw: phys1.yaw,
+        speed: phys1.speed,
+        speedKmh: Math.round(Math.abs(phys1.speed) * 5.2),
+        steer: phys1.steer,
+        boostTriggered: boostTrig1,
+      };
+      if (state.game.splitscreen && state.p2Id) {
+        const boostTrig2 = phys2.pendingBoostNotify;
+        phys2.pendingBoostNotify = false;
+        bodyPayload.p2 = {
+          x: phys2.x,
+          y: phys2.y,
+          z: phys2.z,
+          yaw: phys2.yaw,
+          speed: phys2.speed,
+          speedKmh: Math.round(Math.abs(phys2.speed) * 5.2),
+          steer: phys2.steer,
+          boostTriggered: boostTrig2,
+        };
+      }
       const resp = await fetch("/api/kartkamp/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          roomCode: state.roomCode,
-          playerId: state.playerId,
-          x: phys.x,
-          y: phys.y,
-          z: phys.z,
-          yaw: phys.yaw,
-          speed: phys.speed,
-          speedKmh: Math.round(Math.abs(phys.speed) * 3.6),
-          steer: phys.steer,
-          driftDir: phys.driftDir,
-          driftTier: phys.driftTier,
-          useItemSeq: state.useItemSeq,
-          boostTriggered: boostTrig,
-        }),
+        body: JSON.stringify(bodyPayload),
       });
       const data = await resp.json();
       if (!data.ok || !data.state || state.leaving) return;
@@ -996,8 +1093,11 @@
       // Preserve loaded track on state object
       st.track = state.track;
       state.game = st;
+      state.p2Id = st.localP2Id || state.p2Id;
       state.phoneConnected = Boolean(st.phoneConnected);
       if (st.phoneInput) state.phoneInput = st.phoneInput;
+      state.p2PhoneConnected = Boolean(st.p2PhoneConnected);
+      if (st.p2PhoneInput) state.p2PhoneInput = st.p2PhoneInput;
 
       if (st.status === "finished" && el.modalFinish.classList.contains("hidden")) {
         showFinishModal(st);
@@ -1012,17 +1112,33 @@
 
   async function pollPhoneController() {
     if (!state.roomCode || !state.playerId) return;
-    // During racing when already connected, syncRaceTelemetry already fetches phoneInput every 55ms,
-    // so run extra phone poll during lobby / modal or at 30 Hz when connected in race.
     try {
-      const resp = await fetch(`/api/kartkamp/controller/poll?room=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.playerId)}`);
-      const data = await resp.json();
-      if (!data.ok) return;
-      const wasConnected = state.phoneConnected;
-      state.phoneConnected = Boolean(data.connected);
-      if (data.input) state.phoneInput = data.input;
-      if (wasConnected !== state.phoneConnected) {
-        updatePhoneBadgeUi(state.phoneConnected);
+      const reqs = [
+        fetch(`/api/kartkamp/controller/poll?room=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.playerId)}`)
+          .then((r) => r.json())
+          .catch(() => null),
+      ];
+      if (state.game && state.game.splitscreen && state.p2Id) {
+        reqs.push(
+          fetch(`/api/kartkamp/controller/poll?room=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.p2Id)}`)
+            .then((r) => r.json())
+            .catch(() => null)
+        );
+      }
+      const [d1, d2] = await Promise.all(reqs);
+      let changed = false;
+      if (d1 && d1.ok) {
+        if (state.phoneConnected !== Boolean(d1.connected)) changed = true;
+        state.phoneConnected = Boolean(d1.connected);
+        if (d1.input) state.phoneInput = d1.input;
+      }
+      if (d2 && d2.ok) {
+        if (state.p2PhoneConnected !== Boolean(d2.connected)) changed = true;
+        state.p2PhoneConnected = Boolean(d2.connected);
+        if (d2.input) state.p2PhoneInput = d2.input;
+      }
+      if (changed) {
+        updatePhoneBadgeUi(state.phoneConnected, state.p2PhoneConnected);
       }
     } catch (_) {}
   }
@@ -1063,9 +1179,14 @@
       await pollLobbyOrState();
     }
 
+    mountF1WheelHud(el.hudWheelSingle, "#ef4444");
+    mountF1WheelHud(el.hudWheelP1, "#ef4444");
+    mountF1WheelHud(el.hudWheelP2, "#38bdf8");
+
     // Lobby controls
     el.selLaps?.addEventListener("change", () => updateSettings({ laps: Number(el.selLaps.value) }));
     el.selCcClass?.addEventListener("change", () => updateSettings({ ccClass: el.selCcClass.value }));
+    el.selSplitscreen?.addEventListener("change", () => updateSettings({ splitscreen: el.selSplitscreen.value === "split" }));
     el.selBotCount?.addEventListener("change", () => updateSettings({ botCount: Number(el.selBotCount.value) }));
     el.selBotDiff?.addEventListener("change", () => updateSettings({ botDifficulty: el.selBotDiff.value }));
 
@@ -1128,12 +1249,18 @@
     });
 
     // Phone pairing modal
-    el.btnLobbyPhone?.addEventListener("click", openPhonePairingModal);
-    el.btnOpenPhonePairSide?.addEventListener("click", openPhonePairingModal);
-    el.btnRacePhone?.addEventListener("click", openPhonePairingModal);
+    const openP1Modal = () => openPhonePairingModal(state.playerId, state.playerName || "Spiller 1");
+    const openP2Modal = () => {
+      if (state.p2Id) openPhonePairingModal(state.p2Id, "Spiller 2");
+    };
+    el.btnLobbyPhone?.addEventListener("click", openP1Modal);
+    el.btnOpenPhonePairSide?.addEventListener("click", openP1Modal);
+    el.btnOpenPhonePairP2?.addEventListener("click", openP2Modal);
+    el.btnRacePhone?.addEventListener("click", openP1Modal);
+    el.btnRacePhoneP2?.addEventListener("click", openP2Modal);
     el.btnPausePhone?.addEventListener("click", () => {
       el.modalPause.classList.add("hidden");
-      openPhonePairingModal();
+      openP1Modal();
     });
     el.btnClosePhoneModal?.addEventListener("click", () => el.modalPhonePair?.classList.add("hidden"));
     el.modalPhonePair?.addEventListener("click", (e) => {
@@ -1145,16 +1272,20 @@
       }
     });
     el.btnDisconnectPhone?.addEventListener("click", async () => {
+      const targetPid = state.pairingTargetId || state.playerId;
       await fetch("/api/kartkamp/controller/disconnect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),
+        body: JSON.stringify({ roomCode: state.roomCode, playerId: targetPid }),
       }).catch(() => {});
-      updatePhoneBadgeUi(false);
+      if (targetPid === state.p2Id) {
+        updatePhoneBadgeUi(state.phoneConnected, false);
+      } else {
+        updatePhoneBadgeUi(false, state.p2PhoneConnected);
+      }
     });
 
     // Race UI buttons
-    el.hudItemBox?.addEventListener("click", () => { state.useItemSeq += 1; });
     el.btnSoundToggle?.addEventListener("click", () => {
       state.soundEnabled = !state.soundEnabled;
       if (el.btnSoundToggle) el.btnSoundToggle.textContent = state.soundEnabled ? "🔊" : "🔇";
@@ -1208,9 +1339,10 @@
     }, 55);
 
     function schedulePhonePoll() {
-      const delay = state.phoneConnected ? 45 : 650;
+      const anyPhone = state.phoneConnected || state.p2PhoneConnected;
+      const delay = anyPhone ? 45 : 650;
       state.phonePollTimer = setTimeout(async () => {
-        if (!state.game || state.game.status === "lobby" || state.phoneConnected) {
+        if (!state.game || state.game.status === "lobby" || anyPhone) {
           await pollPhoneController();
         }
         schedulePhonePoll();

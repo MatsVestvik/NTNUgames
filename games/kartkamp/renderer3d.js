@@ -1,8 +1,8 @@
 /**
  * Kartkamp 3D WebGL1 Renderer
- * Dependency-free 3D Mario Kart-style renderer with curved 3D spline tracks,
- * elevation, curbs, scenery, rotating item boxes, shells, bananas,
- * detailed articulated Go-Karts, drift sparks, boost flames, and smooth chase camera.
+ * First-person Formula 1 & Splitscreen 3D renderer with curved spline tracks,
+ * elevation, curbs, scenery, boost pads, detailed F1 cars, cockpit nose & front wheels,
+ * subtle corner roll, speed-scaled FOV, and per-viewport nametag projection.
  */
 (function () {
   "use strict";
@@ -255,25 +255,20 @@
       this.textures = this._buildTextures();
       this.cubeMesh = this._buildUnitCubeMesh();
       this.kartMeshes = this._buildKartMeshes();
-      this.bananaMesh = this._buildBananaMesh();
-      this.shellMesh = this._buildShellMesh();
+      this.cockpitMeshes = this._buildCockpitMeshes();
 
       this.staticTrackGroups = [];
       this.track = null;
       this.skyColor = [0.32, 0.66, 0.96];
       this.fogColor = [0.64, 0.84, 0.98];
 
-      // Camera smoothing state
-      this.camPos = [0, 8, 95];
-      this.camTarget = [0, 2, 70];
-      this.camFovDeg = 64;
-      this.camRoll = 0;
-      this.camInit = false;
-
-      // View projection cache for screen projections (nametags)
-      this.lastViewProj = matIdentity();
+      // Per-viewport camera state & screen projection cache (1 or 2 splitscreen views)
+      this.viewStates = [
+        { camFovDeg: 68, camRoll: 0 },
+        { camFovDeg: 68, camRoll: 0 },
+      ];
+      this.viewRects = [];
       this.remoteInterp = new Map();
-      this.sparks = [];
     }
 
     _compileShader(type, src) {
@@ -382,23 +377,6 @@
         }
       }, false);
 
-      const texItemBox = this._makeCanvasTexture(128, (ctx, s) => {
-        const grad = ctx.createLinearGradient(0, 0, s, s);
-        grad.addColorStop(0, "#fbbf24");
-        grad.addColorStop(0.5, "#f97316");
-        grad.addColorStop(1, "#ec4899");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, s, s);
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 10;
-        ctx.strokeRect(5, 5, s - 10, s - 10);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "900 84px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("?", s / 2, s / 2 + 4);
-      }, false);
-
       const texGround = this._makeCanvasTexture(128, (ctx, s) => {
         ctx.fillStyle = "#e2e8f0";
         ctx.fillRect(0, 0, s, s);
@@ -407,7 +385,7 @@
         ctx.fillRect(s / 2, s / 2, s / 2, s / 2);
       });
 
-      return { texWhite, texAsphalt, texRainbowRoad, texChecker, texBoost, texItemBox, texGround };
+      return { texWhite, texAsphalt, texRainbowRoad, texChecker, texBoost, texGround };
     }
 
     _uploadMesh(floatData) {
@@ -425,38 +403,53 @@
     }
 
     _buildKartMeshes() {
-      // Body mesh uses white tint so uTint paints the player color cleanly;
-      // dark trim/seat/exhaust mesh uses fixed dark/metallic vertex colors.
+      // Sleek open-wheel Formula 1 exterior chassis (white vertex base tinted via uTint)
       const body = [];
-      // Main chassis + front nose + rear spoiler wing
-      pushBox(body, 0, 0.38, 0.1, 1.48, 0.36, 2.35, [1.0, 1.0, 1.0]);
-      pushBox(body, 0, 0.56, -0.45, 0.92, 0.28, 0.9, [0.94, 0.94, 0.94]);
-      pushBox(body, 0, 0.32, 1.32, 1.38, 0.24, 0.42, [0.95, 0.95, 0.95]);
-      // Side pods
-      pushBox(body, -0.84, 0.35, 0.05, 0.28, 0.26, 1.4, [0.85, 0.85, 0.85]);
-      pushBox(body, 0.84, 0.35, 0.05, 0.28, 0.26, 1.4, [0.85, 0.85, 0.85]);
-      // Rear spoiler
-      pushBox(body, 0, 0.92, -1.06, 1.65, 0.10, 0.38, [1.0, 1.0, 1.0]);
-      // Driver torso & helmet (top colored)
-      pushBox(body, 0, 0.82, -0.1, 0.58, 0.46, 0.48, [1.0, 1.0, 1.0]);
-      pushBox(body, 0, 1.24, -0.08, 0.54, 0.48, 0.54, [0.98, 0.98, 0.98]);
+      // Main monocoque tub & tapered nose cone (+Z forward)
+      pushBox(body, 0, 0.36, 0.25, 0.64, 0.34, 2.75, [1.0, 1.0, 1.0]);
+      pushBox(body, 0, 0.30, 1.82, 0.34, 0.20, 0.76, [0.96, 0.96, 0.96]);
+      // Sidepods
+      pushBox(body, -0.58, 0.35, -0.35, 0.48, 0.34, 1.38, [0.90, 0.90, 0.90]);
+      pushBox(body, 0.58, 0.35, -0.35, 0.48, 0.34, 1.38, [0.90, 0.90, 0.90]);
+      // Engine cover, shark fin & airbox intake
+      pushBox(body, 0, 0.72, -0.68, 0.36, 0.46, 1.08, [0.95, 0.95, 0.95]);
+      pushBox(body, 0, 1.02, -0.25, 0.30, 0.24, 0.40, [0.88, 0.88, 0.88]);
+      // Front wing main plane & endplates
+      pushBox(body, 0, 0.19, 2.02, 2.16, 0.10, 0.44, [1.0, 1.0, 1.0]);
+      pushBox(body, -1.06, 0.28, 2.00, 0.08, 0.28, 0.52, [0.92, 0.92, 0.92]);
+      pushBox(body, 1.06, 0.28, 2.00, 0.08, 0.28, 0.52, [0.92, 0.92, 0.92]);
+      // Rear wing upper plane & endplates
+      pushBox(body, 0, 0.98, -1.52, 1.54, 0.12, 0.42, [1.0, 1.0, 1.0]);
+      pushBox(body, -0.76, 0.74, -1.52, 0.08, 0.62, 0.46, [0.92, 0.92, 0.92]);
+      pushBox(body, 0.76, 0.74, -1.52, 0.08, 0.62, 0.46, [0.92, 0.92, 0.92]);
+      // Driver helmet
+      pushBox(body, 0, 0.94, 0.14, 0.36, 0.34, 0.38, [0.98, 0.98, 0.98]);
 
       const trim = [];
-      // Dark engine + exhaust pipes + spoiler struts + steering wheel + helmet visor
-      pushBox(trim, 0, 0.62, -0.92, 0.72, 0.34, 0.55, [0.22, 0.25, 0.31]);
-      pushBox(trim, -0.34, 0.74, -1.24, 0.16, 0.16, 0.42, [0.55, 0.60, 0.68]);
-      pushBox(trim, 0.34, 0.74, -1.24, 0.16, 0.16, 0.42, [0.55, 0.60, 0.68]);
-      pushBox(trim, -0.45, 0.72, -1.05, 0.1, 0.38, 0.1, [0.25, 0.28, 0.34]);
-      pushBox(trim, 0.45, 0.72, -1.05, 0.1, 0.38, 0.1, [0.25, 0.28, 0.34]);
-      // Visor on front of helmet (+Z)
-      pushBox(trim, 0, 1.24, 0.20, 0.46, 0.18, 0.08, [0.08, 0.12, 0.20]);
-      // Rear wheels (non-steering wide)
-      pushBox(trim, -0.96, 0.38, -0.82, 0.38, 0.72, 0.72, [0.11, 0.13, 0.16]);
-      pushBox(trim, 0.96, 0.38, -0.82, 0.38, 0.72, 0.72, [0.11, 0.13, 0.16]);
+      // Carbon floor plank, rear diffuser & DRS support pillar
+      pushBox(trim, 0, 0.14, -0.05, 1.58, 0.08, 3.05, [0.12, 0.14, 0.18]);
+      pushBox(trim, 0, 0.60, -1.48, 0.14, 0.72, 0.18, [0.15, 0.17, 0.22]);
+      // Halo hoop around cockpit + visor
+      pushBox(trim, 0, 0.92, 0.64, 0.08, 0.24, 0.10, [0.14, 0.16, 0.20]);
+      pushBox(trim, -0.26, 1.02, 0.24, 0.08, 0.08, 0.86, [0.14, 0.16, 0.20]);
+      pushBox(trim, 0.26, 1.02, 0.24, 0.08, 0.08, 0.86, [0.14, 0.16, 0.20]);
+      pushBox(trim, 0, 0.95, 0.34, 0.30, 0.13, 0.06, [0.06, 0.10, 0.18]);
+      // Front & rear suspension wishbones
+      pushBox(trim, -0.54, 0.36, 1.24, 0.56, 0.06, 0.24, [0.18, 0.20, 0.25]);
+      pushBox(trim, 0.54, 0.36, 1.24, 0.56, 0.06, 0.24, [0.18, 0.20, 0.25]);
+      pushBox(trim, -0.52, 0.36, -1.12, 0.56, 0.07, 0.26, [0.18, 0.20, 0.25]);
+      pushBox(trim, 0.52, 0.36, -1.12, 0.56, 0.07, 0.26, [0.18, 0.20, 0.25]);
+      // Wide rear F1 slick tires + wheel hubs + rear rain light
+      pushBox(trim, -0.94, 0.42, -1.12, 0.44, 0.80, 0.80, [0.09, 0.10, 0.12]);
+      pushBox(trim, 0.94, 0.42, -1.12, 0.44, 0.80, 0.80, [0.09, 0.10, 0.12]);
+      pushBox(trim, -0.96, 0.42, -1.12, 0.46, 0.40, 0.40, [0.65, 0.70, 0.78]);
+      pushBox(trim, 0.96, 0.42, -1.12, 0.46, 0.40, 0.40, [0.65, 0.70, 0.78]);
+      pushBox(trim, 0, 0.46, -1.70, 0.14, 0.14, 0.08, [0.92, 0.16, 0.16]);
 
       const frontWheel = [];
-      pushBox(frontWheel, 0, 0, 0, 0.32, 0.58, 0.58, [0.12, 0.14, 0.18]);
-      pushBox(frontWheel, 0, 0, 0, 0.35, 0.26, 0.26, [0.75, 0.80, 0.88]);
+      pushBox(frontWheel, 0, 0, 0, 0.36, 0.76, 0.76, [0.09, 0.10, 0.12]);
+      pushBox(frontWheel, 0, 0, 0, 0.38, 0.38, 0.38, [0.70, 0.75, 0.82]);
+      pushBox(frontWheel, 0, 0, 0, 0.37, 0.54, 0.54, [0.82, 0.16, 0.18]);
 
       return {
         body: this._uploadMesh(body),
@@ -465,20 +458,35 @@
       };
     }
 
-    _buildBananaMesh() {
-      const v = [];
-      pushBox(v, 0, 0.12, 0, 0.95, 0.22, 0.95, [0.98, 0.84, 0.12]);
-      pushBox(v, 0, 0.48, 0, 0.46, 0.62, 0.46, [0.99, 0.88, 0.20]);
-      pushBox(v, 0, 0.84, 0, 0.22, 0.22, 0.22, [0.45, 0.28, 0.10]);
-      return this._uploadMesh(v);
-    }
+    _buildCockpitMeshes() {
+      // First-person cockpit forward nose, front wing, suspension wishbones & side mirrors
+      // Kept low (y <= 0.72) so driver-eye at y = 1.08 has full unobstructed track visibility.
+      const body = [];
+      pushBox(body, 0, 0.42, 1.15, 0.54, 0.24, 1.48, [1.0, 1.0, 1.0]);
+      pushBox(body, 0, 0.34, 2.02, 0.32, 0.18, 0.62, [0.96, 0.96, 0.96]);
+      pushBox(body, 0, 0.24, 2.18, 2.08, 0.08, 0.38, [1.0, 1.0, 1.0]);
+      pushBox(body, -1.04, 0.33, 2.16, 0.07, 0.25, 0.46, [0.92, 0.92, 0.92]);
+      pushBox(body, 1.04, 0.33, 2.16, 0.07, 0.25, 0.46, [0.92, 0.92, 0.92]);
+      // Side mirror housings
+      pushBox(body, -0.62, 0.72, 0.66, 0.22, 0.10, 0.14, [0.95, 0.95, 0.95]);
+      pushBox(body, 0.62, 0.72, 0.66, 0.22, 0.10, 0.14, [0.95, 0.95, 0.95]);
 
-    _buildShellMesh() {
-      const v = [];
-      pushBox(v, 0, 0.22, 0, 1.06, 0.30, 1.06, [0.95, 0.95, 0.95]);
-      pushBox(v, 0, 0.46, 0, 0.92, 0.42, 0.92, [1.0, 1.0, 1.0]);
-      pushBox(v, 0, 0.70, 0, 0.54, 0.20, 0.54, [0.92, 0.96, 1.0]);
-      return this._uploadMesh(v);
+      const trim = [];
+      // Carbon cockpit rim, front suspension arms, mirror stalks & aerodynamic bargeboards
+      pushBox(trim, -0.34, 0.60, 0.56, 0.09, 0.12, 0.85, [0.12, 0.14, 0.18]);
+      pushBox(trim, 0.34, 0.60, 0.56, 0.09, 0.12, 0.85, [0.12, 0.14, 0.18]);
+      pushBox(trim, -0.58, 0.38, 1.24, 0.62, 0.06, 0.22, [0.16, 0.18, 0.24]);
+      pushBox(trim, 0.58, 0.38, 1.24, 0.62, 0.06, 0.22, [0.16, 0.18, 0.24]);
+      pushBox(trim, -0.48, 0.68, 0.66, 0.22, 0.04, 0.06, [0.15, 0.17, 0.22]);
+      pushBox(trim, 0.48, 0.68, 0.66, 0.22, 0.04, 0.06, [0.15, 0.17, 0.22]);
+      // Thin reflective mirror glass facing driver
+      pushBox(trim, -0.62, 0.72, 0.58, 0.18, 0.08, 0.02, [0.45, 0.72, 0.92]);
+      pushBox(trim, 0.62, 0.72, 0.58, 0.18, 0.08, 0.02, [0.45, 0.72, 0.92]);
+
+      return {
+        body: this._uploadMesh(body),
+        trim: this._uploadMesh(trim),
+      };
     }
 
     setTrack(track) {
@@ -712,27 +720,35 @@
       gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
     }
 
-    projectToScreen(x, y, z) {
-      const m = this.lastViewProj;
+    projectToScreen(x, y, z, viewIdx = 0) {
+      return this.projectWorldToScreen(x, y, z, viewIdx);
+    }
+
+    projectWorldToScreen(x, y, z, viewIdx = 0) {
+      const rect = this.viewRects[viewIdx];
+      if (!rect || !rect.viewProj) return null;
+      const m = rect.viewProj;
       const cx = m[0] * x + m[4] * y + m[8] * z + m[12];
       const cy = m[1] * x + m[5] * y + m[9] * z + m[13];
       const cw = m[3] * x + m[7] * y + m[11] * z + m[15];
       if (cw <= 0.05) return null;
       const ndcX = cx / cw;
       const ndcY = cy / cw;
-      if (ndcX < -1.15 || ndcX > 1.15 || ndcY < -1.15 || ndcY > 1.15) return null;
+      if (ndcX < -1.12 || ndcX > 1.12 || ndcY < -1.08 || ndcY > 1.08) return null;
       return {
-        x: (ndcX * 0.5 + 0.5) * this.canvas.clientWidth,
-        y: (-ndcY * 0.5 + 0.5) * this.canvas.clientHeight,
+        x: rect.cssVx + (ndcX * 0.5 + 0.5) * rect.cssVw,
+        y: rect.cssVy + (-ndcY * 0.5 + 0.5) * rect.cssVh,
         dist: cw,
       };
     }
 
-    render(state, myPlayerId, localPose, opts = {}) {
+    render(state, viewsOrPlayerId, optsOrPose = {}, maybeOpts = {}) {
       const gl = this.gl;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(2, Math.floor(this.canvas.clientWidth * dpr));
-      const h = Math.max(2, Math.floor(this.canvas.clientHeight * dpr));
+      const clientW = Math.max(2, this.canvas.clientWidth || 2);
+      const clientH = Math.max(2, this.canvas.clientHeight || 2);
+      const w = Math.max(2, Math.floor(clientW * dpr));
+      const h = Math.max(2, Math.floor(clientH * dpr));
       if (this.canvas.width !== w || this.canvas.height !== h) {
         this.canvas.width = w;
         this.canvas.height = h;
@@ -742,202 +758,213 @@
         this.setTrack(state.track);
       }
 
-      gl.viewport(0, 0, w, h);
-      gl.enable(gl.DEPTH_TEST);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.clearColor(this.skyColor[0], this.skyColor[1], this.skyColor[2], 1.0);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      let views;
+      let opts;
+      if (Array.isArray(viewsOrPlayerId)) {
+        views = viewsOrPlayerId;
+        opts = optsOrPose || {};
+      } else {
+        opts = maybeOpts || {};
+        views = [{
+          playerId: viewsOrPlayerId,
+          localPose: optsOrPose || null,
+          lookBack: Boolean(opts.lookBack),
+        }];
+      }
 
       const now = performance.now() * 0.001;
       const dt = Math.min(0.05, Math.max(0.004, opts.dt || 0.016));
-      const lookBack = Boolean(opts.lookBack);
       const racers = (state && state.racers) ? state.racers : [];
 
-      // Choose camera follow target
-      let follow = localPose;
-      if (!follow) {
-        follow = racers.find((r) => r.id === myPlayerId) || racers[0] || { x: 0, y: 1, z: 68, yaw: 1.57, steer: 0 };
-      }
-
-      const fyaw = follow.yaw || 0;
-      const backSign = lookBack ? -1 : 1;
-      const fx = Math.sin(fyaw) * backSign;
-      const fz = Math.cos(fyaw) * backSign;
-      const camDist = lookBack ? 9.8 : 9.4;
-      const camHeight = lookBack ? 4.4 : 4.2;
-
-      const desiredPos = [
-        follow.x - fx * camDist,
-        follow.y + camHeight,
-        follow.z - fz * camDist,
-      ];
-      const desiredTarget = [
-        follow.x + fx * 6.0,
-        follow.y + 1.4,
-        follow.z + fz * 6.0,
-      ];
-
-      if (!this.camInit) {
-        this.camPos = desiredPos;
-        this.camTarget = desiredTarget;
-        this.camInit = true;
-      } else {
-        const lerpPos = 1 - Math.exp(-12 * dt);
-        const lerpTgt = 1 - Math.exp(-16 * dt);
-        for (let i = 0; i < 3; i++) {
-          this.camPos[i] += (desiredPos[i] - this.camPos[i]) * lerpPos;
-          this.camTarget[i] += (desiredTarget[i] - this.camTarget[i]) * lerpTgt;
+      // Pre-compute interpolated / local pose for every racer once per frame
+      const poseById = new Map();
+      for (const v of views) {
+        if (v && v.playerId && v.localPose) {
+          poseById.set(v.playerId, {
+            rx: v.localPose.x,
+            ry: v.localPose.y,
+            rz: v.localPose.z,
+            ryaw: v.localPose.yaw,
+            rSteer: v.localPose.steer || 0,
+            isBoosting: Boolean(v.localPose.boostActive),
+            speed: Math.abs(v.localPose.speed || 0),
+          });
         }
       }
-
-      const meState = racers.find((r) => r.id === myPlayerId);
-      const boostFov = (localPose && localPose.boostActive) || (meState && (meState.boostActive || meState.starActive));
-      const targetFov = boostFov ? 76 : 63;
-      this.camFovDeg += (targetFov - this.camFovDeg) * (1 - Math.exp(-8 * dt));
-
-      const projMat = matPerspective((this.camFovDeg * Math.PI) / 180, w / h, 0.5, 620.0);
-      const viewMat = matLookAt(this.camPos, this.camTarget, [0, 1, 0]);
-      this.lastViewProj = matMul(projMat, viewMat);
-
-      gl.useProgram(this.program);
-      gl.uniformMatrix4fv(this.loc.uProj, false, projMat);
-      gl.uniformMatrix4fv(this.loc.uView, false, viewMat);
-      gl.uniform3fv(this.loc.uFogColor, this.fogColor);
-      gl.uniform1f(this.loc.uFogNear, 110.0);
-      gl.uniform1f(this.loc.uFogFar, 430.0);
-
-      // Draw static track geometry
-      const idMat = matIdentity();
-      for (const grp of this.staticTrackGroups) {
-        this._drawMesh(grp.mesh, idMat, grp.tex, [1, 1, 1], 1.0, grp.unlit);
-      }
-
-      // Draw rotating Item Boxes
-      const hiddenSet = new Set((state && state.hiddenBoxes) || []);
-      const boxes = (this.track && this.track.itemBoxes) || [];
-      for (let i = 0; i < boxes.length; i++) {
-        const b = boxes[i];
-        if (hiddenSet.has(b.id)) continue;
-        const bob = Math.sin(now * 3.2 + i * 0.9) * 0.28;
-        const mBox = matCompose(b.x, b.y + bob, b.z, now * 1.9 + i, Math.sin(now * 2 + i) * 0.25, now * 0.9, 1.55, 1.55, 1.55);
-        this._drawMesh(this.cubeMesh, mBox, this.textures.texItemBox, [1, 1, 1], 1.0, true);
-      }
-
-      // Draw Hazards (bananas & shells)
-      const hazards = (state && state.hazards) || [];
-      for (let i = 0; i < hazards.length; i++) {
-        const hz = hazards[i];
-        if (hz.kind === "banana") {
-          const m = matCompose(hz.x, hz.y, hz.z, now * 1.4 + i, 0, 0, 1.15, 1.15, 1.15);
-          this._drawMesh(this.bananaMesh, m, this.textures.texWhite, [1, 1, 1], 1.0, false);
-        } else {
-          const tint = hz.kind === "green_shell"
-            ? [0.16, 0.85, 0.34]
-            : (hz.kind === "red_shell" ? [0.95, 0.22, 0.28] : [0.18, 0.72, 1.0]);
-          const bob = hz.kind === "blue_shell" ? Math.sin(now * 8) * 0.25 : 0;
-          const m = matCompose(hz.x, hz.y + bob, hz.z, now * 8.5, 0, 0, 1.15, 1.15, 1.15);
-          this._drawMesh(this.shellMesh, m, this.textures.texWhite, tint, 1.0, false);
-        }
-      }
-
-      // Draw Racers (Karts)
       for (const r of racers) {
+        if (poseById.has(r.id)) continue;
         let rx = r.x, ry = r.y, rz = r.z, ryaw = r.yaw;
-        let rSteer = r.steer || 0;
-        let rDriftDir = r.driftDir || 0;
-        let rDriftTier = r.driftTier || 0;
-        let isBoosting = Boolean(r.boostActive || r.starActive);
-        let isSpin = Boolean(r.spinActive);
-        let isShrink = Boolean(r.shrinkActive);
-        let isShield = Boolean(r.shieldActive);
-        let isStar = Boolean(r.starActive);
-
-        if (r.id === myPlayerId && localPose) {
-          rx = localPose.x;
-          ry = localPose.y;
-          rz = localPose.z;
-          ryaw = localPose.yaw;
-          rSteer = localPose.steer || 0;
-          rDriftDir = localPose.driftDir || 0;
-          rDriftTier = localPose.driftTier || 0;
-          isBoosting = Boolean(localPose.boostActive || r.starActive);
-          isSpin = Boolean(localPose.spinActive || r.spinActive);
+        let interp = this.remoteInterp.get(r.id);
+        if (!interp) {
+          interp = { x: rx, y: ry, z: rz, yaw: ryaw };
+          this.remoteInterp.set(r.id, interp);
         } else {
-          // Smooth remote kart interpolation
-          let interp = this.remoteInterp.get(r.id);
-          if (!interp) {
-            interp = { x: rx, y: ry, z: rz, yaw: ryaw };
-            this.remoteInterp.set(r.id, interp);
+          const k = 1 - Math.exp(-15 * dt);
+          interp.x += (rx - interp.x) * k;
+          interp.y += (ry - interp.y) * k;
+          interp.z += (rz - interp.z) * k;
+          let dyaw = ryaw - interp.yaw;
+          while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+          while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+          interp.yaw += dyaw * k;
+        }
+        poseById.set(r.id, {
+          rx: interp.x,
+          ry: interp.y,
+          rz: interp.z,
+          ryaw: interp.yaw,
+          rSteer: r.steer || 0,
+          isBoosting: Boolean(r.boostActive),
+          speed: Math.abs(r.speed || 0),
+        });
+      }
+
+      const viewCount = Math.min(2, Math.max(1, views.length));
+      this.viewRects = [];
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.clearColor(this.skyColor[0], this.skyColor[1], this.skyColor[2], 1.0);
+      gl.useProgram(this.program);
+      gl.uniform3fv(this.loc.uFogColor, this.fogColor);
+      gl.uniform1f(this.loc.uFogNear, 115.0);
+      gl.uniform1f(this.loc.uFogFar, 450.0);
+
+      const idMat = matIdentity();
+
+      for (let vi = 0; vi < viewCount; vi++) {
+        const view = views[vi] || {};
+        const viewPid = view.playerId;
+
+        let vx = 0, vy = 0, vw = w, vh = h;
+        let cssVx = 0, cssVy = 0, cssVw = clientW, cssVh = clientH;
+        if (viewCount === 2) {
+          const halfH = Math.floor(h * 0.5);
+          const halfCssH = clientH * 0.5;
+          if (vi === 0) {
+            // Top viewport in GL (y from bottom) = Player 1
+            vy = halfH;
+            vh = h - halfH;
+            cssVy = 0;
+            cssVh = halfCssH;
           } else {
-            const k = 1 - Math.exp(-14 * dt);
-            interp.x += (rx - interp.x) * k;
-            interp.y += (ry - interp.y) * k;
-            interp.z += (rz - interp.z) * k;
-            let dyaw = ryaw - interp.yaw;
-            while (dyaw > Math.PI) dyaw -= Math.PI * 2;
-            while (dyaw < -Math.PI) dyaw += Math.PI * 2;
-            interp.yaw += dyaw * k;
-          }
-          rx = interp.x; ry = interp.y; rz = interp.z; ryaw = interp.yaw;
-        }
-
-        const scale = isShrink ? 0.65 : 1.0;
-        const spinAdd = isSpin ? now * 16.0 : 0.0;
-        const driftYaw = rDriftDir !== 0 ? rDriftDir * 0.28 : 0.0;
-        const visualYaw = ryaw + driftYaw + spinAdd;
-        const bodyCol = isStar ? hslToRgb((now * 340) % 360, 0.95, 0.60) : hexToRgb(r.color);
-
-        const mKart = matCompose(rx, ry, rz, visualYaw, 0, rSteer * 0.06, scale, scale, scale);
-        this._drawMesh(this.kartMeshes.body, mKart, this.textures.texWhite, bodyCol, 1.0, false);
-        this._drawMesh(this.kartMeshes.trim, mKart, this.textures.texWhite, [1, 1, 1], 1.0, false);
-
-        // Front steerable wheels
-        const cy = Math.cos(visualYaw);
-        const sy = Math.sin(visualYaw);
-        for (const side of [-0.90, 0.90]) {
-          const lx = side * scale;
-          const lz = 0.85 * scale;
-          const wx = rx + lx * cy + lz * sy;
-          const wz = rz - lx * sy + lz * cy;
-          const mWheel = matCompose(wx, ry + 0.30 * scale, wz, visualYaw + rSteer * 0.45, 0, 0, scale, scale, scale);
-          this._drawMesh(this.kartMeshes.frontWheel, mWheel, this.textures.texWhite, [1, 1, 1], 1.0, false);
-        }
-
-        // Exhaust flames when boosting
-        if (isBoosting) {
-          for (const exOff of [-0.34, 0.34]) {
-            const lx = exOff * scale;
-            const lz = -1.62 * scale;
-            const fxPos = [rx + lx * cy + lz * sy, ry + 0.72 * scale, rz - lx * sy + lz * cy];
-            const flen = (0.7 + Math.sin(now * 45 + exOff) * 0.25) * scale;
-            const mFlame = matCompose(fxPos[0], fxPos[1], fxPos[2], visualYaw, 0, 0, 0.26 * scale, 0.26 * scale, flen);
-            this._drawMesh(this.cubeMesh, mFlame, this.textures.texWhite, [1.0, 0.56, 0.10], 0.92, true);
+            // Bottom viewport in GL = Player 2
+            vy = 0;
+            vh = halfH;
+            cssVy = halfCssH;
+            cssVh = clientH - halfCssH;
           }
         }
 
-        // Drift sparks at rear wheels
-        if (rDriftTier > 0 && rDriftDir !== 0) {
-          const sparkCol = rDriftTier === 1
-            ? [0.22, 0.74, 0.98]
-            : (rDriftTier === 2 ? [0.98, 0.52, 0.10] : [0.85, 0.28, 0.98]);
-          for (const side of [-0.96, 0.96]) {
-            const lx = side * scale;
-            const lz = -1.05 * scale;
-            const spx = rx + lx * cy + lz * sy;
-            const spz = rz - lx * sy + lz * cy;
-            const sc = (0.28 + rDriftTier * 0.12) * scale;
-            const mSpark = matCompose(spx, ry + 0.22 * scale, spz, now * 12, now * 9, 0, sc, sc, sc);
-            this._drawMesh(this.cubeMesh, mSpark, this.textures.texWhite, sparkCol, 0.95, true);
-          }
+        gl.viewport(vx, vy, vw, vh);
+        gl.scissor(vx, vy, vw, vh);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        const followPose = view.localPose
+          || racers.find((r) => r.id === viewPid)
+          || racers[0]
+          || { x: 0, y: 1, z: 68, yaw: 1.57, steer: 0, speed: 0 };
+        const fpResolved = poseById.get(viewPid);
+
+        const fyaw = followPose.yaw || 0;
+        const lookBack = Boolean(view.lookBack);
+        const backSign = lookBack ? -1 : 1;
+        const fx = Math.sin(fyaw) * backSign;
+        const fz = Math.cos(fyaw) * backSign;
+
+        // First-person cockpit eye position (just behind halo/nose) or rear T-cam look-back
+        const eye = lookBack
+          ? [followPose.x - fx * 0.55, followPose.y + 1.42, followPose.z - fz * 0.55]
+          : [followPose.x + fx * 0.06, followPose.y + 1.08, followPose.z + fz * 0.06];
+        const target = lookBack
+          ? [followPose.x + fx * 24.0, followPose.y + 1.05, followPose.z + fz * 24.0]
+          : [followPose.x + fx * 30.0, followPose.y + 0.96, followPose.z + fz * 30.0];
+
+        const vs = this.viewStates[vi] || (this.viewStates[vi] = { camFovDeg: 68, camRoll: 0 });
+        const boostFov = Boolean((followPose && followPose.boostActive) || (fpResolved && fpResolved.isBoosting));
+        const spdRatio = Math.min(1.0, Math.abs(followPose.speed || 0) / 48.0);
+        const baseFov = viewCount === 2 ? 72 : 67;
+        const targetFov = boostFov ? (baseFov + 19) : (baseFov + spdRatio * 13);
+        vs.camFovDeg += (targetFov - vs.camFovDeg) * (1 - Math.exp(-8 * dt));
+
+        const targetRoll = lookBack ? 0.0 : -(followPose.steer || 0) * 0.036 * Math.min(1, spdRatio * 1.4);
+        vs.camRoll += (targetRoll - vs.camRoll) * (1 - Math.exp(-10 * dt));
+        const sinR = Math.sin(vs.camRoll);
+        const cosR = Math.cos(vs.camRoll);
+        const upVec = [-fz * sinR, cosR, fx * sinR];
+
+        const projMat = matPerspective((vs.camFovDeg * Math.PI) / 180, vw / Math.max(1, vh), 0.22, 620.0);
+        const viewMat = matLookAt(eye, target, upVec);
+        const viewProj = matMul(projMat, viewMat);
+        this.viewRects[vi] = { viewProj, cssVx, cssVy, cssVw, cssVh };
+
+        gl.uniformMatrix4fv(this.loc.uProj, false, projMat);
+        gl.uniformMatrix4fv(this.loc.uView, false, viewMat);
+
+        // Draw static track geometry
+        for (const grp of this.staticTrackGroups) {
+          this._drawMesh(grp.mesh, idMat, grp.tex, [1, 1, 1], 1.0, grp.unlit);
         }
 
-        // Shield bubble cube
-        if (isShield) {
-          const mShield = matCompose(rx, ry + 0.85 * scale, rz, now * 1.2, 0, 0, 2.55 * scale, 1.95 * scale, 3.15 * scale);
-          this._drawMesh(this.cubeMesh, mShield, this.textures.texWhite, [0.35, 0.75, 1.0], 0.28, true);
+        // Draw Racers (F1 external cars for others, F1 cockpit nose + front wheels for active viewer)
+        for (const r of racers) {
+          const rp = poseById.get(r.id);
+          if (!rp) continue;
+          const { rx, ry, rz, ryaw, rSteer, isBoosting } = rp;
+          const bodyCol = hexToRgb(r.color);
+          const cy = Math.cos(ryaw);
+          const sy = Math.sin(ryaw);
+          const carRoll = -rSteer * 0.045;
+
+          if (r.id === viewPid) {
+            if (!lookBack) {
+              const mCockpit = matCompose(rx, ry, rz, ryaw, 0, carRoll * 0.3, 1, 1, 1);
+              this._drawMesh(this.cockpitMeshes.body, mCockpit, this.textures.texWhite, bodyCol, 1.0, false);
+              this._drawMesh(this.cockpitMeshes.trim, mCockpit, this.textures.texWhite, [1, 1, 1], 1.0, false);
+
+              // Steerable F1 front wheels visible beside the nose cone
+              for (const side of [-0.90, 0.90]) {
+                const lx = side;
+                const lz = 1.24;
+                const wx = rx + lx * cy + lz * sy;
+                const wz = rz - lx * sy + lz * cy;
+                const mWheel = matCompose(wx, ry + 0.39, wz, ryaw - rSteer * 0.44, 0, 0, 1, 1, 1);
+                this._drawMesh(this.kartMeshes.frontWheel, mWheel, this.textures.texWhite, [1, 1, 1], 1.0, false);
+              }
+            }
+            continue;
+          }
+
+          const mCar = matCompose(rx, ry, rz, ryaw, 0, carRoll, 1, 1, 1);
+          this._drawMesh(this.kartMeshes.body, mCar, this.textures.texWhite, bodyCol, 1.0, false);
+          this._drawMesh(this.kartMeshes.trim, mCar, this.textures.texWhite, [1, 1, 1], 1.0, false);
+
+          for (const side of [-0.90, 0.90]) {
+            const lx = side;
+            const lz = 1.24;
+            const wx = rx + lx * cy + lz * sy;
+            const wz = rz - lx * sy + lz * cy;
+            const mWheel = matCompose(wx, ry + 0.39, wz, ryaw - rSteer * 0.44, 0, 0, 1, 1, 1);
+            this._drawMesh(this.kartMeshes.frontWheel, mWheel, this.textures.texWhite, [1, 1, 1], 1.0, false);
+          }
+
+          if (isBoosting) {
+            const flen = 0.85 + Math.sin(now * 48) * 0.25;
+            const mFlame = matCompose(
+              rx - sy * 1.92,
+              ry + 0.44,
+              rz - cy * 1.92,
+              ryaw, 0, 0,
+              0.24, 0.24, flen
+            );
+            this._drawMesh(this.cubeMesh, mFlame, this.textures.texWhite, [0.35, 0.78, 1.0], 0.92, true);
+          }
         }
       }
+
+      gl.disable(gl.SCISSOR_TEST);
     }
   }
 

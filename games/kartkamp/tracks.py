@@ -115,22 +115,8 @@ def _build_track_objects(
     width: float,
 ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]:
     n = len(points)
+    # F1-stil uten item-bokser
     item_boxes: List[Dict[str, Any]] = []
-    box_id = 0
-    offsets = (-width * 0.28, -width * 0.095, width * 0.095, width * 0.28)
-    for row_idx, frac in enumerate(item_row_fracs):
-        pt_idx = int(round(frac * n)) % n
-        pt = points[pt_idx]
-        for off in offsets:
-            item_boxes.append({
-                "id": f"box_{box_id}",
-                "row": row_idx,
-                "idx": pt_idx,
-                "x": round(pt["x"] + pt["nx"] * off, 2),
-                "y": round(pt["y"] + 1.1, 2),
-                "z": round(pt["z"] + pt["nz"] * off, 2),
-            })
-            box_id += 1
 
     boost_pads: List[Dict[str, Any]] = []
     for pad_idx, (frac, off_ratio) in enumerate(boost_specs):

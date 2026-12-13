@@ -4,13 +4,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kartkamp 3D • Mario Kart-inspirert Racing &amp; Mobilratt</title>
+  <title>Kartkamp F1 • Førstepersons 3D Racing &amp; Splitscreen</title>
 
   <link rel="icon" type="image/svg+xml" href="/assets/icons/kartkamp.svg?v=1.0" />
   <link rel="stylesheet" href="/hub.css" />
   <link rel="stylesheet" href="/game-lobby.css" />
   <link rel="stylesheet" href="/parallax-bg.css" />
-  <link rel="stylesheet" href="styles.css?v=1.0" />
+  <link rel="stylesheet" href="styles.css?v=1.1" />
 </head>
 
 <body class="kartkamp-page">
@@ -32,8 +32,8 @@
         <div class="kk-brand">
           <img src="/assets/icons/kartkamp.svg?v=1.0" alt="Kartkamp 3D" class="kk-brand-icon" />
           <div>
-            <h1 class="kk-brand-title">KARTKAMP 3D</h1>
-            <span class="kk-brand-sub">3D Kart-racing • Tastatur &amp; Trådløst Mobilratt</span>
+            <h1 class="kk-brand-title">KARTKAMP F1</h1>
+            <span class="kk-brand-sub">Førstepersons 3D F1-racing • Tastatur, Splitscreen &amp; Mobilratt</span>
           </div>
         </div>
       </div>
@@ -73,11 +73,18 @@
             </select>
           </label>
           <label class="kk-mini-field">
-            <span>Klasse</span>
+            <span>Formelklasse</span>
             <select id="selCcClass" class="kk-select">
-              <option value="100cc">100cc (Enkel)</option>
-              <option value="150cc" selected>150cc (Standard)</option>
-              <option value="200cc">200cc (Lynrask)</option>
+              <option value="f3">F3 (Trening)</option>
+              <option value="f2" selected>F2 (Grand Prix)</option>
+              <option value="f1">F1 (Hyper-fart)</option>
+            </select>
+          </label>
+          <label class="kk-mini-field">
+            <span>Skjermmodus</span>
+            <select id="selSplitscreen" class="kk-select">
+              <option value="single" selected>1 Spiller (Fullskjerm)</option>
+              <option value="split">2 Spillere (Splitscreen)</option>
             </select>
           </label>
           <label class="kk-mini-field">
@@ -120,38 +127,35 @@
             <span class="kk-phone-pill">📱 Trådløst Ratt</span>
             <span class="kk-phone-state" id="phoneHeroState">Ikke tilkoblet</span>
           </div>
-          <h3>Styr karten med telefonen!</h3>
+          <h3>Styr F1-bilen med telefonen!</h3>
           <p>
-            Vipp telefonen som et ekte Mario Kart-ratt (gyro) eller bruk touch-ratt. Drift og avfyr gjenstander direkte fra mobilen!
+            Vipp telefonen som et ekte F1-ratt (gyro) eller bruk touch-ratt — rett fra cockpiten i førsteperson!
           </p>
           <button type="button" class="kk-btn kk-btn-amber" id="btnOpenPhonePairSide">
-            📱 Koble til mobilratt (QR / Kode)
+            📱 Koble til mobilratt (Spiller 1)
+          </button>
+          <button type="button" class="kk-btn kk-btn-ghost hidden" id="btnOpenPhonePairP2" style="margin-top:0.5rem;">
+            📱 Koble til mobilratt (Spiller 2)
           </button>
         </div>
 
         <div class="kk-info-card">
           <h4>Tastaturstyring</h4>
           <div class="kk-keys-grid">
-            <div><kbd>W</kbd> / <kbd>↑</kbd> Gass</div>
-            <div><kbd>S</kbd> / <kbd>↓</kbd> Brems / Rygg</div>
-            <div><kbd>A D</kbd> / <kbd>← →</kbd> Sving</div>
-            <div><kbd>Shift</kbd> Drift (Mini-Turbo)</div>
-            <div><kbd>Space</kbd> / <kbd>E</kbd> Bruk gjenstand</div>
-            <div><kbd>C</kbd> Se bakover</div>
+            <div><kbd>W A S D</kbd> Spiller 1 (eller piler i 1P)</div>
+            <div><kbd>C</kbd> Bakoverspeil (P1)</div>
+            <div><kbd>↑ ← ↓ →</kbd> Spiller 2 (i Splitscreen)</div>
+            <div><kbd>M</kbd> / <kbd>Enter</kbd> Bakoverspeil (P2)</div>
           </div>
         </div>
 
         <div class="kk-info-card">
-          <h4>Gjenstander på banen</h4>
+          <h4>F1-modus</h4>
           <div class="kk-items-legend">
-            <span>🍄 Turbo-sopp</span>
-            <span>🍌 Bananskall</span>
-            <span>🐢 Grønt skall</span>
-            <span>🎯 Rødt skall</span>
-            <span>💠 Blått piggskall</span>
-            <span>⭐ Superstjerne</span>
-            <span>⚡ Lynnedslag</span>
-            <span>🛡️ Bobleskjold</span>
+            <span>🏎️ Førstepersons cockpit</span>
+            <span>⚡ Turbo Boost-plater</span>
+            <span>🖥️ 2P Splitscreen</span>
+            <span>🛞 Grep uten drifting</span>
           </div>
         </div>
       </section>
@@ -164,58 +168,77 @@
     <div id="kkNametags" class="kk-nametags"></div>
 
     <div class="kk-hud" id="kkHud">
-      <!-- Top Bar -->
-      <div class="hud-top">
-        <div class="hud-top-left">
-          <div class="hud-rank-badge" id="hudRankBox">
-            <span class="hud-rank-num" id="hudRankNum">1</span><span class="hud-rank-suf">.</span>
-            <span class="hud-rank-tot" id="hudRankTotal">/ 4</span>
-          </div>
-          <div class="hud-meta-stack">
-            <div class="hud-pill">Runde <strong id="hudLap">1 / 3</strong></div>
-            <div class="hud-pill hud-timer" id="hudTimer">00:00.0</div>
+      <!-- Top right utility buttons -->
+      <div class="hud-utility-bar">
+        <button type="button" class="hud-icon-btn" id="btnRacePhone" title="Koble til / status mobilratt P1">
+          📱 <span id="hudPhoneState">P1 Mobil</span>
+        </button>
+        <button type="button" class="hud-icon-btn hidden" id="btnRacePhoneP2" title="Koble til / status mobilratt P2">
+          📱 <span id="hudPhoneStateP2">P2 Mobil</span>
+        </button>
+        <button type="button" class="hud-icon-btn" id="btnSoundToggle" title="Lyd av/på">🔊</button>
+        <button type="button" class="hud-icon-btn" id="btnPauseMenu" title="Pause / Meny">Meny</button>
+      </div>
+
+      <!-- Singleplayer F1 HUD -->
+      <div class="hud-single-wrap" id="hudSingle">
+        <div class="hud-top">
+          <div class="hud-top-left">
+            <div class="hud-rank-badge" id="hudRankBox">
+              <span class="hud-rank-num" id="hudRankNum">1</span><span class="hud-rank-suf">.</span>
+              <span class="hud-rank-tot" id="hudRankTotal">/ 4</span>
+            </div>
+            <div class="hud-meta-stack">
+              <div class="hud-pill">Runde <strong id="hudLap">1 / 3</strong></div>
+              <div class="hud-pill hud-timer" id="hudTimer">00:00.0</div>
+            </div>
           </div>
         </div>
 
-        <!-- Item Roulette Box -->
-        <div class="hud-item-wrap">
-          <div class="hud-item-box" id="hudItemBox" title="Trykk Space / E eller mobilknapp">
-            <span class="hud-item-emoji" id="hudItemEmoji">—</span>
-            <span class="hud-item-charges hidden" id="hudItemCharges">×3</span>
+        <!-- First-person F1 Steering Wheel Cockpit HUD -->
+        <div class="f1-cockpit-anchor">
+          <div class="f1-wheel-mount" id="hudWheelSingle"></div>
+        </div>
+      </div>
+
+      <!-- 2P Splitscreen F1 HUD -->
+      <div class="hud-split-wrap hidden" id="hudSplit">
+        <div class="kk-split-pane is-p1">
+          <div class="split-corner-hud">
+            <span class="split-player-tag is-p1">P1</span>
+            <span class="split-rank-pill"><strong id="hudP1Rank">1.</strong> <small id="hudP1Total">/ 4</small></span>
+            <span class="split-meta-pill">Runde <strong id="hudP1Lap">1 / 3</strong></span>
+            <span class="split-meta-pill hud-timer" id="hudP1Timer">00:00.0</span>
           </div>
-          <div class="hud-item-name" id="hudItemName">Ingen gjenstand</div>
+          <div class="f1-cockpit-anchor is-compact">
+            <div class="f1-wheel-mount" id="hudWheelP1"></div>
+          </div>
         </div>
 
-        <div class="hud-top-right">
-          <button type="button" class="hud-icon-btn" id="btnRacePhone" title="Koble til / status mobilratt">
-            📱 <span id="hudPhoneState">Mobil</span>
-          </button>
-          <button type="button" class="hud-icon-btn" id="btnSoundToggle" title="Lyd av/på">🔊</button>
-          <button type="button" class="hud-icon-btn" id="btnPauseMenu" title="Pause / Meny">Meny</button>
+        <div class="kk-split-divider">
+          <span>SPLITSCREEN</span>
         </div>
+
+        <div class="kk-split-pane is-p2">
+          <div class="split-corner-hud">
+            <span class="split-player-tag is-p2">P2</span>
+            <span class="split-rank-pill"><strong id="hudP2Rank">2.</strong> <small id="hudP2Total">/ 4</small></span>
+            <span class="split-meta-pill">Runde <strong id="hudP2Lap">1 / 3</strong></span>
+          </div>
+          <div class="f1-cockpit-anchor is-compact">
+            <div class="f1-wheel-mount" id="hudWheelP2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shared Minimap -->
+      <div class="hud-minimap-card" id="hudMinimapCard">
+        <canvas id="kkMinimap" width="164" height="164"></canvas>
       </div>
 
       <!-- Center overlays -->
       <div class="hud-center-banner hidden" id="hudCountdown">3</div>
       <div class="hud-event-toast hidden" id="hudEventToast"></div>
-
-      <!-- Bottom Bar -->
-      <div class="hud-bottom">
-        <div class="hud-speed-card">
-          <div class="hud-speed-row">
-            <strong id="hudSpeedNum">0</strong>
-            <span>km/t</span>
-          </div>
-          <div class="hud-drift-bar">
-            <div class="hud-drift-fill" id="hudDriftFill"></div>
-          </div>
-          <div class="hud-drift-label" id="hudDriftLabel">SHIFT for å drifte</div>
-        </div>
-
-        <div class="hud-minimap-card">
-          <canvas id="kkMinimap" width="176" height="176"></canvas>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -282,8 +305,8 @@
 
   <script src="/parallax-bg.js"></script>
   <script src="/blokkskudd/qr.js?v=1.0"></script>
-  <script src="renderer3d.js?v=1.0"></script>
-  <script src="app.js?v=1.1"></script>
+  <script src="renderer3d.js?v=2.0"></script>
+  <script src="app.js?v=2.0"></script>
 </body>
 
 </html>

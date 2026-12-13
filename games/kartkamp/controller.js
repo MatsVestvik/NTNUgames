@@ -1,23 +1,11 @@
 /**
- * Kartkamp 3D – Mobile Steering Wheel Client
+ * Kartkamp F1 – Mobile F1 Steering Wheel Client
  * Supports pairing via ?pair=XXXX or roomCode + player lookup,
- * landscape gyro steering wheel + analog touch-wheel fallback,
- * auto-gas toggle, multi-touch drift/item/brake/gas pedals, and haptic vibrations.
+ * landscape gyro F1 steering wheel + analog touch-wheel fallback,
+ * auto-gas toggle, clean brake/gas/look-back pedals, and haptic feedback.
  */
 (() => {
   "use strict";
-
-  const ITEMS_META = {
-    mushroom: { emoji: "🍄", name: "Turbo-sopp" },
-    triple_mushroom: { emoji: "🍄", name: "Trippel-sopp" },
-    banana: { emoji: "🍌", name: "Bananskall" },
-    green_shell: { emoji: "🐢", name: "Grønt skall" },
-    red_shell: { emoji: "🎯", name: "Rødt skall" },
-    blue_shell: { emoji: "💠", name: "Blått piggskall" },
-    star: { emoji: "⭐", name: "Superstjerne" },
-    lightning: { emoji: "⚡", name: "Lynnedslag" },
-    shield: { emoji: "🛡️", name: "Bobleskjold" },
-  };
 
   const state = {
     controllerToken: null,
@@ -32,9 +20,7 @@
     steer: 0,
     gasDown: false,
     brakeDown: false,
-    driftDown: false,
     lookBackDown: false,
-    itemSeq: 0,
 
     gyroZero: 0,
     gyroReady: false,
@@ -43,7 +29,6 @@
 
     lastHitSeq: 0,
     lastBoostSeq: 0,
-    lastPickupSeq: 0,
     sending: false,
     sendTimer: null,
     touchSteerPtrId: null,
@@ -64,6 +49,7 @@
     hudPlayerName: document.getElementById("hudPlayerName"),
     hudRank: document.getElementById("hudRank"),
     hudLap: document.getElementById("hudLap"),
+    hudSpeed: document.getElementById("hudSpeed"),
 
     btnModeToggle: document.getElementById("btnModeToggle"),
     btnSettingsToggle: document.getElementById("btnSettingsToggle"),
@@ -85,14 +71,7 @@
     touchSteerPad: document.getElementById("touchSteerPad"),
     touchSteerKnob: document.getElementById("touchSteerKnob"),
 
-    ctrlItemEmoji: document.getElementById("ctrlItemEmoji"),
-    ctrlItemName: document.getElementById("ctrlItemName"),
-    ctrlItemCharges: document.getElementById("ctrlItemCharges"),
     btnLookBack: document.getElementById("btnLookBack"),
-
-    btnActItem: document.getElementById("btnActItem"),
-    btnActDrift: document.getElementById("btnActDrift"),
-    lblDriftTier: document.getElementById("lblDriftTier"),
     btnActBrake: document.getElementById("btnActBrake"),
     btnActGas: document.getElementById("btnActGas"),
   };
@@ -296,8 +275,8 @@
     if (el.hudColorDot && hud.color) el.hudColorDot.style.background = hud.color;
     if (el.hudRank) el.hudRank.textContent = `${hud.rank || 1}.`;
     if (el.hudLap) el.hudLap.textContent = `R ${Math.min(hud.totalLaps || 3, hud.lap || 1)}/${hud.totalLaps || 3}`;
+    if (el.hudSpeed) el.hudSpeed.textContent = `${Number(hud.speedKmh || 0)} km/t`;
 
-    // Haptics for hits, boosts, item pickups
     if ((hud.hitSeq || 0) > state.lastHitSeq) {
       state.lastHitSeq = hud.hitSeq;
       vibrate([80, 40, 120]);
@@ -305,44 +284,6 @@
     if ((hud.boostSeq || 0) > state.lastBoostSeq) {
       state.lastBoostSeq = hud.boostSeq;
       vibrate(45);
-    }
-    if ((hud.pickupSeq || 0) > state.lastPickupSeq) {
-      state.lastPickupSeq = hud.pickupSeq;
-      vibrate([30, 30, 30]);
-    }
-
-    // Drift tier indicator on Drift button
-    const tier = Number(hud.driftTier || 0);
-    if (el.btnActDrift) {
-      el.btnActDrift.classList.toggle("is-tier-1", tier === 1);
-      el.btnActDrift.classList.toggle("is-tier-2", tier === 2);
-      el.btnActDrift.classList.toggle("is-tier-3", tier >= 3);
-    }
-    if (el.lblDriftTier) {
-      el.lblDriftTier.textContent = tier > 0 ? `Mini-Turbo Nivå ${tier}!` : "Hold i sving";
-    }
-
-    // Item UI
-    if (hud.itemRolling) {
-      if (el.ctrlItemEmoji) el.ctrlItemEmoji.textContent = "❓";
-      if (el.ctrlItemName) el.ctrlItemName.textContent = "Trekker...";
-      el.ctrlItemCharges?.classList.add("hidden");
-      el.btnActItem?.classList.add("has-item");
-    } else if (hud.item && ITEMS_META[hud.item]) {
-      const spec = ITEMS_META[hud.item];
-      if (el.ctrlItemEmoji) el.ctrlItemEmoji.textContent = spec.emoji;
-      if (el.ctrlItemName) el.ctrlItemName.textContent = spec.name;
-      el.btnActItem?.classList.add("has-item");
-      const ch = Number(hud.itemCharges || 0);
-      if (el.ctrlItemCharges) {
-        el.ctrlItemCharges.textContent = `×${ch}`;
-        el.ctrlItemCharges.classList.toggle("hidden", ch <= 1);
-      }
-    } else {
-      if (el.ctrlItemEmoji) el.ctrlItemEmoji.textContent = "—";
-      if (el.ctrlItemName) el.ctrlItemName.textContent = "Ingen gjenstand";
-      el.btnActItem?.classList.remove("has-item");
-      el.ctrlItemCharges?.classList.add("hidden");
     }
   }
 
@@ -364,8 +305,6 @@
           steer: Number(state.steer.toFixed(3)),
           throttle,
           brake,
-          drift: state.driftDown,
-          itemSeq: state.itemSeq,
           lookBack: state.lookBackDown,
           steerMode: state.steerMode,
         }),
@@ -387,12 +326,6 @@
     } finally {
       state.sending = false;
     }
-  }
-
-  function triggerItem() {
-    state.itemSeq += 1;
-    vibrate(25);
-    sendControllerInput();
   }
 
   function bindHoldButton(btn, onChange) {
@@ -525,21 +458,9 @@
     el.touchSteerPad.addEventListener("pointercancel", releaseSteer);
   }
 
-  bindHoldButton(el.btnActDrift, (down) => {
-    state.driftDown = down;
-    sendControllerInput();
-  });
   bindHoldButton(el.btnActBrake, (down) => { state.brakeDown = down; });
   bindHoldButton(el.btnActGas, (down) => { state.gasDown = down; });
   bindHoldButton(el.btnLookBack, (down) => { state.lookBackDown = down; });
-
-  el.btnActItem?.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    el.btnActItem.classList.add("is-down");
-    triggerItem();
-  });
-  el.btnActItem?.addEventListener("pointerup", () => el.btnActItem.classList.remove("is-down"));
-  el.btnActItem?.addEventListener("pointercancel", () => el.btnActItem.classList.remove("is-down"));
 
   // Auto-pair if ?pair=XXXX is in query string
   const params = new URLSearchParams(window.location.search);

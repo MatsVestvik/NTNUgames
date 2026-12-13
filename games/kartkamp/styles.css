@@ -650,10 +650,14 @@ html, body {
   color: #f8fafc;
 }
 
-.hud-top-right {
+.hud-utility-bar {
+  position: absolute;
+  top: 0.9rem;
+  right: 1rem;
+  z-index: 6;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   pointer-events: auto;
 }
 
@@ -673,6 +677,162 @@ html, body {
   color: #a7f3d0;
 }
 
+.hud-single-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.hud-split-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.kk-split-pane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  pointer-events: none;
+}
+
+.kk-split-pane.is-p1 {
+  top: 0;
+}
+
+.kk-split-pane.is-p2 {
+  top: 50%;
+}
+
+.kk-split-divider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.2), rgba(248, 250, 252, 0.85), rgba(239, 68, 68, 0.2));
+  box-shadow: 0 0 14px rgba(15, 23, 42, 0.85);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kk-split-divider span {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #cbd5e1;
+}
+
+.split-corner-hud {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-wrap: wrap;
+}
+
+.split-player-tag {
+  padding: 0.24rem 0.55rem;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+}
+
+.split-player-tag.is-p1 {
+  background: #ef4444;
+}
+
+.split-player-tag.is-p2 {
+  background: #0284c7;
+}
+
+.split-rank-pill,
+.split-meta-pill {
+  padding: 0.24rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.split-rank-pill strong {
+  color: #fde047;
+  font-size: 0.95rem;
+}
+
+/* First-person F1 Steering Wheel Cockpit HUD */
+.f1-cockpit-anchor {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.f1-cockpit-anchor.is-compact {
+  bottom: -18px;
+  transform: translateX(-50%) scale(0.72);
+  transform-origin: bottom center;
+}
+
+.f1-wheel-shell {
+  width: 248px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 62%;
+  will-change: transform;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.68));
+}
+
+.f1-wheel-svg {
+  width: 248px;
+  height: auto;
+  display: block;
+}
+
+.f1-rpm-led {
+  transition: fill 0.06s linear, opacity 0.06s linear;
+  opacity: 0.26;
+}
+
+.f1-rpm-led.is-lit {
+  opacity: 1;
+}
+
+.hud-minimap-card {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.9rem;
+  padding: 0.45rem;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  z-index: 5;
+}
+
+.kk-hud.is-splitscreen .hud-minimap-card {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%) scale(0.78);
+  transform-origin: right center;
+}
+
 .hud-center-banner {
   position: absolute;
   left: 50%;
@@ -682,6 +842,7 @@ html, body {
   font-weight: 900;
   color: #fde047;
   text-shadow: 0 8px 32px rgba(0, 0, 0, 0.75);
+  z-index: 7;
 }
 
 .hud-event-toast {
@@ -697,70 +858,7 @@ html, body {
   font-size: 0.94rem;
   color: #fef08a;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-
-.hud-bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.hud-speed-card {
-  min-width: 190px;
-  padding: 0.7rem 0.95rem;
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.82);
-  border: 1px solid rgba(148, 163, 184, 0.28);
-}
-
-.hud-speed-row {
-  display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  margin-bottom: 0.4rem;
-}
-
-.hud-speed-row strong {
-  font-size: 2rem;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.hud-speed-row span {
-  font-size: 0.85rem;
-  color: var(--kk-muted);
-  font-weight: 700;
-}
-
-.hud-drift-bar {
-  width: 100%;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(51, 65, 85, 0.8);
-  overflow: hidden;
-  margin-bottom: 0.25rem;
-}
-
-.hud-drift-fill {
-  height: 100%;
-  width: 0%;
-  background: #38bdf8;
-  transition: width 0.06s linear;
-}
-
-.hud-drift-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--kk-muted);
-}
-
-.hud-minimap-card {
-  padding: 0.45rem;
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  z-index: 7;
 }
 
 /* Modals */
