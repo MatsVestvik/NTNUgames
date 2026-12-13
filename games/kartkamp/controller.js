@@ -64,9 +64,11 @@
     hudPlayerName: document.getElementById("hudPlayerName"),
     hudRank: document.getElementById("hudRank"),
     hudLap: document.getElementById("hudLap"),
-    hudSpeed: document.getElementById("hudSpeed"),
 
     btnModeToggle: document.getElementById("btnModeToggle"),
+    btnSettingsToggle: document.getElementById("btnSettingsToggle"),
+    ctrlSettingsModal: document.getElementById("ctrlSettingsModal"),
+    btnCloseSettings: document.getElementById("btnCloseSettings"),
     btnAutoGas: document.getElementById("btnAutoGas"),
     btnCalibrate: document.getElementById("btnCalibrate"),
     btnDisconnect: document.getElementById("btnDisconnect"),
@@ -83,14 +85,12 @@
     touchSteerPad: document.getElementById("touchSteerPad"),
     touchSteerKnob: document.getElementById("touchSteerKnob"),
 
-    btnItemCard: document.getElementById("btnItemCard"),
     ctrlItemEmoji: document.getElementById("ctrlItemEmoji"),
     ctrlItemName: document.getElementById("ctrlItemName"),
     ctrlItemCharges: document.getElementById("ctrlItemCharges"),
     btnLookBack: document.getElementById("btnLookBack"),
 
     btnActItem: document.getElementById("btnActItem"),
-    lblActItemSub: document.getElementById("lblActItemSub"),
     btnActDrift: document.getElementById("btnActDrift"),
     lblDriftTier: document.getElementById("lblDriftTier"),
     btnActBrake: document.getElementById("btnActBrake"),
@@ -266,7 +266,7 @@
     el.gyroVisualWrap?.classList.toggle("hidden", !isGyro);
     el.touchSteerPad?.classList.toggle("hidden", isGyro);
     if (el.btnModeToggle) {
-      el.btnModeToggle.textContent = isGyro ? "Gyro-ratt" : "Touch-ratt";
+      el.btnModeToggle.textContent = isGyro ? "Gyro" : "Touch";
     }
     if (!isGyro) {
       state.steer = 0;
@@ -294,9 +294,8 @@
     if (!hud) return;
     if (el.hudPlayerName) el.hudPlayerName.textContent = hud.playerName || state.playerName || "Spiller";
     if (el.hudColorDot && hud.color) el.hudColorDot.style.background = hud.color;
-    if (el.hudRank) el.hudRank.textContent = `${hud.rank || 1}. / ${hud.totalRacers || 1}`;
-    if (el.hudLap) el.hudLap.textContent = `Runde ${Math.min(hud.totalLaps || 3, hud.lap || 1)}/${hud.totalLaps || 3}`;
-    if (el.hudSpeed) el.hudSpeed.textContent = `${hud.speedKmh || 0} km/t`;
+    if (el.hudRank) el.hudRank.textContent = `${hud.rank || 1}.`;
+    if (el.hudLap) el.hudLap.textContent = `R ${Math.min(hud.totalLaps || 3, hud.lap || 1)}/${hud.totalLaps || 3}`;
 
     // Haptics for hits, boosts, item pickups
     if ((hud.hitSeq || 0) > state.lastHitSeq) {
@@ -328,11 +327,12 @@
       if (el.ctrlItemEmoji) el.ctrlItemEmoji.textContent = "❓";
       if (el.ctrlItemName) el.ctrlItemName.textContent = "Trekker...";
       el.ctrlItemCharges?.classList.add("hidden");
+      el.btnActItem?.classList.add("has-item");
     } else if (hud.item && ITEMS_META[hud.item]) {
       const spec = ITEMS_META[hud.item];
       if (el.ctrlItemEmoji) el.ctrlItemEmoji.textContent = spec.emoji;
       if (el.ctrlItemName) el.ctrlItemName.textContent = spec.name;
-      if (el.lblActItemSub) el.lblActItemSub.textContent = spec.name;
+      el.btnActItem?.classList.add("has-item");
       const ch = Number(hud.itemCharges || 0);
       if (el.ctrlItemCharges) {
         el.ctrlItemCharges.textContent = `×${ch}`;
@@ -341,7 +341,7 @@
     } else {
       if (el.ctrlItemEmoji) el.ctrlItemEmoji.textContent = "—";
       if (el.ctrlItemName) el.ctrlItemName.textContent = "Ingen gjenstand";
-      if (el.lblActItemSub) el.lblActItemSub.textContent = "Tom";
+      el.btnActItem?.classList.remove("has-item");
       el.ctrlItemCharges?.classList.add("hidden");
     }
   }
@@ -454,11 +454,22 @@
     }
   });
 
+  el.btnSettingsToggle?.addEventListener("click", () => {
+    el.ctrlSettingsModal?.classList.remove("hidden");
+  });
+  el.btnCloseSettings?.addEventListener("click", () => {
+    el.ctrlSettingsModal?.classList.add("hidden");
+  });
+  el.ctrlSettingsModal?.addEventListener("click", (e) => {
+    if (e.target === el.ctrlSettingsModal) el.ctrlSettingsModal.classList.add("hidden");
+  });
+
   el.btnCalibrate?.addEventListener("click", () => {
     state.gyroZero = state.rawTiltDeg;
     state.steer = 0;
     updateWheelVisual(0);
     vibrate(30);
+    el.ctrlSettingsModal?.classList.add("hidden");
   });
 
   el.btnAutoGas?.addEventListener("click", () => {
@@ -469,6 +480,7 @@
   });
 
   el.btnDisconnect?.addEventListener("click", async () => {
+    el.ctrlSettingsModal?.classList.add("hidden");
     if (state.sendTimer) {
       clearInterval(state.sendTimer);
       state.sendTimer = null;
@@ -528,7 +540,6 @@
   });
   el.btnActItem?.addEventListener("pointerup", () => el.btnActItem.classList.remove("is-down"));
   el.btnActItem?.addEventListener("pointercancel", () => el.btnActItem.classList.remove("is-down"));
-  el.btnItemCard?.addEventListener("click", triggerItem);
 
   // Auto-pair if ?pair=XXXX is in query string
   const params = new URLSearchParams(window.location.search);

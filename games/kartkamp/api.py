@@ -47,9 +47,9 @@ PLAYER_PALETTE = [
 ]
 
 CC_CLASSES: Dict[str, Dict[str, Any]] = {
-    "100cc": {"label": "100cc (Enkel)", "speedMult": 0.88, "baseMaxSpeed": 38.0},
-    "150cc": {"label": "150cc (Standard)", "speedMult": 1.00, "baseMaxSpeed": 43.0},
-    "200cc": {"label": "200cc (Lynrask)", "speedMult": 1.18, "baseMaxSpeed": 50.5},
+    "100cc": {"label": "100cc (Enkel)", "speedMult": 0.88, "baseMaxSpeed": 32.0},
+    "150cc": {"label": "150cc (Standard)", "speedMult": 1.00, "baseMaxSpeed": 37.0},
+    "200cc": {"label": "200cc (Lynrask)", "speedMult": 1.18, "baseMaxSpeed": 44.0},
 }
 
 BOT_NAMES = [
@@ -931,7 +931,7 @@ class KartkampRoom:
                     p["z"] = round(max(-400.0, min(400.0, float(payload.get("z", p["z"])))), 2)
                     p["yaw"] = round(float(payload.get("yaw", p["yaw"])), 4)
                     p["speed"] = round(float(payload.get("speed", p["speed"])), 2)
-                    p["speedKmh"] = max(0, min(260, int(round(float(payload.get("speedKmh", abs(p["speed"]) * 3.1))))))
+                    p["speedKmh"] = max(0, min(260, int(round(float(payload.get("speedKmh", abs(p["speed"]) * 3.6))))))
                     p["steer"] = round(max(-1.0, min(1.0, float(payload.get("steer", 0.0)))), 3)
                     p["driftDir"] = int(payload.get("driftDir", 0) or 0)
                     p["driftTier"] = max(0, min(3, int(payload.get("driftTier", 0) or 0)))

@@ -513,6 +513,10 @@ class PartyRoom:
                                 self.current_game = None
                                 self.game_state = {}
                                 self.bump()
+                    else:
+                        self.current_game = None
+                        self.game_state = {}
+                        self.bump()
                 except Exception as k_err:
                     print("Error checking kartkamp room state in party:", k_err)
             elif self.current_game == "verdenskart":

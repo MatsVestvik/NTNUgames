@@ -24,6 +24,9 @@
     lastBoostSeq: 0,
     lastPickupSeq: 0,
     paused: false,
+    syncInFlight: false,
+    lastServerVersion: 0,
+    leaving: false,
     phonePollTimer: null,
     syncTimer: null,
     lobbyPollTimer: null,
@@ -496,6 +499,17 @@
     const meServer = (g.racers || []).find((r) => r.id === state.playerId);
     const nowSec = performance.now() * 0.001;
 
+    if (g.status === "finished") {
+      phys.speed *= Math.exp(-3.0 * dt);
+      phys.x += Math.sin(phys.yaw) * phys.speed * dt;
+      phys.z += Math.cos(phys.yaw) * phys.speed * dt;
+      const proj = projectPointLocal(track, phys.x, phys.z, phys.trackIdx);
+      phys.trackIdx = proj.idx;
+      phys.y = proj.y;
+      updateEngineSound(0, false);
+      return;
+    }
+
     if (g.status !== "racing") {
       updateEngineSound(0, false);
       return;
@@ -548,7 +562,7 @@
     const localBoost = nowSec < phys.localBoostUntil;
     const isBoosting = serverBoost || localBoost || starActive;
 
-    const ccMax = (g.ccSpec && g.ccSpec.baseMaxSpeed) ? g.ccSpec.baseMaxSpeed : 43.0;
+    const ccMax = (g.ccSpec && g.ccSpec.baseMaxSpeed) ? g.ccSpec.baseMaxSpeed : 37.0;
     let maxFwd = ccMax;
     if (starActive) maxFwd *= 1.28;
     else if (isBoosting) maxFwd *= 1.36;
@@ -638,7 +652,7 @@
     const halfW = proj.width * 0.5;
     const absLat = Math.abs(proj.lat);
 
-    if (absLat > halfW * 0.92 && !isBoosting && !starActive) {
+    if (absLat > halfW * 0.96 && !isBoosting && !starActive) {
       const slowCap = maxFwd * (track.offroadSlowdown || 0.62);
       if (phys.speed > slowCap) {
         phys.speed = Math.max(slowCap, phys.speed - 38.0 * dt);
@@ -651,7 +665,7 @@
         const clamped = Math.sign(proj.lat) * wallLimit;
         phys.x += proj.nx * (clamped - proj.lat);
         phys.z += proj.nz * (clamped - proj.lat);
-        phys.speed *= 0.82;
+        phys.speed *= 0.88;
         // Gently nudge heading back along track tangent
         const trackYaw = Math.atan2(proj.tx, proj.tz);
         let diff = trackYaw - phys.yaw;
@@ -844,7 +858,7 @@
     }
 
     // Speed & Drift bar
-    const kmh = Math.max(0, Math.round(Math.abs(phys.speed) * 3.1));
+    const kmh = Math.max(0, Math.round(Math.abs(phys.speed) * 3.6));
     if (el.hudSpeedNum) el.hudSpeedNum.textContent = String(kmh);
     if (el.hudDriftFill && el.hudDriftLabel) {
       if (phys.driftDir !== 0) {
@@ -907,15 +921,22 @@
   }
 
   async function pollLobbyOrState() {
-    if (!state.roomCode) return;
+    if (!state.roomCode || state.leaving) return;
     try {
       const resp = await fetch(`/api/kartkamp/state?room=${encodeURIComponent(state.roomCode)}&player=${encodeURIComponent(state.playerId)}&track=1`);
       if (resp.status === 404) {
-        window.location.href = "/party/";
+        state.leaving = true;
+        clearInterval(state.lobbyPollTimer);
+        clearInterval(state.syncTimer);
+        clearTimeout(state.phonePollTimer);
+        try { sessionStorage.setItem("party_just_left", state.roomCode); } catch (_) {}
+        window.location.replace("/party/");
         return;
       }
       const data = await resp.json();
-      if (!data.ok) return;
+      if (!data.ok || state.leaving) return;
+      if (typeof data.version === "number" && data.version < state.lastServerVersion) return;
+      if (typeof data.version === "number") state.lastServerVersion = data.version;
 
       if (data.status === "lobby") {
         if (!el.viewRace.classList.contains("hidden")) {
@@ -930,6 +951,10 @@
         }
       } else if (data.status === "finished") {
         state.game = data;
+        if (el.viewRace.classList.contains("hidden")) {
+          el.viewLobby.classList.add("hidden");
+          el.viewRace.classList.remove("hidden");
+        }
         if (el.modalFinish.classList.contains("hidden")) {
           showFinishModal(data);
         }
@@ -938,8 +963,9 @@
   }
 
   async function syncRaceTelemetry() {
-    if (!state.roomCode || !state.playerId || !state.game) return;
+    if (!state.roomCode || !state.playerId || !state.game || state.leaving || state.syncInFlight) return;
     if (state.game.status !== "countdown" && state.game.status !== "racing") return;
+    state.syncInFlight = true;
     try {
       const boostTrig = phys.pendingBoostNotify;
       phys.pendingBoostNotify = false;
@@ -954,7 +980,7 @@
           z: phys.z,
           yaw: phys.yaw,
           speed: phys.speed,
-          speedKmh: Math.round(Math.abs(phys.speed) * 3.1),
+          speedKmh: Math.round(Math.abs(phys.speed) * 3.6),
           steer: phys.steer,
           driftDir: phys.driftDir,
           driftTier: phys.driftTier,
@@ -963,8 +989,10 @@
         }),
       });
       const data = await resp.json();
-      if (!data.ok || !data.state) return;
+      if (!data.ok || !data.state || state.leaving) return;
       const st = data.state;
+      if (typeof st.version === "number" && st.version < state.lastServerVersion) return;
+      if (typeof st.version === "number") state.lastServerVersion = st.version;
       // Preserve loaded track on state object
       st.track = state.track;
       state.game = st;
@@ -976,7 +1004,10 @@
       } else if (st.status === "lobby") {
         enterLobbyView(st);
       }
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      state.syncInFlight = false;
+    }
   }
 
   async function pollPhoneController() {
@@ -1024,7 +1055,8 @@
         state.playerId = data.playerId;
         renderLobby(data.state);
       } else {
-        window.location.href = "/party/";
+        try { sessionStorage.setItem("party_just_left", state.roomCode); } catch (_) {}
+        window.location.replace("/party/");
         return;
       }
     } else {
@@ -1052,12 +1084,36 @@
     });
 
     const leaveToLounge = async () => {
-      await fetch("/api/kartkamp/leave", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),
-      }).catch(() => {});
-      window.location.href = "/party/";
+      if (state.leaving) return;
+      state.leaving = true;
+      clearInterval(state.lobbyPollTimer);
+      clearInterval(state.syncTimer);
+      clearTimeout(state.phonePollTimer);
+      const code = state.roomCode;
+      const pid = state.playerId;
+      try {
+        if (code) sessionStorage.setItem("party_just_left", code);
+      } catch (_) {}
+      const leaveHref = code
+        ? `/party/?room=${encodeURIComponent(code)}${pid ? `&player=${encodeURIComponent(pid)}` : ""}`
+        : "/party/";
+      if (code && pid) {
+        await Promise.all([
+          fetch("/api/kartkamp/leave", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            keepalive: true,
+            body: JSON.stringify({ roomCode: code, playerId: pid }),
+          }).catch(() => {}),
+          fetch("/api/party/to-lounge", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            keepalive: true,
+            body: JSON.stringify({ roomCode: code, playerId: pid }),
+          }).catch(() => {}),
+        ]);
+      }
+      window.location.replace(leaveHref);
     };
     el.btnLeaveLobby?.addEventListener("click", leaveToLounge);
     el.btnQuitToParty?.addEventListener("click", leaveToLounge);
@@ -1139,7 +1195,8 @@
 
     // Loops
     state.lobbyPollTimer = setInterval(() => {
-      if (!state.game || state.game.status === "lobby" || state.game.status === "countdown") {
+      if (state.leaving) return;
+      if (!state.game || state.game.status === "lobby" || state.game.status === "countdown" || state.game.status === "finished") {
         pollLobbyOrState();
       }
     }, 550);

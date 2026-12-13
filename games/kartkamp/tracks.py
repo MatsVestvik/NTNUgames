@@ -28,7 +28,7 @@ def _catmull_rom(p0: float, p1: float, p2: float, p3: float, t: float) -> float:
 def _sample_closed_spline(
     control_pts: List[Tuple[float, float, float]],
     num_samples: int = NUM_TRACK_SAMPLES,
-    default_width: float = 17.0,
+    default_width: float = 24.0,
 ) -> Tuple[List[Dict[str, float]], float]:
     n_ctrl = len(control_pts)
     dense_per_seg = 16
@@ -147,7 +147,7 @@ def _build_track_objects(
             "tz": pt["tz"],
             "nx": pt["nx"],
             "nz": pt["nz"],
-            "radius": 3.4,
+            "radius": 4.2,
         })
 
     scenery: List[Dict[str, Any]] = []
@@ -201,7 +201,7 @@ RAW_TRACK_DEFS: List[Dict[str, Any]] = [
         "subtitle": "Solrik studentbane med raske langstrekker",
         "difficulty": "Enkel",
         "theme": "park",
-        "width": 17.5,
+        "width": 25.0,
         "grip": 1.0,
         "hasGuardrails": True,
         "offroadSlowdown": 0.62,
@@ -235,7 +235,7 @@ RAW_TRACK_DEFS: List[Dict[str, Any]] = [
         "subtitle": "Palmekyst, turkist hav & S-svinger",
         "difficulty": "Middels",
         "theme": "beach",
-        "width": 16.5,
+        "width": 23.5,
         "grip": 0.96,
         "hasGuardrails": True,
         "offroadSlowdown": 0.56,
@@ -269,7 +269,7 @@ RAW_TRACK_DEFS: List[Dict[str, Any]] = [
         "subtitle": "Glatt isdekke laget for lange sladder",
         "difficulty": "Vanskelig",
         "theme": "ice",
-        "width": 16.0,
+        "width": 23.0,
         "grip": 0.78,
         "hasGuardrails": True,
         "offroadSlowdown": 0.64,
@@ -303,7 +303,7 @@ RAW_TRACK_DEFS: List[Dict[str, Any]] = [
         "subtitle": "Stjernehimmel uten autovern – hold deg på sporet!",
         "difficulty": "Ekspert",
         "theme": "rainbow",
-        "width": 15.5,
+        "width": 22.0,
         "grip": 0.98,
         "hasGuardrails": False,
         "offroadSlowdown": 0.85,
@@ -456,7 +456,7 @@ def spawn_pose_for_slot(track: Dict[str, Any], slot: int) -> Dict[str, float]:
     # Start a few samples behind index 0, moving backward with row
     idx = (n - 3 - row * 3) % n
     pt = pts[idx]
-    lat_off = (-3.4 if col == 0 else 3.4)
+    lat_off = (-4.2 if col == 0 else 4.2)
     return {
         "x": round(pt["x"] + pt["nx"] * lat_off, 2),
         "y": round(pt["y"], 2),
