@@ -7,7 +7,7 @@
   <title>Studere – Quiz, Skriverace &amp; Kombo | NTNU Games</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="stylesheet" href="/hub.css?v=3.0" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=7.6" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=7.7" />
 </head>
 
 <body class="qz-body">
@@ -50,120 +50,144 @@
 
         <!-- TAB A & B: SOLO / CREATE PARTY -->
         <div id="panelCreate" class="qz-setup-body">
+          <label class="qz-field" id="fieldHostName">
+            <span class="qz-label">Ditt navn</span>
+            <input type="text" id="inputHostPlayerName" class="qz-input" maxlength="18" placeholder="Skriv inn navn" />
+          </label>
+
+          <!-- Subject Picker -->
+          <div class="qz-field">
+            <span class="qz-label">Fag</span>
+            <div class="qz-subject-grid" id="subjectGrid"></div>
+          </div>
+
           <!-- Gamemode Picker -->
           <div class="qz-field">
             <span class="qz-label">Spillmodus</span>
             <div class="qz-mode-grid" id="gamemodeGrid">
               <button type="button" class="qz-mode-card active" data-gamemode="fritekst">
                 <span class="qz-mode-name">Quiz</span>
-                <span class="qz-mode-desc">10s lesetid &rarr; skriv svar &rarr; KI-vurdering (0–1000)</span>
+                <span class="qz-mode-desc">Skriv svar eller flervalg &bull; KI-vurdering (0–1000)</span>
               </button>
               <button type="button" class="qz-mode-card" data-gamemode="typeracer">
                 <span class="qz-mode-name">Skriverace</span>
-                <span class="qz-mode-desc">10s lesetid &rarr; TypeRacer på pensumtekster (WPM)</span>
+                <span class="qz-mode-desc">TypeRacer på pensumtekster (WPM)</span>
               </button>
               <button type="button" class="qz-mode-card" data-gamemode="kombo">
                 <span class="qz-mode-name">Kombo</span>
-                <span class="qz-mode-desc">TypeRace fasiten &rarr; så skjules den og du svarer selv. Minuspoeng for dårlig svar!</span>
+                <span class="qz-mode-desc">TypeRace fasit &rarr; svar selv fra hukommelsen</span>
               </button>
             </div>
           </div>
 
-          <div class="qz-setup-top-row">
-            <label class="qz-field" id="fieldHostName">
-              <span class="qz-label">Ditt navn</span>
-              <input type="text" id="inputHostPlayerName" class="qz-input" maxlength="18" placeholder="Skriv inn navn" />
-            </label>
-
-            <div class="qz-field">
-              <span class="qz-label">Fag</span>
-              <div class="qz-pill-group" id="subjectGrid"></div>
+          <!-- Selection Panel -->
+          <div class="qz-setup-panel">
+            <div class="qz-setup-panel-head">
+              <span class="qz-setup-panel-title">Utvalg</span>
+              <span class="qz-setup-panel-meta" id="setupFilterSummary">Alle oppgaver</span>
             </div>
-          </div>
 
-          <div class="qz-field">
-            <div class="qz-label-row">
-              <span class="qz-label">Kategorier</span>
-              <button type="button" class="qz-link-btn" id="btnToggleAllCats">Velg alle</button>
-            </div>
-            <div class="qz-cat-chips" id="categoryChips"></div>
-          </div>
-
-          <div class="qz-field hidden" id="fieldQuestionType">
-            <div class="qz-label-row">
-              <span class="qz-label">Oppgavetyper</span>
-              <button type="button" class="qz-link-btn" id="btnToggleAllQTypes">Velg alle</button>
-            </div>
-            <div class="qz-cat-chips" id="questionTypeGrid"></div>
-          </div>
-
-          <div class="qz-field hidden" id="fieldOrigins">
-            <div class="qz-label-row">
-              <span class="qz-label">Kilde</span>
-              <button type="button" class="qz-link-btn" id="btnToggleAllOrigins">Velg alle</button>
-            </div>
-            <div class="qz-cat-chips" id="originChips"></div>
-          </div>
-
-          <div class="qz-settings-grid">
-            <label class="qz-select-field">
-              <span class="qz-label">Runder</span>
-              <select id="setFtRounds" class="qz-select">
-                <option value="1">1 runde</option>
-                <option value="3" selected>3 runder</option>
-                <option value="5">5 runder</option>
-                <option value="8">8 runder</option>
-                <option value="15">15 runder</option>
-                <option value="0">Uendelig</option>
-              </select>
-            </label>
-
-            <label class="qz-select-field">
-              <span class="qz-label">Vanskelighet</span>
-              <select id="setFtDifficulty" class="qz-select">
-                <option value="easy">Lett</option>
-                <option value="medium" selected>Middels</option>
-                <option value="hard">Vanskelig</option>
-                <option value="mixed">Blandet</option>
-              </select>
-            </label>
-
-            <label class="qz-select-field" id="fieldTimer">
-              <span class="qz-label">Tidsgrense</span>
-              <select id="setFtTimer" class="qz-select">
-                <option value="kort">Kort</option>
-                <option value="normal" selected>Normal</option>
-                <option value="lang">Lang</option>
-                <option value="ingen">Ingen</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="qz-solo-toggles" id="fieldSoloPracticeToggles">
-            <div class="qz-solo-toggle-row">
-              <label class="qz-switch-label" for="togglePrioritizeWeak">
-                <input type="checkbox" id="togglePrioritizeWeak" class="qz-switch-input" />
-                <span class="qz-switch-track" aria-hidden="true"><span class="qz-switch-thumb"></span></span>
-                <span class="qz-switch-text">
-                  <span class="qz-switch-title">Prioriter svake og ubesvarte</span>
-                  <span class="qz-switch-hint" id="prioritizeWeakHint">Gir deg oppgaver under 700p eller som du ikke har svart på først.</span>
+            <div class="qz-filter-row">
+              <div class="qz-label-row">
+                <span class="qz-filter-label-wrap">
+                  <span class="qz-label">Temaer</span>
+                  <span class="qz-filter-count" id="catCountMeta">Alle</span>
                 </span>
+                <button type="button" class="qz-link-btn hidden" id="btnToggleAllCats">Velg alle</button>
+              </div>
+              <div class="qz-cat-chips" id="categoryChips"></div>
+            </div>
+
+            <div class="qz-filter-row hidden" id="fieldQuestionType">
+              <div class="qz-label-row">
+                <span class="qz-filter-label-wrap">
+                  <span class="qz-label">Oppgavetyper</span>
+                  <span class="qz-filter-count" id="qtypeCountMeta">Alle</span>
+                </span>
+                <button type="button" class="qz-link-btn hidden" id="btnToggleAllQTypes">Velg alle</button>
+              </div>
+              <div class="qz-cat-chips" id="questionTypeGrid"></div>
+            </div>
+
+            <div class="qz-filter-row hidden" id="fieldOrigins">
+              <div class="qz-label-row">
+                <span class="qz-filter-label-wrap">
+                  <span class="qz-label">Kilde</span>
+                  <span class="qz-filter-count" id="originCountMeta">Alle</span>
+                </span>
+                <button type="button" class="qz-link-btn hidden" id="btnToggleAllOrigins">Velg alle</button>
+              </div>
+              <div class="qz-cat-chips" id="originChips"></div>
+            </div>
+          </div>
+
+          <!-- Settings Panel -->
+          <div class="qz-setup-panel">
+            <div class="qz-setup-panel-head">
+              <span class="qz-setup-panel-title">Innstillinger</span>
+            </div>
+
+            <div class="qz-settings-grid">
+              <label class="qz-select-field">
+                <span class="qz-label">Runder</span>
+                <select id="setFtRounds" class="qz-select">
+                  <option value="1">1 runde</option>
+                  <option value="3" selected>3 runder</option>
+                  <option value="5">5 runder</option>
+                  <option value="8">8 runder</option>
+                  <option value="15">15 runder</option>
+                  <option value="0">Uendelig</option>
+                </select>
+              </label>
+
+              <label class="qz-select-field">
+                <span class="qz-label">Vanskelighet</span>
+                <select id="setFtDifficulty" class="qz-select">
+                  <option value="easy">Lett</option>
+                  <option value="medium" selected>Middels</option>
+                  <option value="hard">Vanskelig</option>
+                  <option value="mixed">Blandet</option>
+                </select>
+              </label>
+
+              <label class="qz-select-field" id="fieldTimer">
+                <span class="qz-label">Tidsgrense</span>
+                <select id="setFtTimer" class="qz-select">
+                  <option value="kort">Kort</option>
+                  <option value="normal" selected>Normal</option>
+                  <option value="lang">Lang</option>
+                  <option value="ingen">Ingen</option>
+                </select>
               </label>
             </div>
 
-            <div class="qz-solo-toggle-row" id="fieldOnlyUnanswered">
-              <label class="qz-switch-label" for="toggleOnlyUnanswered">
-                <input type="checkbox" id="toggleOnlyUnanswered" class="qz-switch-input" />
-                <span class="qz-switch-track" aria-hidden="true"><span class="qz-switch-thumb"></span></span>
-                <span class="qz-switch-text">
-                  <span class="qz-switch-title">Kun ubesvarte spørsmål</span>
-                  <span class="qz-switch-hint" id="onlyUnansweredHint">Trekker bare oppgaver du ikke har besvart enda.</span>
-                </span>
-              </label>
+            <div class="qz-solo-toggles" id="fieldSoloPracticeToggles">
+              <div class="qz-solo-toggle-row">
+                <label class="qz-switch-label" for="togglePrioritizeWeak">
+                  <input type="checkbox" id="togglePrioritizeWeak" class="qz-switch-input" />
+                  <span class="qz-switch-track" aria-hidden="true"><span class="qz-switch-thumb"></span></span>
+                  <span class="qz-switch-text">
+                    <span class="qz-switch-title">Prioriter svake og ubesvarte</span>
+                    <span class="qz-switch-hint" id="prioritizeWeakHint">Oppgaver under 700p eller ubesvarte først.</span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="qz-solo-toggle-row" id="fieldOnlyUnanswered">
+                <label class="qz-switch-label" for="toggleOnlyUnanswered">
+                  <input type="checkbox" id="toggleOnlyUnanswered" class="qz-switch-input" />
+                  <span class="qz-switch-track" aria-hidden="true"><span class="qz-switch-thumb"></span></span>
+                  <span class="qz-switch-text">
+                    <span class="qz-switch-title">Kun ubesvarte spørsmål</span>
+                    <span class="qz-switch-hint" id="onlyUnansweredHint">Trekker kun ubesvarte oppgaver.</span>
+                  </span>
+                </label>
+              </div>
             </div>
           </div>
 
-          <div class="qz-actions-end">
+          <div class="qz-setup-footer">
+            <div class="qz-setup-summary" id="setupSelectionSummary"></div>
             <button type="button" class="qz-primary-btn" id="btnStartQuiz">Start nå</button>
           </div>
         </div>
@@ -429,7 +453,7 @@
   </div>
 
   <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=7.7"></script>
-  <script src="/quiz/app.js?v=7.6"></script>
+  <script src="/quiz/app.js?v=7.7"></script>
 </body>
 
 </html>

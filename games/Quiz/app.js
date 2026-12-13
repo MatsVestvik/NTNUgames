@@ -79,12 +79,16 @@
     fieldHostName: document.getElementById("fieldHostName"),
     inputHostPlayerName: document.getElementById("inputHostPlayerName"),
     subjectGrid: document.getElementById("subjectGrid"),
+    setupFilterSummary: document.getElementById("setupFilterSummary"),
+    catCountMeta: document.getElementById("catCountMeta"),
     btnToggleAllCats: document.getElementById("btnToggleAllCats"),
     categoryChips: document.getElementById("categoryChips"),
     fieldQuestionType: document.getElementById("fieldQuestionType"),
+    qtypeCountMeta: document.getElementById("qtypeCountMeta"),
     btnToggleAllQTypes: document.getElementById("btnToggleAllQTypes"),
     questionTypeGrid: document.getElementById("questionTypeGrid"),
     fieldOrigins: document.getElementById("fieldOrigins"),
+    originCountMeta: document.getElementById("originCountMeta"),
     btnToggleAllOrigins: document.getElementById("btnToggleAllOrigins"),
     originChips: document.getElementById("originChips"),
     setFtRounds: document.getElementById("setFtRounds"),
@@ -97,6 +101,7 @@
     prioritizeWeakHint: document.getElementById("prioritizeWeakHint"),
     toggleOnlyUnanswered: document.getElementById("toggleOnlyUnanswered"),
     onlyUnansweredHint: document.getElementById("onlyUnansweredHint"),
+    setupSelectionSummary: document.getElementById("setupSelectionSummary"),
     btnStartQuiz: document.getElementById("btnStartQuiz"),
 
     formQuickJoin: document.getElementById("formQuickJoin"),
@@ -1254,6 +1259,52 @@
   // -------------------------------------------------------------------------
   // SETUP UI
   // -------------------------------------------------------------------------
+  function renderSetupSummary() {
+    const subj = getSelectedSubjectObj();
+    if (el.setupFilterSummary && subj) {
+      const parts = [];
+      const cats = subj.categories || [];
+      const validCatIds = new Set(cats.map((c) => c.id));
+      const selCats = (app.settings.categories || []).filter((id) => validCatIds.has(id));
+      if (cats.length > 0 && selCats.length > 0 && selCats.length < cats.length) {
+        parts.push(`${selCats.length} av ${cats.length} temaer`);
+      }
+
+      const availTypes = getAvailableQuestionTypes(subj);
+      const selTypes = (app.settings.questionTypes || []).filter((id) => availTypes.some((o) => o.id === id));
+      if (availTypes.length > 1 && selTypes.length > 0 && selTypes.length < availTypes.length) {
+        parts.push(
+          selTypes.length <= 2
+            ? selTypes.map((t) => QTYPE_LABELS[t] || t).join(", ")
+            : `${selTypes.length} oppgavetyper`,
+        );
+      }
+
+      const availOrigins = getAvailableOrigins(subj);
+      const selOrigins = (app.settings.origins || []).filter((id) => availOrigins.some((o) => o.id === id));
+      if (availOrigins.length > 1 && selOrigins.length > 0 && selOrigins.length < availOrigins.length) {
+        const shortNames = { eksamen: "Eksamen", pensum: "Pensum", ai: "KI" };
+        parts.push(selOrigins.map((o) => shortNames[o] || ORIGIN_LABELS[o] || o).join(", "));
+      }
+
+      el.setupFilterSummary.textContent = parts.length
+        ? parts.join(" • ")
+        : `Alle oppgaver (${subj.questionCount || 0})`;
+    }
+
+    if (el.setupSelectionSummary) {
+      const modeLabel = MODE_LABELS[app.settings.gamemode] || "Quiz";
+      const roundsVal = app.settings.essayRounds === 0 ? 0 : (app.settings.essayRounds || 3);
+      const roundsTxt = roundsVal === 0 ? "Uendelig" : `${roundsVal} runder`;
+      const diffLabel = DIFF_LABELS[app.settings.difficulty] || "Middels";
+      const timerPart = app.settings.gamemode === "typeracer"
+        ? ""
+        : ` • ${TIMER_LABELS[app.settings.timer] || "Normal tid"}`;
+      const subjLabel = subj ? subj.name : app.settings.subject;
+      el.setupSelectionSummary.textContent = `${subjLabel} • ${modeLabel} • ${roundsTxt} • ${diffLabel}${timerPart}`;
+    }
+  }
+
   function renderGamemodeCards() {
     if (!el.gamemodeGrid) return;
     el.gamemodeGrid.querySelectorAll("[data-gamemode]").forEach((btn) => {
@@ -1266,16 +1317,18 @@
       app.settings.questionType = "all";
     }
     renderQuestionTypePills();
+    renderSetupSummary();
   }
 
   function renderSubjects() {
     if (!el.subjectGrid) return;
     el.subjectGrid.innerHTML = app.subjects.map((s) => {
       const isSelected = s.id === app.settings.subject;
-      const countLabel = s.ready && s.questionCount ? ` (${s.questionCount})` : "";
+      const countText = s.ready && s.questionCount ? `${s.questionCount} oppgaver` : "Kommer snart";
       return `
-        <button type="button" class="qz-choice-pill ${isSelected ? "active" : ""}" data-subject-id="${esc(s.id)}" ${s.ready ? "" : "disabled"}>
-          ${esc(s.name)}${countLabel}
+        <button type="button" class="qz-subj-card ${isSelected ? "active" : ""}" data-subject-id="${esc(s.id)}" ${s.ready ? "" : "disabled"}>
+          <span class="qz-subj-card-name">${esc(s.name)}</span>
+          <span class="qz-subj-card-count">${countText}</span>
         </button>
       `;
     }).join("");
@@ -1329,6 +1382,8 @@
     if (opts.length <= 1) {
       app.settings.questionType = "all";
       app.settings.questionTypes = opts.map((o) => o.id);
+      el.btnToggleAllQTypes?.classList.add("hidden");
+      renderSetupSummary();
       return;
     }
 
@@ -1345,6 +1400,13 @@
     }
     app.settings.questionTypes = selected;
     app.settings.questionType = selected.length === 1 ? selected[0] : "all";
+
+    const isNarrowed = selected.length < opts.length;
+    if (el.qtypeCountMeta) {
+      el.qtypeCountMeta.textContent = isNarrowed ? `${selected.length} av ${opts.length}` : `Alle (${opts.length})`;
+      el.qtypeCountMeta.classList.toggle("is-narrowed", isNarrowed);
+    }
+    el.btnToggleAllQTypes?.classList.toggle("hidden", !isNarrowed);
 
     el.questionTypeGrid.innerHTML = opts.map((o) => {
       const isSel = selected.includes(o.id);
@@ -1369,6 +1431,7 @@
         renderQuestionTypePills();
       });
     });
+    renderSetupSummary();
   }
 
   function getAvailableOrigins(subj) {
@@ -1387,6 +1450,8 @@
     el.fieldOrigins.classList.toggle("hidden", opts.length <= 1);
     if (opts.length <= 1) {
       app.settings.origins = opts.map((o) => o.id);
+      el.btnToggleAllOrigins?.classList.add("hidden");
+      renderSetupSummary();
       return;
     }
 
@@ -1398,6 +1463,13 @@
       selected = opts.map((o) => o.id);
     }
     app.settings.origins = selected;
+
+    const isNarrowed = selected.length < opts.length;
+    if (el.originCountMeta) {
+      el.originCountMeta.textContent = isNarrowed ? `${selected.length} av ${opts.length}` : `Alle (${opts.length})`;
+      el.originCountMeta.classList.toggle("is-narrowed", isNarrowed);
+    }
+    el.btnToggleAllOrigins?.classList.toggle("hidden", !isNarrowed);
 
     el.originChips.innerHTML = opts.map((o) => {
       const isSel = selected.includes(o.id);
@@ -1422,15 +1494,25 @@
         renderOriginChips();
       });
     });
+    renderSetupSummary();
   }
 
   function renderCategoryChips() {
     const subj = getSelectedSubjectObj();
     if (!subj || !el.categoryChips) return;
     const cats = subj.categories || [];
+    const validCatIds = new Set(cats.map((c) => c.id));
+    app.settings.categories = (app.settings.categories || []).filter((id) => validCatIds.has(id));
     if (!app.settings.categories.length) {
       app.settings.categories = cats.map((c) => c.id);
     }
+
+    const isNarrowed = cats.length > 0 && app.settings.categories.length < cats.length;
+    if (el.catCountMeta) {
+      el.catCountMeta.textContent = isNarrowed ? `${app.settings.categories.length} av ${cats.length}` : `Alle (${cats.length})`;
+      el.catCountMeta.classList.toggle("is-narrowed", isNarrowed);
+    }
+    el.btnToggleAllCats?.classList.toggle("hidden", !isNarrowed);
 
     el.categoryChips.innerHTML = cats.map((c) => {
       const isSel = app.settings.categories.includes(c.id);
@@ -1454,6 +1536,7 @@
         renderCategoryChips();
       });
     });
+    renderSetupSummary();
   }
 
   function syncSettingsUI() {
@@ -1463,10 +1546,13 @@
     el.setFtRounds.value = String(app.settings.essayRounds === 0 ? 0 : (app.settings.essayRounds || 3));
     el.setFtDifficulty.value = app.settings.difficulty || "medium";
     el.setFtTimer.value = TIMER_LABELS[app.settings.timer] ? app.settings.timer : "normal";
+    renderSubjects();
+    renderCategoryChips();
     renderGamemodeCards();
     renderQuestionTypePills();
     renderOriginChips();
     syncSoloTogglesUI();
+    renderSetupSummary();
 
     el.btnStartQuiz.disabled = false;
     if (app.roomCode && app.isHost) {
@@ -1906,9 +1992,16 @@
     el.setFtRounds?.addEventListener("change", () => {
       const v = parseInt(el.setFtRounds.value, 10);
       app.settings.essayRounds = Number.isNaN(v) ? 3 : v;
+      renderSetupSummary();
     });
-    el.setFtDifficulty?.addEventListener("change", () => { app.settings.difficulty = el.setFtDifficulty.value || "medium"; });
-    el.setFtTimer?.addEventListener("change", () => { app.settings.timer = el.setFtTimer.value || "normal"; });
+    el.setFtDifficulty?.addEventListener("change", () => {
+      app.settings.difficulty = el.setFtDifficulty.value || "medium";
+      renderSetupSummary();
+    });
+    el.setFtTimer?.addEventListener("change", () => {
+      app.settings.timer = el.setFtTimer.value || "normal";
+      renderSetupSummary();
+    });
     el.togglePrioritizeWeak?.addEventListener("change", () => {
       const want = Boolean(el.togglePrioritizeWeak.checked);
       if (want && !app.auth.user) {
