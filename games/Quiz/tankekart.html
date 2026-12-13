@@ -1,0 +1,3199 @@
+<!DOCTYPE html>
+<html lang="no" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDATT2202 Operativsystemer — Tankekart | Studere</title>
+  <style>
+    :root {
+      --background: #080c14;
+      --card: #0f172a;
+      --content: #162033;
+      --border: rgba(148, 163, 184, 0.18);
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #38bdf8;
+      --primary-foreground: #082f49;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --chart-1: #38bdf8;
+      --chart-2: #10b981;
+      --chart-3: #a855f7;
+      --chart-4: #f59e0b;
+      --chart-5: #06b6d4;
+      --chart-6: #f43f5e;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .tm-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Header */
+    .tm-header {
+      flex-shrink: 0;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 20;
+    }
+
+    .tm-row-1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+    }
+
+    .tm-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .tm-accent-bar {
+      width: 4px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .tm-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .tm-mastery-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+      white-space: nowrap;
+    }
+
+    .tm-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1 1 260px;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    /* Search */
+    .tm-search-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      max-width: 340px;
+      min-width: 140px;
+    }
+
+    .tm-search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.34rem 0.55rem;
+      border-radius: 9px;
+      background: var(--content);
+      border: 1px solid var(--border);
+    }
+
+    .tm-search-box:focus-within {
+      border-color: var(--primary);
+    }
+
+    .tm-search-box input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 0.82rem;
+      color: var(--foreground);
+      outline: none;
+    }
+
+    .tm-search-box input::placeholder {
+      color: var(--muted-foreground);
+    }
+
+    .tm-search-count {
+      font-size: 0.74rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+    }
+
+    .tm-icon-btn {
+      background: transparent;
+      border: none;
+      padding: 0.15rem;
+      border-radius: 5px;
+      color: var(--muted-foreground);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tm-icon-btn:hover {
+      background: var(--card);
+      color: var(--foreground);
+    }
+
+    .tm-search-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      max-height: 290px;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+      z-index: 40;
+    }
+
+    .tm-search-item {
+      width: 100%;
+      text-align: left;
+      padding: 0.5rem 0.7rem;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .tm-search-item:last-child { border-bottom: none; }
+    .tm-search-item:hover,
+    .tm-search-item.is-active { background: var(--content); }
+
+    .tm-search-item-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+
+    .tm-search-item-sub {
+      font-size: 0.74rem;
+      color: var(--muted-foreground);
+    }
+
+    /* View switcher */
+    .tm-segmented {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 9px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tm-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted-foreground);
+      padding: 0.28rem 0.62rem;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .tm-seg-btn.is-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    /* Row 2 */
+    .tm-row-2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .tm-branch-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+      padding: 1px 0;
+    }
+
+    .tm-branch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.24rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted-foreground);
+      flex-shrink: 0;
+    }
+
+    .tm-branch-pill:hover { color: var(--foreground); }
+    .tm-branch-pill.is-active {
+      border-color: var(--primary);
+      color: var(--foreground);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .tm-branch-pill.is-all-active {
+      border-color: transparent;
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .tm-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tm-map-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .tm-tool-btn {
+      padding: 0.26rem 0.55rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .tm-tool-btn:hover { border-color: var(--primary); }
+
+    .tm-zoom-group {
+      display: inline-flex;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      overflow: hidden;
+    }
+
+    .tm-zoom-group button {
+      border: none;
+      background: transparent;
+      color: var(--foreground);
+      padding: 0.26rem 0.52rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-right: 1px solid var(--border);
+    }
+    .tm-zoom-group button:last-child { border-right: none; }
+    .tm-zoom-group button:hover { background: var(--card); }
+
+    @media (max-width: 720px) {
+      .tm-map-tools { display: none; }
+    }
+
+    /* Workspace */
+    .tm-workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tm-map-viewport {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      cursor: grab;
+      background: var(--background);
+    }
+    .tm-map-viewport.is-grabbing { cursor: grabbing; }
+
+    .tm-map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mindmap-link {
+      fill: none;
+      stroke-linecap: round;
+      transition: stroke-opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .mindmap-node-group {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .mindmap-node-card {
+      transition: stroke-width 0.15s ease, fill 0.15s ease;
+    }
+
+    .mindmap-node-group:hover .mindmap-node-card {
+      stroke-width: 2.2px;
+    }
+
+    .mindmap-toggle-pill { cursor: pointer; }
+
+    .tm-mobile-map-tools {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .tm-mobile-map-tools {
+        position: absolute;
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        pointer-events: none;
+      }
+      .tm-mobile-map-tools > * { pointer-events: auto; }
+    }
+
+    .tm-hint-pill {
+      position: absolute;
+      left: 0.9rem;
+      bottom: 0.75rem;
+      padding: 0.35rem 0.68rem;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    @media (max-width: 720px) {
+      .tm-hint-pill { display: none; }
+    }
+
+    /* Outline view */
+    .tm-outline-view {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 0.9rem 1rem 2rem;
+    }
+
+    .tm-outline-container {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .tm-branch-card {
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .tm-branch-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tm-branch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: none;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+    .tm-branch-btn:hover span:nth-child(2) { text-decoration: underline; }
+
+    .tm-group-box {
+      border-radius: 11px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .tm-group-head {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      text-align: left;
+    }
+    .tm-group-head:hover .tm-group-title { text-decoration: underline; }
+    .tm-group-title { font-size: 0.86rem; font-weight: 800; }
+
+    .tm-leaf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+      gap: 0.45rem;
+    }
+
+    .tm-leaf-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      padding: 0.5rem 0.6rem;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .tm-leaf-card:hover,
+    .tm-leaf-card.is-active { border-color: var(--primary); }
+
+    .tm-check-btn {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .tm-check-btn.is-done {
+      background: var(--success);
+      border-color: transparent;
+      color: var(--primary-foreground);
+    }
+
+    /* Detail inspector drawer */
+    .tm-detail {
+      width: 390px;
+      flex-shrink: 0;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 30;
+    }
+
+    @media (max-width: 959px) {
+      .tm-detail {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        border-left: none;
+      }
+    }
+
+    .tm-detail-head {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .tm-breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+      margin-bottom: 0.25rem;
+    }
+
+    .tm-breadcrumb button {
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-size: 0.75rem;
+      color: inherit;
+    }
+    .tm-breadcrumb button:hover { text-decoration: underline; }
+
+    .tm-detail-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .tm-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.4rem;
+    }
+
+    .tm-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--content);
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+    }
+
+    .tm-detail-close {
+      padding: 0.3rem 0.62rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .tm-detail-close:hover { border-color: var(--primary); }
+
+    .tm-detail-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .tm-box {
+      border-radius: 11px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .tm-box-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted-foreground);
+    }
+
+    .tm-points {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.84rem;
+    }
+
+    .tm-pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .tm-jump-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.46rem 0.68rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .tm-jump-btn:hover { border-color: var(--primary); }
+
+    .tm-rel-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+    }
+
+    .tm-rel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.28rem 0.62rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .tm-rel-chip:hover { border-color: var(--primary); }
+
+    .tm-detail-foot {
+      flex-shrink: 0;
+      padding: 0.65rem 0.9rem;
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .tm-foot-btn {
+      padding: 0.38rem 0.78rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .tm-foot-btn:hover { border-color: var(--primary); }
+    .tm-foot-btn.is-done {
+      background: var(--success);
+      color: var(--primary-foreground);
+      border-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <div class="tm-shell">
+    <header class="tm-header">
+      <div class="tm-row-1">
+        <div class="tm-title-wrap">
+          <div class="tm-accent-bar"></div>
+          <h1 class="tm-title">IDATT2202 Operativsystemer</h1>
+          <span id="masteryBadge" class="tm-mastery-badge">0 / 0 kan dette</span>
+        </div>
+
+        <div class="tm-controls-right">
+          <div class="tm-search-wrap">
+            <div class="tm-search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted-foreground);flex-shrink:0;">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input id="searchInput" type="text" autocomplete="off" placeholder="Søk i konsepter, systemkall, formler... (/)" />
+              <span id="searchCount" class="tm-search-count hidden"></span>
+              <button id="btnSearchPrev" type="button" title="Forrige treff (Shift+Enter)" class="tm-icon-btn hidden">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m18 15-6-6-6 6"/></svg>
+              </button>
+              <button id="btnSearchNext" type="button" title="Neste treff (Enter)" class="tm-icon-btn hidden">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <button id="btnSearchClear" type="button" title="Tøm søk" class="tm-icon-btn hidden">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div id="searchDropdown" class="tm-search-dropdown hidden"></div>
+          </div>
+
+          <div class="tm-segmented" role="tablist">
+            <button id="btnViewMap" type="button" role="tab" aria-selected="true" class="tm-seg-btn is-active">Tankekart</button>
+            <button id="btnViewOutline" type="button" role="tab" aria-selected="false" class="tm-seg-btn">Trevisning</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tm-row-2">
+        <div id="branchFilterBar" class="tm-branch-bar no-scrollbar"></div>
+
+        <div id="mapControls" class="tm-map-tools">
+          <button id="btnExpandAll" type="button" class="tm-tool-btn">Utvid alt</button>
+          <button id="btnCollapseL2" type="button" class="tm-tool-btn">Nivå 2</button>
+          <div class="tm-zoom-group">
+            <button id="btnZoomOut" type="button" title="Zoom ut">−</button>
+            <button id="btnFitView" type="button" title="Tilpass skjerm">Tilpass</button>
+            <button id="btnZoomIn" type="button" title="Zoom inn">+</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="tm-workspace">
+      <main id="mapViewport" class="tm-map-viewport">
+        <svg id="mindmapSvg" class="tm-map-svg">
+          <g id="svgRootGroup">
+            <g id="linksLayer"></g>
+            <g id="nodesLayer"></g>
+          </g>
+        </svg>
+
+        <div id="mobileMapControls" class="tm-mobile-map-tools">
+          <div style="display:flex;gap:0.35rem;">
+            <button id="mBtnExpandAll" type="button" class="tm-tool-btn">Utvid alt</button>
+            <button id="mBtnCollapseL2" type="button" class="tm-tool-btn">Nivå 2</button>
+          </div>
+          <div class="tm-zoom-group">
+            <button id="mBtnZoomOut" type="button">−</button>
+            <button id="mBtnFitView" type="button">Tilpass</button>
+            <button id="mBtnZoomIn" type="button">+</button>
+          </div>
+        </div>
+
+        <div class="tm-hint-pill">
+          <span>Dra for å panorere</span><span>&bull;</span>
+          <span>Scroll for zoom</span><span>&bull;</span>
+          <span>Klikk node for notater</span><span>&bull;</span>
+          <span>/ søk</span>
+        </div>
+      </main>
+
+      <main id="outlineView" class="tm-outline-view hidden">
+        <div id="outlineContainer" class="tm-outline-container"></div>
+      </main>
+
+      <aside id="detailDrawer" class="tm-detail hidden" aria-label="Konseptdetaljer">
+        <div class="tm-detail-head">
+          <div style="min-width:0;flex:1;">
+            <nav id="detailBreadcrumb" class="tm-breadcrumb"></nav>
+            <h2 id="detailTitle" class="tm-detail-title"></h2>
+            <div id="detailMetaRow" class="tm-meta-row"></div>
+          </div>
+          <button id="btnCloseDetail" type="button" title="Lukk (Esc)" class="tm-detail-close">&lsaquo; Tilbake</button>
+        </div>
+
+        <div id="detailBody" class="tm-detail-body"></div>
+
+        <div class="tm-detail-foot">
+          <button id="btnToggleMastered" type="button" class="tm-foot-btn"></button>
+          <button id="btnFocusOnMap" type="button" class="tm-foot-btn">Fokuser i kartet</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const MINDMAP_DATA = {
+      id: "root",
+      title: "Operativsystemer",
+      en: "IDATT2202",
+      tags: ["OS", "pensum", "eksamen", "oversikt"],
+      summary: "Operativsystemet er programvarelaget mellom maskinvaren og brukerprogrammene. Det abstraherer maskinvare til brukervennlige grensesnitt, virtualiserer CPU og minne, og håndhever isolasjon, beskyttelse og rettferdig ressursdeling.",
+      points: [
+        "Tre hovedoppgaver: Virtualisering (CPU & minne), Samtidighet (tråder & synkronisering) og Varighet (filsystem & lagring).",
+        "Fungerer både som ressursforvalter (multiplexing/scheduling) og som kontrollprogram (beskyttelse/dual-mode).",
+        "Kjernen (kernel) kjører i kjernemodus med full maskinvaretilgang, mens applikasjoner isoleres i brukermodus."
+      ],
+      related: ["os_abstraksjon", "os_dualmode", "proc_pcb", "vm_adresse"],
+      children: [
+        // =========================================================================
+        // 1. KJERNE, MASKINVARE & PROSESSER (--chart-1)
+        // =========================================================================
+        {
+          id: "kjerne",
+          title: "Kjerne, Avbrudd & Prosesser",
+          en: "Kernel, Interrupts & Processes",
+          colorVar: "--chart-1",
+          tags: ["kernel", "process", "interrupt", "syscall"],
+          summary: "Grunnlaget for hvordan operativsystemet styrer maskinvaren, skiller mellom bruker- og kjernemodus, håndterer avbrudd og administrerer kjørende prosesser.",
+          points: [
+            "Forstå skillet mellom program (statisk fil) og prosess (kjørende instans med PCB og adresseområde).",
+            "Dual-mode (bruker/kjerne), trap/unntak/avbrudd og systemkall (fork, exec, wait) er gjengangere på eksamen.",
+            "Skillet mellom monolittisk kjerne og mikrokjerne handler om ytelse vs. modularitet og feiltoleranse."
+          ],
+          related: ["trader", "minne", "sikk_prinsipper"],
+          children: [
+            {
+              id: "kjerne_roller",
+              title: "OS-roller & Arkitektur",
+              en: "OS Roles & Kernel Architecture",
+              tags: ["design", "monolithic", "microkernel", "abstraction"],
+              summary: "Hvorfor vi trenger operativsystemer, hvilke egenskaper de må oppfylle (pålitelighet, tilgjengelighet, isolasjon) og hvordan kjernen struktureres.",
+              points: [
+                "Et OS virtualiserer maskinvaren slik at mange programmer kan dele CPU, RAM og I/O trygt.",
+                "Applikasjonsisolasjon hindrer at en feil eller et krasj i ett program tar ned andre prosesser eller kjernen.",
+                "Kun svært enkle dedikerte mikrokontrollere uten deling trenger ikke et tradisjonelt OS."
+              ],
+              children: [
+                {
+                  id: "os_abstraksjon",
+                  title: "Abstraksjon & Virtualisering",
+                  en: "Abstraction & Virtualisation",
+                  tags: ["virtualisering", "ressursdeling", "api"],
+                  summary: "OS-et skjuler kompliserte maskinvaredetaljer bak enkle abstraksjoner som prosesser, tråder, virtuelt minne og filer.",
+                  points: [
+                    "CPU virtualiseres til mange prosesser/tråder via tidsdeling (time-sharing).",
+                    "Fysisk RAM virtualiseres til egne private adresseområder via MMU og paging.",
+                    "Disker abstraheres til hierarkiske filer og kataloger i et filsystem."
+                  ],
+                  related: ["vm_adresse", "proc_prog_vs_proc", "fs_abstraksjon"]
+                },
+                {
+                  id: "os_isolasjon",
+                  title: "Isolasjon, Pålitelighet & Tilgjengelighet",
+                  en: "Isolation, Reliability & Availability",
+                  tags: ["fault isolation", "availability", "crash", "uptime"],
+                  summary: "Isolasjon gjør at feil i én applikasjon ikke ødelegger minne eller kjøring for andre applikasjoner eller kjernen.",
+                  points: [
+                    "Symptom på dårlig isolasjon: én prosess overskriver en annens minne eller krasjer hele OS-et.",
+                    "Tilgjengelighet (availability) forbedres med redundans, isolasjon, rask gjenoppretting og feilhåndtering uten full omstart.",
+                    "Ressursforvaltning i systemkall må håndheves av kjernen — aldri stoles på fra brukerprogrammer."
+                  ],
+                  related: ["os_dualmode", "vm_segmentering", "os_monolitt_mikro"]
+                },
+                {
+                  id: "os_monolitt_mikro",
+                  title: "Monolittisk kjerne vs. Mikrokjerne",
+                  en: "Monolithic Kernel vs. Microkernel",
+                  tags: ["linux", "ipc", "ytelse", "fleksibilitet", "drivere"],
+                  summary: "To hoveddesign for kjernearkitektur: enten ligger drivere, filsystem og nettverk i kjernen (monolittisk), eller flyttes ut som vanlige brukerprosesser (mikrokjerne).",
+                  points: [
+                    "Monolittisk (f.eks. Linux): rask kommunikasjon via direkte funksjonskall i kjernen, men én buggy driver kan krasje hele OS-et.",
+                    "Mikrokjerne (f.eks. seL4, QNX): minimal kjerne (IPC, tråder, minne). Høy fleksibilitet og isolasjon («det som kan ligge på brukernivå, bør ligge på brukernivå»).",
+                    "Ulempe med mikrokjerne: hyppige kontekstbytter og IPC-overhead mellom tjenester i brukermodus."
+                  ],
+                  related: ["proc_ipc", "os_isolasjon", "os_dualmode"]
+                },
+                {
+                  id: "os_typer_historie",
+                  title: "OS-typer & Historie",
+                  en: "Unix, Linux, Windows, Embedded",
+                  tags: ["posix", "macos", "android", "ms-dos", "bsd"],
+                  summary: "Ulike operativsystemfamilier deler felles røtter og er tilpasset ulike behov fra enbrukersystemer til moderne server- og mobil-OS.",
+                  points: [
+                    "Unix er felles stamfar for både Linux (og dermed Android) og BSD/macOS.",
+                    "Linux og BSD er åpne (open-source), mens Windows og macOS har proprietære deler.",
+                    "MS-DOS var et enkelt én-oppgave/én-bruker system uten ekte minnebeskyttelse."
+                  ],
+                  related: ["proc_api", "fs_ffs", "fs_ntfs"]
+                }
+              ]
+            },
+            {
+              id: "kjerne_dualmode",
+              title: "Dual-Mode & Avbrudd",
+              en: "Dual-Mode Execution & Interrupts",
+              tags: ["mode switch", "trap", "exception", "interrupt", "dma"],
+              summary: "Maskinvarestøttet skille mellom brukermodus og kjernemodus, og hvordan kontrollen overføres trygt til og fra kjernen ved systemkall, feil og maskinvareavbrudd.",
+              points: [
+                "Tre hendelser tar kontroll fra bruker til kjerne: systemkall (trap), unntak (exception) og avbrudd (interrupt).",
+                "Retur fra kjerne til brukermodus skjer atomisk (gjenoppretter PC, stackpointer og modusbit samtidig)."
+              ],
+              children: [
+                {
+                  id: "os_dualmode",
+                  title: "Brukermodus vs. Kjernemodus",
+                  en: "User Mode vs. Kernel Mode",
+                  tags: ["mode bit", "privileged instruction", "beskyttelse"],
+                  summary: "Prosessoren har en modusbit (mode bit) som avgjør om koden får kjøre privilegerte instruksjoner og aksessere all fysisk maskinvare.",
+                  points: [
+                    "Privilegerte instruksjoner (f.eks. I/O-kontroll, deaktivere avbrudd, endre sidetabellregister/CR3, HLT) tillates kun i kjernemodus.",
+                    "Påkrevd maskinvare for beskyttelse: modusbit, privilegerte instruksjoner, minnebeskyttelse (MMU) og timer-avbrudd.",
+                    "Vanlige funksjonskall og enkel aritmetikk i C skjer i brukermodus uten modusbytte."
+                  ],
+                  related: ["os_modusbytte", "vm_adresse", "sikk_prinsipper"]
+                },
+                {
+                  id: "os_modusbytte",
+                  title: "Modusbytte & Atomisk retur",
+                  en: "Mode Switch / Mode Transfer",
+                  tags: ["syscall", "iret", "eret", "kontekst"],
+                  summary: "Overgang mellom bruker- og kjernemodus skjer hyppig under vanlig programkjøring, f.eks. ved fil-I/O, allokering eller tidsavbrudd.",
+                  points: [
+                    "Bruker -> Kjerne: CPU bytter til kjernens egen stack, lagrer brukertilstand (PC, registre, flagg), setter kjernemodusbit og hopper via vektor.",
+                    "Kjerne -> Bruker: atomisk returinstruksjon (f.eks. iret/eret) gjenoppretter PC, stackpointer og brukermodus i ett udelelig steg.",
+                    "Et modusbytte er raskere enn et fullt prosesskontekstbytte fordi adresseområdet (sidetabell) kan forbli det samme."
+                  ],
+                  related: ["os_trap_exc_int", "os_avbruddsvektor", "proc_tilstand_kontekst"]
+                },
+                {
+                  id: "os_trap_exc_int",
+                  title: "Trap, Exception & Interrupt",
+                  en: "System Call, Exception, Hardware Interrupt",
+                  tags: ["synkron", "asynkron", "page fault", "divisjon med null", "timer"],
+                  summary: "Tre distinkte mekanismer for å gå inn i kjernen: intensjonelle systemkall (trap), feil/hendelser fra instruksjonen selv (exception) og eksterne maskinvaresignaler (interrupt).",
+                  points: [
+                    "Systemkall (Trap): synkron og frivillig overgang utløst av programmet (f.eks. read(), write(), fork()).",
+                    "Prosessorunntak (Exception): synkron hendelse utløst av feil/spesialtilfelle i gjeldende instruksjon (divisjon med 0, ulovlig instruksjon, page fault).",
+                    "Maskinvareavbrudd (Interrupt): asynkront signal utenfra CPU-en (timer-tick, tastatur, nettverkskort, diskferdig)."
+                  ],
+                  related: ["os_modusbytte", "os_avbruddsvektor", "vm_page_fault"]
+                },
+                {
+                  id: "os_avbruddsvektor",
+                  title: "Avbruddsvektor & Avbruddsstack",
+                  en: "Interrupt Vector Table & Kernel Interrupt Stack",
+                  tags: ["IVT", "IDT", "sikkerhet", "stack"],
+                  summary: "Avbruddsvektoren er en tabell med funksjonspekere til avbruddshåndterere satt opp av kjernen ved oppstart, mens kjernen bruker en separat avbruddsstack.",
+                  points: [
+                    "Brukerprosesser må aldri få hoppe til vilkårlig kode i kjernen — vekortabellen tillater kun forhåndsdefinerte inngangspunkter.",
+                    "Separat avbruddsstack hindrer at en full eller manipulert brukerstack krasjer kjernen eller lekker data ved avbrudd.",
+                    "Første handling ved mottatt avbrudd: lagre CPU-tilstand og maskere/deaktivere videre avbrudd midlertidig."
+                  ],
+                  related: ["os_top_bottom_half", "os_modusbytte"]
+                },
+                {
+                  id: "os_top_bottom_half",
+                  title: "Top-Half & Bottom-Half",
+                  en: "Interrupt Handler Split",
+                  tags: ["deferred work", "softirq", "maskering", "latens"],
+                  summary: "Avbruddshåndtering deles i to deler for å unngå at avbrudd er blokkert for lenge.",
+                  points: [
+                    "Top-half: kjører umiddelbart med avbrudd deaktivert, gjør bare det helt nødvendige (leser hardware-register, kvitterer avbrudd, legger jobb i kø).",
+                    "Bottom-half: kjører senere med avbrudd aktivert og tar seg av tyngre prosessering (f.eks. nettverkspakker).",
+                    "Bottom-half kan bli avbrutt av nye maskinvareavbrudd og kan derfor ikke anta at den alltid kjører uforstyrret."
+                  ],
+                  related: ["os_avbruddsvektor", "os_dma_polling"]
+                },
+                {
+                  id: "os_dma_polling",
+                  title: "DMA vs. Programmert I/O & Polling",
+                  en: "Direct Memory Access vs. PIO & Polling",
+                  tags: ["busy waiting", "buss", "ytelse", "disk"],
+                  summary: "Ulike måter å overføre data og oppdage at I/O-enheter er ferdige på.",
+                  points: [
+                    "Programmert I/O (PIO): CPU-en kopierer selv hvert ord mellom enhet og RAM — sløser mye CPU-tid på store overføringer.",
+                    "DMA: en egen kontroller flytter hele datablokker direkte mellom enhet og RAM, og sender kun ett avbrudd til CPU når alt er ferdig.",
+                    "Polling (aktiv venting) kaster bort CPU-sykluser i en løkke, mens avbrudd lar CPU-en kjøre andre prosesser imens (polling lønner seg bare ved ekstremt høy frekvens)."
+                  ],
+                  related: ["os_top_bottom_half", "sync_spinlock"]
+                },
+                {
+                  id: "os_upcall_signaler",
+                  title: "Upcalls & Signaler",
+                  en: "Upcalls & POSIX Signals",
+                  tags: ["vm", "scheduler activations", "asynkron", "handler"],
+                  summary: "Mens systemkall går oppover/inn til kjernen (downcall), går et upcall den motsatte veien fra kjernen (eller hypervisor) opp til en prosess i brukermodus.",
+                  points: [
+                    "Signaler (f.eks. SIGINT, SIGSEGV) og asynkrone notifikasjoner er vanlige former for upcalls i Unix.",
+                    "Analogt med hvordan en vertskjerne sender et avbrudd/hendelse opp til en virtuell maskin-prosess.",
+                    "Brukes bl.a. i event-drevet I/O og brukertrådbiblioteker (Scheduler Activations)."
+                  ],
+                  related: ["os_trap_exc_int", "tr_modeller"]
+                }
+              ]
+            },
+            {
+              id: "kjerne_prosesser",
+              title: "Prosesser & Livssyklus",
+              en: "Processes, PCB & Process API",
+              tags: ["fork", "exec", "wait", "pcb", "kontekstbytte", "ipc"],
+              summary: "Alt om hvordan en prosess representeres, ligger i minnet, opprettes med UNIX-systemkall og kommuniserer med andre prosesser.",
+              points: [
+                "PCB holder styr på registre, PC, tilstand, sidetabell/MMU-info og åpne filer.",
+                "Forstå nøye hva fork() returnerer (0 i barn, barne-PID i forelder) og at exec() erstatter minnebildet."
+              ],
+              children: [
+                {
+                  id: "proc_prog_vs_proc",
+                  title: "Program vs. Prosess",
+                  en: "Program vs. Process",
+                  tags: ["binærfil", "instans", "minnebilde"],
+                  summary: "Et program er passiv kode lagret på disk, mens en prosess er et program under aktiv kjøring med egen CPU-tilstand og eget virtuelt minne.",
+                  points: [
+                    "Samme program kan kjøre i flere uavhengige prosesser samtidig — hver får sin egen PCB og sitt eget virtuelle adresseområde.",
+                    "For kode/tekstsegmentet kan flere instanser ofte dele samme fysiske lese-beskyttede RAM-sider."
+                  ],
+                  related: ["proc_pcb", "proc_minneoppsett"]
+                },
+                {
+                  id: "proc_pcb",
+                  title: "Prosesskontrollblokk (PCB)",
+                  en: "Process Control Block",
+                  tags: ["pid", "registre", "fildeskriptor", "sidetabell"],
+                  summary: "Kjernens datastruktur som beskriver én prosess og lagrer alt som trengs for å pause og gjenoppta den.",
+                  points: [
+                    "Lagrer: PID, prosesstilstand, programteller (PC), CPU-registre, stackpointer, minnepekere/sidetabell (CR3), åpne fildeskriptorer og planleggingsprioritet.",
+                    "Lagrer IKKE selve hele brukerminnet (heap/stack) direkte inne i PCB-en — bare pekere/tabeller til det."
+                  ],
+                  related: ["proc_tilstand_kontekst", "fs_inode_fd"]
+                },
+                {
+                  id: "proc_tilstand_kontekst",
+                  title: "Prosesstilstander & Kontekstbytte",
+                  en: "Process States & Context Switch",
+                  tags: ["running", "ready", "blocked", "tlb flush"],
+                  summary: "En prosess veksler mellom tilstandene Running, Ready og Blocked (Waiting), og bytte mellom prosesser krever et kontekstbytte.",
+                  points: [
+                    "Running -> Blocked ved I/O eller lock wait; Blocked -> Ready når I/O/hendelse blir klar; Running <-> Ready styres av CPU-planleggeren.",
+                    "Kontekstbytte lagrer gamle registre/PC i gammel PCB, laster ny PCB og bytter adresseområde (flusher eller bytter ASID i TLB).",
+                    "Kontekstbytter gir ren overhead uten direkte nyttig arbeid, så for hyppige bytter senker ytelsen."
+                  ],
+                  related: ["proc_pcb", "vm_tlb", "sched_metrikker"]
+                },
+                {
+                  id: "proc_minneoppsett",
+                  title: "Prosessens minneoppsett",
+                  en: "Text, Data, Heap & Stack",
+                  tags: ["code", "bss", "malloc", "lokale variabler", "stack overflow"],
+                  summary: "Det virtuelle adresseområdet til en prosess er delt inn i fire klassiske segmenter fra lav til høy adresse.",
+                  points: [
+                    "Text (Code): maskinkodeinstruksjoner (skrivebeskyttet / read-only + executable).",
+                    "Data / BSS: globale og statiske variabler (initialiserte i Data, uinitialiserte/nullstilte i BSS).",
+                    "Heap: dynamisk allokert minne (malloc/free, new), vokser oppover mot høyere adresser.",
+                    "Stack: funksjonskall, returadresser, parametere og lokale variabler, vokser nedover mot heapen."
+                  ],
+                  code: `int g = 42;             // Data-segment\nvoid f() {\n  int x = 1;            // Stack (frigjøres ved retur)\n  int *p = malloc(4);   // Pointer på stack -> verdi på Heap\n  *p = x + g;\n  free(p);              // Må frigjøres manuelt i C\n}`,
+                  related: ["vm_segmentering", "sikk_buffer_overflow", "tr_abstraksjon"]
+                },
+                {
+                  id: "proc_api",
+                  title: "UNIX Prosess-API & Windows",
+                  en: "fork(), exec(), wait() vs. CreateProcess()",
+                  tags: ["zombie", "orphan", "forkbomb", "pid"],
+                  summary: "Unix skiller opprettelse av prosess (fork) fra lasting av nytt program (exec), mens Windows kombinerer dette i CreateProcess().",
+                  points: [
+                    "fork(): kloner gjeldende prosess (via Copy-on-Write). Returnerer 0 til barnet, barne-PID til forelderen, og -1 ved feil.",
+                    "exec() (execvp/execl): overskriver gjeldende prosess med et helt nytt program — returnerer kun hvis det feiler.",
+                    "wait() / waitpid(): forelder venter til barnet avslutter og rydder opp exit-status (hindrer zombie-prosesser).",
+                    "Forkbomb (`while(1) fork();`) fyller prosesstabellen og gjør systemet ubrukelig med mindre `ulimit`/RLIMIT_NPROC begrenser antall prosesser per bruker."
+                  ],
+                  code: `pid_t pid = fork();\nif (pid == 0) {\n  char *args[] = {"ls", "-la", NULL};\n  execvp("ls", args);\n  exit(1); // Kjøres kun ved exec-feil\n} else if (pid > 0) {\n  waitpid(pid, NULL, 0);\n}`,
+                  related: ["vm_cow", "os_monolitt_mikro"]
+                },
+                {
+                  id: "proc_ipc",
+                  title: "Interprosesskommunikasjon (IPC)",
+                  en: "Pipes, Shared Memory, Message Queues",
+                  tags: ["kommunikasjon", "pipe", "shm", "socket"],
+                  summary: "Fordi prosesser har atskilte adresseområder, må de bruke eksplisitte OS-mekanismer for å utveksle data.",
+                  points: [
+                    "Meldingsutveksling (Pipes, Message Queues, Sockets): går via kjernen — trygt og enkelt, men krever kopiering og systemkall.",
+                    "Delt minne (Shared Memory / mmap): to prosesser mapper samme fysiske ramme i sine sidetabeller — ekstremt raskt, men krever egen synkronisering (mutex/semafor)."
+                  ],
+                  related: ["vm_segmentering", "os_monolitt_mikro", "sync_race"]
+                }
+              ]
+            }
+          ]
+        },
+
+        // =========================================================================
+        // 2. TRÅDER, SYNKRONISERING & CACHE (--chart-2)
+        // =========================================================================
+        {
+          id: "trader",
+          title: "Tråder, Synkronisering & Cache",
+          en: "Threads, Concurrency & Cache",
+          colorVar: "--chart-2",
+          tags: ["pthread", "mutex", "deadlock", "cache", "false sharing"],
+          summary: "Samtidig kjøring innad i én prosess, synkroniseringsprimitiver mot datakappløp, vranglås (deadlock) og flerkjerne-/cache-effekter.",
+          points: [
+            "Tråder deler heap, global data og åpne filer, men har hver sin stack og egne CPU-registre.",
+            "Låser, tilstandsvariabler og deadlock-betingelser er kjernepensum — pass spesielt på Mesa-semantikk (`while`, aldri `if`) rundt `pthread_cond_wait()`."
+          ],
+          related: ["kjerne", "sched_flerkjerne"],
+          children: [
+            {
+              id: "tr_grunnleggende",
+              title: "Tråder & Samtidighet",
+              en: "Threads & Concurrency",
+              tags: ["pthreads", "yielding", "safety", "liveness"],
+              summary: "Hva en tråd er, hvordan POSIX pthreads brukes, ulike modeller for bruker-/kjernetråder og formelle egenskaper for korrekthet.",
+              points: [
+                "Raskere å opprette og bytte mellom enn prosesser fordi adresseområde (sidetabell/TLB) deles.",
+                "Kommando- og kjøreveiledning i pthreads følger fork/wait-tankegang (`pthread_create` + `pthread_join`)."
+              ],
+              children: [
+                {
+                  id: "tr_abstraksjon",
+                  title: "Trådabstraksjon & Delte ressurser",
+                  en: "Thread Abstraction vs. Processes",
+                  tags: ["stack", "heap", "registre", "pc"],
+                  summary: "En tråd er den minste selvstendige kjøreenheten (eksekveringsstrøm) inne i en prosess.",
+                  points: [
+                    "Privat per tråd: Thread ID, CPU-registre, programteller (PC) og egen stack.",
+                    "Delt mellom tråder i samme prosess: kode (text), globale/statiske data, heap og fildeskriptorer.",
+                    "Enkelt å dele data direkte i minnet, men ubeskyttet skriving skaper race conditions."
+                  ],
+                  related: ["proc_minneoppsett", "sync_race"]
+                },
+                {
+                  id: "tr_pthreads",
+                  title: "POSIX pthreads API",
+                  en: "pthread_create() & pthread_join()",
+                  tags: ["posix", "void*", "join", "fork analogi"],
+                  summary: "Standard C-bibliotek for tråder på Unix/Linux.",
+                  points: [
+                    "pthread_create(&tid, attr, func, arg): starter en ny tråd (konseptuelt analogt med fork() + exec() for tråder).",
+                    "pthread_join(tid, &retval): blokkerer kallende tråd til mål-tråden er ferdig (analogt med wait()).",
+                    "Trådfunksjonen har alltid signaturen `void *fn(void *arg)`."
+                  ],
+                  code: `void *worker(void *arg) {\n  int id = *(int *)arg;\n  return (void *)(long)(id * 2);\n}\npthread_t t;\nint x = 5;\npthread_create(&t, NULL, worker, &x);\npthread_join(t, &res);`,
+                  related: ["proc_api", "sync_condvar"]
+                },
+                {
+                  id: "tr_koop_preempt",
+                  title: "Kooperative tråder & Yielding",
+                  en: "Cooperative vs. Preemptive & Yielding",
+                  tags: ["sched_yield", "pthread_yield", "timer"],
+                  summary: "Forskjellen på tråder som gir fra seg CPU-en frivillig og systemer der kjernen tvangsbryter kjøring med tidsavbrudd.",
+                  points: [
+                    "Yielding: en tråd gir frivillig fra seg CPU-en tilbake til planleggeren slik at andre klare tråder kan kjøre.",
+                    "Kooperative tråder krever eksplisitt yield eller I/O-kall — en evig løkke uten yield kan blokkere hele CPU-kjernen.",
+                    "Preemptive (forkjøpsrett) bruker maskinvare-timeravbrudd for å tvinge bytte selv uten samarbeid."
+                  ],
+                  related: ["os_trap_exc_int", "sched_algoritmer"]
+                },
+                {
+                  id: "tr_modeller",
+                  title: "Bruker- vs. Kjernetråder (1:1, N:1, M:N)",
+                  en: "User-Level vs. Kernel-Level Threads",
+                  tags: ["many-to-one", "one-to-one", "linux nptl"],
+                  summary: "Hvordan brukerromstråder kartlegges til tråder som operativsystemkjernen faktisk planlegger.",
+                  points: [
+                    "N:1 (Many-to-One): brukerbibliotek styrer alt i user space; raskt trådbytte, men ett blokkerende systemkall stopper alle tråder og kan ikke utnytte flere kjerner.",
+                    "1:1 (One-to-One, f.eks. Linux/Windows): hver tråd har en kjernetråd — ekte parallellisme på flere kjerner og ikke-blokkerende for søstertråder.",
+                    "M:N (Many-to-Many): mange brukertråder på færre kjernetråder — fleksibelt, men komplekst å planlegge."
+                  ],
+                  related: ["os_upcall_signaler", "tr_pthreads"]
+                },
+                {
+                  id: "tr_safety_liveness",
+                  title: "Safety vs. Liveness",
+                  en: "Safety & Liveness Properties",
+                  tags: ["korrekthet", "never bad", "eventually good"],
+                  summary: "To grunnleggende kategorier for å bevise og beskrive korrekthet i samtidige systemer.",
+                  points: [
+                    "Safety («something bad never happens»): f.eks. gjensidig utelukkelse (ingen to tråder samtidig i kritisk seksjon), ingen datakorrupsjon.",
+                    "Liveness («something good eventually happens»): fremdrift garanteres — ingen deadlock, livelock eller utsulting (starvation)."
+                  ],
+                  related: ["sync_race", "dl_betingelser", "dl_deteksjon_starvation"]
+                }
+              ]
+            },
+            {
+              id: "tr_synkronisering",
+              title: "Datakappløp & Låsemekanismer",
+              en: "Synchronisation Primitives",
+              tags: ["mutex", "spinlock", "condvar", "semafor", "rcu", "atomic"],
+              summary: "Verktøyene for å koordinere delte data mellom tråder uten datakappløp.",
+              points: [
+                "Mutex legger sovende tråder i kø; spinlock spinner aktivt og passer bare for svært korte kritiske seksjoner på flerkjerne.",
+                "Condition variables trenger alltid en mutex og en while-løkke rundt wait()."
+              ],
+              children: [
+                {
+                  id: "sync_race",
+                  title: "Race Condition & Kritisk seksjon",
+                  en: "Data Race & Critical Section",
+                  tags: ["load-add-store", "udelbarhet", "atomisk"],
+                  summary: "Et datakappløp oppstår når minst to tråder aksesserer samme delte variabel samtidig, minst én skriver, og utfallet avhenger av tilfeldig timing.",
+                  points: [
+                    "En tilsynelatende enkel C-setning som `count++` består av 3 maskininstruksjoner: load, add, store — et avbrudd midt i gir tapte oppdateringer.",
+                    "Kritisk seksjon: kodeblokk som aksesserer delte ressurser og bare må kjøres av én tråd (eller gjensidig utelukkelse) om gangen.",
+                    "Løses med atomiske maskinvareinstruksjoner, mutex, semafor eller å unngå delt mutabel tilstand."
+                  ],
+                  related: ["sync_atomic", "sync_mutex", "tr_safety_liveness"]
+                },
+                {
+                  id: "sync_atomic",
+                  title: "Atomiske maskinvareinstruksjoner",
+                  en: "Test-and-Set, Compare-and-Swap (CAS)",
+                  tags: ["lock-free", "tas", "xchg", "fetch-and-add"],
+                  summary: "Udelelige CPU-instruksjoner som utfører lesing og betinget skriving i ett maskinvareskritt uten å kunne bli avbrutt.",
+                  points: [
+                    "Test-and-Set (TAS): setter flagg til 1 og returnerer gammel verdi atomisk.",
+                    "Compare-and-Swap (CAS): `if (*ptr == expected) { *ptr = newVal; return true; }` — grunnsteinen for spinlocks og lock-free datastrukturer.",
+                    "Deaktivering av avbrudd fungerer bare på én CPU-kjerne (og kun i kjernen), aldri alene på flerkjerne."
+                  ],
+                  related: ["sync_spinlock", "cache_barriers"]
+                },
+                {
+                  id: "sync_mutex",
+                  title: "Mutex (Sove-lås)",
+                  en: "Mutex / Blocking Lock",
+                  tags: ["mutual exclusion", "pthread_mutex_lock", "sleep"],
+                  summary: "En gjensidig utelukkelseslås der en tråd som møter opptatt lås blir lagt til å sove (Blocked) av OS-et i stedet for å kaste bort CPU-tid.",
+                  points: [
+                    "Bare én tråd kan eie en mutex om gangen, og samme tråd må låse den opp (`unlock`).",
+                    "Gir to kontekstbytter ved kø (sleep + wakeup), så best når kritisk seksjon varer lenger enn noen få mikrosekunder.",
+                    "Unngå å holde mutex over tunge kall hvis mulig, for å begrense kontensjon."
+                  ],
+                  related: ["sync_spinlock", "sync_condvar"]
+                },
+                {
+                  id: "sync_spinlock",
+                  title: "Spinlock & Busy Waiting",
+                  en: "Spinlock & Busy Waiting",
+                  tags: ["polling", "while", "interrupt handler", "multicore"],
+                  summary: "En enkel lås der tråden går i en stram `while`-løkke og sjekker låsvariabelen kontinuerlig til låsen blir ledig.",
+                  points: [
+                    "Ingen kontekstbytte-overhead: lønnsomt på flerkjernesystemer når ventetiden er kortere enn to kontekstbytter.",
+                    "Krav på enkjernesystem: ubrukelig/farlig (kan føre til deadlock hvis lås-eier blir preemptet).",
+                    "Brukes inne i OS-kjernen (f.eks. i avbruddshåndterere der man ikke kan sove)."
+                  ],
+                  related: ["sync_mutex", "sync_atomic", "cache_mcs"]
+                },
+                {
+                  id: "sync_condvar",
+                  title: "Tilstandsvariabler (Condition Variables)",
+                  en: "wait(), signal(), broadcast() & Mesa Semantics",
+                  tags: ["pthread_cond_wait", "while", "spurious wakeup"],
+                  summary: "Lar tråder vente effektivt på at en bestemt tilstand (predikat) skal bli sann uten busy waiting.",
+                  points: [
+                    "wait(&cond, &mutex) slipper mutex-en atomisk, legger tråden til å sove, og låser mutex-en igjen før retur.",
+                    "Mesa-semantikk: en vekket tråd er ikke garantert at betingelsen fortsatt holder når den faktisk får kjøre — bruk ALLTID `while (!betingelse)` (aldri `if`)!",
+                    "Hold alltid mutex-en når du kaller både wait(), signal() og broadcast()."
+                  ],
+                  code: `pthread_mutex_lock(&lock);\nwhile (!data_ready) {        // ALLTID while pga. Mesa-semantikk!\n  pthread_cond_wait(&cv, &lock);\n}\nprocess_data();\npthread_mutex_unlock(&lock);`,
+                  related: ["sync_mutex", "sync_semafor"]
+                },
+                {
+                  id: "sync_semafor",
+                  title: "Semaforer",
+                  en: "Counting & Binary Semaphores",
+                  tags: ["P/V", "sem_wait", "sem_post", "producer-consumer"],
+                  summary: "En atomisk teller (heltall >= 0) med operasjonene wait/P (dekrementer eller sov hvis 0) og post/V (inkrementer og vekk én).",
+                  points: [
+                    "Startverdi = 1 fungerer som binær lås (mutex), men hvem som helst kan kalle post() (ingen eierskap).",
+                    "Startverdi = N styrer tilgang til N ressurser (f.eks. fulle/tomme plasser i Producer–Consumer-buffer).",
+                    "Startverdi = 0 fungerer fint til enkel rekkefølgesynkronisering mellom tråder."
+                  ],
+                  related: ["sync_mutex", "sync_condvar"]
+                },
+                {
+                  id: "sync_rw_rcu",
+                  title: "Readers–Writers & RCU",
+                  en: "RW-Locks & Read-Copy-Update",
+                  tags: ["concurrent readers", "single writer", "grace period", "linux"],
+                  summary: "Låsemekanismer optimalisert for situasjoner med svært mange lesinger og få skrivinger.",
+                  points: [
+                    "RW-lås tillater ubegrenset mange samtidige lesere så lenge ingen skriver — skrivere trenger eksklusiv tilgang.",
+                    "RCU (Read-Copy-Update): tillater maksimalt 1 aktiv skriver om gangen, som lager en ny kopi og atomisk bytter peker etter en grace period.",
+                    "Lesere i RCU kjører helt uten låser (zero lock contention)!"
+                  ],
+                  related: ["cache_mcs", "sync_mutex"]
+                }
+              ]
+            },
+            {
+              id: "tr_deadlock",
+              title: "Deadlock (Vranglås)",
+              en: "Deadlock, Prevention & Starvation",
+              tags: ["coffman", "lock ordering", "banker", "livelock"],
+              summary: "Når to eller flere tråder venter evig på ressurser som holdes av hverandre, og hvordan man forebygger eller oppdager dette.",
+              points: [
+                "Alle fire Coffman-betingelsene må være oppfylt samtidig for at deadlock skal kunne oppstå.",
+                "Bryt sirkulær venting i praksis ved alltid å ta låser i fast global rekkefølge."
+              ],
+              children: [
+                {
+                  id: "dl_betingelser",
+                  title: "De 4 Coffman-betingelsene",
+                  en: "4 Necessary Conditions for Deadlock",
+                  tags: ["mutual exclusion", "hold and wait", "no preemption", "circular wait"],
+                  summary: "Deadlock er kun mulig når alle fire betingelsene gjelder samtidig.",
+                  points: [
+                    "1. Mutual Exclusion: ressurser kan ikke deles fritt — én holder av gangen.",
+                    "2. Hold and Wait: en tråd holder allerede én ressurs mens den venter på neste.",
+                    "3. No Preemption: ressurser kan ikke fratas en tråd med tvang.",
+                    "4. Circular Wait: det finnes en lukket ring av tråder som venter på neste i ringen."
+                  ],
+                  related: ["dl_forebygging", "tr_safety_liveness"]
+                },
+                {
+                  id: "dl_forebygging",
+                  title: "Forebygging & Unngåelse",
+                  en: "Lock Ordering & Banker's Algorithm",
+                  tags: ["prevention", "avoidance", "safe state", "trylock"],
+                  summary: "Strategier for å eliminere én av de fire betingelsene på forhånd eller sjekke trygge tilstander før tildeling.",
+                  points: [
+                    "Bryt Circular Wait (mest vanlig): innfør global nummerering/rekkefølge på alle låser (ta alltid L1 før L2).",
+                    "Bryt Hold & Wait: be om alle ressurser atomisk samtidig, eller bruk `trylock` og slipp egne låser ved feil.",
+                    "Bankers algoritme (avoidance): krever at prosesser oppgir maks ressursbehov på forhånd og tillater kun allokeringer som etterlater en «safe state»."
+                  ],
+                  related: ["dl_betingelser", "dl_deteksjon_starvation"]
+                },
+                {
+                  id: "dl_deteksjon_starvation",
+                  title: "Deteksjon, Livelock & Starvation",
+                  en: "Detection, Livelock & Starvation",
+                  tags: ["utsulting", "wait-for graph", "fremdrift"],
+                  summary: "Hva som skiller deadlock fra livelock og starvation, og hvordan man oppdager fastlåste sykluser.",
+                  points: [
+                    "Deadlock: alle står stille (Blocked) og ingen kommer videre.",
+                    "Livelock: trådene endrer tilstand (kjører aktivt, prøver om igjen), men gjør ingen reel fremdrift.",
+                    "Starvation (utsulting): én tråd kommer aldri til fordi andre tråder med høyere prioritet eller flaks alltid går foran.",
+                    "Deteksjon: OS finner sykluser i ressursallokeringsgraf (Wait-For Graph) og terminerer/ruller tilbake én prosess."
+                  ],
+                  related: ["dl_betingelser", "sched_sjf_srtf", "sched_prioritetsinversjon"]
+                }
+              ]
+            },
+            {
+              id: "tr_cache",
+              title: "Flerkjerne, Cache & Minnemodell",
+              en: "Multicore, Cache Coherence & Memory Model",
+              tags: ["false sharing", "memory barrier", "write-through", "mcs"],
+              summary: "Maskinvarenære ytelses- og korrekthetsutfordringer når flere CPU-kjerner deler minne gjennom egne L1/L2-cacher.",
+              points: [
+                "False sharing gir dramatisk ytelsestap uten å være en logisk feil.",
+                "Minnebarrierer hindrer kompilator og CPU i å omstokke minneinstruksjoner over kritiske grenser."
+              ],
+              children: [
+                {
+                  id: "cache_hierarki",
+                  title: "Minnehierarki & Lokalitet",
+                  en: "Cache Hierarchy & Locality",
+                  tags: ["temporal", "spatial", "prefetching", "hit", "miss"],
+                  summary: "Moderne maskiner kombinerer små, lynraske cacher (L1/L2/L3) med større, tregere RAM og disk for å oppnå høy gjennomsnittshastighet.",
+                  points: [
+                    "Temporal lokalitet: data brukt nå vil sannsynligvis brukes igjen snart (løkkevariabler, funksjoner).",
+                    "Romlig lokalitet (spatial): nabo-adresser brukes sammen (sekvensiell gjennomgang av arrays).",
+                    "Cache hit: data finnes i cache (raskt); Cache miss: må hentes fra lavere nivå/RAM.",
+                    "Prefetching fungerer best ved forutsigbare, sekvensielle aksessmønstre (god romlig lokalitet)."
+                  ],
+                  related: ["cache_false_sharing", "cache_write_policy"]
+                },
+                {
+                  id: "cache_write_policy",
+                  title: "Write-Through vs. Write-Back Cache",
+                  en: "Cache Write Policies",
+                  tags: ["dirty bit", "konsistens", "ytelse"],
+                  summary: "Bestemmer når endringer skrevet til cachen også sendes videre til hovedminnet (RAM).",
+                  points: [
+                    "Write-through: hver skriving går samtidig til både cache og RAM (enkelt og sikkert, men tregere skriving).",
+                    "Write-back: skriving oppdaterer bare cachen og markerer linjen som «dirty» — skrives først ut ved eviction (raskere, særlig ved mange skrivinger til samme adresse)."
+                  ],
+                  related: ["cache_hierarki", "fs_buffer_fsync"]
+                },
+                {
+                  id: "cache_false_sharing",
+                  title: "Cache-koherens & False Sharing",
+                  en: "MESI Coherence & False Sharing",
+                  tags: ["cache line", "ping-pong", "padding", "64 byte"],
+                  summary: "Oppstår på flerkjernesystemer når to tråder på ulike kjerner skriver til ulike uavhengige variabler som tilfeldigvis deler samme cache-linje.",
+                  points: [
+                    "Maskinvarens cache-koherens (f.eks. MESI) opererer per cache-linje (typisk 64 byte), ikke per variabel.",
+                    "Hver skriving fra kjerne A ugyldiggjør hele linjen hos kjerne B («cache-linje ping-pong»), og ytelsen faller dramatisk.",
+                    "Løsning: bruk tråd-lokale variabler og slå sammen til slutt, eller legg inn padding (`alignas(64)`) mellom variabler."
+                  ],
+                  related: ["cache_hierarki", "cache_mcs"]
+                },
+                {
+                  id: "cache_barriers",
+                  title: "Minnebarrierer (Memory Fences)",
+                  en: "Memory Barriers & Reordering",
+                  tags: ["out-of-order", "fence", "sekvensiell konsistens"],
+                  summary: "Instruksjoner som tvinger CPU og kompilator til å fullføre alle minneoperasjoner før barrieren før noe etter barrieren får utføres.",
+                  points: [
+                    "Kompilatorer og moderne CPU-er omstokker (reorder) uavhengige lastinger/lagringer for ytelse.",
+                    "I flertrådet kode uten lås (lock-free / flaggsignalisering) kan en peker bli synlig før dataene den peker til er skrevet!",
+                    "Høyere synkroniseringskall som mutex lock/unlock inkluderer implisitt minnebarriere."
+                  ],
+                  related: ["sync_atomic", "cache_false_sharing"]
+                },
+                {
+                  id: "cache_mcs",
+                  title: "Skalerbare låser (MCS-lås)",
+                  en: "MCS Queue Spinlock",
+                  tags: ["kontensjon", "lokal spinning", "flerkjerne"],
+                  summary: "Mens en vanlig spinlock gjør at alle kjerner kjemper om samme delte cache-linje, sprer en MCS-lås ventingen.",
+                  points: [
+                    "Vanlig TAS-spinlock gir massiv cache-trafikk på mange kjerner fordi alle ugyldiggjør samme adresse.",
+                    "MCS (Mellor-Crummey & Scott) organiserer ventende tråder som en lenket liste der hver tråd spinner kun på sin egen lokale node."
+                  ],
+                  related: ["sync_spinlock", "sync_rw_rcu", "cache_false_sharing"]
+                }
+              ]
+            }
+          ]
+        },
+
+        // =========================================================================
+        // 3. VIRTUELT MINNE & PAGING (--chart-3)
+        // =========================================================================
+        {
+          id: "minne",
+          title: "Virtuelt Minne & Paging",
+          en: "Virtual Memory & Paging",
+          colorVar: "--chart-3",
+          tags: ["paging", "tlb", "mmu", "cow", "lru", "page fault"],
+          summary: "Hvordan hver prosess får illusjonen av et stort, privat og sammenhengende minne gjennom adresseoversettelse, sidetabeller, TLB og sideutskifting.",
+          points: [
+            "Beregn alltid: `offset-bit = log2(sidestørrelse)`, `VPN-bit = virtuell_bredde - offset`, `antall_sider = 2^VPN`.",
+            "TLB er en cache for sidetabelloppføringer (PTE) inne i CPU-en for å unngå ekstra minneoppslag."
+          ],
+          related: ["proc_minneoppsett", "os_isolasjon"],
+          children: [
+            {
+              id: "vm_grunn",
+              title: "Adresseoversettelse & Beskyttelse",
+              en: "Address Translation & Memory Protection",
+              tags: ["mmu", "base and bounds", "segmentering", "fragmentering"],
+              summary: "Maskinvare og OS samarbeider om å oversette virtuelle adresser til fysiske adresser ved hvert eneste minneoppslag.",
+              points: [
+                "MMU oversetter virtuell -> fysisk adresse i maskinvare og utløser unntak ved ugyldig aksess."
+              ],
+              children: [
+                {
+                  id: "vm_adresse",
+                  title: "Virtuelle adresser & MMU",
+                  en: "Virtual vs. Physical Address & MMU",
+                  tags: ["relokering", "isolasjon", "beskyttelse"],
+                  summary: "Programmer bruker virtuelle adresser; MMU (Memory Management Unit) oversetter dem automatisk til fysisk RAM.",
+                  points: [
+                    "Gir hvert program et uavhengig, beskyttet adresseområde — to prosesser kan bruke samme virtuelle adresse til ulike fysiske rammer.",
+                    "Ugyldig adresse eller brudd på R/W/X-rettigheter utløser umiddelbart et maskinvareunntak (segmentation fault / page fault) til kjernen."
+                  ],
+                  related: ["os_dualmode", "vm_base_bounds", "vm_paging_oppsett"]
+                },
+                {
+                  id: "vm_base_bounds",
+                  title: "Base-and-Bounds (Dynamic Relocation)",
+                  en: "Base & Bounds Registers",
+                  tags: ["kontinuerlig", "ekstern fragmentering", "enkel"],
+                  summary: "Den enkleste formen for adresseoversettelse: prosessen lagres sammenhengende i RAM med `fysisk = base + virtuell`, sjekket mot `bounds`.",
+                  points: [
+                    "Svært raskt og enkelt i maskinvare (kun to registre og én addisjon + sammenligning).",
+                    "Store ulemper: mye intern fragmentering (ubrukt gap mellom stack og heap), ekstern fragmentering i RAM og vanskelig å dele minne mellom prosesser."
+                  ],
+                  related: ["vm_segmentering", "vm_fragmentering"]
+                },
+                {
+                  id: "vm_segmentering",
+                  title: "Segmentering & Segfault",
+                  en: "Memory Segmentation & Sharing",
+                  tags: ["code", "stack", "heap", "rwx", "segfault"],
+                  summary: "Utvider Base-and-Bounds ved å gi hvert logiske segment (Text, Data, Heap, Stack) egne base-, bounds- og rettighetsflagg.",
+                  points: [
+                    "Løser det store tomrommet mellom stack og heap og gjør det enkelt å dele skrivebeskyttet kodesegment mellom prosesser.",
+                    "Text-segmentet må aldri ha Write-flagg satt; skriving hit eller utenfor bounds utløser en Segmentation Fault (SIGSEGV).",
+                    "Ulempe: gir fortsatt ekstern fragmentering fordi segmenter har ulik lengde og må ligge sammenhengende."
+                  ],
+                  related: ["proc_minneoppsett", "vm_fragmentering", "vm_paging_oppsett"]
+                },
+                {
+                  id: "vm_fragmentering",
+                  title: "Intern vs. Ekstern fragmentering",
+                  en: "Internal vs. External Fragmentation",
+                  tags: ["minnesvinn", "paging", "faste sider"],
+                  summary: "To ulike former for bortkastet minneplass i systemer med dynamisk vs. fast blokkstørrelse.",
+                  points: [
+                    "Ekstern fragmentering: ledig RAM er spredt i små hull mellom segmenter slik at en stor sammenhengende blokk ikke får plass (løses av paging!).",
+                    "Intern fragmentering: ubrukt plass inne i en allerede tildelt side/blokk (f.eks. siste side av et segment som bare er halvfull)."
+                  ],
+                  related: ["vm_segmentering", "vm_paging_oppsett"]
+                }
+              ]
+            },
+            {
+              id: "vm_paging",
+              title: "Paging & Sidetabeller",
+              en: "Paging, PTEs, Multi-Level & TLB",
+              tags: ["vpn", "pfn", "offset", "pte", "tlb", "sidestørrelse"],
+              summary: "Deler både virtuelt adresseområde (sider) og fysisk RAM (rammer) inn i like store blokker for å eliminere ekstern fragmentering.",
+              points: [
+                "Offset kopieres direkte fra virtuell til fysisk adresse; bare VPN oversettes til PFN."
+              ],
+              children: [
+                {
+                  id: "vm_paging_oppsett",
+                  title: "Sider, Rammer & Adresseoppdeling",
+                  en: "Pages, Page Frames, VPN + Offset",
+                  tags: ["regneoppgave", "2^n", "4KB", "sidetabellstørrelse"],
+                  summary: "En virtuell adresse deles i to deler: Virtual Page Number (VPN) øverst og Offset nederst innenfor siden.",
+                  points: [
+                    "Typisk sidestørrelse er 4 KB (4096 B = 2^12 -> 12 bit offset). Offset er identisk i virtuell og fysisk adresse.",
+                    "Antall virtuelle sider = 2^(adressebredde - offset_bits).",
+                    "Flat sidetabellstørrelse = antall_sider × størrelse_per_PTE."
+                  ],
+                  formula: `Offset-bits = log2(sidestørrelse)\nVPN-bits = V_bits - Offset-bits\nFysisk adresse = (PFN << Offset-bits) | Offset\nEksempel 32-bit, 4KB side, 4B PTE:\n  2^(32-12) = 2^20 sider = 1M × 4 B = 4 MB per prosess`,
+                  related: ["vm_pte", "vm_flerniva", "vm_fragmentering"]
+                },
+                {
+                  id: "vm_pte",
+                  title: "Page Table Entry (PTE)",
+                  en: "Valid, R/W/X, Dirty & Reference Bits",
+                  tags: ["pfn", "flagg", "beskyttelse", "clock"],
+                  summary: "Hver oppføring i sidetabellen peker på en fysisk sideramme (PFN) pluss status- og beskyttelsesbit.",
+                  points: [
+                    "Valid bit: angir om siden er gyldig og i minnet (0 -> page fault ved bruk).",
+                    "Protection bits (Read/Write/Execute) og User/Supervisor-bit: styrer lovlig tilgang.",
+                    "Dirty bit (Modified): settes av maskinvaren ved skriving — må skrives til disk før utskiftning.",
+                    "Reference / Accessed bit: settes ved les/skriv — brukes av Clock/LRU sideutskiftning."
+                  ],
+                  related: ["vm_paging_oppsett", "vm_clock", "vm_page_fault"]
+                },
+                {
+                  id: "vm_flerniva",
+                  title: "Flernivå sidetabeller",
+                  en: "Multi-Level Page Tables",
+                  tags: ["page directory", "x86-64", "minneforbruk", "sparse"],
+                  summary: "Organiserer sidetabellen som et tre (f.eks. 2, 3 eller 4 nivåer) slik at ubrukte områder av det virtuelle minnet ikke trenger å allokere tabeller.",
+                  points: [
+                    "En flat sidetabell for 64-bit eller glisne 32-bit adresseområder tar uakseptabelt mye RAM selv for små prosesser.",
+                    "Bare peker-kataloger (Page Directory) for aktive områder rundt kode, heap og stack allokeres i RAM.",
+                    "Ulempe: en TLB-miss krever flere minneoppslag (page table walk) for å finne PFN."
+                  ],
+                  formula: `Eksempel [8 bit L1 | 8 bit L2 | 16 bit offset]:\n  Sidestørrelse = 2^16 B = 64 KB\n  Oppføringer per tabell = 2^8 = 256`,
+                  related: ["vm_paging_oppsett", "vm_tlb"]
+                },
+                {
+                  id: "vm_tlb",
+                  title: "TLB (Translation Lookaside Buffer)",
+                  en: "TLB Hit, Miss & Context Switch",
+                  tags: ["cache", "mmu", "asid", "pcid", "page walk"],
+                  summary: "En rask maskinvare-cache inne i MMU-en som lagrer nylige VPN -> PFN-oversettelser.",
+                  points: [
+                    "Uten TLB ville hvert minneoppslag krevd 1–4 ekstra RAM-oppslag i sidetabellen (katastrofalt tregt).",
+                    "TLB-hit (~99%): fysisk adresse finnes på én klokkesyklus.",
+                    "TLB-miss: maskinvare eller kjerne slår opp i sidetabellen (page table walk) og fyller inn i TLB.",
+                    "Ved prosessbytte må TLB enten flushes eller bruke ASID/PCID-tagger for å skille prosesser."
+                  ],
+                  related: ["proc_tilstand_kontekst", "vm_flerniva"]
+                }
+              ]
+            },
+            {
+              id: "vm_avansert",
+              title: "Avansert Virtuelt Minne",
+              en: "Demand Paging, COW & mmap",
+              tags: ["page fault", "zero-on-reference", "copy-on-write", "swap"],
+              summary: "Smart utnyttelse av sidetabeller og page faults for rask oppstart, lavt minneforbruk og fil-kartlegging.",
+              points: [
+                "Mekanismer som Zero-on-Reference og Copy-on-Write baserer seg på å merke sider ugyldige eller skrivebeskyttede til de faktisk skrives til."
+              ],
+              children: [
+                {
+                  id: "vm_page_fault",
+                  title: "Demand Paging & Page Fault",
+                  en: "Demand Paging & Page Fault Handling",
+                  tags: ["swap", "backing store", "unntak", "restart"],
+                  summary: "Sider lastes først inn fra disk til fysisk RAM idet programmet prøver å aksessere dem.",
+                  points: [
+                    "Page fault skjer når Valid bit = 0: CPU utløser unntak til OS-kjernen.",
+                    "Kjernen sjekker om adressen er lovlig. Hvis ulovlig -> SIGSEGV; hvis på disk/swap -> alloker ramme, les side fra disk (prosess settes Blocked imens), oppdater PTE (Valid=1) og start instruksjonen på nytt."
+                  ],
+                  related: ["os_trap_exc_int", "vm_pte", "vm_thrashing"]
+                },
+                {
+                  id: "vm_zero_on_ref",
+                  title: "Zero-on-Reference",
+                  en: "Zero-Fill-On-Demand",
+                  tags: ["malloc", "stack", "sikkerhet", "laziness"],
+                  summary: "Ny-allokert minne (stack/heap/BSS) nullstilles ikke og får ingen fysisk RAM før programmet faktisk leser eller skriver til siden.",
+                  points: [
+                    "Sikkerhetsgaranti: hindrer at en prosess ser gamle data etterlatt av forrige prosess som eide den fysiske rammen.",
+                    "Ytelsesgevinst: rask oppstart/malloc fordi store allokeringer som sjelden fylles helt aldri opptar fysisk RAM."
+                  ],
+                  related: ["vm_page_fault", "vm_cow"]
+                },
+                {
+                  id: "vm_cow",
+                  title: "Copy-on-Write (COW)",
+                  en: "Copy-on-Write during fork()",
+                  tags: ["fork", "read-only", "deling", "optimisering"],
+                  summary: "Ved `fork()` slipper kjernen å kopiere hele minnet til foreldreprosessen med én gang — forelder og barn deler de samme fysiske rammene merket som skrivebeskyttet.",
+                  points: [
+                    "Alle delte PTE-er settes til read-only i både forelder og barn.",
+                    "Så snart én av dem prøver å skrive, utløses et protection fault -> kjernen tar en privat kopi av akkurat den ene siden og gir skrivetilgang.",
+                    "Gjør `fork()` etterfulgt av `exec()` lynraskt fordi nesten ingen sider rekker å bli kopiert."
+                  ],
+                  related: ["proc_api", "vm_zero_on_ref"]
+                },
+                {
+                  id: "vm_mmap",
+                  title: "Memory-Mapped Files (mmap)",
+                  en: "mmap() & Shared Libraries",
+                  tags: ["fil", "delt minne", "ipc", "virtuelt minne"],
+                  summary: "Kartlegger en fil på disk direkte inn i prosessens virtuelle adresseområde slik at den kan leses/skrives som vanlige pekere.",
+                  points: [
+                    "Laster deler av store filer lat (demand paging) uten å måtte lese alt med read().",
+                    "Brukes til delte biblioteker (libc.so) og rask IPC mellom prosesser via delt minne."
+                  ],
+                  related: ["proc_ipc", "vm_page_fault"]
+                }
+              ]
+            },
+            {
+              id: "vm_utskifting",
+              title: "Sideutskiftning & Thrashing",
+              en: "Page Replacement & Thrashing",
+              tags: ["fifo", "lru", "clock", "belady", "working set", "hit rate"],
+              summary: "Når fysisk RAM er full og en ny side må hentes inn, må OS velge en offer-side (victim page) å kaste ut.",
+              points: [
+                "Øv deg på å trace FIFO, LRU og Belady/MIN for hånd på referansestrenger (f.eks. A B C A D B E ... med 3 rammer)!"
+              ],
+              children: [
+                {
+                  id: "vm_min",
+                  title: "Beladys MIN (Optimal)",
+                  en: "Optimal Replacement (MIN)",
+                  tags: ["teoretisk", "fremtid", "nedre grense"],
+                  summary: "Teoretisk optimal algoritme som kaster ut den siden som ikke skal brukes på lengst tid i fremtiden.",
+                  points: [
+                    "Umulig å implementere i praksis (krever å kjenne fremtiden), men brukes som fasit/referanse i eksamensoppgaver og benchmark-sammenligninger."
+                  ],
+                  related: ["vm_fifo", "vm_lru"]
+                },
+                {
+                  id: "vm_fifo",
+                  title: "FIFO & Beladys anomali",
+                  en: "FIFO & Belady's Anomaly",
+                  tags: ["kø", "anomali", "sidefeil"],
+                  summary: "Kaster ut den siden som ble lastet inn i RAM først, uavhengig av hvor ofte den er brukt nylig.",
+                  points: [
+                    "Enkel å implementere med en kø, men overser populære sider.",
+                    "Beladys anomali: for FIFO kan det å øke antall fysiske siderammer faktisk gi FLERE page faults på visse referansestrenger!"
+                  ],
+                  related: ["vm_lru", "vm_min"]
+                },
+                {
+                  id: "vm_lru",
+                  title: "LRU (Least Recently Used)",
+                  en: "LRU Replacement",
+                  tags: ["lokalitet", "nylig brukt", "stack-algoritme"],
+                  summary: "Kaster ut den siden det er lengst siden sist ble aksessert, basert på prinsippet om temporal lokalitet.",
+                  points: [
+                    "Lider IKKE av Beladys anomali og kommer ofte svært nær Optimal (MIN).",
+                    "Eksakt LRU er for dyrt å spore i maskinvare ved hvert minneoppslag, så ekte OS tilnærmer den med Clock."
+                  ],
+                  related: ["cache_hierarki", "vm_clock", "vm_fifo"]
+                },
+                {
+                  id: "vm_clock",
+                  title: "Clock / Second-Chance",
+                  en: "Clock Replacement Algorithm",
+                  tags: ["reference bit", "klokkeviser", "tilnærmet lru"],
+                  summary: "Effektiv tilnærming av LRU som plasserer siderammer i en sirkulær liste og bruker PTE-ens Reference-bit.",
+                  points: [
+                    "Hvis siden ved viseren har Reference=1: sett Reference=0 («andre sjanse») og flytt viseren videre.",
+                    "Hvis Reference=0: denne siden velges som offer og erstattes (hvis Dirty=1, må den skrives til disk først)."
+                  ],
+                  related: ["vm_pte", "vm_lru"]
+                },
+                {
+                  id: "vm_thrashing",
+                  title: "Thrashing & Working Set",
+                  en: "Thrashing & Working Set Model",
+                  tags: ["paging storm", "cpu utnyttelse", "ram-mangel"],
+                  summary: "En katastrofal tilstand der totalt aktivt minnebehov (working set) overstiger fysisk RAM, slik at CPU-en bruker all tid på å bytte sider inn og ut.",
+                  points: [
+                    "Tydelig tegn: disk/swap jobber 100% mens CPU-utnyttelsen på nyttig arbeid stuper nær 0%.",
+                    "Løsning: arbeidsmengde-kontroll (working set / page fault frequency) som midlertidig suspenderer noen prosesser så resten får nok rammer."
+                  ],
+                  related: ["vm_page_fault", "sched_metrikker"]
+                }
+              ]
+            }
+          ]
+        },
+
+        // =========================================================================
+        // 4. CPU-PLANLEGGING (SCHEDULING) (--chart-4)
+        // =========================================================================
+        {
+          id: "planlegging",
+          title: "CPU-planlegging (Scheduling)",
+          en: "CPU Scheduling",
+          colorVar: "--chart-4",
+          tags: ["fifo", "sjf", "srtf", "round robin", "mlfq", "cfs"],
+          summary: "Hvordan operativsystemet velger hvilken klar prosess eller tråd som skal få kjøre på CPU-en, og avveiningene mellom responstid, gjennomstrømning og rettferdighet.",
+          points: [
+            "Kunne regne ut Response Time, Turnaround Time og Wait Time for FIFO, SJF/SRTF og Round Robin fra bunnen av.",
+            "MLFQ kombinerer lav responstid for interaktive jobber med god gjennomstrømning uten å vite kjøretiden på forhånd."
+          ],
+          related: ["proc_tilstand_kontekst", "tr_deadlock"],
+          children: [
+            {
+              id: "sched_metrikker_gr",
+              title: "Metrikker & Prinsipper",
+              en: "Metrics & Preemption",
+              tags: ["response", "turnaround", "wait", "throughput"],
+              summary: "Hvordan vi måler kvaliteten på en planleggingsalgoritme og skillet mellom samarbeidende og avbrytende planlegging.",
+              points: [
+                "Responstid og turnaround-tid står ofte i konflikt med rettferdighet og gjennomstrømning."
+              ],
+              children: [
+                {
+                  id: "sched_metrikker",
+                  title: "Response, Turnaround & Wait Time",
+                  en: "Scheduling Metrics",
+                  tags: ["formel", "beregning", "ankomst", "ferdig"],
+                  summary: "De tre standardmålene for ventetid og fullføring i CPU-planlegging.",
+                  points: [
+                    "Turnaround Time (gjennomløpstid): total tid fra ankomst til jobben er helt ferdig.",
+                    "Response Time (responstid): tid fra ankomst til første gang jobben får kjøre på CPU.",
+                    "Wait Time (ventetid): summen av all tid jobben står i ready-køen uten å kjøre."
+                  ],
+                  formula: `Turnaround = T_completion - T_arrival\nResponse   = T_first_run  - T_arrival\nWait       = Turnaround   - Kjøretid (Burst)`,
+                  related: ["sched_fifo", "sched_rr", "sched_sjf_srtf"]
+                },
+                {
+                  id: "sched_throughput",
+                  title: "Throughput & Fairness",
+                  en: "Throughput, CPU Utilisation & Fairness",
+                  tags: ["gjennomstrømning", "rettferdighet", "overhead"],
+                  summary: "Overordnede systemmål som veies mot individuell responstid.",
+                  points: [
+                    "Throughput (gjennomstrømning): antall fullførte jobber per tidsenhet (synker hvis tidskvantum blir for kort pga. kontekstbytter).",
+                    "Preemptive planlegger: kan avbryte en kjørende jobb på timeravbrudd (nødvendig for RR og interaktivitet).",
+                    "Non-preemptive (cooperative): lar jobben kjøre til den avslutter eller blokkerer på I/O."
+                  ],
+                  related: ["sched_rr", "tr_koop_preempt"]
+                }
+              ]
+            },
+            {
+              id: "sched_algoritmer",
+              title: "Planleggingsalgoritmer",
+              en: "Scheduling Algorithms",
+              tags: ["fifo", "sjf", "srtf", "rr", "mlfq", "cfs", "max-min"],
+              summary: "De viktigste klassiske og moderne CPU-planleggingsalgoritmene.",
+              points: [
+                "SJF/SRTF minimerer snitt Turnaround; Round Robin minimerer Response Time; MLFQ balanserer alt."
+              ],
+              children: [
+                {
+                  id: "sched_fifo",
+                  title: "FIFO / FCFS & Convoy Effect",
+                  en: "First-In-First-Out & Convoy Effect",
+                  tags: ["non-preemptive", "enkel", "kø"],
+                  summary: "Kjører jobber strengt i rekkefølgen de ankommer til hver jobb blir ferdig.",
+                  points: [
+                    "Enkel uten starvation, men har svært dårlig gjennomsnittlig turnaround/response når korte jobber havner bak en lang jobb.",
+                    "Convoy Effect: mange små/I/O-tunge jobber blir stående i kø bak én CPU-tung mastodont."
+                  ],
+                  related: ["sched_sjf_srtf", "sched_metrikker"]
+                },
+                {
+                  id: "sched_sjf_srtf",
+                  title: "SJF & SRTF",
+                  en: "Shortest Job First / Shortest Remaining Time First",
+                  tags: ["optimal turnaround", "starvation", "preemptive"],
+                  summary: "Kjører alltid den jobben som har kortest total tid (SJF) eller kortest gjenværende tid (SRTF, preemptive).",
+                  points: [
+                    "Beviselig optimal for gjennomsnittlig Turnaround Time!",
+                    "Ulempe 1: umulig i generelle OS å vite nøyaktig fremtidig kjøretid på forhånd.",
+                    "Ulempe 2: kan føre til utsulting (starvation) av lange jobber hvis det stadig kommer korte jobber."
+                  ],
+                  related: ["sched_fifo", "dl_deteksjon_starvation", "sched_mlfq"]
+                },
+                {
+                  id: "sched_rr",
+                  title: "Round Robin (RR) & Tidskvantum",
+                  en: "Round Robin & Time Quantum",
+                  tags: ["respons", "tidsskive", "kontekstbytte", "fairness"],
+                  summary: "Preemptiv planlegger som lar hver klar jobb kjøre maksimalt ett tidskvantum (time quantum) før den legges bakerst i køen.",
+                  points: [
+                    "Svært god responstid og unngår starvation.",
+                    "Kort tidskvantum -> lynrask respons for brukeren, men mye kontekstbytte-overhead (lavere gjennomstrømning).",
+                    "Langt tidskvantum -> lavere overhead og høyere throughput, men dårlig responstid (nærmer seg FIFO)."
+                  ],
+                  related: ["sched_metrikker", "sched_throughput", "sched_maxmin"]
+                },
+                {
+                  id: "sched_mlfq",
+                  title: "Multi-Level Feedback Queue (MLFQ)",
+                  en: "MLFQ & Priority Boost",
+                  tags: ["interaktiv", "priokøer", "starvation", "gaming"],
+                  summary: "Flere prioritetskøer der jobber starter øverst, rykker ned hvis de bruker hele tidskvantumet (CPU-tung), og beholder høy prioritet hvis de ofte slipper CPU for I/O.",
+                  points: [
+                    "Lærer fra fortiden i stedet for å trenge fremtiden — gir interaktive/korte jobber lynrask respons uten å vite kjøretiden!",
+                    "Priority Boost: flytter alle jobber tilbake til øverste kø med jevne mellomrom — hindrer starvation og fanger opp jobber som endrer adferd.",
+                    "Tidsregnskap per nivå hindrer at smarte programmer «gamer» planleggeren ved å yielde rett før kvantumet utløper."
+                  ],
+                  related: ["sched_sjf_srtf", "sched_rr"]
+                },
+                {
+                  id: "sched_maxmin",
+                  title: "Max-Min Fairness & Linux CFS",
+                  en: "Max-Min Fairness, Proportional Share & CFS",
+                  tags: ["vruntime", "red-black tree", "rettferdighet", "i/o"],
+                  summary: "Rettferdighetsalgoritmer som ser på faktisk forbrukt CPU-tid per jobb over tid, ikke bare like mange tidsskiver i øyeblikket.",
+                  points: [
+                    "Ren Round Robin kan straffe jobber som nettopp ventet på I/O; Max-Min fairness gir dem som har fått minst prosessortid størst andel.",
+                    "Linux Completely Fair Scheduler (CFS) sporer hver tråds virtuelle kjøretid (`vruntime`) i et rød-svart tre og kjører alltid den med lavest `vruntime`."
+                  ],
+                  related: ["sched_rr", "sched_flerkjerne"]
+                }
+              ]
+            },
+            {
+              id: "sched_spesial",
+              title: "Flerkjerne & Sanntid",
+              en: "Multiprocessor & Real-Time Issues",
+              tags: ["affinitet", "load balancing", "priority inversion"],
+              summary: "Spesielle utfordringer når planleggeren styrer flere CPU-kjerner eller systemer med strenge tidsfrister.",
+              points: [
+                "Priority inheritance beskytter høy-prioritets tråder mot å bli blokkert evig av lav-prioritets tråder."
+              ],
+              children: [
+                {
+                  id: "sched_flerkjerne",
+                  title: "Cache-affinitet & Lastbalansering",
+                  en: "Cache Affinity & Load Balancing",
+                  tags: ["sqms", "mqms", "work stealing", "cache"],
+                  summary: "Avveiningen mellom å holde en prosess på samme CPU-kjerne (varm cache) og å spre arbeidet jevnt når én kjerne er ledig.",
+                  points: [
+                    "Cache-affinitet: å flytte en tråd til en ny kjerne gir kalde cacher og mange cache misses.",
+                    "MQMS (Multi-Queue Scheduling) har egen kø per kjerne for høy skalerbarhet + work stealing for å unngå skjev last."
+                  ],
+                  related: ["cache_hierarki", "sched_maxmin"]
+                },
+                {
+                  id: "sched_prioritetsinversjon",
+                  title: "Prioritetsinversjon & Inheritance",
+                  en: "Priority Inversion & Priority Inheritance",
+                  tags: ["sanntid", "mutex", "lås", "mars pathfinder"],
+                  summary: "Oppstår når en høy-prioritetstråd (H) venter på en lås holdt av en lav-prioritetstråd (L), som i sin tur blir fortrengt av en middels-prioritetstråd (M).",
+                  points: [
+                    "Effekten er at H indirekte blokkeres av M med lavere prioritet (Mars Pathfinder-bugen!).",
+                    "Løsning (Priority Inheritance): L arver midlertidig H-s høye prioritet helt til den slipper låsen."
+                  ],
+                  related: ["sync_mutex", "dl_deteksjon_starvation"]
+                }
+              ]
+            }
+          ]
+        },
+
+        // =========================================================================
+        // 5. FILSYSTEMER & LAGRING (--chart-5)
+        // =========================================================================
+        {
+          id: "filsystemer",
+          title: "Filsystemer & Lagring",
+          en: "File Systems & Persistent Storage",
+          colorVar: "--chart-5",
+          tags: ["inode", "fat", "ffs", "ntfs", "fd", "symlink", "journaling"],
+          summary: "Hvordan data organiseres varig på disk: abstraksjoner, filsystemdesign (FAT, FFS, NTFS), allokering og krasjsikkerhet.",
+          points: [
+            "Skill alltid mellom inode (filens metadata og datapekere på disk) og fildeskriptor (prosessens lokale heltall til åpen fil).",
+            "I Unix lagres filnavn i foreldrekatalogen (peker til inode-nummer), mens i NTFS lagres filnavn som en attributt inne i MFT."
+          ],
+          related: ["kjerne", "sikkerhet"],
+          children: [
+            {
+              id: "fs_api_grp",
+              title: "Filabstraksjon & POSIX-API",
+              en: "Files, Directories, Inodes & FD",
+              tags: ["inode", "fd", "hard link", "symlink", "open", "sti"],
+              summary: "Grensesnittet applikasjoner ser mot lagring: stier, kataloger, lenker og åpne filer.",
+              points: [
+                "Absolutte stier starter alltid med `/` (rotkatalogen) i Unix."
+              ],
+              children: [
+                {
+                  id: "fs_abstraksjon",
+                  title: "Filer, Kataloger, Stier & Metadata",
+                  en: "Files, Directories, Paths & Metadata",
+                  tags: ["rotkatalog", "/", "absolutt", "relativ", "stat"],
+                  summary: "En fil er en navngitt sekvens av byte på varig lagring, og kataloger kartlegger lesbare navn til fil-ID-er.",
+                  points: [
+                    "Absolutt sti starter fra rotkatalogen `/` (f.eks. `/usr/bin/gcc`); relativ sti starter fra nåværende arbeidskatalog.",
+                    "Filmetadata: størrelse, eier, rettigheter, tidsstempler (mtime/atime), antall lenker — men IKKE selve fildataene eller prosessens lese-offset."
+                  ],
+                  related: ["os_abstraksjon", "fs_inode_fd"]
+                },
+                {
+                  id: "fs_inode_fd",
+                  title: "Inode vs. Fildeskriptor (FD)",
+                  en: "Inode vs. File Descriptor",
+                  tags: ["open file table", "offset", "metadata", "per-prosess"],
+                  summary: "To helt ulike datastrukturer som ofte blandes sammen — én lever varig på disk og én i minnet per prosess.",
+                  points: [
+                    "Inode (på disk): lagrer filens faste metadata (størrelse, rettigheter, tidsstempler, lenketeller) og pekere til datablokker. Inneholder IKKE filnavn eller nåværende lese-posisjon.",
+                    "Fildeskriptor (FD, i RAM per prosess): et lite heltall (0=stdin, 1=stdout, 2=stderr, 3+...) som peker via åpen-filtabellen til modusen og gjeldende read/write-offset."
+                  ],
+                  related: ["proc_pcb", "fs_links", "fs_ffs"]
+                },
+                {
+                  id: "fs_links",
+                  title: "Harde lenker vs. Symbolske lenker",
+                  en: "Hard Links vs. Symbolic Links (Symlinks)",
+                  tags: ["ln", "link count", "dangling", "kryss-filsystem"],
+                  summary: "To måter å gi samme fil flere stinavn i katalogtreet.",
+                  points: [
+                    "Hard link: en ekstra katalogoppføring som peker direkte til samme inode-nummer (øker link-count). Filen slettes først når alle harde lenker er borte. Kan ikke krysse filsystemer eller peke på kataloger.",
+                    "Symbolsk lenke (symlink): egen fil som bare lagrer tekststien til målet. Kan peke på kataloger og andre filsystemer, men blir ødelagt (dangling) hvis målfilen slettes/flyttes."
+                  ],
+                  related: ["fs_inode_fd", "fs_abstraksjon"]
+                },
+                {
+                  id: "fs_posix_api",
+                  title: "POSIX Fil-API i C",
+                  en: "open/fopen, read/write, lseek, close",
+                  tags: ["c-kode", "fprintf", "buffer", "systemkall"],
+                  summary: "Standardkallene for filbehandling i C (både lavnivå POSIX-systemkall og bufret `stdio.h`).",
+                  points: [
+                    "Lavnivå systemkall: `open()`, `read()`, `write()`, `lseek()`, `close()`, `fsync()` bruker fildeskriptor (`int fd`).",
+                    "Standard I/O (`stdio.h`): `fopen()`, `fprintf()`, `fgets()`, `fclose()` bruker `FILE *` og bufrer i brukerminnet for færre systemkall."
+                  ],
+                  code: `FILE *f = fopen("numbers.txt", "w");\nif (f) {\n  for (int i = 1; i <= 30; i++) {\n    fprintf(f, "%d\\n", i);\n  }\n  fclose(f);\n}`,
+                  related: ["fs_inode_fd", "fs_buffer_fsync"]
+                }
+              ]
+            },
+            {
+              id: "fs_impl_grp",
+              title: "Filsystemimplementasjoner",
+              en: "FAT, Unix FFS, NTFS & Allocation",
+              tags: ["fat32", "ffs", "ntfs", "mft", "sylindergruppe", "first-fit"],
+              summary: "Hvordan ulike filsystemer faktisk legger ut metadata, kataloger og datablokker på disk.",
+              points: [
+                "Kunne regne ut maks filsystemstørrelse for FAT32 (`2^28 blokker × blokkstørrelse`) og spore First-Fit-allokering."
+              ],
+              children: [
+                {
+                  id: "fs_fat",
+                  title: "FAT / FAT32",
+                  en: "File Allocation Table",
+                  tags: ["embedded", "28-bit", "minnekort", "lenket"],
+                  summary: "Et enkelt filsystem basert på én sentral tabell der hver oppføring peker til neste datablokk i filen (EOF på slutten).",
+                  points: [
+                    "FAT32 har 32-bits oppføringer der 4 bit er reservert -> 28 bit til å adressere blokker (maks 2^28 blokker).",
+                    "Fordeler (derfor brukt på SD-kort/kamera): svært enkelt, lavt fotavtrykk, bred kompatibilitet.",
+                    "Ulemper: treg tilfeldig lesing (må følge kjede), mangler Unix/ACL-rettigheter og ingen innebygd journaling."
+                  ],
+                  formula: `Maks blokker i FAT32 = 2^28\nMaks størrelse = 2^28 × blokkstørrelse\n(f.eks. 4 KB blokk -> 2^28 × 2^12 = 2^40 B = 1 TB)`,
+                  related: ["fs_allokering", "fs_ntfs"]
+                },
+                {
+                  id: "fs_ffs",
+                  title: "Unix FFS (Fast File System)",
+                  en: "Cylinder Groups, Superblock & Inode Table",
+                  tags: ["unix", "ext", "lokalitet", "indirekte pekere"],
+                  summary: "Designet for å utnytte fysisk disklokalitet ved å dele disken i sylindergrupper som hver har egne data og metadata.",
+                  points: [
+                    "Superblock: overordnet metadata om hele filsystemet (størrelse, blokkstørrelse, rot-inode).",
+                    "Per sylindergruppe: inode-tabell, bitmaps (ledige inoder/blokker) og datablokker nær hverandre (reduserer disk-seek).",
+                    "Inode bruker direkte pekere (rask tilgang for små filer) + enkel/dobbel/trippel indirekte blokk (støtter gigantiske filer)."
+                  ],
+                  related: ["fs_inode_fd", "fs_allokering", "fs_hdd_ssd"]
+                },
+                {
+                  id: "fs_ntfs",
+                  title: "NTFS & Master File Table (MFT)",
+                  en: "NTFS (Windows)",
+                  tags: ["mft", "extents", "acl", "journaling", "filnavn"],
+                  summary: "Windows' moderne filsystem der nesten alt (inkludert selve MFT-en) representeres som filer med poster i Master File Table.",
+                  points: [
+                    "I motsetning til Unix lagres filnavnet som en attributt direkte inne i filens MFT-oppføring.",
+                    "Små filer får faktisk plass direkte inne i MFT-oppføringen (resident data)! Større filer bruker extents (startblokk + lengde).",
+                    "Støtter rike rettigheter (ACL) og metadata-journaling (NTFS Log) mot krasj."
+                  ],
+                  related: ["fs_fat", "fs_krasj", "sikk_tilgang"]
+                },
+                {
+                  id: "fs_allokering",
+                  title: "Allokeringsstrategier",
+                  en: "Contiguous, Linked, Indexed & Extents",
+                  tags: ["first-fit", "fragmentering", "blokk"],
+                  summary: "Hvordan ledige datablokker på disk deles ut til filer som opprettes eller vokser.",
+                  points: [
+                    "Sammenhengende (Contiguous + First-fit): rask sekvensiell lesing, men får ekstern fragmentering når filer slettes/vokser.",
+                    "Lenket (FAT): null ekstern fragmentering, men dårlig random access.",
+                    "Indeksert (Unix inode) og Extents (NTFS/ext4): god kombinasjon av rask direkte oppslag og lite metadata for store filer."
+                  ],
+                  related: ["fs_fat", "fs_ffs", "fs_ntfs"]
+                }
+              ]
+            },
+            {
+              id: "fs_lagring",
+              title: "Lagring, Cache & Krasjsikkerhet",
+              en: "HDD/SSD, Buffer Cache & Crash Consistency",
+              tags: ["ssd", "ftl", "fsync", "journaling", "wal", "fsck"],
+              summary: "Fysiske lagringsmedier, hvordan OS-et bufrer diskskrivninger i RAM og sikrer at filsystemet overlever plutselig strømbrudd.",
+              points: [
+                "Buffer cache gir høy ytelse, men krever `fsync()` og journaling for å ikke miste konsistens ved strømbrudd."
+              ],
+              children: [
+                {
+                  id: "fs_hdd_ssd",
+                  title: "HDD vs. SSD (Flash)",
+                  en: "Magnetic Disks vs. NAND Flash SSD",
+                  tags: ["seek time", "ftl", "wear leveling", "erase block"],
+                  summary: "To fundamentalt ulike lagringsteknologier med ulike ytelsesegenskaper.",
+                  points: [
+                    "HDD: mekanisk lesehode + roterende plater -> høy søketid (seek + rotational delay) gjør tilfeldig I/O treg.",
+                    "SSD (NAND Flash): ingen bevegelige deler, ekstremt rask lesing. Men skriving krever sletting av hele store blokker først (erase-before-write).",
+                    "FTL (Flash Translation Layer) oversetter logiske blokker til fysiske sider og fordeler skriving jevnt (wear leveling)."
+                  ],
+                  related: ["fs_ffs", "fs_buffer_fsync"]
+                },
+                {
+                  id: "fs_buffer_fsync",
+                  title: "Buffer Cache & fsync()",
+                  en: "Page/Buffer Cache & Durability",
+                  tags: ["dirty pages", "write-back", "database", "flush"],
+                  summary: "OS-et lagrer nylig leste og skrevne diskblokker i RAM (buffer/page cache) for å unngå trege diskoperasjoner.",
+                  points: [
+                    "`write()` returnerer ofte så snart dataene ligger i RAM — de er fortsatt utsatt ved strømbrudd!",
+                    "`fsync(fd)` tvinger alle skitne (dirty) buffere for filen fysisk ned på varig lagring før kallet returnerer."
+                  ],
+                  related: ["cache_write_policy", "fs_posix_api", "fs_krasj"]
+                },
+                {
+                  id: "fs_krasj",
+                  title: "Krasjkonsistens (fsck & Journaling)",
+                  en: "Crash Consistency, WAL & Copy-on-Write",
+                  tags: ["strømbrudd", "transaksjon", "ext4", "zfs"],
+                  summary: "Hvis strømmen går midt i en operasjon som oppdaterer flere ting (inode, bitmap, datablokk), kan filsystemet bli inkonsistent.",
+                  points: [
+                    "fsck (File System Checker): skanner hele disken etter krasj og reparerer avvik — altfor tregt på terabyte-disker.",
+                    "Journaling / Write-Ahead Logging (WAL): skriv først en transaksjonsbeskrivelse til en logg (journal), commit, og oppdater deretter selve filsystemet (rask gjenoppretting).",
+                    "Copy-on-Write (Btrfs/ZFS): skriv alltid nye versjoner til ubrukte blokker og bytt rotpeker atomisk helt til slutt."
+                  ],
+                  related: ["fs_buffer_fsync", "fs_ntfs"]
+                }
+              ]
+            }
+          ]
+        },
+
+        // =========================================================================
+        // 6. SIKKERHET & BESKYTTELSE (--chart-6)
+        // =========================================================================
+        {
+          id: "sikkerhet",
+          title: "Sikkerhet & Beskyttelse",
+          en: "Security & Protection",
+          colorVar: "--chart-6",
+          tags: ["aslr", "canary", "buffer overflow", "least privilege", "salt", "kryptering"],
+          summary: "Hvordan operativsystemet autentiserer brukere, begrenser rettigheter, lagrer passord trygt og beskytter programmer mot minneangrep.",
+          points: [
+            "Skillet mellom autentisering (hvem du er) og autorisasjon (hva du får lov til) + minste privilegiums prinsipp.",
+            "Buffer overflow (som `gets()`) bekjempes med trygg koding (`fgets`) samt forsvar i dybden: ASLR, Stack Canaries og NX/W^X."
+          ],
+          related: ["kjerne_dualmode", "vm_segmentering"],
+          children: [
+            {
+              id: "sikk_tilgang_grp",
+              title: "Tilgangskontroll & Prinsipper",
+              en: "Access Control & Security Principles",
+              tags: ["autentisering", "autorisasjon", "least privilege", "acl"],
+              summary: "Grunnleggende konsepter for å styre hvem som får tilgang til hvilke filer, prosesser og ressurser i systemet.",
+              points: [
+                "Gi aldri en prosess mer rettigheter enn den trenger for å utføre sin oppgave."
+              ],
+              children: [
+                {
+                  id: "sikk_auth",
+                  title: "Autentisering vs. Autorisasjon",
+                  en: "Authentication vs. Authorisation",
+                  tags: ["identitet", "tilgang", "kontroll"],
+                  summary: "To atskilte trinn i all sikkerhetshåndtering.",
+                  points: [
+                    "Autentisering: verifisere hvem aktøren er (passord, nøkkel, biometri).",
+                    "Autorisasjon: avgjøre hva den autentiserte brukeren/prosessen har lov til å gjøre på en ressurs (les/skriv/kjør).",
+                    "Begge må håndheves av kjernen (eller et klarert TCB), aldri i brukerens egen klientkode."
+                  ],
+                  related: ["sikk_prinsipper", "sikk_tilgang", "sikk_hashing"]
+                },
+                {
+                  id: "sikk_prinsipper",
+                  title: "Minste privilegiums prinsipp",
+                  en: "Principle of Least Privilege",
+                  tags: ["root", "sudo", "skadebegrensning", "isolasjon"],
+                  summary: "Enhver bruker, prosess og modul skal kun ha de aller minste rettighetene som er nødvendig for oppgaven, i kortest mulig tid.",
+                  points: [
+                    "Eksempel: en webserver bør kjøre som en uprivilegert `www-data`-bruker, aldri som `root`.",
+                    "Hvis tjenesten blir kompromittert, begrenses skadeomfanget drastisk."
+                  ],
+                  related: ["os_dualmode", "sikk_tilgang", "sikk_tcb"]
+                },
+                {
+                  id: "sikk_tilgang",
+                  title: "ACL, Capabilities & Unix-rettigheter",
+                  en: "Access Control Lists vs. Capabilities",
+                  tags: ["rwx", "chmod", "inode", "billigere"],
+                  summary: "Hvordan rettigheter representeres og håndheves på filer og objekter.",
+                  points: [
+                    "Unix-rettigheter lagres i filens inode (eier/gruppe/andre: `rwx` = read/write/execute).",
+                    "ACL (Access Control List): liste festet til objektet som sier hvilke brukere som har lov.",
+                    "Capabilities: uforfalskelige billetter/nøkler holdt av prosessen som beviser rett til en bestemt handling."
+                  ],
+                  related: ["fs_inode_fd", "fs_ntfs", "sikk_auth"]
+                },
+                {
+                  id: "sikk_tcb",
+                  title: "TCB, Isolasjon & Sandboxing",
+                  en: "Trusted Computing Base & Sandboxing",
+                  tags: ["containers", "seccomp", "chroot", "angrepsflate"],
+                  summary: "Trusted Computing Base (TCB) er den totale mengden maskinvare og programvare som må være feilfri for at sikkerheten skal holde.",
+                  points: [
+                    "Jo mindre TCB (f.eks. i mikrokjerner), desto færre potensielle sårbarheter.",
+                    "Sandboxing / seccomp / namespaces (containere) strammer inn hvilke systemkall og filer en prosess ser."
+                  ],
+                  related: ["os_monolitt_mikro", "sikk_prinsipper"]
+                }
+              ]
+            },
+            {
+              id: "sikk_krypto_grp",
+              title: "Kryptografi & Passord",
+              en: "Cryptography & Password Storage",
+              tags: ["symmetrisk", "asymmetrisk", "hash", "salt", "ciphertext"],
+              summary: "Hvordan data beskyttes under overføring og hvordan operativsystemet lagrer brukerpassord sikkert.",
+              points: [
+                "Lagre aldri passord i klartekst eller med kryptering — bruk treg énveis hashing med unikt salt."
+              ],
+              children: [
+                {
+                  id: "sikk_krypto",
+                  title: "Symmetrisk vs. Asymmetrisk kryptering",
+                  en: "Symmetric vs. Asymmetric Encryption",
+                  tags: ["offentlig nøkkel", "privat nøkkel", "ciphertext", "tls"],
+                  summary: "Kryptering gjør klartekst (plaintext) om til uleselig chiffertekst (ciphertext) for uvedkommende.",
+                  points: [
+                    "Symmetrisk (f.eks. AES): raskt og bruker én felles hemmelig nøkkel til både kryptering og dekryptering — krever sikker nøkkeldeling.",
+                    "Asymmetrisk (f.eks. RSA/ECC): nøkkelpar med offentlig nøkkel (alle kan se) og privat nøkkel (hemmelig).",
+                    "Hemmelig melding uten forhåndsdelt nøkkel: krypter med mottakerens OFFENTLIGE nøkkel slik at bare mottakerens PRIVATE nøkkel kan dekryptere."
+                  ],
+                  related: ["sikk_hashing", "sikk_auth"]
+                },
+                {
+                  id: "sikk_hashing",
+                  title: "Passord-hashing & Salting",
+                  en: "Salted Password Hashing",
+                  tags: ["rainbow table", "salt", "bcrypt", "argon2", "shadow"],
+                  summary: "Passord må kjøres gjennom en énveis kryptografisk hash-funksjon med unikt tilfeldig salt før lagring.",
+                  points: [
+                    "Tilfeldig salt per bruker gjør at to brukere med likt passord får helt forskjellig hash.",
+                    "Beskytter primært mot forhåndsberegnede ordbok-/regnbuetabeller (rainbow tables) og masse-knekking.",
+                    "Treg nøkkelderivering (bcrypt / Argon2) gjør brute-force svært kostbart (lagres i `/etc/shadow`, kun lesbar for root)."
+                  ],
+                  related: ["sikk_auth", "sikk_krypto"]
+                }
+              ]
+            },
+            {
+              id: "sikk_minne_grp",
+              title: "Minnesikkerhet & Sårbarheter",
+              en: "Memory Safety & Mitigations",
+              tags: ["buffer overflow", "gets", "stack canary", "aslr", "nx"],
+              summary: "Klassiske minnesikkerhetssårbarheter i C/C++ og maskinvare-/OS-tiltakene som stopper angrep.",
+              points: [
+                "Buffer overflow lar en angriper overskrive returadressen på stacken — forhindres i kode med grensesjekk og i OS med Canary, NX og ASLR."
+              ],
+              children: [
+                {
+                  id: "sikk_buffer_overflow",
+                  title: "Buffer Overflow (gets vs. fgets)",
+                  en: "Stack Buffer Overflow Vulnerability",
+                  tags: ["strcpy", "gets", "fgets", "returadresse", "stack"],
+                  summary: "Oppstår når et program skriver mer data enn det er plass til i en fast størrelse buffer på stacken eller heapen.",
+                  points: [
+                    "`gets(buf)` og `strcpy(dst, src)` sjekker aldri bufferens størrelse og lar angriperen overskrive nabovariabler og returadressen på stacken!",
+                    "Kan føre til krasj (DoS) eller Remote Code Execution (kapre kontrollflyten til ondsinnet kode).",
+                    "Fiks: bruk alltid lengdebegrensede funksjoner som `fgets(buf, sizeof(buf), stdin)` eller `snprintf()`."
+                  ],
+                  code: `// FARLIG:\nchar buf[64];\ngets(buf); // Ingen grensesjekk!\n\n// TRYGT:\nchar buf[64];\nfgets(buf, sizeof(buf), stdin);`,
+                  related: ["proc_minneoppsett", "sikk_canaries", "sikk_aslr"]
+                },
+                {
+                  id: "sikk_canaries",
+                  title: "Stack Canaries",
+                  en: "Stack Smashing Protection",
+                  tags: ["kompilator", "tilfeldig verdi", "returadresse"],
+                  summary: "En hemmelig tilfeldig verdi (canary) som kompilatoren plasserer på stacken rett før den lagrede returadressen.",
+                  points: [
+                    "Hvis en sekvensiell buffer overflow skriver forbi bufferen mot returadressen, må den først overskrive canarien.",
+                    "Før funksjonen returnerer sjekker koden om canarien er intakt — ved endring avsluttes programmet umiddelbart før angriperens returadresse brukes."
+                  ],
+                  related: ["sikk_buffer_overflow", "sikk_aslr"]
+                },
+                {
+                  id: "sikk_aslr",
+                  title: "ASLR (Address Space Layout Randomisation)",
+                  en: "ASLR",
+                  tags: ["randomisering", "stack", "heap", "biblioteker", "rop"],
+                  summary: "OS-teknikk som flytter stack, heap, kode og delte biblioteker til tilfeldige virtuelle adresser hver gang programmet starter.",
+                  points: [
+                    "Gjør det mye vanskeligere for en angriper å gjette eksakt minneadresse å hoppe til i en buffer overflow eller ROP-angrep.",
+                    "Fungerer sømløst sammen med virtuelt minne / paging uten ytelsestap."
+                  ],
+                  related: ["sikk_buffer_overflow", "sikk_canaries", "sikk_nx"]
+                },
+                {
+                  id: "sikk_nx",
+                  title: "NX / DEP (Write XOR Execute)",
+                  en: "No-Execute Bit & W^X",
+                  tags: ["shellcode", "stack", "heap", "pte"],
+                  summary: "Maskinvareflagg i sidetabellen (NX/XD) som markerer datasegmenter som stack og heap som ikke-kjørbare.",
+                  points: [
+                    "W^X-prinsippet: minne kan enten være skrivbart eller kjørbart, aldri begge samtidig.",
+                    "Stopper klassisk injeksjon der angriperen legger shellcode inn i en buffer på stacken og hopper til den."
+                  ],
+                  related: ["vm_pte", "vm_segmentering", "sikk_aslr"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const nodeById = new Map();
+    const parentById = new Map();
+    const branchById = new Map();
+    const allNodes = [];
+    const branchRoots = MINDMAP_DATA.children || [];
+
+    function indexTree(node, parent = null, branch = null, depth = 0) {
+      node._depth = depth;
+      const effBranch = depth === 1 ? node : branch;
+      node._branch = effBranch;
+      node._colorVar = depth === 0 ? "--primary" : (effBranch ? effBranch.colorVar : "--primary");
+      nodeById.set(node.id, node);
+      if (parent) parentById.set(node.id, parent);
+      if (effBranch) branchById.set(node.id, effBranch);
+      allNodes.push(node);
+      if (Array.isArray(node.children)) {
+        node.children.forEach((ch) => indexTree(ch, node, effBranch, depth + 1));
+      }
+    }
+    indexTree(MINDMAP_DATA);
+
+    function getPathNodes(id) {
+      const path = [];
+      let cur = nodeById.get(id);
+      while (cur) {
+        path.unshift(cur);
+        cur = parentById.get(cur.id);
+      }
+      return path;
+    }
+
+    const STORAGE_KEY = "idatt2202_mindmap_mastered_v1";
+    function loadMastered() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr.filter((id) => nodeById.has(id)) : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+    function saveMastered() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(state.mastered)));
+      } catch (_) {}
+    }
+
+    const state = {
+      viewMode: "map",
+      branchFilter: "all",
+      searchQuery: "",
+      matches: [],
+      matchIndex: -1,
+      selectedId: null,
+      expandedIds: new Set(["root"]),
+      mastered: loadMastered(),
+      transform: { x: 40, y: 40, k: 1 },
+      layoutPositions: new Map(),
+      dragging: false,
+      dragStart: { x: 0, y: 0 },
+      tfStart: { x: 0, y: 0 },
+    };
+
+    function resetDefaultExpansion() {
+      state.expandedIds = new Set(["root"]);
+      allNodes.forEach((n) => {
+        if (n._depth <= 1 && n.children && n.children.length) {
+          state.expandedIds.add(n.id);
+        }
+      });
+    }
+    resetDefaultExpansion();
+
+    const el = {
+      masteryBadge: document.getElementById("masteryBadge"),
+      searchInput: document.getElementById("searchInput"),
+      searchCount: document.getElementById("searchCount"),
+      btnSearchPrev: document.getElementById("btnSearchPrev"),
+      btnSearchNext: document.getElementById("btnSearchNext"),
+      btnSearchClear: document.getElementById("btnSearchClear"),
+      searchDropdown: document.getElementById("searchDropdown"),
+      btnViewMap: document.getElementById("btnViewMap"),
+      btnViewOutline: document.getElementById("btnViewOutline"),
+      branchFilterBar: document.getElementById("branchFilterBar"),
+      mapControls: document.getElementById("mapControls"),
+      btnExpandAll: document.getElementById("btnExpandAll"),
+      btnCollapseL2: document.getElementById("btnCollapseL2"),
+      btnZoomIn: document.getElementById("btnZoomIn"),
+      btnZoomOut: document.getElementById("btnZoomOut"),
+      btnFitView: document.getElementById("btnFitView"),
+      mBtnExpandAll: document.getElementById("mBtnExpandAll"),
+      mBtnCollapseL2: document.getElementById("mBtnCollapseL2"),
+      mBtnZoomIn: document.getElementById("mBtnZoomIn"),
+      mBtnZoomOut: document.getElementById("mBtnZoomOut"),
+      mBtnFitView: document.getElementById("mBtnFitView"),
+      mapViewport: document.getElementById("mapViewport"),
+      mindmapSvg: document.getElementById("mindmapSvg"),
+      svgRootGroup: document.getElementById("svgRootGroup"),
+      linksLayer: document.getElementById("linksLayer"),
+      nodesLayer: document.getElementById("nodesLayer"),
+      outlineView: document.getElementById("outlineView"),
+      outlineContainer: document.getElementById("outlineContainer"),
+      detailDrawer: document.getElementById("detailDrawer"),
+      detailBreadcrumb: document.getElementById("detailBreadcrumb"),
+      detailTitle: document.getElementById("detailTitle"),
+      detailMetaRow: document.getElementById("detailMetaRow"),
+      detailBody: document.getElementById("detailBody"),
+      btnCloseDetail: document.getElementById("btnCloseDetail"),
+      btnToggleMastered: document.getElementById("btnToggleMastered"),
+      btnFocusOnMap: document.getElementById("btnFocusOnMap"),
+    };
+
+    const trackableNodes = allNodes.filter((n) => n._depth >= 2);
+    function updateMasteryBadge() {
+      const done = trackableNodes.filter((n) => state.mastered.has(n.id)).length;
+      el.masteryBadge.textContent = `${done} / ${trackableNodes.length} kan dette`;
+    }
+
+    function escHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function expandSubtree(node) {
+      if (!node) return;
+      if (node.children && node.children.length) {
+        state.expandedIds.add(node.id);
+        node.children.forEach(expandSubtree);
+      }
+    }
+
+    function getDisplayRoot() {
+      if (state.branchFilter !== "all") {
+        return nodeById.get(state.branchFilter) || MINDMAP_DATA;
+      }
+      return MINDMAP_DATA;
+    }
+
+    function focusBranch(branchId) {
+      if (!branchId || !nodeById.has(branchId)) {
+        state.branchFilter = "all";
+        resetDefaultExpansion();
+      } else {
+        state.branchFilter = branchId;
+        const bNode = nodeById.get(branchId);
+        if (bNode) expandSubtree(bNode);
+      }
+      if (window.innerWidth < 960) {
+        state.selectedId = null;
+        el.detailDrawer.classList.add("hidden");
+      }
+      runSearch(false);
+      renderBranchPills();
+      renderActiveView(true);
+    }
+
+    function renderBranchPills() {
+      const pills = [
+        `<button type="button" data-branch="all" class="tm-branch-pill ${
+          state.branchFilter === "all" ? "is-all-active" : ""
+        }">Alle (${branchRoots.length})</button>`,
+      ];
+      branchRoots.forEach((b) => {
+        const active = state.branchFilter === b.id;
+        pills.push(`
+          <button type="button" data-branch="${escHtml(b.id)}" class="tm-branch-pill ${active ? "is-active" : ""}">
+            <span class="tm-dot" style="background: var(${b.colorVar});"></span>
+            ${escHtml(b.title)}
+          </button>
+        `);
+      });
+      el.branchFilterBar.innerHTML = pills.join("");
+      el.branchFilterBar.querySelectorAll("[data-branch]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const bid = btn.dataset.branch;
+          if (!bid || bid === state.branchFilter) return;
+          focusBranch(bid);
+        });
+      });
+    }
+
+    function expandAll() {
+      expandSubtree(getDisplayRoot());
+      renderActiveView(true);
+    }
+
+    function collapseToLevel2() {
+      const rootNode = getDisplayRoot();
+      state.expandedIds = new Set(["root"]);
+      if (state.branchFilter === "all") {
+        branchRoots.forEach((b) => state.expandedIds.add(b.id));
+      } else if (rootNode) {
+        state.expandedIds.add(rootNode.id);
+      }
+      renderActiveView(true);
+    }
+
+    function nodeMatchesQuery(node, q) {
+      if (!q) return false;
+      const hay = [
+        node.title,
+        node.en,
+        ...(node.tags || []),
+        node.summary,
+        ...(node.points || []),
+        node.formula || "",
+      ].join(" ").toLowerCase();
+      return q.split(/\s+/).filter(Boolean).every((tok) => hay.includes(tok));
+    }
+
+    function ensureNodeVisible(id) {
+      let cur = parentById.get(id);
+      while (cur) {
+        state.expandedIds.add(cur.id);
+        cur = parentById.get(cur.id);
+      }
+    }
+
+    function runSearch(shouldFocusFirst = true) {
+      const q = (el.searchInput.value || "").trim().toLowerCase();
+      state.searchQuery = q;
+      const scopeRoot = getDisplayRoot();
+      const scopeNodes = [];
+      (function collect(n) {
+        scopeNodes.push(n);
+        if (n.children) n.children.forEach(collect);
+      })(scopeRoot);
+
+      if (!q) {
+        state.matches = [];
+        state.matchIndex = -1;
+        el.searchCount.classList.add("hidden");
+        el.btnSearchPrev.classList.add("hidden");
+        el.btnSearchNext.classList.add("hidden");
+        el.btnSearchClear.classList.add("hidden");
+        el.searchDropdown.classList.add("hidden");
+        return;
+      }
+
+      const hits = scopeNodes.filter((n) => nodeMatchesQuery(n, q));
+      state.matches = hits;
+      state.matchIndex = hits.length ? 0 : -1;
+      hits.forEach((hit) => ensureNodeVisible(hit.id));
+
+      el.searchCount.textContent = hits.length ? `${state.matchIndex + 1} / ${hits.length}` : "0 treff";
+      el.searchCount.classList.remove("hidden");
+      el.btnSearchClear.classList.remove("hidden");
+      el.btnSearchPrev.classList.toggle("hidden", hits.length <= 1);
+      el.btnSearchNext.classList.toggle("hidden", hits.length <= 1);
+
+      renderSearchDropdown();
+      if (shouldFocusFirst && hits.length) {
+        renderActiveView(false);
+        focusMatch(0, false);
+      }
+    }
+
+    function renderSearchDropdown() {
+      if (!state.searchQuery) {
+        el.searchDropdown.classList.add("hidden");
+        return;
+      }
+      if (!state.matches.length) {
+        el.searchDropdown.innerHTML = `<div style="padding:0.65rem;font-size:0.78rem;color:var(--muted-foreground);">Ingen treff på "${escHtml(state.searchQuery)}"</div>`;
+        el.searchDropdown.classList.remove("hidden");
+        return;
+      }
+      el.searchDropdown.innerHTML = state.matches.slice(0, 14).map((m, idx) => {
+        const b = m._branch;
+        const p = parentById.get(m.id);
+        const sub = b && b !== m ? b.title + (p && p !== b ? " › " + p.title : "") : "Hovedkategori";
+        return `
+          <button type="button" data-search-pick="${escHtml(m.id)}" class="tm-search-item ${idx === state.matchIndex ? "is-active" : ""}">
+            <span class="tm-dot" style="margin-top:5px;background: var(${b ? b.colorVar : "--primary"});"></span>
+            <div style="min-width:0;flex:1;">
+              <div class="tm-search-item-title">${escHtml(m.title)} ${m.en ? `<span style="font-weight:500;color:var(--muted-foreground);">&bull; ${escHtml(m.en)}</span>` : ""}</div>
+              <div class="tm-search-item-sub">${escHtml(sub)}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+      el.searchDropdown.classList.remove("hidden");
+      el.searchDropdown.querySelectorAll("[data-search-pick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.searchPick;
+          const idx = state.matches.findIndex((x) => x.id === id);
+          el.searchDropdown.classList.add("hidden");
+          if (idx >= 0) focusMatch(idx, true);
+        });
+      });
+    }
+
+    function focusMatch(idx, openInspector = false) {
+      if (!state.matches.length) return;
+      state.matchIndex = (idx + state.matches.length) % state.matches.length;
+      el.searchCount.textContent = `${state.matchIndex + 1} / ${state.matches.length}`;
+      const target = state.matches[state.matchIndex];
+      ensureNodeVisible(target.id);
+      if (state.viewMode === "map") {
+        renderMindMap();
+        centerOnNode(target.id);
+      } else {
+        renderOutline();
+        const row = el.outlineContainer.querySelector(`[data-outline-id="${CSS.escape(target.id)}"]`);
+        if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      if (openInspector) openDetail(target.id);
+    }
+
+    // Layout & SVG render
+    const NODE_HEIGHT = { 0: 54, 1: 48, 2: 44, 3: 40 };
+    const NODE_VGAP = 12;
+    const LEVEL_XGAP = 72;
+
+    function computeNodeWidth(node, relDepth) {
+      const charW = relDepth === 0 ? 8.2 : 7.1;
+      const base = Math.max(150, Math.min(280, node.title.length * charW + 46));
+      const hasToggle = node.children && node.children.length > 0;
+      return Math.round(base + (hasToggle ? 26 : 0));
+    }
+
+    function buildVisibleLayout(rootNode) {
+      const entries = [];
+      const links = [];
+
+      function buildTree(node, relDepth) {
+        const w = computeNodeWidth(node, relDepth);
+        const h = NODE_HEIGHT[Math.min(3, node._depth)] || 40;
+        const expanded = state.expandedIds.has(node.id);
+        const visChildren = expanded && node.children && node.children.length
+          ? node.children.map((ch) => buildTree(ch, relDepth + 1))
+          : [];
+        let subH = h;
+        if (visChildren.length) {
+          subH = visChildren.reduce((acc, c) => acc + c.subH, 0) + NODE_VGAP * (visChildren.length - 1);
+        }
+        return { node, relDepth, w, h, subH: Math.max(h, subH), children: visChildren };
+      }
+
+      const layoutRoot = buildTree(rootNode, 0);
+
+      function assignCoords(item, x, topY) {
+        const centerY = topY + item.subH / 2;
+        const nodeY = centerY - item.h / 2;
+        entries.push({ node: item.node, x, y: nodeY, w: item.w, h: item.h, cx: x + item.w / 2, cy: centerY });
+        if (item.children.length) {
+          let curY = topY;
+          const childX = x + item.w + LEVEL_XGAP;
+          item.children.forEach((ch) => {
+            const chCy = curY + ch.subH / 2;
+            links.push({
+              source: item.node,
+              target: ch.node,
+              x1: x + item.w,
+              y1: centerY,
+              x2: childX,
+              y2: chCy,
+              colorVar: ch.node._colorVar,
+            });
+            assignCoords(ch, childX, curY);
+            curY += ch.subH + NODE_VGAP;
+          });
+        }
+      }
+
+      assignCoords(layoutRoot, 40, 40);
+      return { entries, links };
+    }
+
+    function applyTransform() {
+      const { x, y, k } = state.transform;
+      el.svgRootGroup.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${k.toFixed(3)})`);
+    }
+
+    function fitToView() {
+      if (!state.layoutPositions.size) return;
+      const rect = el.mapViewport.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      state.layoutPositions.forEach((pos) => {
+        minX = Math.min(minX, pos.x);
+        minY = Math.min(minY, pos.y);
+        maxX = Math.max(maxX, pos.x + pos.w);
+        maxY = Math.max(maxY, pos.y + pos.h);
+      });
+      const contentW = Math.max(100, maxX - minX);
+      const contentH = Math.max(100, maxY - minY);
+      const pad = 36;
+      const scale = Math.max(0.28, Math.min(1.12, Math.min((rect.width - pad * 2) / contentW, (rect.height - pad * 2) / contentH)));
+      const tx = (rect.width - contentW * scale) / 2 - minX * scale;
+      const ty = (rect.height - contentH * scale) / 2 - minY * scale;
+      state.transform = { x: tx, y: ty, k: scale };
+      applyTransform();
+    }
+
+    function centerOnNode(id) {
+      const pos = state.layoutPositions.get(id);
+      if (!pos) return;
+      const rect = el.mapViewport.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const targetK = Math.max(state.transform.k, 0.85);
+      state.transform = {
+        x: rect.width / 2 - (pos.x + pos.w / 2) * targetK,
+        y: rect.height / 2 - (pos.y + pos.h / 2) * targetK,
+        k: targetK,
+      };
+      applyTransform();
+    }
+
+    function zoomAt(clientX, clientY, factor) {
+      const rect = el.mapViewport.getBoundingClientRect();
+      const mx = clientX - rect.left;
+      const my = clientY - rect.top;
+      const oldK = state.transform.k;
+      const newK = Math.max(0.22, Math.min(2.2, oldK * factor));
+      const ratio = newK / oldK;
+      state.transform = {
+        x: mx - (mx - state.transform.x) * ratio,
+        y: my - (my - state.transform.y) * ratio,
+        k: newK,
+      };
+      applyTransform();
+    }
+
+    function renderMindMap() {
+      const rootNode = getDisplayRoot();
+      const { entries, links } = buildVisibleLayout(rootNode);
+      state.layoutPositions.clear();
+      entries.forEach((e) => state.layoutPositions.set(e.node.id, e));
+
+      const matchSet = new Set(state.matches.map((m) => m.id));
+      const activeMatch = state.matchIndex >= 0 ? state.matches[state.matchIndex] : null;
+      const hasSearch = Boolean(state.searchQuery);
+
+      el.linksLayer.innerHTML = links.map((lnk) => {
+        const mx = (lnk.x1 + lnk.x2) / 2;
+        const dimmed = hasSearch && !matchSet.has(lnk.target.id) && !matchSet.has(lnk.source.id);
+        return `<path
+          d="M ${lnk.x1} ${lnk.y1} C ${mx} ${lnk.y1}, ${mx} ${lnk.y2}, ${lnk.x2} ${lnk.y2}"
+          class="mindmap-link"
+          style="stroke: var(${lnk.colorVar}); stroke-width: ${lnk.target._depth <= 1 ? 2.4 : 1.7}; stroke-opacity: ${dimmed ? 0.18 : 0.6};"
+        />`;
+      }).join("");
+
+      el.nodesLayer.innerHTML = entries.map((e) => {
+        const n = e.node;
+        const isRoot = n._depth === 0;
+        const isSelected = state.selectedId === n.id;
+        const isMatch = matchSet.has(n.id);
+        const isCurrentMatch = activeMatch && activeMatch.id === n.id;
+        const isMastered = state.mastered.has(n.id);
+        const hasChildren = Boolean(n.children && n.children.length);
+        const isExpanded = state.expandedIds.has(n.id);
+        const hiddenCount = hasChildren ? n.children.length : 0;
+        const opacity = hasSearch && !isMatch && !isSelected ? 0.28 : 1;
+
+        let stroke = `var(${n._colorVar})`;
+        let strokeW = isRoot ? 2.2 : 1.3;
+        if (isCurrentMatch) {
+          stroke = "var(--warning)";
+          strokeW = 3;
+        } else if (isSelected || isMatch) {
+          stroke = "var(--primary)";
+          strokeW = 2.4;
+        }
+
+        const fill = isRoot ? "var(--content)" : (isSelected ? "var(--content)" : "var(--card)");
+        const titleMaxChars = Math.floor((e.w - (hasChildren ? 42 : 24)) / 7.2);
+        const dispTitle = n.title.length > titleMaxChars
+          ? n.title.slice(0, Math.max(8, titleMaxChars - 1)) + "…"
+          : n.title;
+
+        const togglePill = hasChildren ? `
+          <g class="mindmap-toggle-pill" data-toggle-id="${escHtml(n.id)}" transform="translate(${e.w - 30}, ${(e.h - 20) / 2})">
+            <rect width="22" height="20" rx="10" style="fill: var(--content); stroke: var(${n._colorVar}); stroke-width: 1.2;" />
+            <text x="11" y="14" text-anchor="middle" style="fill: var(--foreground); font-size: 12px; font-weight: 700;">
+              ${isExpanded ? "−" : `+${hiddenCount}`}
+            </text>
+          </g>
+        ` : "";
+
+        const masteredDot = isMastered ? `
+          <circle cx="${e.w - (hasChildren ? 38 : 14)}" cy="${e.h / 2}" r="4.5" style="fill: var(--success);" />
+        ` : "";
+
+        return `
+          <g class="mindmap-node-group" data-node-id="${escHtml(n.id)}" transform="translate(${e.x}, ${e.y})" style="opacity: ${opacity};">
+            <rect class="mindmap-node-card" width="${e.w}" height="${e.h}" rx="10" style="fill: ${fill}; stroke: ${stroke}; stroke-width: ${strokeW};" />
+            <rect x="0" y="0" width="5" height="${e.h}" rx="2.5" style="fill: var(${n._colorVar});" />
+            <text x="14" y="${e.h / 2 + 4.5}" style="fill: var(--foreground); font-size: ${n._depth === 0 ? "14px" : (n._depth === 1 ? "13px" : "12px")}; font-weight: ${n._depth <= 1 ? "700" : "600"};">${escHtml(dispTitle)}</text>
+            ${masteredDot}
+            ${togglePill}
+          </g>
+        `;
+      }).join("");
+
+      el.nodesLayer.querySelectorAll("[data-toggle-id]").forEach((tg) => {
+        tg.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const id = tg.dataset.toggleId;
+          if (!id) return;
+          if (state.expandedIds.has(id)) state.expandedIds.delete(id);
+          else state.expandedIds.add(id);
+          renderMindMap();
+        });
+      });
+
+      el.nodesLayer.querySelectorAll("[data-node-id]").forEach((nd) => {
+        nd.addEventListener("click", () => {
+          const id = nd.dataset.nodeId;
+          if (id) openDetail(id);
+        });
+        nd.addEventListener("dblclick", (ev) => {
+          ev.stopPropagation();
+          const id = nd.dataset.nodeId;
+          const node = nodeById.get(id);
+          if (node && node.children && node.children.length) {
+            if (state.expandedIds.has(id)) state.expandedIds.delete(id);
+            else state.expandedIds.add(id);
+            renderMindMap();
+          }
+        });
+      });
+
+      applyTransform();
+    }
+
+    function renderOutline() {
+      const branchesToShow = state.branchFilter === "all"
+        ? branchRoots
+        : [nodeById.get(state.branchFilter)].filter(Boolean);
+      const matchSet = new Set(state.matches.map((m) => m.id));
+      const hasSearch = Boolean(state.searchQuery);
+
+      const html = branchesToShow.map((b) => {
+        const bNodes = [];
+        (function walk(n) {
+          bNodes.push(n);
+          if (n.children) n.children.forEach(walk);
+        })(b);
+        const leaves = bNodes.filter((n) => n._depth >= 2);
+        const doneCount = leaves.filter((n) => state.mastered.has(n.id)).length;
+
+        const groupsHtml = (b.children || []).map((grp) => {
+          const grpItems = grp.children || [];
+          const visibleItems = hasSearch
+            ? grpItems.filter((it) => matchSet.has(it.id) || matchSet.has(grp.id) || matchSet.has(b.id))
+            : grpItems;
+          if (hasSearch && !visibleItems.length && !matchSet.has(grp.id)) return "";
+          const itemsToDraw = visibleItems.length ? visibleItems : grpItems;
+
+          return `
+            <div class="tm-group-box">
+              <button type="button" data-outline-id="${escHtml(grp.id)}" class="tm-group-head">
+                <div>
+                  <div class="tm-group-title">${escHtml(grp.title)}</div>
+                  ${grp.en ? `<div style="font-size:0.75rem;color:var(--muted-foreground);">${escHtml(grp.en)}</div>` : ""}
+                </div>
+                <span style="font-size:0.75rem;color:var(--muted-foreground);">${grpItems.length} temaer &rsaquo;</span>
+              </button>
+              <div class="tm-leaf-grid">
+                ${itemsToDraw.map((leaf) => {
+                  const isMastered = state.mastered.has(leaf.id);
+                  const isActive = state.selectedId === leaf.id || matchSet.has(leaf.id);
+                  return `
+                    <div data-outline-id="${escHtml(leaf.id)}" class="tm-leaf-card ${isActive ? "is-active" : ""}">
+                      <button type="button" data-master-toggle="${escHtml(leaf.id)}" title="Marker som lært" class="tm-check-btn ${isMastered ? "is-done" : ""}">
+                        ${isMastered ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>` : ""}
+                      </button>
+                      <div style="min-width:0;flex:1;">
+                        <div style="font-size:0.8rem;font-weight:700;line-height:1.3;">${escHtml(leaf.title)}</div>
+                        ${leaf.en ? `<div style="font-size:0.74rem;color:var(--muted-foreground);margin-top:2px;">${escHtml(leaf.en)}</div>` : ""}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }).filter(Boolean).join("");
+
+        if (hasSearch && !groupsHtml && !matchSet.has(b.id)) return "";
+
+        return `
+          <section class="tm-branch-card">
+            <div class="tm-branch-head">
+              <button type="button" data-outline-id="${escHtml(b.id)}" class="tm-branch-btn">
+                <span class="tm-dot" style="width:11px;height:11px;background:var(${b.colorVar});"></span>
+                <span>${escHtml(b.title)}</span>
+                <span style="font-size:0.78rem;font-weight:500;color:var(--muted-foreground);">${escHtml(b.en || "")}</span>
+              </button>
+              <span class="tm-mastery-badge">${doneCount} / ${leaves.length} kan dette</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.65rem;">${groupsHtml}</div>
+          </section>
+        `;
+      }).filter(Boolean).join("");
+
+      el.outlineContainer.innerHTML = html || `<div style="padding:2rem;text-align:center;color:var(--muted-foreground);">Ingen emner matcher søket.</div>`;
+
+      el.outlineContainer.querySelectorAll("[data-master-toggle]").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const id = btn.dataset.masterToggle;
+          if (!id) return;
+          if (state.mastered.has(id)) state.mastered.delete(id);
+          else state.mastered.add(id);
+          saveMastered();
+          updateMasteryBadge();
+          renderOutline();
+          if (state.selectedId === id) openDetail(id);
+        });
+      });
+
+      el.outlineContainer.querySelectorAll("[data-outline-id]").forEach((card) => {
+        card.addEventListener("click", () => {
+          const id = card.dataset.outlineId;
+          if (id) openDetail(id);
+        });
+      });
+    }
+
+    function openDetail(id) {
+      const node = nodeById.get(id);
+      if (!node) return;
+      state.selectedId = id;
+
+      const path = getPathNodes(id);
+      el.detailBreadcrumb.innerHTML = path.map((p, idx) => {
+        const isLast = idx === path.length - 1;
+        return `${idx > 0 ? `<span aria-hidden="true">&rsaquo;</span>` : ""}<button type="button" data-crumb-id="${escHtml(p.id)}" style="${isLast ? "font-weight:700;color:var(--foreground);" : ""}">${escHtml(p.title)}</button>`;
+      }).join("");
+      el.detailBreadcrumb.querySelectorAll("[data-crumb-id]").forEach((btn) => {
+        btn.addEventListener("click", () => openDetail(btn.dataset.crumbId));
+      });
+
+      el.detailTitle.textContent = node.title;
+      const b = node._branch;
+      const metaBadges = [];
+      if (b && b !== node) {
+        metaBadges.push(`<span class="tm-meta-pill"><span class="tm-dot" style="background:var(${b.colorVar});"></span>${escHtml(b.title)}</span>`);
+      }
+      if (node.en) {
+        metaBadges.push(`<span class="tm-meta-pill">${escHtml(node.en)}</span>`);
+      }
+      el.detailMetaRow.innerHTML = metaBadges.join("");
+
+      const blocks = [];
+      if (node.summary) {
+        blocks.push(`<p style="margin:0;font-size:0.86rem;">${escHtml(node.summary)}</p>`);
+      }
+      if (Array.isArray(node.points) && node.points.length) {
+        blocks.push(`
+          <div class="tm-box">
+            <div class="tm-box-title">Husk til eksamen</div>
+            <ul class="tm-points">
+              ${node.points.map((pt) => `<li>${escHtml(pt)}</li>`).join("")}
+            </ul>
+          </div>
+        `);
+      }
+      if (node.formula) {
+        blocks.push(`
+          <div class="tm-box">
+            <div class="tm-box-title">Formel / Regneregler</div>
+            <pre class="tm-pre">${escHtml(node.formula)}</pre>
+          </div>
+        `);
+      }
+      if (node.code) {
+        blocks.push(`
+          <div class="tm-box">
+            <div class="tm-box-title">Kodeeksempel (C / POSIX)</div>
+            <pre class="tm-pre" style="white-space:pre;">${escHtml(node.code)}</pre>
+          </div>
+        `);
+      }
+      if (Array.isArray(node.children) && node.children.length) {
+        blocks.push(`
+          <div style="display:flex;flex-direction:column;gap:0.4rem;">
+            <div class="tm-box-title">Undertemaer (${node.children.length})</div>
+            ${node.children.map((ch) => `
+              <button type="button" data-jump-id="${escHtml(ch.id)}" class="tm-jump-btn">
+                <span>${escHtml(ch.title)}</span>
+                <span style="color:var(--muted-foreground);">&rsaquo;</span>
+              </button>
+            `).join("")}
+          </div>
+        `);
+      }
+      if (Array.isArray(node.related) && node.related.length) {
+        const relItems = node.related.map((rid) => nodeById.get(rid)).filter(Boolean);
+        if (relItems.length) {
+          blocks.push(`
+            <div style="display:flex;flex-direction:column;gap:0.4rem;">
+              <div class="tm-box-title">Relaterte konsepter</div>
+              <div class="tm-rel-wrap">
+                ${relItems.map((rn) => `
+                  <button type="button" data-jump-id="${escHtml(rn.id)}" class="tm-rel-chip">
+                    <span class="tm-dot" style="background:var(${rn._colorVar});"></span>
+                    ${escHtml(rn.title)}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `);
+        }
+      }
+
+      el.detailBody.innerHTML = blocks.join("");
+      el.detailBody.querySelectorAll("[data-jump-id]").forEach((btn) => {
+        btn.addEventListener("click", () => jumpToNode(btn.dataset.jumpId));
+      });
+
+      const isMastered = state.mastered.has(id);
+      const canMaster = node._depth >= 2;
+      el.btnToggleMastered.classList.toggle("hidden", !canMaster);
+      if (canMaster) {
+        el.btnToggleMastered.className = `tm-foot-btn ${isMastered ? "is-done" : ""}`;
+        el.btnToggleMastered.textContent = isMastered ? "✓ Lært" : "Marker som lært";
+      }
+
+      el.detailDrawer.classList.remove("hidden");
+      if (state.viewMode === "map") renderMindMap();
+      else renderOutline();
+    }
+
+    function jumpToNode(id) {
+      const target = nodeById.get(id);
+      if (!target) return;
+      if (state.branchFilter !== "all" && target._branch && target._branch.id !== state.branchFilter) {
+        state.branchFilter = "all";
+        renderBranchPills();
+      }
+      ensureNodeVisible(id);
+      openDetail(id);
+      if (state.viewMode === "map") {
+        renderMindMap();
+        centerOnNode(id);
+      } else {
+        renderOutline();
+        const row = el.outlineContainer.querySelector(`[data-outline-id="${CSS.escape(id)}"]`);
+        if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function closeDetail() {
+      state.selectedId = null;
+      el.detailDrawer.classList.add("hidden");
+      if (state.viewMode === "map") renderMindMap();
+      else renderOutline();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode === "outline" ? "outline" : "map";
+      const isMap = state.viewMode === "map";
+      el.mapViewport.classList.toggle("hidden", !isMap);
+      el.outlineView.classList.toggle("hidden", isMap);
+      el.mapControls.classList.toggle("hidden", !isMap);
+      el.btnViewMap.classList.toggle("is-active", isMap);
+      el.btnViewOutline.classList.toggle("is-active", !isMap);
+      renderActiveView(true);
+    }
+
+    function renderActiveView(shouldFit = false) {
+      if (state.viewMode === "map") {
+        renderMindMap();
+        if (shouldFit) requestAnimationFrame(fitToView);
+      } else {
+        renderOutline();
+      }
+    }
+
+    el.mapViewport.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("[data-node-id]") || e.target.closest("[data-toggle-id]") || e.target.closest("button")) return;
+      state.dragging = true;
+      state.dragStart = { x: e.clientX, y: e.clientY };
+      state.tfStart = { x: state.transform.x, y: state.transform.y };
+      el.mapViewport.classList.add("is-grabbing");
+      el.mapViewport.setPointerCapture(e.pointerId);
+    });
+
+    el.mapViewport.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      state.transform.x = state.tfStart.x + (e.clientX - state.dragStart.x);
+      state.transform.y = state.tfStart.y + (e.clientY - state.dragStart.y);
+      applyTransform();
+    });
+
+    el.mapViewport.addEventListener("pointerup", (e) => {
+      if (!state.dragging) return;
+      state.dragging = false;
+      el.mapViewport.classList.remove("is-grabbing");
+      try { el.mapViewport.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    el.mapViewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 0.89);
+    }, { passive: false });
+
+    el.btnViewMap.addEventListener("click", () => setViewMode("map"));
+    el.btnViewOutline.addEventListener("click", () => setViewMode("outline"));
+    [el.btnExpandAll, el.mBtnExpandAll].forEach((b) => b.addEventListener("click", expandAll));
+    [el.btnCollapseL2, el.mBtnCollapseL2].forEach((b) => b.addEventListener("click", collapseToLevel2));
+    [el.btnFitView, el.mBtnFitView].forEach((b) => b.addEventListener("click", fitToView));
+    [el.btnZoomIn, el.mBtnZoomIn].forEach((b) => b.addEventListener("click", () => {
+      const r = el.mapViewport.getBoundingClientRect();
+      zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.2);
+    }));
+    [el.btnZoomOut, el.mBtnZoomOut].forEach((b) => b.addEventListener("click", () => {
+      const r = el.mapViewport.getBoundingClientRect();
+      zoomAt(r.left + r.width / 2, r.top + r.height / 2, 0.83);
+    }));
+
+    el.btnCloseDetail.addEventListener("click", closeDetail);
+    el.btnFocusOnMap.addEventListener("click", () => {
+      if (!state.selectedId) return;
+      const targetId = state.selectedId;
+      if (state.viewMode !== "map") setViewMode("map");
+      jumpToNode(targetId);
+    });
+    el.btnToggleMastered.addEventListener("click", () => {
+      if (!state.selectedId) return;
+      if (state.mastered.has(state.selectedId)) state.mastered.delete(state.selectedId);
+      else state.mastered.add(state.selectedId);
+      saveMastered();
+      updateMasteryBadge();
+      openDetail(state.selectedId);
+    });
+
+    el.searchInput.addEventListener("input", () => runSearch(true));
+    el.searchInput.addEventListener("focus", () => {
+      if (state.searchQuery) renderSearchDropdown();
+    });
+    el.searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && state.matches.length) {
+        e.preventDefault();
+        el.searchDropdown.classList.add("hidden");
+        focusMatch(state.matchIndex + (e.shiftKey ? -1 : 1), true);
+      } else if (e.key === "Escape") {
+        el.searchDropdown.classList.add("hidden");
+        el.searchInput.blur();
+      }
+    });
+    el.btnSearchPrev.addEventListener("click", () => focusMatch(state.matchIndex - 1, true));
+    el.btnSearchNext.addEventListener("click", () => focusMatch(state.matchIndex + 1, true));
+    el.btnSearchClear.addEventListener("click", () => {
+      el.searchInput.value = "";
+      runSearch(false);
+      renderActiveView(false);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".tm-search-wrap")) {
+        el.searchDropdown.classList.add("hidden");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey && e.key.toLowerCase() === "m" && window.parent !== window) {
+        e.preventDefault();
+        window.parent.postMessage({ type: "mindmap:close" }, "*");
+        return;
+      }
+      if (e.key === "/" && document.activeElement !== el.searchInput && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        el.searchInput.focus();
+        el.searchInput.select();
+      } else if (e.key === "Escape" && document.activeElement !== el.searchInput && state.selectedId) {
+        closeDetail();
+      }
+    });
+
+    window.addEventListener("message", (e) => {
+      const msg = e.data;
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "mindmap:focusBranch") {
+        focusBranch(msg.branchId);
+      } else if (msg.type === "mindmap:fit") {
+        if (state.viewMode === "map") requestAnimationFrame(fitToView);
+      } else if (msg.type === "mindmap:focusSearch") {
+        el.searchInput.focus();
+        el.searchInput.select();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.viewMode === "map") fitToView();
+    });
+
+    updateMasteryBadge();
+    renderBranchPills();
+    renderMindMap();
+    requestAnimationFrame(() => {
+      fitToView();
+      if (window.innerWidth >= 960) {
+        openDetail("root");
+      }
+    });
+  </script>
+</body>
+</html>

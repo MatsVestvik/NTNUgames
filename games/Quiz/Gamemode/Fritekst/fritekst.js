@@ -347,6 +347,7 @@
 
   document.addEventListener("keydown", (e) => {
     if (!activeMcCtx) return;
+    if (document.body.classList.contains("mindmap-fullscreen-open")) return;
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
     if (tag === "input" || tag === "textarea" || tag === "select") return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;

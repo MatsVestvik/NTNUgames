@@ -42,6 +42,15 @@
     ai: "KI-generert",
   };
 
+  const OS_CAT_TO_BRANCH = {
+    kjerne_prosesser: "kjerne",
+    trader_synkronisering: "trader",
+    virtuelt_minne: "minne",
+    planlegging: "planlegging",
+    filsystemer: "filsystemer",
+    sikkerhet: "sikkerhet",
+  };
+
   function esc(str) {
     return String(str || "").replace(/[&<>"']/g, (m) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
@@ -55,8 +64,15 @@
     pillSubject: document.getElementById("pillSubject"),
     pillRoomCode: document.getElementById("pillRoomCode"),
     btnOpenProgress: document.getElementById("btnOpenProgress"),
+    btnOpenMindmap: document.getElementById("btnOpenMindmap"),
     btnAuthHeader: document.getElementById("btnAuthHeader"),
     btnBackToSetup: document.getElementById("btnBackToSetup"),
+    mindmapBackdrop: document.getElementById("mindmapBackdrop"),
+    mindmapDrawer: document.getElementById("mindmapDrawer"),
+    mindmapFrame: document.getElementById("mindmapFrame"),
+    btnMindmapJumpTopic: document.getElementById("btnMindmapJumpTopic"),
+    btnMindmapExpand: document.getElementById("btnMindmapExpand"),
+    btnMindmapClose: document.getElementById("btnMindmapClose"),
 
     lbRoundMeta: document.getElementById("lbRoundMeta"),
     lbList: document.getElementById("lbList"),
@@ -221,6 +237,14 @@
       chartCategories: [],
       chartTypes: [],
     },
+    mindmap: {
+      open: false,
+      fullscreen: false,
+      loaded: false,
+      activeBranchId: null,
+      activeCategoryName: "",
+      pendingBranchId: null,
+    },
   };
 
   function authHeaders(extra = {}) {
@@ -258,6 +282,70 @@
     const showUserControls = viewName !== "game";
     el.btnOpenProgress?.classList.toggle("hidden", !showUserControls);
     el.btnAuthHeader?.classList.toggle("hidden", !showUserControls);
+    if (viewName === "setup") {
+      updateMindmapTopicContext(null);
+    }
+  }
+
+  function postToMindmap(msg) {
+    if (!el.mindmapFrame || !el.mindmapFrame.contentWindow) return;
+    try {
+      el.mindmapFrame.contentWindow.postMessage(msg, "*");
+    } catch (_) {}
+  }
+
+  function syncMindmapUI() {
+    const isOpen = Boolean(app.mindmap.open);
+    const isWide = window.innerWidth >= 1024;
+    const useFullscreen = isOpen && (app.mindmap.fullscreen || !isWide);
+    const useSideSplit = isOpen && !useFullscreen;
+
+    el.mindmapDrawer?.classList.toggle("hidden", !isOpen);
+    el.mindmapDrawer?.classList.toggle("is-fullscreen", useFullscreen);
+    el.mindmapBackdrop?.classList.toggle("hidden", !useFullscreen);
+    document.body.classList.toggle("mindmap-side-open", useSideSplit);
+    document.body.classList.toggle("mindmap-fullscreen-open", useFullscreen);
+    el.btnOpenMindmap?.classList.toggle("is-active", isOpen);
+
+    if (el.btnMindmapExpand) {
+      el.btnMindmapExpand.classList.toggle("hidden", !isWide);
+      el.btnMindmapExpand.textContent = app.mindmap.fullscreen ? "Sidepanel" : "Fullskjerm";
+    }
+  }
+
+  function openMindmap() {
+    if (!app.mindmap.loaded && el.mindmapFrame) {
+      el.mindmapFrame.src = "/quiz/tankekart.html?v=1.0";
+      app.mindmap.loaded = true;
+    }
+    app.mindmap.open = true;
+    syncMindmapUI();
+    setTimeout(() => postToMindmap({ type: "mindmap:fit" }), 220);
+  }
+
+  function closeMindmap() {
+    app.mindmap.open = false;
+    syncMindmapUI();
+  }
+
+  function toggleMindmap() {
+    if (app.mindmap.open) closeMindmap();
+    else openMindmap();
+  }
+
+  function updateMindmapTopicContext(state) {
+    const subj = state?.settings?.subject;
+    const q = state?.status === "playing" ? state?.game?.question : null;
+    const catId = subj === "OS" && q ? q.category : null;
+    const branchId = catId ? (OS_CAT_TO_BRANCH[catId] || null) : null;
+    app.mindmap.activeBranchId = branchId;
+    app.mindmap.activeCategoryName = (q && q.categoryName) || "";
+    if (el.btnMindmapJumpTopic) {
+      el.btnMindmapJumpTopic.classList.toggle("hidden", !branchId);
+      if (branchId) {
+        el.btnMindmapJumpTopic.textContent = `Hopp til: ${app.mindmap.activeCategoryName || branchId}`;
+      }
+    }
   }
 
   function updateAuthHeaderUI() {
@@ -1811,6 +1899,7 @@
       app.settings = { ...app.settings, ...state.settings };
     }
     updateHeaderPills(state);
+    updateMindmapTopicContext(state);
 
     if (!state.isHost && !state.me) {
       stopPolling();
@@ -2249,9 +2338,51 @@
     el.btnAuthClose?.addEventListener("click", closeAuthModal);
     el.authModalBackdrop?.addEventListener("click", closeAuthModal);
     el.formAuth?.addEventListener("submit", handleAuthSubmit);
+
+    el.btnOpenMindmap?.addEventListener("click", toggleMindmap);
+    el.btnMindmapClose?.addEventListener("click", closeMindmap);
+    el.mindmapBackdrop?.addEventListener("click", closeMindmap);
+    el.btnMindmapExpand?.addEventListener("click", () => {
+      app.mindmap.fullscreen = !app.mindmap.fullscreen;
+      syncMindmapUI();
+      setTimeout(() => postToMindmap({ type: "mindmap:fit" }), 220);
+    });
+    el.btnMindmapJumpTopic?.addEventListener("click", () => {
+      if (!app.mindmap.activeBranchId) return;
+      app.mindmap.pendingBranchId = app.mindmap.activeBranchId;
+      postToMindmap({ type: "mindmap:focusBranch", branchId: app.mindmap.activeBranchId });
+    });
+    el.mindmapFrame?.addEventListener("load", () => {
+      if (app.mindmap.pendingBranchId) {
+        const bid = app.mindmap.pendingBranchId;
+        app.mindmap.pendingBranchId = null;
+        postToMindmap({ type: "mindmap:focusBranch", branchId: bid });
+      } else {
+        postToMindmap({ type: "mindmap:fit" });
+      }
+    });
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "mindmap:close") {
+        closeMindmap();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (app.mindmap.open) syncMindmapUI();
+    });
+
     document.addEventListener("keydown", (e) => {
+      if (e.altKey && e.key.toLowerCase() === "m") {
+        e.preventDefault();
+        toggleMindmap();
+        return;
+      }
       if (e.key === "Escape" && el.authModal && !el.authModal.classList.contains("hidden")) {
         closeAuthModal();
+        return;
+      }
+      if (e.key === "Escape" && app.mindmap.open && document.body.classList.contains("mindmap-fullscreen-open")) {
+        closeMindmap();
       }
     });
   }

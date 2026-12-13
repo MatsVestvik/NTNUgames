@@ -124,6 +124,19 @@
   border-color: rgba(148, 163, 184, 0.45);
 }
 
+.qz-hdr-mindmap-btn {
+  border-color: rgba(56, 189, 248, 0.34);
+  background: rgba(56, 189, 248, 0.08);
+  color: #bae6fd;
+}
+
+.qz-hdr-mindmap-btn:hover,
+.qz-hdr-mindmap-btn.is-active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.2);
+  color: #f8fafc;
+}
+
 /* --- Game Layout + Sticky Margin Leaderboard --- */
 .qz-game-layout {
   display: grid;
@@ -3095,4 +3108,159 @@
   color: #a7f3d0;
   font-size: 0.82rem;
   line-height: 1.4;
+}
+
+/* --- Cheat-sheet Mind Map Drawer & Split Screen --- */
+.qz-mindmap-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  background: rgba(2, 6, 23, 0.72);
+}
+
+.qz-mindmap-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: clamp(440px, 46vw, 680px);
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  background: #0b1120;
+  border-left: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.5);
+}
+
+.qz-mindmap-drawer.is-fullscreen {
+  top: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  width: auto;
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.qz-mindmap-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.62rem 0.9rem;
+  background: #0f172a;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.qz-mindmap-head-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.qz-mindmap-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.qz-mindmap-topic-btn {
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qz-mindmap-topic-btn:hover {
+  background: rgba(56, 189, 248, 0.24);
+  color: #f8fafc;
+}
+
+.qz-mindmap-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.qz-mindmap-head-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(30, 41, 59, 0.75);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.qz-mindmap-head-btn:hover {
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.qz-mindmap-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(30, 41, 59, 0.75);
+  color: #cbd5e1;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.qz-mindmap-close:hover {
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fca5a5;
+}
+
+.qz-mindmap-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: none;
+  background: #080c14;
+}
+
+@media (min-width: 1024px) {
+  body.mindmap-side-open .qz-shell {
+    max-width: calc(100vw - clamp(440px, 46vw, 680px));
+    margin-left: 0;
+    margin-right: clamp(440px, 46vw, 680px);
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  body.mindmap-side-open .qz-game-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .qz-mindmap-drawer.is-fullscreen {
+    inset: 0;
+    border-radius: 0;
+    border: none;
+  }
 }

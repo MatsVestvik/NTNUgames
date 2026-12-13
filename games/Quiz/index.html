@@ -7,7 +7,7 @@
   <title>Studere – Quiz, Skriverace &amp; Kombo | NTNU Games</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="stylesheet" href="/hub.css?v=3.0" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=7.7" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=7.8" />
 </head>
 
 <body class="qz-body">
@@ -28,6 +28,7 @@
       </div>
 
       <div class="qz-header-right">
+        <button type="button" class="qz-hdr-btn qz-hdr-mindmap-btn" id="btnOpenMindmap" title="Åpne OS-tankekart som jukseark (Alt+M)">Tankekart</button>
         <button type="button" class="qz-hdr-btn qz-hdr-progress-btn" id="btnOpenProgress">Progresjon</button>
         <button type="button" class="qz-hdr-btn" id="btnAuthHeader">Logg inn</button>
         <button type="button" class="qz-hdr-btn hidden" id="btnBackToSetup">Avslutt</button>
@@ -452,8 +453,24 @@
     </div>
   </div>
 
-  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=7.7"></script>
-  <script src="/quiz/app.js?v=7.7"></script>
+  <div class="qz-mindmap-backdrop hidden" id="mindmapBackdrop"></div>
+  <aside class="qz-mindmap-drawer hidden" id="mindmapDrawer" aria-label="Tankekart for Operativsystemer (IDATT2202)">
+    <div class="qz-mindmap-head">
+      <div class="qz-mindmap-head-left">
+        <span class="qz-mindmap-title">Tankekart &bull; IDATT2202</span>
+        <button type="button" class="qz-mindmap-topic-btn hidden" id="btnMindmapJumpTopic"></button>
+      </div>
+      <div class="qz-mindmap-head-actions">
+        <button type="button" class="qz-mindmap-head-btn" id="btnMindmapExpand">Fullskjerm</button>
+        <a href="/studere/tankekart.html" target="_blank" rel="noopener" class="qz-mindmap-head-btn" title="Åpne i ny fane">Ny fane &#8599;</a>
+        <button type="button" class="qz-mindmap-close" id="btnMindmapClose" aria-label="Lukk tankekart" title="Lukk (Alt+M)">&times;</button>
+      </div>
+    </div>
+    <iframe id="mindmapFrame" class="qz-mindmap-frame" title="IDATT2202 Operativsystemer Tankekart"></iframe>
+  </aside>
+
+  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=7.8"></script>
+  <script src="/quiz/app.js?v=7.8"></script>
 </body>
 
 </html>
