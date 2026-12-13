@@ -1,0 +1,115 @@
+{
+  "quiz": [
+    {
+      "question_number": 1,
+      "points": 1,
+      "question": "What best describes the main function of an operating system?",
+      "options": [
+        "Manage system resources and provide a set of services to user programs",
+        "Allow user programs to manage system resources directly",
+        "Allow user programs to directly control the CPU",
+        "Boot the system and hand over control of the keyboard and mouse to user programs"
+      ]
+    },
+    {
+      "question_number": 2,
+      "points": 1,
+      "question": "Which of the following is a symptom of poor reliability in an operating system?",
+      "options": [
+        "A fault in the system hardware causes unexpected behaviour.",
+        "A memory leak in one program causes other programs to stop responding.",
+        "A bug in a user program causes that program to crash.",
+        "A temporary network outage delays the application of an operating system patch."
+      ]
+    },
+    {
+      "question_number": 3,
+      "points": 1,
+      "question": "Virutalisation in the context of an operating system is defined as:",
+      "options": [
+        "The base set of instructions common to all instruction set architectures.",
+        "Restricting user programs to executing only unprivileged instructions.",
+        "Providing the illusion of resources that may not be physically present.",
+        "A set of common services offered to user programs."
+      ]
+    },
+    {
+      "question_number": 4,
+      "points": 1,
+      "question": "Application isolation is an important property of an operating system because:",
+      "options": [
+        "Limitations on physical memory necessitate limited communication between applications.",
+        "An error in one application should not disrupt other applications.",
+        "Communication between applications is risky and unnecessary.",
+        "Only one application can be executing instructions on the CPU at a given time."
+      ]
+    },
+    {
+      "question_number": 5,
+      "points": 1,
+      "question": "In which scenario is it unnecessary to run an operating system?",
+      "options": [
+        "A virtual machine running under a host operating system.",
+        "A batch processing system.",
+        "An embedded system with a specific task.",
+        "A clustered computing infrastructure."
+      ]
+    },
+    {
+      "question_number": 6,
+      "points": 1,
+      "question": "The operating systems MacOS X and Android are related through which common ancestor?",
+      "options": [
+        "BSD UNIX",
+        "NEXT",
+        "Windows NT",
+        "UNIX"
+      ]
+    },
+    {
+      "question_number": 7,
+      "points": 1,
+      "question": "MS-DOS is an example of what kind of operating system?",
+      "options": [
+        "Multitasking",
+        "Multi-user",
+        "Non-multitasking",
+        "Time-sharing"
+      ]
+    },
+    {
+      "question_number": 8,
+      "points": 1,
+      "question": "Which of the following is an open (non-proprietary) operating system?",
+      "options": [
+        "Microsoft Windows",
+        "MS-DOS",
+        "MacOS X",
+        "Linux"
+      ]
+    },
+    {
+      "question_number": 9,
+      "points": 1,
+      "question": "Throughput is defined as:",
+      "options": [
+        "The total time spent on overhead during the running of tasks.",
+        "The time it takes for a single task to run to completion.",
+        "The time it takes for a single task to run to completion, excluding the cost of overhead.",
+        "The rate at which the system completes tasks."
+      ]
+    },
+    {
+      "question_number": 10,
+      "points": 1,
+      "question": "The property of availability of an operating system can be improved by:",
+      "options": [
+        "Increasing the mean-time-to-repair.",
+        "Decreasing the mean-time-to-failure.",
+        "Increasing the mean-time-to-failure or decreasing the mean-time-to-repair.",
+        "Decreasing the mean-time-to-failure and increasing the mean-time-to-repair."
+      ]
+    }
+  ]
+}
+```[cite: 1, 2]

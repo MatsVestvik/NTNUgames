@@ -13,7 +13,13 @@ import time
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
-from games.Quiz.Gamemode.Fritekst.engine import FritekstEngine, load_essay_questions, normalize_timer_preset
+from games.Quiz.Gamemode.Fritekst.engine import (
+    FritekstEngine,
+    VALID_ORIGINS,
+    infer_question_origin,
+    load_essay_questions,
+    normalize_timer_preset,
+)
 from games.Quiz.progress_store import (
     get_answered_question_ids,
     get_user_attempt_history,
@@ -76,6 +82,12 @@ KNOWN_SUBJECT_META: Dict[str, Dict[str, str]] = {
         "name": "EXPH0600",
         "fullName": "Examen Philosophicum (NTNU)",
         "description": "Argumentasjon, etikk, natur & teknologi, vitenskapsfilosofi, politikk og ingeniøretikk.",
+    },
+    "OS": {
+        "code": "IDATT2202",
+        "name": "IDATT2202",
+        "fullName": "Operativsystemer (IDATT2202)",
+        "description": "Kjerne & prosesser, tråder & synkronisering, virtuelt minne & paging, CPU-planlegging, filsystemer og sikkerhet (H2023–H2025).",
     },
 }
 
@@ -158,7 +170,12 @@ def list_subjects() -> List[Dict[str, Any]]:
             drofting_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "drofting")
             flervalg_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "flervalg")
             eksempel_kortsvar_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "eksempel_kortsvar")
+            kode_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "kode")
+            beregning_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "beregning")
             short_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "kort")
+            origin_counts = {o: 0 for o in VALID_ORIGINS}
+            for q in essay_qs:
+                origin_counts[infer_question_origin(q)] += 1
             results.append({
                 "id": data.get("id", sid),
                 "code": data.get("code", sid),
@@ -172,6 +189,9 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "droftingCount": drofting_cnt,
                 "flervalgCount": flervalg_cnt,
                 "eksempelKortsvarCount": eksempel_kortsvar_cnt,
+                "kodeCount": kode_cnt,
+                "beregningCount": beregning_cnt,
+                "originCounts": origin_counts,
                 "categories": data.get("categories", []),
             })
         else:
@@ -189,6 +209,9 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "droftingCount": 0,
                 "flervalgCount": 0,
                 "eksempelKortsvarCount": 0,
+                "kodeCount": 0,
+                "beregningCount": 0,
+                "originCounts": {o: 0 for o in VALID_ORIGINS},
                 "categories": [],
             })
 
@@ -196,7 +219,7 @@ def list_subjects() -> List[Dict[str, Any]]:
     return results
 
 
-VALID_QUESTION_TYPES = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar")
+VALID_QUESTION_TYPES = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar", "kode", "beregning")
 
 
 def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
@@ -207,6 +230,7 @@ def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
         "gamemode": "fritekst",
         "questionType": "all",
         "questionTypes": [],
+        "origins": [],
         "categories": cats,
         "essayRounds": 3,
         "difficulty": "medium",
@@ -412,6 +436,7 @@ class QuizRoom:
                 self.settings["categories"] = [c["id"] for c in subj.get("categories", [])]
                 self.settings["questionType"] = "all"
                 self.settings["questionTypes"] = []
+                self.settings["origins"] = []
 
             gm = str(new_settings.get("gamemode", self.settings.get("gamemode", "fritekst"))).strip().lower()
             if gm in ("fritekst", "typeracer", "kombo"):
@@ -433,6 +458,14 @@ class QuizRoom:
                 elif qtype in VALID_QUESTION_TYPES:
                     self.settings["questionType"] = qtype
                     self.settings["questionTypes"] = [qtype]
+
+            if "origins" in new_settings and isinstance(new_settings["origins"], list):
+                filtered_orig = []
+                for orig in new_settings["origins"]:
+                    norm = str(orig).strip().lower()
+                    if norm in VALID_ORIGINS and norm not in filtered_orig:
+                        filtered_orig.append(norm)
+                self.settings["origins"] = filtered_orig
 
             if "categories" in new_settings and isinstance(new_settings["categories"], list):
                 valid_ids = {c["id"] for c in subj.get("categories", [])}
@@ -526,6 +559,11 @@ class QuizRoom:
                 return {
                     "ok": False,
                     "error": "Du har allerede besvart alle oppgavene som matcher valgte filtre!",
+                }
+            if getattr(candidate_engine, "no_matching_questions", False):
+                return {
+                    "ok": False,
+                    "error": "Ingen oppgaver matcher kombinasjonen av valgte kategorier, oppgavetyper og kilder. Prøv å velge flere filtre.",
                 }
 
             for p in self.players.values():
@@ -837,6 +875,7 @@ class QuizAPI:
                 question_rows.append({
                     "id": qid,
                     "type": qtype,
+                    "origin": infer_question_origin(q),
                     "category": cid,
                     "categoryName": cname,
                     "difficulty": str(q.get("difficulty") or "medium"),
@@ -859,7 +898,7 @@ class QuizAPI:
                 cs["avgBestScore"] = int(round(sum(scores) / len(scores))) if scores else None
                 formatted_cats.append(cs)
 
-            canonical_type_order = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "drofting"]
+            canonical_type_order = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "kode", "beregning", "drofting"]
             ordered_types = [t for t in canonical_type_order if t in type_stats] + [
                 t for t in type_stats if t not in canonical_type_order
             ]

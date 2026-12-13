@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <!-- Checkered flag accent -->
+  <g transform="translate(36,9) rotate(-8)">
+    <rect x="0" y="0" width="18" height="12" rx="2" fill="#f8fafc"/>
+    <rect x="0" y="0" width="4.5" height="4" fill="#1e293b"/>
+    <rect x="9" y="0" width="4.5" height="4" fill="#1e293b"/>
+    <rect x="4.5" y="4" width="4.5" height="4" fill="#1e293b"/>
+    <rect x="13.5" y="4" width="4.5" height="4" fill="#1e293b"/>
+    <rect x="0" y="8" width="4.5" height="4" fill="#1e293b"/>
+    <rect x="9" y="8" width="4.5" height="4" fill="#1e293b"/>
+    <rect x="-1.5" y="0" width="2" height="16" rx="1" fill="#94a3b8"/>
+  </g>
+  <!-- Yellow star -->
+  <polygon points="15,11 17.2,15.4 22,16.1 18.5,19.5 19.3,24.3 15,22 10.7,24.3 11.5,19.5 8,16.1 12.8,15.4" fill="#facc15" stroke="#f59e0b" stroke-width="1.2"/>
+  <!-- Red/Orange Go-Kart silhouette -->
+  <rect x="11" y="34" width="42" height="12" rx="5" fill="#ef4444"/>
+  <path d="M19 34 L25 26 H39 L45 34 Z" fill="#f97316"/>
+  <!-- Driver helmet -->
+  <circle cx="32" cy="27" r="6" fill="#38bdf8" stroke="#f8fafc" stroke-width="1.6"/>
+  <path d="M29 26.5 H36.5" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Racing stripe -->
+  <rect x="14" y="38.5" width="36" height="3" rx="1.5" fill="#fde047"/>
+  <!-- Wheels -->
+  <rect x="14" y="42" width="9" height="10" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="41" y="42" width="9" height="10" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="19" y="30" width="6" height="7" rx="2" fill="#334155"/>
+  <rect x="39" y="30" width="6" height="7" rx="2" fill="#334155"/>
+</svg>
+

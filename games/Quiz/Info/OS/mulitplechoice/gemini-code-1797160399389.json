@@ -1,0 +1,82 @@
+{
+  "quiz": [
+    {
+      "question_number": 1,
+      "points": 1,
+      "question": "What is not an example of the principle of least privilege?",
+      "options": [
+        "Minimise the amount of code running in kernel space.",
+        "Users should have exactly the permissions required to complete tasks and not more.",
+        "Reduce the number of programs with the set-UID root flag set to absolute minimum.",
+        "Run server daemons (e.g., webservers) as root user."
+      ]
+    },
+    {
+      "question_number": 2,
+      "points": 1,
+      "question": "A typical Unix filesystem like FFS has permissions:",
+      "options": [
+        "Per directory where all files inherit from their parent directory",
+        "Globally (one permission for the entire filesystem tree)",
+        "Per file",
+        "Per hard link"
+      ]
+    },
+    {
+      "question_number": 3,
+      "points": 1,
+      "question": "Inspect the file buffo.c attached to the module on security. What is the insecure function call?",
+      "options": [
+        "gets",
+        "buf",
+        "printf",
+        "main"
+      ]
+    },
+    {
+      "question_number": 4,
+      "points": 1,
+      "question": "Authorisation is defined as:",
+      "options": [
+        "how do we know who the user is?",
+        "where is the user located?",
+        "the presence of multi-factor methods for logging in",
+        "who is permitted to do what?"
+      ]
+    },
+    {
+      "question_number": 5,
+      "points": 1,
+      "question": "Safe password storage is generally accepted as:",
+      "options": [
+        "hashed and stored in a place inaccessible to regular users.",
+        "per-password unique salt, hashed, and stored in a place inaccessible to regular users.",
+        "plaintext, stored in a place inaccessible to regular users.",
+        "same salt for all passwords, hashed, and stored in a place inaccessible to regular users."
+      ]
+    },
+    {
+      "question_number": 6,
+      "points": 1,
+      "question": "Salting with random data before hashing a password helps against:",
+      "options": [
+        "rainbow tables (precomputed password hash tables)",
+        "system administrators gaining access to the plaintext password",
+        "weak passwords",
+        "password re-use by users"
+      ]
+    },
+    {
+      "question_number": 7,
+      "points": 1,
+      "question": "A ciphertext is:",
+      "options": [
+        "The encrypted plaintext",
+        "The encryption key",
+        "The decryption key",
+        "The plaintext"
+      ]
+    },
+    {
+      "question_number": 8,
+      "

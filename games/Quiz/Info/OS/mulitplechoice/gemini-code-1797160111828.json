@@ -1,0 +1,40 @@
+{
+  "quiz": [
+    {
+      "question_number": 1,
+      "points": 1,
+      "question": "The notion of \"flexibility\" in an operating system refers to:",
+      "options": [
+        "Separation of core kernel functionality from other operating system services that can be run in userland",
+        "Kernel device support for a wide range of I/O devices",
+        "A simple, portable system call interface that can be ported to new hardware without the need to rewrite application code",
+        "A complex system call interface with highly specific entrypoints, where updates to the interface require rewriting application code"
+      ]
+    },
+    {
+      "question_number": 2,
+      "points": 1,
+      "question": "Resource management and protection in a system call interface, must be goverened by the kernel (and not user applications) because:",
+      "options": [
+        "Kernel code is always written in C, which is a safe programming language",
+        "Kernel code has a lower probability of containing bugs",
+        "Kernel code is always written in Java, which is a safe programming language",
+        "User applications could simply skip protection checks or monopolise resources"
+      ]
+    },
+    {
+      "question_number": 3,
+      "points": 1,
+      "question": "\"What can be at user level, should be\" is a philosophy of which type of kernel design?",
+      "options": [
+        "Hybrid kernel",
+        "Microkernel",
+        "Monolithic kernel",
+        "Macrokernel"
+      ]
+    },
+    {
+      "question_number": 4,
+      "points": 1,
+      "question": "How many new processes are created during the execution of the following Bash shell script?\n#!/bin/bash\ngcc -c s1.c\ngcc -c s2.c\nln -o program s1.o s2.o\npwd\nls -l",
+      "options":

@@ -27,6 +27,7 @@ from games.wavelength import WavelengthAPI
 from games.turbosladd import TurbosladdAPI
 from games.kuleregn import KuleregnAPI
 from games.blokkskudd import BlokkskuddAPI
+from games.kartkamp import KartkampAPI
 from games.verdenskart import VerdenskartAPI
 from games.Quiz import QuizAPI
 from games.skriverace import SkriveraceAPI
@@ -39,7 +40,7 @@ HUB_DIR = os.path.join(BASE_DIR, "hub")
 GAMES_DIR = os.path.join(BASE_DIR, "games")
 
 DISABLED_GAMES = {"imposter", "fargekoden", "wavelength"}
-PARTY_GAMES = {"ordbombe", "tegn_og_gjett", "sjakk", "korridorer", "turbosladd", "kuleregn", "blokkskudd", "verdenskart"}
+PARTY_GAMES = {"ordbombe", "tegn_og_gjett", "sjakk", "korridorer", "turbosladd", "kuleregn", "blokkskudd", "kartkamp", "verdenskart"}
 
 mimetypes.add_type("font/ttf", ".ttf")
 mimetypes.add_type("image/svg+xml", ".svg")
@@ -180,6 +181,12 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
                 if res:
                     return self._send_json(res[1], status=res[0])
 
+            # 10c. Check Kartkamp API
+            if path.startswith("/api/kartkamp/"):
+                res = KartkampAPI.handle_get(path, query)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
             # 11. Check Verdenskart API
             if path.startswith("/api/verdenskart/"):
                 res = VerdenskartAPI.handle_get(path, query)
@@ -288,6 +295,12 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
             # 10b. Check Blokkskudd API
             if path.startswith("/api/blokkskudd/"):
                 res = BlokkskuddAPI.handle_post(path, body)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
+            # 10c. Check Kartkamp API
+            if path.startswith("/api/kartkamp/"):
+                res = KartkampAPI.handle_post(path, body)
                 if res:
                     return self._send_json(res[1], status=res[0])
 
@@ -588,6 +601,7 @@ def main() -> None:
     print(f"   • Turbosladd:   http://{HOST}:{PORT}/turbosladd/ (1-16 spillere)")
     print(f"   • Stridsvogn:   http://{HOST}:{PORT}/kuleregn/ (1-16 spillere)")
     print(f"   • Blokkskudd:   http://{HOST}:{PORT}/blokkskudd/ (3D FPS 1-16 spillere)")
+    print(f"   • Kartkamp 3D:  http://{HOST}:{PORT}/kartkamp/ (3D Kart + Mobilratt)")
     print(f"   • Verdenskart:  http://{HOST}:{PORT}/verdenskart/ (1-16 spillere)")
     print(f"   • Studere:      http://{HOST}:{PORT}/studere/ (Quiz, Skriverace & Kombo)")
     print(f"   • NTNU guesser: http://{HOST}:{PORT}/geoguesser/ (under utvikling)\n")

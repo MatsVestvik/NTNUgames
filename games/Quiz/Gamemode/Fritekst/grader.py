@@ -502,6 +502,21 @@ def _call_gemini_batch(
             "Vage hverdagssvar eller forveksling med beslektede begreper skal trekkes tydelig.\n\n"
         )
         type_tag = ", BEGREPSOPPGAVE"
+    elif q_type == "kode":
+        type_extra = (
+            "DETTE ER EN KODE- OG SYSTEMKALLOPPGAVE (IDATT2202): Vurder korrekt bruk av C- og "
+            "POSIX-systemkall/bibliotekfunksjoner (fork, execvp, wait/waitpid, pthread_create/join/exit/mutex/cond, "
+            "fopen/fprintf/fclose, malloc, argc/argv) eller korrekt utskriftssporing. "
+            "Godta pseudokode og mindre syntaksdetaljer når logikk og OS-semantikk stemmer.\n\n"
+        )
+        type_tag = ", KODE & SYSTEMKALL"
+    elif q_type == "beregning":
+        type_extra = (
+            "DETTE ER EN BEREGNINGS- OG SPORINGSOPPGAVE (IDATT2202): Vurder tallsvar, adresseoversettelse "
+            "(binær/hex), sidefeil (MIN/FIFO/LRU), CPU-planlegging (response/turnaround/wait) og FFS-kommandoer. "
+            "Gi tydelig delpoeng når fremgangsmåte og resonnement stemmer tross mindre regnefeil.\n\n"
+        )
+        type_tag = ", BEREGNING & SPORING"
     elif has_graph:
         type_extra = (
             "DETTE ER EN GRAFOPPGAVE (IDATT2101): Vurder om algoritmesporingen, kantvalgene, "
@@ -517,6 +532,8 @@ def _call_gemini_batch(
 
     graph_desc = _format_graph_for_grader(question.get("graph"))
     graph_block = f"GRAF:\n{graph_desc}\n\n" if graph_desc else ""
+    raw_code = str(question.get("code") or "").strip()
+    code_block = f"KODE / TABELL:\n{raw_code}\n\n" if raw_code else ""
 
     prompt = (
         "Du er en streng, rettferdig og presis sensor ved NTNU som vurderer "
@@ -524,6 +541,7 @@ def _call_gemini_batch(
         f"{type_extra}"
         f"OPPGAVE ({question.get('source', 'Pensum')}, vanskelighetsgrad: {diff_label}{type_tag}):\n"
         f"{question.get('prompt', '')}\n\n"
+        f"{code_block}"
         f"{graph_block}"
         f"MØNSTERSVAR:\n{question.get('modelAnswer', '')}\n\n"
         f"SENTRALE VURDERINGSPUNKTER ({len(key_points)} punkter):\n{kp_text}\n\n"

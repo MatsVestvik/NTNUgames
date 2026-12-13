@@ -31,6 +31,15 @@
     drofting: "Drøfting",
     flervalg: "Flervalg",
     eksempel_kortsvar: "Eksempler på kortsvar",
+    kode: "Kode & Systemkall",
+    beregning: "Beregning & Sporing",
+  };
+
+  const ORIGIN_ORDER = ["eksamen", "pensum", "ai"];
+  const ORIGIN_LABELS = {
+    eksamen: "Tidligere eksamensoppgaver",
+    pensum: "Pensumressurser",
+    ai: "KI-generert",
   };
 
   function esc(str) {
@@ -75,6 +84,9 @@
     fieldQuestionType: document.getElementById("fieldQuestionType"),
     btnToggleAllQTypes: document.getElementById("btnToggleAllQTypes"),
     questionTypeGrid: document.getElementById("questionTypeGrid"),
+    fieldOrigins: document.getElementById("fieldOrigins"),
+    btnToggleAllOrigins: document.getElementById("btnToggleAllOrigins"),
+    originChips: document.getElementById("originChips"),
     setFtRounds: document.getElementById("setFtRounds"),
     setFtDifficulty: document.getElementById("setFtDifficulty"),
     fieldTimer: document.getElementById("fieldTimer"),
@@ -113,9 +125,16 @@
     btnProgressLogout: document.getElementById("btnProgressLogout"),
     progressSubjectPills: document.getElementById("progressSubjectPills"),
     progressStatsGrid: document.getElementById("progressStatsGrid"),
+    progressSectionTabs: document.getElementById("progressSectionTabs"),
+    progressQuestionsTabCount: document.getElementById("progressQuestionsTabCount"),
+    progressPaneOverview: document.getElementById("progressPaneOverview"),
+    progressPaneQuestions: document.getElementById("progressPaneQuestions"),
     progressChartSection: document.getElementById("progressChartSection"),
     progressChartSummary: document.getElementById("progressChartSummary"),
-    chartSubjectFilter: document.getElementById("chartSubjectFilter"),
+    btnToggleChartFilters: document.getElementById("btnToggleChartFilters"),
+    chartFilterDrawer: document.getElementById("chartFilterDrawer"),
+    chartCategoryGroup: document.getElementById("chartCategoryGroup"),
+    chartTypeGroup: document.getElementById("chartTypeGroup"),
     chartCategoryChips: document.getElementById("chartCategoryChips"),
     btnChartAllCats: document.getElementById("btnChartAllCats"),
     chartTypeChips: document.getElementById("chartTypeChips"),
@@ -125,6 +144,7 @@
     progressTypeGrid: document.getElementById("progressTypeGrid"),
     progressCategoryGrid: document.getElementById("progressCategoryGrid"),
     progressStatusPills: document.getElementById("progressStatusPills"),
+    btnResetProgressFilters: document.getElementById("btnResetProgressFilters"),
     progressCatFilter: document.getElementById("progressCatFilter"),
     progressTypeFilter: document.getElementById("progressTypeFilter"),
     progressSort: document.getElementById("progressSort"),
@@ -163,6 +183,7 @@
       gamemode: "fritekst",
       questionType: "all",
       questionTypes: [],
+      origins: [],
       subject: "EXPHIL",
       categories: [],
       essayRounds: 3,
@@ -185,15 +206,15 @@
     progress: {
       data: null,
       subject: null,
+      activeTab: "overview",
       statusFilter: "all",
       categoryFilter: "all",
       typeFilter: "all",
       sortBy: "default",
       search: "",
-      chartSubject: "all",
+      chartFiltersOpen: false,
       chartCategories: [],
       chartTypes: [],
-      chartSubjectTouched: false,
     },
   };
 
@@ -484,10 +505,10 @@
     app.settings.prioritizeWeak = true;
     app.prioritizeWeakUserTouched = false;
     app.progress.data = null;
-    app.progress.chartSubject = "all";
+    app.progress.activeTab = "overview";
+    app.progress.chartFiltersOpen = false;
     app.progress.chartCategories = [];
     app.progress.chartTypes = [];
-    app.progress.chartSubjectTouched = false;
     try { localStorage.removeItem(AUTH_TOKEN_KEY); } catch (_) {}
     if (el.progressQuestionList) el.progressQuestionList.innerHTML = "";
     updateAuthHeaderUI();
@@ -551,45 +572,18 @@
 
   function renderScoreChart(data) {
     if (!el.progressChartStage || !data) return;
-    const summaries = data.subjectSummaries || [];
     const subjCatsMap = data.subjectCategories || {};
     const history = data.attemptHistory || [];
     const activeSubj = data.subject || null;
+    const activeSubjId = activeSubj ? activeSubj.id : null;
 
-    if (!app.progress.chartSubjectTouched && activeSubj && app.progress.chartSubject === "all" && summaries.length <= 1) {
-      app.progress.chartSubject = activeSubj.id;
-    }
-
-    if (el.chartSubjectFilter) {
-      const validSubjIds = new Set(["all"].concat(summaries.map((s) => s.id)));
-      if (!validSubjIds.has(app.progress.chartSubject)) {
-        app.progress.chartSubject = "all";
-      }
-      el.chartSubjectFilter.innerHTML = [`<option value="all">Alle emner</option>`].concat(
-        summaries.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`),
-      ).join("");
-      el.chartSubjectFilter.value = app.progress.chartSubject;
-    }
-
-    const selSubj = app.progress.chartSubject || "all";
-    let catOptions = [];
-    if (selSubj === "all") {
-      summaries.forEach((s) => {
-        (subjCatsMap[s.id] || []).forEach((c) => {
-          catOptions.push({
-            value: `${s.id}::${c.id}`,
-            label: summaries.length > 1 ? `${s.name} – ${c.shortName || c.name}` : (c.shortName || c.name),
-          });
-        });
-      });
-    } else {
-      (subjCatsMap[selSubj] || []).forEach((c) => {
-        catOptions.push({
-          value: c.id,
-          label: c.shortName || c.name,
-        });
-      });
-    }
+    const subjectCategories = (activeSubj && activeSubj.categories)
+      || (activeSubjId && subjCatsMap[activeSubjId])
+      || [];
+    const catOptions = subjectCategories.map((c) => ({
+      value: c.id,
+      label: c.shortName || c.name,
+    }));
 
     const validCatVals = new Set(catOptions.map((o) => o.value));
     let selectedCats = Array.isArray(app.progress.chartCategories)
@@ -600,6 +594,9 @@
     }
     app.progress.chartCategories = selectedCats;
 
+    if (el.chartCategoryGroup) {
+      el.chartCategoryGroup.classList.toggle("hidden", catOptions.length <= 1);
+    }
     if (el.chartCategoryChips) {
       const selCatSet = new Set(selectedCats);
       el.chartCategoryChips.innerHTML = catOptions.map((o) => `
@@ -623,12 +620,23 @@
       });
     }
 
-    const canonicalTypes = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "drofting"];
-    const seenTypes = new Set(history.map((h) => h.type || "kort"));
+    const canonicalTypes = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "kode", "beregning", "drofting"];
+    const subjectHistory = activeSubjId
+      ? history.filter((pt) => pt.subjectId === activeSubjId)
+      : history;
+    const subjTypeIds = ((activeSubj && activeSubj.questionTypes) || []).map((t) => t.id);
+    const seenTypes = new Set(
+      subjTypeIds.length
+        ? subjTypeIds
+        : [
+            ...(data.questions || []).map((q) => q.type || "kort"),
+            ...subjectHistory.map((h) => h.type || "kort"),
+          ],
+    );
     const orderedTypes = canonicalTypes.filter((t) => seenTypes.has(t)).concat(
       Array.from(seenTypes).filter((t) => !canonicalTypes.includes(t)),
     );
-    const listTypes = orderedTypes.length ? orderedTypes : canonicalTypes;
+    const listTypes = orderedTypes.length ? orderedTypes : ["kort"];
     const validTypeVals = new Set(listTypes);
     let selectedTypes = Array.isArray(app.progress.chartTypes)
       ? app.progress.chartTypes.filter((t) => validTypeVals.has(t))
@@ -638,6 +646,9 @@
     }
     app.progress.chartTypes = selectedTypes;
 
+    if (el.chartTypeGroup) {
+      el.chartTypeGroup.classList.toggle("hidden", listTypes.length <= 1);
+    }
     if (el.chartTypeChips) {
       const selTypeSet = new Set(selectedTypes);
       el.chartTypeChips.innerHTML = listTypes.map((t) => `
@@ -661,14 +672,38 @@
       });
     }
 
+    const hasFilterOptions = catOptions.length > 1 || listTypes.length > 1;
+    if (!hasFilterOptions) {
+      app.progress.chartFiltersOpen = false;
+    }
+    if (el.btnToggleChartFilters) {
+      el.btnToggleChartFilters.classList.toggle("hidden", !hasFilterOptions);
+      const narrowCats = catOptions.length > 1 && selectedCats.length < catOptions.length;
+      const narrowTypes = listTypes.length > 1 && selectedTypes.length < listTypes.length;
+      const isFiltered = narrowCats || narrowTypes;
+      let label = "Filtrer kurve";
+      if (narrowCats && narrowTypes) {
+        label = `Filtrer • ${selectedCats.length} tema, ${selectedTypes.length} typer`;
+      } else if (narrowCats) {
+        label = `Filtrer • ${selectedCats.length} tema`;
+      } else if (narrowTypes) {
+        label = `Filtrer • ${selectedTypes.length} ${selectedTypes.length === 1 ? "type" : "typer"}`;
+      }
+      el.btnToggleChartFilters.textContent = label;
+      el.btnToggleChartFilters.classList.toggle("is-filtered", isFiltered);
+      el.btnToggleChartFilters.setAttribute(
+        "aria-expanded",
+        hasFilterOptions && app.progress.chartFiltersOpen ? "true" : "false",
+      );
+    }
+    if (el.chartFilterDrawer) {
+      el.chartFilterDrawer.classList.toggle("hidden", !hasFilterOptions || !app.progress.chartFiltersOpen);
+    }
+
     const activeCatSet = new Set(selectedCats);
     const activeTypeSet = new Set(selectedTypes);
-    const pts = history.filter((pt) => {
-      if (selSubj !== "all" && pt.subjectId !== selSubj) return false;
-      if (catOptions.length) {
-        const catKey = selSubj === "all" ? `${pt.subjectId}::${pt.category}` : pt.category;
-        if (!activeCatSet.has(catKey)) return false;
-      }
+    const pts = subjectHistory.filter((pt) => {
+      if (catOptions.length && !activeCatSet.has(pt.category)) return false;
       if (!activeTypeSet.has(pt.type || "kort")) return false;
       return true;
     });
@@ -888,9 +923,18 @@
     if (el.progressSubjectPills) {
       el.progressSubjectPills.innerHTML = summaries.map((s) => {
         const active = subj && s.id === subj.id;
+        const pct = s.totalQuestions > 0
+          ? Math.round((s.answeredQuestions / s.totalQuestions) * 100)
+          : 0;
         return `
-          <button type="button" class="qz-choice-pill ${active ? "active" : ""}" data-prog-subj="${esc(s.id)}">
-            ${esc(s.name)} (${s.answeredQuestions}/${s.totalQuestions})
+          <button type="button" class="qz-prog-subj-tab ${active ? "active" : ""}" role="tab" aria-selected="${active ? "true" : "false"}" data-prog-subj="${esc(s.id)}">
+            <div class="qz-prog-subj-tab-top">
+              <span class="qz-prog-subj-tab-name">${esc(s.name)}</span>
+              <span class="qz-prog-subj-tab-meta">${s.answeredQuestions}/${s.totalQuestions}</span>
+            </div>
+            <div class="qz-prog-subj-tab-bar">
+              <div class="qz-prog-subj-tab-fill" style="width:${pct}%"></div>
+            </div>
           </button>
         `;
       }).join("");
@@ -898,16 +942,31 @@
         btn.addEventListener("click", () => {
           const sid = btn.dataset.progSubj;
           if (!sid || (subj && sid === subj.id)) return;
+          app.progress.statusFilter = "all";
           app.progress.categoryFilter = "all";
           app.progress.typeFilter = "all";
-          if (!app.progress.chartSubjectTouched) {
-            app.progress.chartSubject = sid;
-            app.progress.chartCategories = [];
-          }
+          app.progress.search = "";
+          if (el.progressSearch) el.progressSearch.value = "";
+          app.progress.chartCategories = [];
+          app.progress.chartTypes = [];
+          app.progress.chartFiltersOpen = false;
           openProgressView(sid);
         });
       });
     }
+
+    const activeTab = app.progress.activeTab === "questions" ? "questions" : "overview";
+    app.progress.activeTab = activeTab;
+    if (el.progressQuestionsTabCount) {
+      el.progressQuestionsTabCount.textContent = String(allQuestions.length);
+    }
+    el.progressSectionTabs?.querySelectorAll("[data-prog-tab]").forEach((btn) => {
+      const isSel = btn.dataset.progTab === activeTab;
+      btn.classList.toggle("active", isSel);
+      btn.setAttribute("aria-selected", isSel ? "true" : "false");
+    });
+    el.progressPaneOverview?.classList.toggle("hidden", activeTab !== "overview");
+    el.progressPaneQuestions?.classList.toggle("hidden", activeTab !== "questions");
 
     const activeSummary = summaries.find((s) => subj && s.id === subj.id) || {
       totalQuestions: allQuestions.length,
@@ -972,8 +1031,13 @@
       el.progressTypeGrid.querySelectorAll("[data-prog-type]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const tid = btn.dataset.progType;
-          app.progress.typeFilter = app.progress.typeFilter === tid ? "all" : tid;
-          if (el.progressTypeFilter) el.progressTypeFilter.value = app.progress.typeFilter;
+          if (!tid) return;
+          app.progress.typeFilter = tid;
+          app.progress.categoryFilter = "all";
+          app.progress.statusFilter = "all";
+          app.progress.activeTab = "questions";
+          if (el.progressTypeFilter) el.progressTypeFilter.value = tid;
+          if (el.progressCatFilter) el.progressCatFilter.value = "all";
           renderProgressDashboard();
         });
       });
@@ -1003,15 +1067,20 @@
       el.progressCategoryGrid.querySelectorAll("[data-prog-cat]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const cid = btn.dataset.progCat;
-          app.progress.categoryFilter = app.progress.categoryFilter === cid ? "all" : cid;
-          if (el.progressCatFilter) el.progressCatFilter.value = app.progress.categoryFilter;
+          if (!cid) return;
+          app.progress.categoryFilter = cid;
+          app.progress.typeFilter = "all";
+          app.progress.statusFilter = "all";
+          app.progress.activeTab = "questions";
+          if (el.progressCatFilter) el.progressCatFilter.value = cid;
+          if (el.progressTypeFilter) el.progressTypeFilter.value = "all";
           renderProgressDashboard();
         });
       });
     }
 
     if (el.progressCatFilter) {
-      const catOpts = [`<option value="all">Alle kategorier</option>`].concat(
+      const catOpts = [`<option value="all">Alle temaer</option>`].concat(
         cats.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${c.answered}/${c.total})</option>`),
       );
       el.progressCatFilter.innerHTML = catOpts.join("");
@@ -1054,6 +1123,14 @@
     });
 
     const sortBy = app.progress.sortBy || "default";
+    if (el.btnResetProgressFilters) {
+      const hasActiveFilters = app.progress.statusFilter !== "all"
+        || app.progress.categoryFilter !== "all"
+        || app.progress.typeFilter !== "all"
+        || sortBy !== "default"
+        || searchQ.length > 0;
+      el.btnResetProgressFilters.classList.toggle("hidden", !hasActiveFilters);
+    }
     if (sortBy === "score_asc") {
       filtered.sort((a, b) => {
         if (a.answered !== b.answered) return a.answered ? -1 : 1;
@@ -1212,9 +1289,11 @@
         app.settings.categories = (subj.categories || []).map((c) => c.id);
         app.settings.questionType = "all";
         app.settings.questionTypes = [];
+        app.settings.origins = [];
         renderSubjects();
         renderCategoryChips();
         renderQuestionTypePills();
+        renderOriginChips();
       });
     });
   }
@@ -1222,16 +1301,21 @@
   function getAvailableQuestionTypes(subj) {
     if (!subj) return [];
     const opts = [];
+    const isFritekst = app.settings.gamemode === "fritekst";
     const begrepCount = subj.begrepCount || 0;
     const droftingCount = subj.droftingCount || 0;
     const shortCount = subj.shortCount || 0;
     const eksempelKortsvarCount = subj.eksempelKortsvarCount || 0;
-    const flervalgCount = app.settings.gamemode === "fritekst" ? (subj.flervalgCount || 0) : 0;
+    const kodeCount = isFritekst ? (subj.kodeCount || 0) : 0;
+    const beregningCount = isFritekst ? (subj.beregningCount || 0) : 0;
+    const flervalgCount = isFritekst ? (subj.flervalgCount || 0) : 0;
 
     if (flervalgCount > 0) opts.push({ id: "flervalg", label: `Flervalg (${flervalgCount})` });
     if (eksempelKortsvarCount > 0) opts.push({ id: "eksempel_kortsvar", label: `Eksempler på kortsvar (${eksempelKortsvarCount})` });
     if (begrepCount > 0) opts.push({ id: "begrep", label: `Begrep (${begrepCount})` });
     if (shortCount > 0) opts.push({ id: "kort", label: `Redegjørelse (${shortCount})` });
+    if (kodeCount > 0) opts.push({ id: "kode", label: `Kode & Systemkall (${kodeCount})` });
+    if (beregningCount > 0) opts.push({ id: "beregning", label: `Beregning & Sporing (${beregningCount})` });
     if (droftingCount > 0) opts.push({ id: "drofting", label: `Drøfting (${droftingCount})` });
     return opts;
   }
@@ -1287,6 +1371,59 @@
     });
   }
 
+  function getAvailableOrigins(subj) {
+    if (!subj) return [];
+    const counts = subj.originCounts || {};
+    return ORIGIN_ORDER
+      .filter((id) => (counts[id] || 0) > 0)
+      .map((id) => ({ id, label: `${ORIGIN_LABELS[id] || id} (${counts[id]})` }));
+  }
+
+  function renderOriginChips() {
+    if (!el.fieldOrigins || !el.originChips) return;
+    const subj = getSelectedSubjectObj();
+    const opts = getAvailableOrigins(subj);
+
+    el.fieldOrigins.classList.toggle("hidden", opts.length <= 1);
+    if (opts.length <= 1) {
+      app.settings.origins = opts.map((o) => o.id);
+      return;
+    }
+
+    const validIds = new Set(opts.map((o) => o.id));
+    let selected = Array.isArray(app.settings.origins)
+      ? app.settings.origins.filter((id) => validIds.has(id))
+      : [];
+    if (!selected.length) {
+      selected = opts.map((o) => o.id);
+    }
+    app.settings.origins = selected;
+
+    el.originChips.innerHTML = opts.map((o) => {
+      const isSel = selected.includes(o.id);
+      return `
+        <button type="button" class="qz-cat-chip ${isSel ? "selected" : ""}" data-origin="${o.id}">
+          ${esc(o.label)}
+        </button>
+      `;
+    }).join("");
+
+    el.originChips.querySelectorAll("[data-origin]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const oid = btn.dataset.origin;
+        if (!oid) return;
+        const idx = app.settings.origins.indexOf(oid);
+        if (idx >= 0) {
+          if (app.settings.origins.length <= 1) return;
+          app.settings.origins.splice(idx, 1);
+        } else {
+          app.settings.origins.push(oid);
+        }
+        renderOriginChips();
+      });
+    });
+  }
+
   function renderCategoryChips() {
     const subj = getSelectedSubjectObj();
     if (!subj || !el.categoryChips) return;
@@ -1328,6 +1465,7 @@
     el.setFtTimer.value = TIMER_LABELS[app.settings.timer] ? app.settings.timer : "normal";
     renderGamemodeCards();
     renderQuestionTypePills();
+    renderOriginChips();
     syncSoloTogglesUI();
 
     el.btnStartQuiz.disabled = false;
@@ -1358,6 +1496,13 @@
     } else if (s.questionType && s.questionType !== "all") {
       qtypePart = ` • ${QTYPE_LABELS[s.questionType] || s.questionType}`;
     }
+    const selOrigins = Array.isArray(s.origins) ? s.origins : [];
+    const availOrigins = getAvailableOrigins(app.subjects.find((x) => x.id === s.subject) || subj);
+    let originPart = "";
+    if (selOrigins.length > 0 && (!availOrigins.length || selOrigins.length < availOrigins.length)) {
+      const shortNames = { eksamen: "Eksamen", pensum: "Pensum", ai: "KI" };
+      originPart = ` • ${selOrigins.map((o) => shortNames[o] || ORIGIN_LABELS[o] || o).join(", ")}`;
+    }
     const timePart = s.gamemode === "typeracer" ? "" : ` • ${TIMER_LABELS[s.timer] || "Normal tid"}`;
     const unansweredPart = s.onlyUnanswered
       ? " • Kun ubesvarte"
@@ -1365,7 +1510,7 @@
 
     el.lobbyCode.textContent = state.roomCode || "----";
     const roundsPart = s.essayRounds === 0 ? "Uendelig runder" : `${s.essayRounds || 3} runder`;
-    el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject}${qtypePart} • ${roundsPart} • ${diffLabel}${timePart}${unansweredPart}`;
+    el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject}${qtypePart}${originPart} • ${roundsPart} • ${diffLabel}${timePart}${unansweredPart}`;
 
     const players = state.players || [];
     const readySet = new Set(state.readyStartIds || []);
@@ -1752,6 +1897,12 @@
       renderQuestionTypePills();
     });
 
+    el.btnToggleAllOrigins?.addEventListener("click", () => {
+      const subj = getSelectedSubjectObj();
+      app.settings.origins = getAvailableOrigins(subj).map((o) => o.id);
+      renderOriginChips();
+    });
+
     el.setFtRounds?.addEventListener("change", () => {
       const v = parseInt(el.setFtRounds.value, 10);
       app.settings.essayRounds = Number.isNaN(v) ? 3 : v;
@@ -1943,6 +2094,25 @@
       });
     });
 
+    el.progressSectionTabs?.querySelectorAll("[data-prog-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextTab = btn.dataset.progTab === "questions" ? "questions" : "overview";
+        if (app.progress.activeTab === nextTab) return;
+        app.progress.activeTab = nextTab;
+        renderProgressDashboard();
+      });
+    });
+
+    el.btnResetProgressFilters?.addEventListener("click", () => {
+      app.progress.statusFilter = "all";
+      app.progress.categoryFilter = "all";
+      app.progress.typeFilter = "all";
+      app.progress.sortBy = "default";
+      app.progress.search = "";
+      if (el.progressSearch) el.progressSearch.value = "";
+      renderProgressDashboard();
+    });
+
     el.progressCatFilter?.addEventListener("change", () => {
       app.progress.categoryFilter = el.progressCatFilter.value || "all";
       renderProgressDashboard();
@@ -1963,11 +2133,12 @@
       renderProgressDashboard();
     });
 
-    el.chartSubjectFilter?.addEventListener("change", () => {
-      app.progress.chartSubjectTouched = true;
-      app.progress.chartSubject = el.chartSubjectFilter.value || "all";
-      app.progress.chartCategories = [];
-      if (app.progress.data) renderScoreChart(app.progress.data);
+    el.btnToggleChartFilters?.addEventListener("click", () => {
+      app.progress.chartFiltersOpen = !app.progress.chartFiltersOpen;
+      if (el.chartFilterDrawer) {
+        el.chartFilterDrawer.classList.toggle("hidden", !app.progress.chartFiltersOpen);
+      }
+      el.btnToggleChartFilters.setAttribute("aria-expanded", app.progress.chartFiltersOpen ? "true" : "false");
     });
 
     el.btnChartAllCats?.addEventListener("click", () => {
@@ -2024,6 +2195,7 @@
     renderCategoryChips();
     renderGamemodeCards();
     renderQuestionTypePills();
+    renderOriginChips();
 
     if (joinParam) {
       el.inputQuickCode.value = joinParam;

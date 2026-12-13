@@ -1,0 +1,106 @@
+{
+  "quiz": [
+    {
+      "question_number": 1,
+      "points": 1,
+      "question": "A race condition occurrs when:",
+      "options": [
+        "a thread begins before another thread exits.",
+        "a thread exits before another thread begins.",
+        "the behaviour of a program is independent from the interleaving of operations of different threads.",
+        "the behaviour of a program is dependent on the interleaving of operations of different threads."
+      ]
+    },
+    {
+      "question_number": 2,
+      "points": 1,
+      "question": "Which of the following is NOT a solution to a race condition:",
+      "options": [
+        "Use of a semaphore to control access to a critical section.",
+        "Use of Peterson's algorithm to control access to a critical section.",
+        "Use of a global variable to control access to a critical section.",
+        "Use of a lock to control access to a critical section."
+      ]
+    },
+    {
+      "question_number": 3,
+      "points": 1,
+      "question": "Which of the following is an example of an atomic operation?",
+      "options": [
+        "The instructions in an interrupt handler",
+        "A test-and-set instruction",
+        "The series of instructions: load r1, x; add r2, r1, 1; store x, r2",
+        "Reading a single byte from a file"
+      ]
+    },
+    {
+      "question_number": 4,
+      "points": 1,
+      "question": "The safety property means:",
+      "options": [
+        "a program eventually enters a good state (something good eventually occurs)",
+        "a program never enters a bad state (something bad never occurs)"
+      ]
+    },
+    {
+      "question_number": 5,
+      "points": 1,
+      "question": "Busy waiting is:",
+      "options": [
+        "using interrupts or signalling to be informed that a resource is free.",
+        "never allowing a thread to enter the run queue.",
+        "using the CPU to continually check if a resource is free.",
+        "never allowing a thread to leave the wait queue."
+      ]
+    },
+    {
+      "question_number": 6,
+      "points": 1,
+      "question": "A memory barrier is:",
+      "options": [
+        "a memory reference that must always be satisfied.",
+        "an instruction forcing reordering of memory accesses across that barrier.",
+        "an instruction preventing reordering memory accesses across that barrier.",
+        "a memory reference that can never be satisfied."
+      ]
+    },
+    {
+      "question_number": 7,
+      "points": 1,
+      "question": "Can a lock be acquired by more than one thread at the same time?",
+      "options": [
+        "Yes, a lock can provide access to a critical section to more than one thread.",
+        "No, the lock protects a critical section via mutual exclusion."
+      ]
+    },
+    {
+      "question_number": 8,
+      "points": 1,
+      "question": "When is it safe to invoke signal(), wait(), or broadcast() on a condition variable?",
+      "options": [
+        "When inside a critical section (holding a lock).",
+        "When outside a critical section (not holding a lock)."
+      ]
+    },
+    {
+      "question_number": 9,
+      "points": 1,
+      "question": "A thread holding a lock returns from a call to wait() on a condition variable. What should happen next?",
+      "options": [
+        "Re-acquire the lock and resume processing.",
+        "Re-acquire the lock and check the shared state (in a loop) to ensure we did not resume from a spurious wakeup.",
+        "Re-acquire the lock and check the shared state (not in a loop) to ensure we did not resume from a spurious wakeup.",
+        "Resume processing (it is implied that we already hold the lock)."
+      ]
+    },
+    {
+      "question_number": 10,
+      "points": 1,
+      "question": "A semaphore can emulate a lock under what condition?",
+      "options": [
+        "When the semaphore is initialised to 2.",
+        "When the semaphore is initialised to 0.",
+        "When the semaphore is initialised to 3.",
+        "When the semaphore is initialised to 1."
+      ]
+    }

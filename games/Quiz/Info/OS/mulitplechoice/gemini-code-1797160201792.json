@@ -1,0 +1,64 @@
+{
+  "quiz": [
+    {
+      "question_number": 1,
+      "points": 1,
+      "question": "The basic idea of address translation is:",
+      "options": [
+        "Where each process has a base register to specify its location offset in physical memory and a bounds register to specify the limit.",
+        "Conditionally resolve physical addresses into virtual addresses based on whether the CPU is running in kernel-mode.",
+        "Transparently resolve virtual memory addresses into physical memory addresses.",
+        "Where every running process shares the same base register to specify its location offset in physical memory and the same bounds register to specify the limit."
+      ]
+    },
+    {
+      "question_number": 2,
+      "points": 1,
+      "question": "What should happen if a translated address is found to be invalid?",
+      "options": [
+        "The invalid address can be safely translated to the null pointer (address 0x0).",
+        "An I/O interrupt should context switch the current process.",
+        "An exception should be raised.",
+        "The CPU should halt immediately and cease executing further instructions."
+      ]
+    },
+    {
+      "question_number": 3,
+      "points": 1,
+      "question": "The basic idea of memory segmentation is:",
+      "options": [
+        "A single pair of base and bounds registers is given to each process.",
+        "Each process is given an array of base and bound registers, one pair for each memory segment.",
+        "Virtual and physical memory is divided in to small pages, which can be located in any order in physical memory.",
+        "Virtual and physical memory is divided in to small pages, which must be located contiguously (all in order) in physical memory."
+      ]
+    },
+    {
+      "question_number": 4,
+      "points": 1,
+      "question": "A segmentation fault happens when:",
+      "options": [
+        "A process has requested access to a memory location outside of one of its legal segments.",
+        "The process has attempted to divide by zero.",
+        "The process has used too many memory segments such that the virtual address space is full.",
+        "The process has attempted to reveal the ultimate answer to the question of life, the universe, and everything."
+      ]
+    },
+    {
+      "question_number": 5,
+      "points": 1,
+      "question": "Two (or more) processes can use segmented memory to communicate because:",
+      "options": [
+        "Each process issues a segmentation fault which loads the shared segment into its address space.",
+        "Each process uses a system call to tell the kernel to read or write to the shared segment.",
+        "The kernel gives each process read and write access to a shared segment that is mapped into each process' address spaces.",
+        "Each process searches its address space until it finds the shared segment."
+      ]
+    },
+    {
+      "question_number": 6,
+      "points": 1,
+      "question": "Copy-on-write is:",
+      "options": [
+        "An optimisation where fork() copies the parent's segment table. When the child attempts to write to one of the segments, that segment is copied and the new copy remapped to the child.",
+        "A security feature where a memory location is backed up (copied) just before a process writes to that memory location.",

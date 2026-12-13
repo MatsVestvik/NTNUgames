@@ -1,0 +1,3014 @@
+{
+  "id": "OS",
+  "code": "IDATT2202",
+  "name": "IDATT2202",
+  "fullName": "Operativsystemer (IDATT2202)",
+  "description": "Eksamensrettede oppgaver fra IDATT2202 (H2023–H2025), 61 pensumquiz-oppgaver fra modul 1–14 og øvingsoppgaver i C/beregning.",
+  "categories": [
+    {
+      "id": "kjerne_prosesser",
+      "name": "Kjerne, Avbrudd & Prosesser",
+      "shortName": "Kjerne & Prosesser"
+    },
+    {
+      "id": "trader_synkronisering",
+      "name": "Tråder, Synkronisering & Cache",
+      "shortName": "Tråder & Synk."
+    },
+    {
+      "id": "virtuelt_minne",
+      "name": "Virtuelt minne & Paging",
+      "shortName": "Virtuelt minne"
+    },
+    {
+      "id": "planlegging",
+      "name": "CPU-planlegging (Scheduling)",
+      "shortName": "Planlegging"
+    },
+    {
+      "id": "filsystemer",
+      "name": "Filsystemer & Lagring",
+      "shortName": "Filsystemer"
+    },
+    {
+      "id": "sikkerhet",
+      "name": "Sikkerhet & Beskyttelse",
+      "shortName": "Sikkerhet"
+    }
+  ],
+  "questions": [
+    {
+      "id": "os_mc_1",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2023, oppg. 1",
+      "prompt": "Hvorfor er applikasjonsisolasjon (process/application isolation) en viktig egenskap i et operativsystem?",
+      "options": [
+        "Kommunikasjon mellom applikasjoner er alltid risikabelt og unødvendig.",
+        "Bare én applikasjon kan utføre instruksjoner på CPU-en til enhver tid.",
+        "Begrensninger i fysisk minne gjør kommunikasjon mellom applikasjoner umulig.",
+        "En feil i én applikasjon skal ikke forstyrre eller ødelegge for andre applikasjoner."
+      ],
+      "correctIndex": 3,
+      "modelAnswer": "Applikasjonsisolasjon beskytter prosesser mot hverandre slik at krasj, feil eller ulovlig minnetilgang i én applikasjon ikke påvirker andre applikasjoner eller kjernen.",
+      "keyPoints": [
+        "Feil eller krasj i én prosess skal ikke ramme andre prosesser",
+        "Hver prosess får sitt eget isolerte adresseområde"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_2",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2023, oppg. 2",
+      "prompt": "Hvordan kan tilgjengeligheten (availability) til et operativsystem forbedres?",
+      "options": [
+        "Ved å øke gjennomsnittlig tid mellom feil (MTTF) eller redusere gjennomsnittlig tid til gjenoppretting (MTTR).",
+        "Ved å redusere gjennomsnittlig tid mellom feil (MTTF).",
+        "Ved å redusere MTTF og samtidig øke MTTR.",
+        "Ved å øke gjennomsnittlig tid til gjenoppretting (MTTR)."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Tilgjengelighet = MTTF / (MTTF + MTTR). Dermed øker tilgjengeligheten når MTTF (Mean-Time-To-Failure) blir høyere eller MTTR (Mean-Time-To-Repair) blir lavere.",
+      "keyPoints": [
+        "Availability = MTTF / (MTTF + MTTR)",
+        "Høyere MTTF eller lavere MTTR øker tilgjengeligheten"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_3",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023, oppg. 3",
+      "prompt": "Et oppkall (upcall) fra vertskjernen (host kernel) til en virtuell maskin-prosess kan ses på som analogt med:",
+      "options": [
+        "Et avbrudd (interrupt) fra en maskinvareenhet til CPU-en",
+        "Et systemkall fra en brukerprosess til vertskjernen",
+        "Interprosesskommunikasjon via delt minne",
+        "Et prosessorunntak inne i et gjesteoperativsystem"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Et systemkall går oppover/innover til mer privilegert nivå (bruker -> kjerne), mens et upcall leverer et asynkront varsel fra høyere privilegienivå (kjerne -> brukerprogram/VM-player) på samme måte som et maskinvareavbrudd til CPU-en.",
+      "keyPoints": [
+        "Upcall varsler et mindre privilegert lag nedenfra/ovenfra asynkront",
+        "Analogt til et maskinvareavbrudd fra enhet til CPU"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_4",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "hard",
+      "source": "IDATT2202 eksamen H2023, oppg. 4",
+      "prompt": "Den atomiske returinstruksjonen på slutten av en avbruddshåndterer (interrupt handler) gjør alt følgende UNNTATT:",
+      "options": [
+        "Bytte til kjernemodus (kernel mode)",
+        "Gjenopprette programtelleren (PC)",
+        "Gjenopprette programstakken (stack pointer)",
+        "Gjenopprette prosessorstatus og betingelseskoder (condition codes)"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Avbruddshåndtereren kjører allerede i kjernemodus. Ved retur (f.eks. iret/eret) gjenopprettes PC, stack og prosessorstatus/flagg atomisk samtidig som CPU-en returnerer til brukermodus (ikke bytter til kjernemodus).",
+      "keyPoints": [
+        "Retur fra avbrudd bytter tilbake til brukermodus, ikke kjernemodus",
+        "PC, stack og statusregistre gjenopprettes atomisk"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_5",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "hard",
+      "source": "IDATT2202 eksamen H2023, oppg. 5",
+      "prompt": "Hvilken av følgende påstander er IKKE sann om den nedre halvdelen (bottom-half) av en avbruddshåndterer?",
+      "options": [
+        "Avbrudd må være deaktivert mens hele bottom-half kjører.",
+        "Bottom-half må ikke kommunisere direkte eller blokkere på kjernetråder med lås som sover.",
+        "Bottom-half må fullføre så raskt som mulig.",
+        "Bottom-half må være ikke-blokkerende (non-blocking)."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Poenget med å dele avbruddshåndteringen i top-half (med avbrudd av) og bottom-half er nettopp at bottom-half kan kjøre med avbrudd aktivert slik at nye maskinvareavbrudd ikke mistes.",
+      "keyPoints": [
+        "Top-half deaktiverer avbrudd kortvarig; bottom-half kjører med avbrudd på",
+        "Bottom-half må være rask og ikke-blokkerende"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_6",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023 & H2025",
+      "prompt": "Hvordan defineres en «trap» i operativsystemer?",
+      "options": [
+        "En fellesbetegnelse for en synkron overgang fra bruker- til kjernemodus.",
+        "En fellesbetegnelse for en asynkron overgang fra bruker- til kjernemodus.",
+        "En fellesbetegnelse for en synkron overgang fra kjerne- til brukermodus.",
+        "En fellesbetegnelse for en asynkron overgang fra kjerne- til brukermodus."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En trap (f.eks. systemkall eller prosessorunntak som divisjon med null) skjer synkront med kjøringen av en instruksjon i brukerprogrammet og overfører kontroll til kjernemodus.",
+      "keyPoints": [
+        "Trap er synkron (utløst av gjeldende instruksjon)",
+        "Overgang fra brukermodus til kjernemodus"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_7",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023, oppg. 7",
+      "prompt": "Alle de følgende er eksempler på prosessorunntak (processor exceptions), UNNTATT:",
+      "options": [
+        "Tidsavbrudd (timer interrupt)",
+        "Forsøk på å utføre en privilegert instruksjon i brukermodus",
+        "Divisjon med null (divide-by-zero)",
+        "Ulovlig minnereferanse (segmentation/page fault)"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Timer interrupt er et eksternt/asynkront maskinvareavbrudd, ikke et prosessorunntak utløst synkront av en brukerinstruksjon.",
+      "keyPoints": [
+        "Prosessorunntak er synkrone hendelser utløst av en instruksjon",
+        "Timer-interrupt kommer asynkront fra tidsbrikken"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_8",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2023, oppg. 8",
+      "prompt": "Hvilken av følgende C-setninger vil utløse et modusbytte (mode switch fra brukermodus til kjernemodus) under kjøring?",
+      "code": "A) char buffer[5];\nB) c++;\nC) int x = 5;\nD) printf(\"me\\n\");",
+      "options": [
+        "printf(\"me\\n\");",
+        "char buffer[5];",
+        "c++;",
+        "int x = 5;"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "printf() skriver til standard output og må til slutt utføre et systemkall (write()) i operativsystemkjernen, som utløser et modusbytte til kjernemodus.",
+      "keyPoints": [
+        "Variabeldeklarasjon og aritmetikk skjer rent i brukermodus",
+        "I/O via printf kaller write()-systemkallet til kjernen"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_9",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 1",
+      "prompt": "Hvilket av følgende er et symptom på dårlig pålitelighet (reliability) eller isolasjon i et operativsystem?",
+      "options": [
+        "En minnelekkasje i ett program fører til at andre programmer slutter å svare.",
+        "En feil i et brukerprogram får kun det ene programmet til å krasje.",
+        "Et midlertidig nettverksbrudd forsinker installasjonen av en OS-oppdatering.",
+        "Et strømbrudd skrur av datamaskinen."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "At én feilende prosess (f.eks. med minnelekkasje) trekker med seg andre programmer, viser at OS-et ikke klarer å isolere feil og opprettholde pålitelig drift.",
+      "keyPoints": [
+        "Dårlig isolasjon/ressurskontroll lar én applikasjon ødelegge for andre",
+        "Enkeltkrasj som isoleres er normalt; kaskadefeil er svikt i OS-pålitelighet"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_10",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2024, oppg. 2",
+      "prompt": "Hvordan defineres virtualisering (virtualisation) i konteksten av et operativsystem?",
+      "options": [
+        "Å gi prosesser en illusjon av dedikerte ressurser (som egen CPU og eget minne) som ikke nødvendigvis finnes fysisk.",
+        "Å begrense brukerprogrammer til kun å kjøre uprivilegerte instruksjoner.",
+        "Et sett med felles bibliotektjenester tilbudt brukerprogrammer.",
+        "Basisinstruksjonssettet som er felles for alle prosessorarkitekturer."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "OS-et virtualiserer fysiske ressurser (CPU gjennom tidsdeling, minne gjennom virtuelt adresseområde) slik at hvert program opplever at det eier ressursene alene.",
+      "keyPoints": [
+        "Skaper illusjonen av privat CPU og privat minne per prosess",
+        "Deler underliggende fysisk maskinvare trygt mellom prosesser"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_11",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2024, oppg. 5",
+      "prompt": "For å kjøre flere instanser (kopier) av det samme programmet samtidig, vil operativsystemet:",
+      "options": [
+        "Opprette egne kopier av programmets statiske data, heap og stack per prosess, men gjenbruke den første kopien av programkoden (text) for å spare minne.",
+        "Kopiere programkoden, statiske data og stack, og dele én felles heap.",
+        "Alltid duplisere absolutt alt inkludert all programkode for hver instans.",
+        "Lage en peker slik at alle prosessene deler både kode, statiske data, heap og stack."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Siden programkoden (text-segmentet) er skrivebeskyttet (read-only), kan OS-et trygt dele disse sidene mellom prosesser, mens hver prosess får egen stack, heap og data.",
+      "keyPoints": [
+        "Programkode (text) er read-only og kan deles",
+        "Stack, heap og skrivbare data må være private per prosess"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_12",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 8",
+      "prompt": "Hva er et «upcall» i et operativsystem?",
+      "options": [
+        "En metode kjernen bruker for å varsle en brukerprosess om en hendelse.",
+        "En forespørsel fra en brukerprosess til kjernen om en privilegert operasjon.",
+        "Et rent maskinvareavbrudd uten kjernestøtte.",
+        "En kopi av prosesstabellen i brukerminnet."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Et upcall går opp fra kjernen til brukermodus (motsatt retning av et systemkall) for å levere varsler, f.eks. signaler eller asynkrone hendelser.",
+      "keyPoints": [
+        "Kjernen varsler en brukerprosess",
+        "Motsatt retning av et systemkall"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_13",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2024, oppg. 9",
+      "prompt": "Hvorfor foretrekkes vanligvis avbrudd (interrupts) fremfor aktiv venting (polling / busy waiting)?",
+      "options": [
+        "Polling kaster bort CPU-sykluser på å sjekke status gjentatte ganger.",
+        "Avbrudd krever mindre maskinvare enn polling.",
+        "Avbrudd er enklere å implementere i programvare enn en while-løkke.",
+        "Polling er strengt synkront og kan aldri brukes for I/O."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Med polling må CPU-en sjekke enhetsregisteret i en løkke og brenne sykluser mens den venter på treg I/O. Med avbrudd kan CPU-en kjøre andre prosesser til enheten varsler.",
+      "keyPoints": [
+        "Busy waiting bruker CPU uten å gjøre nyttig arbeid",
+        "Avbrudd frigjør CPU-en mens man venter på I/O"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_14",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 10",
+      "prompt": "Prinsippet «Det som kan ligge på brukernivå, bør ligge på brukernivå» kjennetegner hvilken kjernearkitektur?",
+      "options": [
+        "Mikrokjerne (microkernel)",
+        "Monolittisk kjerne (monolithic kernel)",
+        "Makrokjerne",
+        "Exokjerne uten IPC"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En mikrokjerne holder kun helt grunnleggende mekanismer (IPC, enkel planlegging, lavnivå minne) i kjernemodus, mens drivere og filsystem kjører som isolerte serverprosesser på brukernivå.",
+      "keyPoints": [
+        "Mikrokjerne minimaliserer kode i kjernemodus",
+        "Øker modularitet og feiltoleranse, mot noe ekstra IPC-kostnad"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_15",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2025, oppg. 3",
+      "prompt": "Hvordan defineres et avbrudd (interrupt)?",
+      "options": [
+        "Et asynkront signal til prosessoren om at en ekstern hendelse har oppstått.",
+        "En maskinvarehendelse utløst synkront av en brukerinstruksjon.",
+        "Et systemkall utført av kjernen inne i en brukertråd.",
+        "Et synkront signal fra RAM-brikken til filsystemet."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Et maskinvareavbrudd kommer asynkront fra en ekstern enhet (tastatur, nettverkskort, timer) direkte til prosessoren, som pauser gjeldende arbeid og hopper til avbruddshåndtereren.",
+      "keyPoints": [
+        "Asynkront signal til prosessoren",
+        "Utløst av ekstern maskinvarehendelse"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_16",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2025, oppg. 8",
+      "prompt": "Når et nytt program skal kjøres, hva er operativsystemets oppgave?",
+      "options": [
+        "Kopiere programkoden (og sette opp adresseområdet) i minnet hvis den ikke allerede finnes der, og klargjøre prosessen for kjøring.",
+        "Kompilere C-kildekoden til maskinkode før utførelse.",
+        "Sørge for at absolutt hele programmet alltid passer i fysisk L1-cache.",
+        "Hindre at andre kopier av programmet kjører samtidig."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "OS-et (lasteren / execve) leser den kjørbare filen fra disk inn i minnet (eventuelt via demand paging), oppretter stack/heap og starter kjøring fra programmets entry point.",
+      "keyPoints": [
+        "Laster programkode/segmenter inn i prosessens adresseområde",
+        "Kompilering skjer på forhånd av kompilator, ikke ved oppstart"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_17",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2025, oppg. 14",
+      "prompt": "Hva er hovedforskjellen mellom prosessopprettelse i Linux-kjernen og Windows-kjernen?",
+      "options": [
+        "fork() på Linux kloner foreldreprosessens bilde til barnet (ofte etterfulgt av execve()), mens CreateProcess() på Windows leser inn nytt kjørbart bilde og oppretter prosessen direkte i ett steg.",
+        "Windows lagrer prosesskontrollblokken (PCB) i brukerminnet.",
+        "Den eneste forskjellen er navnet på systemkallet.",
+        "På Linux trengs aldri exec() for å kjøre et annet program enn forelderen."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Unix/Linux skiller prosesskloning (fork) og programbytte (exec), som gjør omdirigering av fildeskriptorer mellom stegene fleksibelt. Windows slår dette sammen i CreateProcess().",
+      "keyPoints": [
+        "Linux: fork() kloner forelder + exec() laster nytt program",
+        "Windows: CreateProcess() kombinerer prosessopprettelse og programlasting"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_18",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "hard",
+      "source": "IDATT2202 eksamen H2025, oppg. 17",
+      "prompt": "Hvorfor må kjernen ha en egen separat avbruddsstack (interrupt stack) i stedet for alltid å bruke brukerprosessens stack?",
+      "options": [
+        "Tilstanden og plassen på en brukerprosess-stack kan ikke stoles på av kjernen (og den kan være for liten, korrupt eller gi brukeren tilgang til kjernedata).",
+        "Fordi det bare finnes én fysisk minneadresse for hele RAM-en.",
+        "Fordi brukerprosesser ikke har stack i virtuelt minne.",
+        "Fordi stacken kun brukes av Python-programmer."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Brukeren kontrollerer sin egen stackpeker (ESP/RSP), som kan peke på ugyldig minne eller være full. Å bruke kjernens sikre interrupt stack hindrer kjernepanikk og lekkasje av sensitive data.",
+      "keyPoints": [
+        "Brukerprosessens stack kan ikke stoles på av kjernen",
+        "Hindrer overløp/korrupsjon under avbruddshåndtering"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_19",
+      "type": "flervalg",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 20",
+      "prompt": "Hva brukes systemkallet wait(), kalt av en foreldreprosess, til?",
+      "options": [
+        "Blokkere til en barneprosess har avsluttet (og hente dens returstatus / rydde opp zombie-tilstand).",
+        "Blokkere til foreldreprosessen selv avslutter.",
+        "Sove i et nøyaktig antall sekunder.",
+        "Vente til fork() har returnert i barneprosessen."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "wait() (eller waitpid()) gjør at foreldreprosessen venter på at et barn skal bli ferdig og høster barnets exit-kode så det ikke blir liggende som en zombieprosess.",
+      "keyPoints": [
+        "Venter på at barneprosess avslutter",
+        "Henter exit-status og rydder prosessoppføringen"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_20",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023 & H2025",
+      "prompt": "Hva menes med en trådabstraksjon (thread abstraction)?",
+      "options": [
+        "Hver tråd kjører på sin egen virtuelle prosessor med uforutsigbar og variabel hastighet.",
+        "Hver tråd har garantert fast og forutsigbar klokkehastighet.",
+        "En prosess uten noe prosesskontrollblokk i kjerneminnet.",
+        "Én enkelt instruksjonssekvens som gir illusjonen av å kjøre samtidig på flere CPU-er."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En tråd er en uavhengig utførelsesstrøm som oppfører seg som om den kjører på sin egen virtuelle prosessor, men i praksis deles CPU-tid uforutsigbart mellom tråder.",
+      "keyPoints": [
+        "Illusjon av egen virtuell prosessor per tråd",
+        "Uforutsigbar/variabel kjørehastighet pga. kontekstbytter og scheduling"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_21",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023, oppg. 14",
+      "prompt": "POSIX pthread_create() tar fire argumenter. Tenk deg en forenklet wrapper-funksjon start_thread(...) som kun tar ÉN parameter. Hva må denne ene parameteren minst være?",
+      "options": [
+        "En peker til funksjonen som representerer oppgaven (koden) tråden skal kjøre.",
+        "En peker til en tom Thread Control Block i brukerminnet.",
+        "En peker til en callback-funksjon som kun kjøres når tråden avslutter.",
+        "Adressen til en heltallsvariabel for returverdien."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "For å starte en tråd må operativsystemet/trådbiblioteket vite hvilken funksjon (entry point) tråden skal begynne å utføre. Alt annet (TCB, stack) kan biblioteket sette opp selv.",
+      "keyPoints": [
+        "En tråd trenger først og fremst en startfunksjon å utføre",
+        "Utfører funksjonen uavhengig av kallerens videre flyt"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_22",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2024 & H2025",
+      "prompt": "Hva menes med at en tråd utfører «yielding» (f.eks. pthread_yield / sched_yield)?",
+      "options": [
+        "Tråden gir frivillig fra seg CPU-en slik at en annen klar tråd kan planlegges.",
+        "Tråden opprettes i pauset tilstand.",
+        "Tråden avslutter unormalt med feilkode.",
+        "Tråden ødelegger alle låsene sine."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Ved yielding gir kjørende tråd frivillig kontrollen tilbake til planleggeren (scheduler) slik at andre klare tråder kan få kjøretid.",
+      "keyPoints": [
+        "Frivillig overgivelse av CPU til planleggeren",
+        "Grunnlaget for kooperativ (cooperative) multikjøring"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_23",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 11",
+      "prompt": "Hva er hovedfordelen med å bruke tråder for samtidighet fremfor separate prosesser?",
+      "options": [
+        "Tråder krever mindre ressurser og overhead å opprette (og deler adresseområde).",
+        "Tråder trenger ikke egen stack eller registre under kjøring.",
+        "Tråder trenger ikke være tilknyttet noen prosess.",
+        "Enkeltinstruksjoner kjøres raskere på maskinvare i en tråd enn i en prosess."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Fordi tråder i samme prosess deler kode, heap og fildeskriptorer, er både opprettelse og kontekstbytte (uten TLB/adresseområdebytte) langt billigere enn for hele prosesser.",
+      "keyPoints": [
+        "Lavere opprettelses- og kontekstbytte-overhead",
+        "Deler adresseområde og fildeskriptorer (hver tråd har kun egen stack og registre)"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_24",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 13",
+      "prompt": "Hva er en minnebarriere (memory barrier / memory fence)?",
+      "options": [
+        "En instruksjon som hindrer kompilator og CPU i å omordne minneaksesser på tvers av barrieren.",
+        "En minneadresse som aldri kan allokeres.",
+        "En maskinvarefeil når RAM blir full.",
+        "En instruksjon som tvinger frem tilfeldig omordning av lesing og skriving."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Moderne CPU-er og kompilatorer omordner instruksjoner for ytelse. En minnebarriere garanterer at alle laste-/lagreoperasjoner før barrieren blir synlige før operasjoner etter barrieren.",
+      "keyPoints": [
+        "Forhindrer omordning (reordering) av minneoperasjoner over barrieren",
+        "Nødvendig for korrekt låsefri og flerkjerners synkronisering"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_25",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "hard",
+      "source": "IDATT2202 eksamen H2024, oppg. 14",
+      "prompt": "Hvilket synkroniseringsproblem gjør seg særlig/unikt gjeldende på flerkjernesystemer sammenlignet med systemer med én kjerne?",
+      "options": [
+        "Låskamp (lock contention) og cache-koherenstrafikk kan bli langt større fordi flere kjerner konkurrerer fysisk samtidig.",
+        "Manglende støtte for atomiske instruksjoner på flerkjerne.",
+        "Spinlocks kan aldri frigjøres på flerkjernesystemer.",
+        "Minnebarrierer finnes ikke på flerkjerne-CPU-er."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "På én kjerne kjører bare én tråd av gangen (og spinlock gir sjelden mening uten preemption). På flerkjerne kan mange kjerner hamre mot samme lås parallelt og skape stor contention.",
+      "keyPoints": [
+        "Reell samtidig kjøring skaper parallell konkurranse (lock contention)",
+        "Spinlocks på én kjerne brenner sykluser uten at holder får kjørt"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_26",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023 & H2024",
+      "prompt": "Hva er «false sharing»?",
+      "options": [
+        "En hel cache-linje må holdes koherent og invalideres mellom kjerner selv om kjernene faktisk skriver til ulike, uavhengige variabler innenfor samme cache-linje.",
+        "To eller flere kjerner deler en fysisk L3-cache.",
+        "Én variabel leses av én kjerne og skrives til av en annen kjerne (true sharing).",
+        "To ulike variabler leses sekvensielt av samme kjerne."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Cache-koherens opererer på hele cache-linjer (ofte 64 byte). Når to kjerner endrer hver sin uavhengige variabel på samme linje, ping-ponger cache-linjen frem og tilbake.",
+      "keyPoints": [
+        "Ulike adresser innenfor samme cache-linje",
+        "Utløser unødvendige cache-invalideringer på flerkjernesystemer"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_27",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 16",
+      "prompt": "Hvor mange samtidige skrivere (writers) tillater en Read-Copy-Update (RCU)-lås?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "Ubegrenset mange"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "RCU tillater ubegrenset mange samtidige lesere uten låse-overhead, men skriving oppdaterer pekeren sekvensielt (vanligvis beskyttet av mutex) slik at kun 1 oppdatering/skriver skjer av gangen.",
+      "keyPoints": [
+        "RCU optimaliserer for mange samtidige lesere",
+        "Skriving begrenses typisk til 1 samtidig skriver"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_28",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 17",
+      "prompt": "Hvilken av følgende er IKKE én av de fire nødvendige betingelsene for deadlock?",
+      "options": [
+        "Tvangsavbrudd / forkjøpsrett (preemption)",
+        "Hold mens man venter (hold and wait)",
+        "Sirkulær venting (circular wait)",
+        "Begrensede ressurser med gjensidig utelukkelse (limited resources / mutual exclusion)"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "De fire nødvendige betingelsene for deadlock er: 1) Begrensede ressurser / gjensidig utelukkelse, 2) Hold og vent, 3) Ingen tvangsfratakelse (NO preemption), 4) Sirkulær venting. Preemption motvirker deadlock!",
+      "keyPoints": [
+        "Deadlock krever INGEN preemption (no preemption)",
+        "De øvrige er mutual exclusion, hold-and-wait og circular wait"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_29",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 5",
+      "prompt": "Under hvilken betingelse kan en semafor (semaphore) fungere som en enkel binær lås (mutex)?",
+      "options": [
+        "Når semaforen initialiseres til 1.",
+        "Når semaforen initialiseres til 0.",
+        "Når semaforen initialiseres til 2.",
+        "Når semaforen initialiseres til 3."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Med startverdi 1 kan første tråd gjennom wait()/P() (som teller ned til 0), mens alle andre blokkerer til signal()/V() øker telleren tilbake til 1.",
+      "keyPoints": [
+        "Startverdi 1 slipper én tråd inn i kritisk seksjon av gangen",
+        "Startverdi 0 brukes typisk til hendelsessignalisering (ordering)"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_30",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 15",
+      "prompt": "Hva kjennetegner en write-through cache?",
+      "options": [
+        "Oppdateringer i cache skrives umiddelbart videre ned gjennom minnehierarkiet (til hovedminnet).",
+        "Oppdateringer skrives videre kun når cache-linjen kastes ut (eviction).",
+        "Alle lesinger og skrivinger hopper alltid over cachen.",
+        "Data skrives direkte til harddisk uten bruk av RAM."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Write-through oppdaterer både cache og underliggende minne med én gang (tryggere koherens, tregere skriving), i motsetning til write-back som utsetter skriving til linjen kastes ut.",
+      "keyPoints": [
+        "Skriver umiddelbart både til cache og neste nivå i minnehierarkiet",
+        "Write-back utsetter videre skriving til eviction"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_31",
+      "type": "flervalg",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 16",
+      "prompt": "Hva er en kooperativ tråd (cooperative thread)?",
+      "options": [
+        "En tråd som frivillig gir fra seg CPU-en (yielder) for å la andre tråder kjøre.",
+        "En tråd som alltid må avbrytes av et timer-avbrudd for å slippe til andre.",
+        "En tråd som utelukkende jobber med delte data uten lås.",
+        "En tråd som alltid planlegges av maskinvaren alene."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "I kooperativ planlegging beholder en tråd CPU-en til den selv gir fra seg kontrollen via yield, venting på I/O eller avslutning.",
+      "keyPoints": [
+        "Gir frivillig fra seg CPU via yield() eller blokkerende kall",
+        "Motsatsen er preemptive threads som kan avbrytes av timer"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_32",
+      "type": "flervalg",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2024, oppg. 3 & 4",
+      "prompt": "Hva brukes henholdsvis stack og heap til i en kjørende prosess?",
+      "options": [
+        "Stack brukes til lokale variabler og returadresser (LIFO); heap brukes til dynamisk allokert minne (f.eks. malloc).",
+        "Stack brukes til globale variabler; heap brukes til programkode.",
+        "Heap brukes til funksjonskall og returadresser; stack brukes til dynamisk minne.",
+        "Begge brukes utelukkende til statiske variabler fra kompileringstid."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Stacken vokser og krymper automatisk etter LIFO ved funksjonskall (lokale variabler og returadresser), mens heapen brukes til eksplisitt dynamisk allokering med malloc/free som lever på tvers av funksjonskall.",
+      "keyPoints": [
+        "Stack: lokale variabler og returadresser (LIFO)",
+        "Heap: dynamisk minne allokert under kjøring (malloc/new)"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_33",
+      "type": "flervalg",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 6",
+      "prompt": "Alle de følgende er begrensninger ved enkel Base-and-Bounds minnebeskyttelse, UNNTATT:",
+      "options": [
+        "Ingen prosessisolasjon",
+        "Intern/ekstern fragmentering",
+        "Vanskelig å utvide stack og heap uavhengig",
+        "Ingen støtte for delt minne mellom prosesser"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Base-and-Bounds gir faktisk prosessisolasjon (hver prosess holdes innenfor sitt [base, base+bound]-intervall). Svakhetene er derimot fragmentering, sløsing mellom stack/heap og mangel på delt minne.",
+      "keyPoints": [
+        "Base-and-Bounds GIR prosessisolasjon via grensesjekk",
+        "Har problemer med fragmentering, lite fleksibel vekst og ingen deling"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_34",
+      "type": "flervalg",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 18",
+      "prompt": "Hva er grunnideen bak minnesegmentering (memory segmentation)?",
+      "options": [
+        "Hver prosess får en tabell med base- og bound-registre – ett par per logiske minnesegment (f.eks. kode, data, stack, heap).",
+        "Hver prosess får kun ett enkelt base- og bound-par for hele prosessen.",
+        "Virtuelt og fysisk minne deles i små faste sider som må ligge sammenhengende i RAM.",
+        "Hele programmet lagres kun på disk uten base-registre."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Segmentering generaliserer base-and-bounds til flere uavhengige segmenter per prosess (kode, heap, stack), slik at disse kan plasseres separat, vokse hver for seg og ha ulike rettigheter.",
+      "keyPoints": [
+        "Ett base/bound-par per logiske segment (kode, data, stack, heap)",
+        "Muliggjør separate rettigheter (read/write/execute) og uavhengig vekst"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_35",
+      "type": "flervalg",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2024, oppg. 19",
+      "prompt": "Hvilket minnesegment bør IKKE ha skrivetilgang (write flag) satt i segmenttabellen?",
+      "options": [
+        "Kodesegmentet (text/code segment)",
+        "Stacksegmentet",
+        "Datasegmentet (globale og statiske variabler)",
+        "Heapsegmentet"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Programkoden skal kun være lesbar og kjørbar (R+X), aldri skrivbar (W^X). Det hindrer både utilsiktet korrupsjon, kodeinjeksjonsangrep og gjør at kodesegmentet kan deles mellom prosesser.",
+      "keyPoints": [
+        "Kodesegmentet skal være read-only og executable",
+        "Stack, data og heap må kunne skrives til under kjøring"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_36",
+      "type": "flervalg",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 1",
+      "prompt": "Hva betyr temporal lokalitet (temporal locality) i minnebruk?",
+      "options": [
+        "Minneadresser som nylig har blitt aksessert, blir sannsynligvis brukt igjen i nær fremtid.",
+        "Minneadresser fysisk nær hverandre blir sannsynligvis brukt i nær fremtid.",
+        "Minneadresser som nylig er brukt blir garantert ikke brukt igjen.",
+        "Kun globale variabler ligger lagret i CPU-cache."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Temporal lokalitet (tidslokalitet) betyr gjenbruk i tid – f.eks. løkketellere og ofte kalte funksjoner. Spatial lokalitet betyr at naboadresser i minnet brukes snart (f.eks. array-gjennomgang).",
+      "keyPoints": [
+        "Temporal: nylig brukte adresser brukes snart igjen",
+        "Spatial: nærliggende adresser brukes snart"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_37",
+      "type": "flervalg",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 6",
+      "prompt": "Hva er hovedformålet med en Translation Lookaside Buffer (TLB)?",
+      "options": [
+        "Å cache oversettelser til nylig brukte virtuelle sider for å slippe dyre oppslag i sidetabellen i RAM.",
+        "Å cache diskblokker i RAM for raskere fil-I/O.",
+        "Å tilordne prosesser til bestemte CPU-kjerner.",
+        "Å kryptere virtuelle adresser før de sendes på databussen."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Uten TLB krever hvert minneoppslag ekstra minnelesinger gjennom én- eller flernivå sidetabeller i RAM. TLB-en lagrer nylige VPN->PFN-koblinger direkte på CPU-brikken.",
+      "keyPoints": [
+        "Maskinvarecache i MMU for sideoversettelser (VPN -> PFN)",
+        "Unngår gjentatte oppslag gjennom sidetabeller i RAM"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_38",
+      "type": "flervalg",
+      "category": "planlegging",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2025, oppg. 12",
+      "prompt": "I en Round Robin-planlegger der alle jobber ankommer samtidig og har lik lengde, hvilken ytelsesmetrikk blir mest negativt påvirket sammenlignet med FIFO (First-In-First-Out)?",
+      "options": [
+        "Gjennomsnittlig gjennomløpstid (turnaround / mean completion time)",
+        "CPU-utnyttelse",
+        "Rettferdighet (fairness)",
+        "Respons­tid (første starttid for senere jobber)"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Når alle jobber er like lange, holder Round Robin dem gående samtidig helt mot slutten slik at nesten alle fullfører sent (~n*L), mens FIFO gjør én og én ferdig fortløpende og får mye bedre snitt turnaround-tid (samt mindre kontekstbytte-overhead).",
+      "keyPoints": [
+        "Turnaround/completion time blir verst ved Round Robin på like jobber",
+        "Response time blir derimot bedre enn FIFO for jobber bakerst i køen"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_39",
+      "type": "flervalg",
+      "category": "planlegging",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 18",
+      "prompt": "Hvilken effekt har det å øke lengden på tidskvantumet (time quantum) i Round Robin-planlegging?",
+      "options": [
+        "Kontekstbytte-overheaden går ned (men responstiden kan bli dårligere).",
+        "Kontekstbytte-overheaden går opp.",
+        "Lengden på selve jobbene øker.",
+        "Lengden på selve jobbene minker."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Større tidskvantum betyr færre avbrudd og færre kontekstbytter mellom prosesser, så scheduling-overheaden går ned – på bekostning av interaktiv responstid.",
+      "keyPoints": [
+        "Færre kontekstbytter per sekund gir lavere overhead",
+        "Lengden på selve jobben endres aldri av scheduleren"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_40",
+      "type": "flervalg",
+      "category": "filsystemer",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023, oppg. 18",
+      "prompt": "Oppføringer i en FAT-tabell er 32 bit (4 bit er reservert, noe som gir 28 bit til å adressere blokker på disk). Med blokkstørrelse på 4096 byte, hva er maksimal mulig volumstørrelse?",
+      "options": [
+        "1 TB",
+        "2 TB",
+        "4 TB",
+        "4 GB"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Antall adresserbare blokker er 2^28. Med blokkstørrelse 4096 = 2^12 byte blir maks størrelse 2^28 · 2^12 = 2^40 byte = 1 TiB / 1 TB.",
+      "keyPoints": [
+        "2^28 blokker × 2^12 byte/blokk = 2^40 byte",
+        "2^40 byte = 1024^4 byte = 1 TB"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_41",
+      "type": "flervalg",
+      "category": "filsystemer",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023, oppg. 19",
+      "prompt": "Hvilken datastruktur bruker Fast File System (FFS) på overordnet nivå (per sylindergruppe) for å lagre inoder?",
+      "options": [
+        "En inode-tabell / array (Inode array)",
+        "En lenket liste av inoder",
+        "En FIFO-kø av inoder",
+        "En hashtabell av inoder"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "I FFS ligger inodene i en fast array (inode table) slik at et inode-nummer kan brukes som direkte indeks med O(1) oppslag til rett diskblokk.",
+      "keyPoints": [
+        "Inode-array muliggjør direkte indeksering via inode-nummer",
+        "Unngår traversering av lenket liste"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_42",
+      "type": "flervalg",
+      "category": "filsystemer",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2023, oppg. 20",
+      "prompt": "Hva er en fildeskriptor (file descriptor / handle)?",
+      "options": [
+        "En heltallsreferanse/identifikator til en åpen fil som returneres av open() eller create().",
+        "Et minnebuffer som alltid lagrer hele filinnholdet ved kall til read().",
+        "Metadata på disk som beskriver opprettelsestid og filstørrelse.",
+        "Selve katalogoppføringen i foreldremappen på disk."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En fildeskriptor er et prosesslokalt heltall (f.eks. 0=stdin, 1=stdout, 2=stderr, 3+) som peker inn i prosesstabellen over åpne filer etter open().",
+      "keyPoints": [
+        "Returneres av open()/creat() for senere read()/write()/close()",
+        "Skiller seg fra inode (metadata på disk) og selve minnebufferet"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_43",
+      "type": "flervalg",
+      "category": "filsystemer",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 2",
+      "prompt": "I et typisk Unix-filsystem som FFS lagres og håndheves tilgangsrettigheter (permissions):",
+      "options": [
+        "Per fil (lagret i filens inode)",
+        "Globalt én tillatelse for hele filsystemet",
+        "Per katalog der alle filer blindt arver foreldrekatalogen uten egne rettigheter",
+        "Per hard link i katalogoppføringen"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "I Unix/FFS lagres rettigheter (rwx for bruker, gruppe og andre) i inoden for hver enkelt fil eller katalog, ikke per hard link.",
+      "keyPoints": [
+        "Rettigheter lagres i inoden per fil",
+        "Flere hard links til samme inode deler derfor rettighetene"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_44",
+      "type": "flervalg",
+      "category": "filsystemer",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2025, oppg. 4",
+      "prompt": "Hvor lagres filnavnet til en fil i NTFS-filsystemet?",
+      "options": [
+        "I filens egen MFT-oppføring (Master File Table record) – samt i foreldrekatalogens B-treindeks",
+        "I en global FAT-tabell",
+        "I en enkel flat inode-array uten MFT",
+        "Utelukkende i boot-sektoren"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "I NTFS har hver fil en oppføring i Master File Table (MFT) med attributter inkludert $FILE_NAME (i motsetning til Unix der inoden ikke lagrer filnavnet, men bare kataloger lagrer navn->inode).",
+      "keyPoints": [
+        "NTFS lagrer filnavnet som et attributt i filens MFT-post",
+        "Skiller seg fra Unix-inoder som ikke inneholder filnavn"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_45",
+      "type": "flervalg",
+      "category": "filsystemer",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 13",
+      "prompt": "Hvilket av følgende felt finnes IKKE inne i en vanlig Unix-inode?",
+      "options": [
+        "Foreldrekatalog / filnavn (parent directory)",
+        "Eier (user / UID)",
+        "Gruppe (GID)",
+        "Set-UID-flagg"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En inode lagrer UID, GID, rettigheter inkludert set-uid, størrelse, tidsstempler og blokkpekere. Navn og foreldrekatalog ligger i katalogfilen fordi én inode kan ha flere hard links i ulike mapper.",
+      "keyPoints": [
+        "Inoder lagrer eier, gruppe, størrelse, tidsstempler, rettigheter og blokkpekere",
+        "Filnavn og mappestruktur ligger i katalogoppføringer, ikke i inoden"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_46",
+      "type": "flervalg",
+      "category": "sikkerhet",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023, oppg. 22",
+      "prompt": "For at to parter skal kunne kommunisere hemmelig ved hjelp av asymmetrisk kryptering (uten forhåndsdelt nøkkel), er det nødvendig at:",
+      "options": [
+        "Begge parter utveksler sine offentlige nøkler (public keys).",
+        "Begge parter utveksler sine private nøkler.",
+        "Part A bytter sin private nøkkel mot part B sin offentlige nøkkel.",
+        "Begge parter allerede har eksakt samme symmetriske nøkkel."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Med asymmetrisk kryptering krypterer avsender med mottakerens offentlige nøkkel, og bare mottakeren kan dekryptere med sin hemmelige private nøkkel. Private nøkler deles aldri.",
+      "keyPoints": [
+        "Offentlige nøkler deles åpent",
+        "Private nøkler holdes alltid hemmelig hos eieren"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_47",
+      "type": "flervalg",
+      "category": "sikkerhet",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 7",
+      "prompt": "Hva er hensikten med ASLR (Address Space Layout Randomisation)?",
+      "options": [
+        "Redusere sjansen for vellykkede minneangrep ved å randomisere plasseringen av prosessens stack, heap, biblioteker og kodesegment.",
+        "Randomisere base- og bound-registrene hvert millisekund mens prosessen kjører.",
+        "Kryptere alle strenger inne i heapen automatisk.",
+        "Deaktivere separasjonen mellom bruker- og kjernemodus."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "ASLR flytter stack, heap, delte biblioteker og eventuelt kodesegment (med PIE) til uforutsigbare adresser ved oppstart slik at angripere ikke vet hvor de skal hoppe etter en buffer overflow.",
+      "keyPoints": [
+        "Randomiserer minneadresser for stack, heap, delte biblioteker og kode",
+        "Gjør kontrollflyt-angrep (return-to-libc/ROP) mye vanskeligere"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_48",
+      "type": "flervalg",
+      "category": "sikkerhet",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2024, oppg. 20",
+      "prompt": "Hva beskytter «salting» med tilfeldige data før hashing av et passord primært mot?",
+      "options": [
+        "Forhåndsberegnede hash-tabeller (rainbow tables) og at like passord får lik hash.",
+        "Svake passord som «123456» mot ren gjetting på ett enkelt passord.",
+        "At brukere gjenbruker passordet på ulike nettsteder.",
+        "At en administrator aldri kan endre brukerdatabasen."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Et unikt tilfeldig salt per bruker gjør at selv identiske passord får helt ulike hasher, og ødelegger forhåndsberegnede rainbow tables.",
+      "keyPoints": [
+        "Beskytter mot rainbow tables",
+        "Sikrer at like passord får ulike passord-hasher"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_49",
+      "type": "flervalg",
+      "category": "sikkerhet",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 11",
+      "prompt": "Hvilket av følgende er IKKE i tråd med minste privilegiums prinsipp (principle of least privilege)?",
+      "options": [
+        "Kjøre nettverkstjenester/daemons (som webservere) som root-bruker.",
+        "Gi brukere kun nøyaktig de rettighetene oppgaven krever.",
+        "Minimere mengden kode som kjører i kjernemodus.",
+        "Begrense antall programmer med set-UID root til et absolutt minimum."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Å kjøre en internett-eksponert webserver som root bryter kraftig med minste privilegium: en sårbarhet i webserveren vil da gi angriperen full root-kontroll over hele maskinen.",
+      "keyPoints": [
+        "Webservere skal kjøre som en uprivilegert tjenestebruker",
+        "Minimere kode med root/kjernetilgang begrenser skadeomfang"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_mc_50",
+      "type": "flervalg",
+      "category": "sikkerhet",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 19",
+      "prompt": "Se på C-koden nedenfor. Hvilket funksjonskall utgjør den alvorlige sikkerhetssårbarheten for buffer overflow?",
+      "code": "#include <stdio.h>\nint main() {\n  char buff[32];\n  gets(buff);\n  printf(\"%s\", buff);\n}",
+      "options": [
+        "gets",
+        "printf",
+        "main",
+        "buff"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "gets() leser tegn fra stdin uten å ta noen lengdegrense og fortsetter å skrive forbi slutten av buff[32] på stacken. Funksjonen ble fjernet fra C11-standarden; bruk fgets(buff, sizeof(buff), stdin) i stedet.",
+      "keyPoints": [
+        "gets() mangler grensesjekk og tillater ubegrenset skriving på stacken",
+        "Bør erstattes med fgets() som tar bufferstørrelsen som parameter"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_beg_1",
+      "type": "begrep",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 pensum (H2023 #6, H2025 #3/#10)",
+      "prompt": "Forklar begrepene trap, prosessorunntak (exception) og maskinvareavbrudd (interrupt), og pek på hovedforskjellen.",
+      "modelAnswer": "En trap er en synkron overgang fra brukermodus til kjernemodus utløst av en instruksjon (f.eks. et systemkall). Et prosessorunntak (exception) er også synkront og skyldes en feil eller spesiell tilstand under en instruksjon (divisjon med null, page fault, ulovlig minnetilgang). Et maskinvareavbrudd (interrupt) er derimot asynkront og utløses av en ekstern enhet (timer, disk, tastatur) uavhengig av hvilken instruksjon som kjører.",
+      "keyPoints": [
+        "Trap og unntak er synkrone med instruksjonsstrømmen",
+        "Interrupt er asynkront fra ekstern maskinvare",
+        "Alle fører CPU-en over i kjernemodus via avbruddsvektoren"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_2",
+      "type": "begrep",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 pensum (H2023 #3, H2024 #8)",
+      "prompt": "Hva er et upcall i et operativsystem?",
+      "modelAnswer": "Et upcall er en mekanisme der operativsystemkjernen (eller en hypervisor) aktivt varsler en mindre privilegert brukerprosess eller gjest om at en hendelse har skjedd. Det går i motsatt retning av et systemkall og tilsvarer konseptuelt et maskinvareavbrudd inn til brukerprosessen.",
+      "keyPoints": [
+        "Overføring/varsling fra kjerne til brukerprosess (motsatt av syscall)",
+        "Eksempler er Unix-signaler eller varsler til VM-spiller",
+        "Analogt med maskinvareavbrudd til CPU"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_3",
+      "type": "begrep",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 pensum (H2023 #10, H2024 #3/#4)",
+      "prompt": "Hva er forskjellen på stack og heap i en prosess' adresseområde?",
+      "modelAnswer": "Stacken er en LIFO-struktur som automatisk lagrer lokale variabler og returadresser ved funksjonskall, og ryddes når funksjonen returnerer. Heapen er et minneområde for eksplisitt dynamisk allokering under kjøring (f.eks. med malloc/free), som passer for store eller varige datastrukturer som skal overleve enkeltfunksjoner.",
+      "keyPoints": [
+        "Stack: LIFO, lokale variabler og returadresser, automatisk styrt",
+        "Heap: dynamisk allokering (malloc/free), varer til den frigjøres eksplisitt"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_4",
+      "type": "begrep",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 pensum (H2023 #13, H2024 #11/#12)",
+      "prompt": "Hva menes med trådabstraksjon (thread abstraction) og yielding?",
+      "modelAnswer": "Trådabstraksjonen innebærer at hver tråd oppfører seg som om den kjører på sin egen virtuelle prosessor med variabel og uforutsigbar hastighet, samtidig som tråder i samme prosess deler adresseområde. Yielding betyr at en kjørende tråd frivillig gir fra seg CPU-en (f.eks. sched_yield) så planleggeren kan kjøre en annen klar tråd.",
+      "keyPoints": [
+        "Hver tråd har egen virtuell CPU med uforutsigbar fremdrift",
+        "Deler heap/kode med prosessen, men har egen stack og registre",
+        "Yielding = frivillig avgivelse av CPU til en annen tråd"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_5",
+      "type": "begrep",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 pensum (H2023 #12, H2025 #21)",
+      "prompt": "Hva er en kritisk seksjon og en mutex?",
+      "modelAnswer": "En kritisk seksjon er en kodebit som aksesserer delte ressurser (f.eks. en global variabel) og derfor ikke kan utføres av flere tråder samtidig uten fare for kappløpsfeil (race condition). En mutex (mutual exclusion lock) er et synkroniseringsobjekt med lock()/unlock() som garanterer at kun én tråd befinner seg inne i den kritiske seksjonen av gangen.",
+      "keyPoints": [
+        "Kritisk seksjon: kode som leser/endrer delte data",
+        "Hindrer datakappløp (race conditions)",
+        "Mutex gir gjensidig utelukkelse mellom tråder"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_6",
+      "type": "begrep",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 pensum (H2025 #21)",
+      "prompt": "Hva er en tilstandsvariabel (condition variable), og hvorfor skal pthread_cond_wait() alltid stå inne i en while-løkke?",
+      "modelAnswer": "En tilstandsvariabel lar tråder vente effektivt (sove) til en delt tilstand blir sann, og bli vekket av en annen tråd via signal/broadcast sammen med en tilhørende mutex. Den skal alltid stå i en while-løkke (Mesa-semantikk) for å håndtere falske vekkelser (spurious wakeups) og tilfeller der en annen tråd rekker å endre tilstanden før den vekkede tråden får låsen tilbake.",
+      "keyPoints": [
+        "Brukes alltid sammen med en mutex for å vente på en betingelse",
+        "while-løkke beskytter mot spurious wakeups og at andre tråder stjeler tilstanden"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_7",
+      "type": "begrep",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 pensum (H2024 #13)",
+      "prompt": "Hva er en minnebarriere (memory barrier), og hvorfor trengs den?",
+      "modelAnswer": "En minnebarriere er en instruksjon som forhindrer både kompilatoren og prosessoren i å omordne lese- og skriveoperasjoner på tvers av barrierepunktet. Den trengs på moderne arkitekturer slik at synkroniseringsflagg og delte data blir synlige for andre CPU-kjerner i riktig rekkefølge.",
+      "keyPoints": [
+        "Hindrer kompilator- og CPU-omordning over barrieren",
+        "Sikrer riktig synlighet og rekkefølge mellom kjerner"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_8",
+      "type": "begrep",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 pensum (H2024 #17)",
+      "prompt": "Hva er en deadlock (vranglås), og hva er de fire nødvendige betingelsene for at den skal oppstå?",
+      "modelAnswer": "En deadlock oppstår når to eller flere tråder/prosesser blokkerer hverandre gjensidig slik at ingen kommer videre. De fire nødvendige (Coffman-)betingelsene er: 1) Begrenset ressurs med gjensidig utelukkelse (mutual exclusion), 2) Hold og vent (hold-and-wait), 3) Ingen tvangsfratakelse (no preemption), og 4) Sirkulær venting (circular wait).",
+      "keyPoints": [
+        "Gjensidig blokkering uten fremdrift",
+        "1. Mutual exclusion / begrensede ressurser, 2. Hold-and-wait",
+        "3. No preemption, 4. Circular wait"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_9",
+      "type": "begrep",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 pensum (H2025 #6)",
+      "prompt": "Hva er en TLB (Translation Lookaside Buffer), og hva skjer ved en TLB-miss?",
+      "modelAnswer": "TLB er en liten, lynrask maskinvarecache i minnehåndteringsenheten (MMU) som lagrer nylig brukte koblinger mellom virtuelle sidenumre (VPN) og fysiske rammenumre (PFN). Ved en TLB-miss må maskinvaren eller OS-et gå gjennom sidetabellen(e) i RAM for å finne PFN og legge koblingen inn i TLB-en (eller utløse en page fault hvis siden ikke er i RAM).",
+      "keyPoints": [
+        "Cache i MMU for VPN -> PFN-oversettelser",
+        "Ved miss må sidetabellen i RAM leses, som er mye tregere"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_10",
+      "type": "begrep",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "IDATT2202 pensum (H2025 #27)",
+      "prompt": "Forklar begrepene Zero-on-Reference og Copy-on-Write (COW).",
+      "modelAnswer": "Zero-on-reference betyr at nye minnesider ikke allokeres fysisk eller nulles ut ved opprettelse, men først ved første faktiske lese-/skrivetilgang via en page fault. Copy-on-Write (COW) etter fork() lar forelder og barn dele de samme fysiske sidene markert som skrivebeskyttet; først når én av prosessene forsøker å skrive, lager OS-et en privat kopi av den aktuelle siden.",
+      "keyPoints": [
+        "Zero-on-reference utsetter fysisk allokering og nullstilling til første bruk",
+        "COW deler read-only sider etter fork() og kopierer kun ved skriving"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_11",
+      "type": "begrep",
+      "category": "planlegging",
+      "difficulty": "easy",
+      "source": "IDATT2202 pensum (H2023 #17)",
+      "prompt": "Definer response time, turnaround time og wait time i CPU-planlegging.",
+      "modelAnswer": "Response time er tiden fra en jobb ankommer til den starter sin aller første kjøring på CPU-en. Turnaround time er totaltiden fra ankomst til jobben er helt ferdig. Wait time er den samlede tiden jobben tilbringer ventende i klar-køen uten å kjøre på CPU-en.",
+      "keyPoints": [
+        "Response = første starttid minus ankomsttid",
+        "Turnaround = ferdigtid minus ankomsttid",
+        "Wait = total tid i ready queue (turnaround minus kjøretid)"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_12",
+      "type": "begrep",
+      "category": "filsystemer",
+      "difficulty": "easy",
+      "source": "IDATT2202 pensum (H2023 #19/#20, H2025 #13)",
+      "prompt": "Hva er forskjellen mellom en inode og en fildeskriptor (file descriptor)?",
+      "modelAnswer": "En inode er en persistent metadatastruktur på disk som beskriver selve filen (størrelse, eier, rettigheter, tidsstempler og pekere til datablokker, men ikke filnavnet). En fildeskriptor er derimot et midlertidig heltall i en kjørende prosess (returnert av open()), som peker til en åpen filforbindelse med aktuell lese-/skriveposisjon.",
+      "keyPoints": [
+        "Inode: lagres på disk, inneholder metadata og datablokkpekere",
+        "Fildeskriptor: prosesslokalt heltall for en åpen fil under kjøring"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_13",
+      "type": "begrep",
+      "category": "sikkerhet",
+      "difficulty": "medium",
+      "source": "IDATT2202 pensum (H2023 #21, H2024 #7)",
+      "prompt": "Hva er ASLR og Stack Canaries, og hva beskytter de mot?",
+      "modelAnswer": "ASLR (Address Space Layout Randomisation) randomiserer plasseringen av stack, heap og delte biblioteker i adresseområdet så angripere ikke kan forutsi adresser ved buffer overflow. Stack Canaries legger en hemmelig verdi mellom lokale buffere og returadressen på stacken og sjekker den før retur, slik at stack-overskrivelser oppdages og programmet avbrytes.",
+      "keyPoints": [
+        "Begge er forsvarstiltak mot buffer overflow-angrep",
+        "ASLR gjør minneadresser uforutsigbare",
+        "Stack Canaries oppdager overskriving av stack før returadressen brukes"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_beg_14",
+      "type": "begrep",
+      "category": "sikkerhet",
+      "difficulty": "easy",
+      "source": "IDATT2202 pensum (H2024 #20, H2025 #11)",
+      "prompt": "Hva innebærer minste privilegiums prinsipp (Principle of Least Privilege) i operativsystemer?",
+      "modelAnswer": "Prinsippet sier at enhver bruker, prosess eller modul kun skal ha nøyaktig de rettighetene og ressursene som er nødvendige for å utføre oppgaven sin, og ikke mer. Eksempler er å kjøre nettverkstjenester uten root-rettigheter, begrense set-UID-programmer og holde kjerne­koden så liten som mulig.",
+      "keyPoints": [
+        "Gi kun minimum nødvendige rettigheter",
+        "Reduserer skadeomfanget dersom en prosess eller bruker blir kompromittert"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_kort_1",
+      "type": "kort",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023, oppg. 9 (del 2–3)",
+      "prompt": "Hva er den forventede konsekvensen av å kjøre en forkbomb (`while (1) fork();`) på et ubeskyttet system, og hvordan kan operativsystemet beskytte seg mot dette?",
+      "modelAnswer": "Konsekvens: Hver forelder dupliserer seg eksponentielt til stadig flere barneprosesser uten exec(). Dette bruker raskt opp alt ledig RAM og alle ledige oppføringer i prosesstabellen (PID-er), slik at systemet blir helt uresponsivt og må startes på nytt.\n\nOS-beskyttelse: Siden fork() er et systemkall, kan operativsystemet håndheve en maksgrense for antall samtidige prosesser per bruker (f.eks. gjennom RLIMIT_NPROC / `ulimit -u`) og nekte videre fork()-kall med EAGAIN når grensen nås.",
+      "keyPoints": [
+        "Eksponentiell vekst i prosesser som bruker opp minne og prosesstabell/PID-er",
+        "fork() er et systemkall, så kjernen har full kontroll",
+        "OS-et kan sette en maksgrense for prosesser per bruker (ulimit / RLIMIT_NPROC)"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kort_2",
+      "type": "kort",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023, oppg. 12",
+      "prompt": "Ti tråder skal summere hvert sitt intervall (1–100, 101–200, ..., 901–1000) og legge resultatet inn i en global variabel `sum`. Beskriv hva som er den minimale kritiske seksjonen, hvilken synkroniseringsmekanisme du bør bruke, og hvor den plasseres for best mulig parallellitet.",
+      "modelAnswer": "Minimal kritisk seksjon: Selve oppsummeringen av delintervallet skjer i en lokal variabel (f.eks. `local_sum`), helt utenfor låsen. Den kritiske seksjonen er kun lesingen og oppdateringen av den globale variabelen: `sum = sum + local_sum;`.\n\nSynkronisering: Bruk en mutex-lås (`pthread_mutex_lock(&lock)` rett før og `pthread_mutex_unlock(&lock)` rett etter oppdateringen av global `sum`). Å låse kun denne ene linjen bevarer full parallellitet under beregningen.",
+      "keyPoints": [
+        "Hver tråd beregner delsummen lokalt uten lås",
+        "Kritisk seksjon er bare `sum += local_sum`",
+        "Beskyttes med `pthread_mutex_lock` / `unlock` rett rundt oppdateringen av `sum`"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kort_3",
+      "type": "kort",
+      "category": "sikkerhet",
+      "difficulty": "hard",
+      "source": "IDATT2202 eksamen H2023, oppg. 21",
+      "prompt": "Vurder en programmeringsfeil som gir buffer overflow der en angriper kontrollerer inndataene.\n1. Hvilke konsekvenser kan dette få når bufferet ligger på stacken?\n2. Hvilke konsekvenser kan det få når bufferet ligger på heapen?\n3. Nevn og forklar kort ett mottiltak mot buffer overflow.",
+      "modelAnswer": "1. På stacken: Lokale variabler ved siden av bufferet kan korrumperes, og angriperen kan overskrive den lagrede returadressen for å overta kontrollflyten når funksjonen returnerer.\n2. På heapen: Det ligger ingen returadresse direkte på heapen, men tilstøtende allokerte data, metadata eller funksjonspekere (callbacks/vtables) på heapen kan overskrives slik at angriperen likevel kan kapre utførelsen.\n3. Mottiltak (ett av disse): Stack Canaries (`-fstack-protector`) legger en hemmelig verdi før returadressen for å oppdage overskriving; ASLR randomiserer adresser; trygge biblioteksfunksjoner som `fgets()`/`snprintf()` begrenser lengden; eller kjøring med reduserte rettigheter.",
+      "keyPoints": [
+        "Stack: korrumperer lokale variabler og returadressen (direkte kontrollflytkapring)",
+        "Heap: korrumperer etterfølgende objekter, metadata og funksjonspekere",
+        "Konkret mottiltak med forklaring (f.eks. fgets, stack canaries, ASLR eller kodegjennomgang)"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kort_4",
+      "type": "kort",
+      "category": "planlegging",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2024, oppg. 26",
+      "prompt": "Drøft avveiningen (tradeoffs) mellom et kort og et langt tidskvantum (time quantum) i en CPU-planleggingsalgoritme som Round Robin (RR).",
+      "modelAnswer": "Et kort tidskvantum gir rask og god interaktiv responstid fordi alle klare jobber slipper til ofte. Men hvis kvantumet blir for kort, skaper de hyppige kontekstbyttene (bruker <-> kjerne, lagring/lasting av registre og kald cache/TLB) høy overhead slik at mye CPU-tid sløses bort.\n\nEt langt tidskvantum reduserer overheaden fra kontekstbytter og gir bedre CPU-effektivitet for lange jobber, men gir dårlig responstid og får Round Robin til å oppføre seg nærmere FIFO.",
+      "keyPoints": [
+        "Kort tidskvantum: høy responsivitet, men høy overhead pga. hyppige kontekstbytter",
+        "Langt tidskvantum: lavere kontekstbytte-overhead, men dårligere responstid"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kort_5",
+      "type": "kort",
+      "category": "filsystemer",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 27",
+      "prompt": "Gjør rede for fordeler og ulemper ved et FAT-filsystem sammenlignet med NTFS for en innebygd enhet som et digitalkamera. Hvilket filsystem egner seg best her?",
+      "modelAnswer": "FAT egner seg best til et digitalkamera. Fordeler med FAT er en svært enkel implementasjon med lavt krav til RAM og CPU, en enkel lenket listestruktur/bitmap og bred kompatibilitet på tvers av OS. Kameraer skriver stort sett filer sekvensielt og trenger ikke brukere, eierskap eller komplekse rettigheter.\n\nUlemper med FAT er treg tilfeldig tilgang (må følge blokkjeden), fragmentering over tid, mangel på journalføring (høyere risiko ved strømbrudd) og en 4 GB maks filstørrelse (løst i exFAT). NTFS tilbyr journalføring, bedre rettigheter, B-trær og store filer, men har for høy kompleksitet og ressurs-overhead for en enkel innebygd enhet.",
+      "keyPoints": [
+        "FAT er enkelt og ressursgjerrig, og trenger ikke rettigheter/eierskap",
+        "FAT-ulemper: treg random access, ingen journalføring, 4 GB grense (exFAT nevnes ev.)",
+        "NTFS har journalføring, metadata og rettigheter, men for stor overhead for kamera",
+        "Konklusjon: FAT (ev. exFAT) er best egnet til digitalkamera"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kort_6",
+      "type": "kort",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2025, oppg. 26",
+      "prompt": "Forklar begrepet «false sharing» i flerkjernesystemer. Hvorfor oppstår det, og hvordan påvirker det ytelsen (og hvordan kan det unngås)?",
+      "modelAnswer": "False sharing oppstår når ulike tråder på forskjellige kjerner endrer logisk uavhengige variabler som tilfeldigvis ligger på samme cache-linje (typisk 64 byte). Fordi cache-koherensprotokoller sporer eierskap på cache-linjenivå og ikke per enkeltvariabel, vil én kjernes skriving invalidere hele cache-linjen hos de andre kjernene.\n\nYtelseseffekt: Resultatet blir hyppige cache-invalideringer, unødvendig koherenstrafikk over bussen og høyere minnelatens som ødelegger skaleringen. Det kan unngås med padding/justering (`alignas(64)`) eller bruk av lokale variabler.",
+      "keyPoints": [
+        "Ulike kjerner modifiserer uavhengige variabler i samme cache-linje",
+        "Cache-koherens opererer på hele cache-linjer (f.eks. 64B) og invaliderer hele linjen",
+        "Gir hyppige cache-bommer/koherenstrafikk og dårligere ytelse/skalering"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kort_7",
+      "type": "kort",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2025, oppg. 27",
+      "prompt": "1. Hva er «zero-on-reference» og hvorfor er det nyttig?\n2. Hva er «copy-on-write» ved en prosess-fork, og hvorfor er det nyttig?",
+      "modelAnswer": "1. Zero-on-reference betyr at nyallokerte sider ikke blir tildelt fysiske RAM-rammer og fylt med nuller før prosessen faktisk leser eller skriver til siden (via page fault på første tilgang). Nyttig fordi programmer ofte reserverer store minneområder de ikke bruker alt av – man sparer både tid og fysisk RAM.\n\n2. Copy-on-Write (COW) innebærer at forelder og barn etter fork() deler de samme fysiske minnesidene markert som skrivebeskyttet (read-only). Hvis én av dem forsøker å skrive, utløses en fault og kjernen kopierer kun den berørte siden til en ny privat ramme. Nyttig fordi fork() slipper å kopiere hele prosessminnet (særlig når exec() uansett kalles rett etter).",
+      "keyPoints": [
+        "Zero-on-reference: utsetter allokering/nullstilling til første referanse (page fault)",
+        "Sparer tid og RAM på ubrukt reservert minne",
+        "COW: deler sider som read-only etter fork() og kopierer kun ved skriving",
+        "Gjør fork() raskt og minnebesparende (særlig før exec)"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kort_8",
+      "type": "kort",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 pensum (H2023 #4/#5, H2024 #10)",
+      "prompt": "Sammenlign monolittiske kjerner og mikrokjerner med hensyn på ytelse, sikkerhet/pålitelighet og kodeplassering.",
+      "modelAnswer": "I en monolittisk kjerne (f.eks. Linux) kjører hele OS-et – inkludert drivere, filsystem og nettverksstakk – i ett felles kjernemodus-adresseområde. Fordelen er høy ytelse (direkte funksjonskall uten IPC), mens ulempen er stor TCB (Trusted Computing Base) der en bug i én driver kan krasje hele kjernen.\n\nEn mikrokjerne følger prinsippet «det som kan være på brukernivå, bør være der» og kjører kun minimal planlegging, IPC og lavnivå minne i kjernemodus, mens drivere/filsystem kjører som isolerte brukerprosesser. Dette gir bedre isolasjon og feiltoleranse, men noe lavere ytelse pga. flere kontekstbytter og IPC.",
+      "keyPoints": [
+        "Monolittisk: alt i kjernemodus, raske interne kall, men krasj i driver tar ned hele OS-et",
+        "Mikrokjerne: bare kjernefunksjoner i kernel space, drivere i user space via IPC",
+        "Avveining mellom ytelse og isolasjon/pålitelighet"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_kort_9",
+      "type": "kort",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 pensum (H2023 #5, H2024 #9)",
+      "prompt": "Hvorfor deles ofte avbruddshåndtering inn i en top-half og en bottom-half?",
+      "modelAnswer": "Top-half kjører umiddelbart når maskinvareavbruddet oppstår med avbrudd deaktivert, så den gjør kun det helt kritiske (leser enhetsregister, kvitterer avbruddet og legger mer arbeid i kø) for å komme seg ut så raskt som mulig uten å miste nye avbrudd.\n\nBottom-half kjører deretter resten av behandlingen (f.eks. prosessering av nettverkspakker) med avbrudd aktivert igjen, men må fortsatt være rask og ikke-blokkerende.",
+      "keyPoints": [
+        "Top-half kjører raskt med avbrudd av og kvitterer maskinvare",
+        "Bottom-half kjører tyngre arbeid senere med avbrudd på",
+        "Hindrer at andre viktige avbrudd blir blokkert eller tapt"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_kort_10",
+      "type": "kort",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "IDATT2202 pensum (H2024 #6/#18, H2025 #24)",
+      "prompt": "Forklar hvordan paging løser begrensningene ved enkel Base-and-Bounds og segmentering.",
+      "modelAnswer": "Base-and-Bounds krever ett sammenhengende fysisk minneområde, som skaper ekstern fragmentering og hindrer uavhengig vekst av stack/heap. Segmentering forbedrer dette med flere segmenter, men variabel segmentstørrelse gir fortsatt ekstern fragmentering i RAM.\n\nPaging deler både virtuelt og fysisk minne inn i like store, faste blokker (pages og page frames). Enhver side kan plasseres i hvilken som helst ledig fysisk ramme, noe som eliminerer ekstern fragmentering fullstendig, gjør vekst av stack/heap og deling av sider enkelt, og legger til rette for demand paging til disk.",
+      "keyPoints": [
+        "Base-and-bounds/segmentering lider av ekstern fragmentering pga. ulike størrelser",
+        "Paging bruker faste sidestørrelser slik at enhver ledig ramme kan brukes",
+        "Eliminerer ekstern fragmentering og forenkler deling/demand paging"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_kort_11",
+      "type": "kort",
+      "category": "virtuelt_minne",
+      "difficulty": "hard",
+      "source": "IDATT2202 pensum (H2024 #24, H2025 #24)",
+      "prompt": "Hvorfor bruker moderne operativsystemer flernivå sidetabeller (multi-level page tables) i stedet for én enkel flat sidetabell?",
+      "modelAnswer": "En én-nivå sidetabell må ha én oppføring for hver eneste virtuelle side i hele det virtuelle adresseområdet, selv om prosessen bare bruker en brøkdel av adressene (stort ubrukt hull mellom heap og stack). For 64-bit eller 32-bit adresser ville tabellen brukt enorme mengder sammenhengende RAM per prosess.\n\nEn flernivå sidetabell organiserer tabellen som et tre (f.eks. med et toppnivå page directory) der andre nivåets tabeller bare allokeres for de delene av adresseområdet som faktisk er i bruk.",
+      "keyPoints": [
+        "Flat sidetabell krever allokering for hele virtuelle adresseområdet per prosess",
+        "Adresseområder er glisne (stort tomrom mellom stack og heap)",
+        "Flernivå-tabeller sparer massivt med RAM fordi ubrukte undertabeller ikke allokeres"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_kort_12",
+      "type": "kort",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 pensum (H2024 #14, H2025 #5)",
+      "prompt": "Sammenlign en mutex (sove-lås) og en spinlock. Når bør man bruke hver av dem?",
+      "modelAnswer": "En spinlock lar tråden som venter kjøre aktiv venting (busy waiting) i en stram løkke ved hjelp av en atomisk instruksjon til låsen blir ledig. Dette passer bare på flerkjernesystemer når den kritiske seksjonen er ekstremt kort, slik at man sparer kostnaden av kontekstbytte.\n\nEn mutex legger tråder som ikke får låsen til å sove i en ventekø, slik at OS-et kan gi CPU-en til andre tråder. Dette er mye bedre ved lengre kritiske seksjoner, på én-kjernesystemer eller i vanlig brukerkode der man ikke må sløse CPU-sykluser.",
+      "keyPoints": [
+        "Spinlock bruker busy waiting – kun lønnsomt ved svært korte lås på flerkjerne",
+        "Mutex setter ventende tråder til å sove – unngår å kaste bort CPU-tid",
+        "Kontekstbytte-kostnad vs. spinn-kostnad avgjør valget"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_kode_1",
+      "type": "kode",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2023, oppg. 9 (del 1)",
+      "prompt": "En forkbomb er et lite program der foreldreprosessen kaller `fork()` i en uendelig løkke uten `exec()`. Skriv C-koden for en enkel forkbomb (minimal implementasjon).",
+      "modelAnswer": "#include <unistd.h>\n\nint main(void) {\n  while (1) {\n    fork();\n  }\n  return 0;\n}",
+      "keyPoints": [
+        "Inneholder en evig løkke (while (1) / for (;;))",
+        "Kaller fork() gjentatte ganger inne i løkken uten exec()",
+        "Både forelder og hvert nye barn fortsetter løkken og eksponentielt dupliserer seg"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kode_2",
+      "type": "kode",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2023, oppg. 10 (del 2 & 4)",
+      "prompt": "Skriv to korte C-snutter (maks 2–3 linjer hver):\n1. En snutt som allokerer en heltallsvariabel (`int`) på **stacken**.\n2. En snutt som allokerer et minneområde på **256 byte** på **heapen**.",
+      "modelAnswer": "// 1. Stack-allokering (lokal variabel):\nvoid func(void) {\n  int a = 42;\n}\n\n// 2. Heap-allokering (dynamisk minne):\nvoid *mem = malloc(256);",
+      "keyPoints": [
+        "Lokal `int`-variabel inne i en funksjon allokeres på stacken",
+        "`malloc(256)` allokerer 256 byte dynamisk på heapen (gjerne fulgt av `free(mem)`)"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kode_3",
+      "type": "kode",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023, oppg. 11",
+      "prompt": "Fullfør C-programmet nedenfor ved å bruke POSIX `pthread`-biblioteket slik at tråden returnerer summen av heltallene 1–1000 som exit-status, og `main()` oppretter tråden, venter på den og skriver ut resultatet.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <pthread.h>\n\nvoid *calculateSum(void *args) {\n  int sum = 0;\n  for (int i = 1; i <= 1000; i++) sum += i;\n  // 1. Returner sum fra tråden\n}\n\nint main() {\n  pthread_t thread;\n  void *result;\n  // 2. Opprett tråd + vent på tråd\n  printf(\"Sum: %ld\\n\", (long)result);\n  return 0;\n}",
+      "modelAnswer": "// 1. I calculateSum:\npthread_exit((void *)(long)sum);\n// (eller return (void *)(long)sum;)\n\n// 2. I main():\nif (pthread_create(&thread, NULL, calculateSum, NULL) != 0) {\n  perror(\"Error creating thread\");\n  exit(EXIT_FAILURE);\n}\nif (pthread_join(thread, &result) != 0) {\n  perror(\"Error joining thread\");\n  exit(EXIT_FAILURE);\n}",
+      "keyPoints": [
+        "Returnerer summen via `pthread_exit((void *)(long)sum)` eller `return`",
+        "Starter tråden med `pthread_create(&thread, NULL, calculateSum, NULL)`",
+        "Venter på tråden og henter resultat med `pthread_join(thread, &result)`"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kode_4",
+      "type": "kode",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 21",
+      "prompt": "Analyser C-koden nedenfor. Beskriv nøyaktig hvilke linjer som blir skrevet ut, hvilke prosesser som skriver dem ut, og hvorfor rekkefølgen på utskriften kan variere fra kjøring til kjøring.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\nint main() {\n  for (int i = 0; i < 5; i++) {\n    int f = fork();\n    if (f > 0) {\n      printf(\"Process %d checking in\\n\", i);\n      exit(i);\n    }\n  }\n  wait(NULL);\n}",
+      "modelAnswer": "Foreldreprosessen går inn i løkken med i=0 og kaller fork(). Fordi `if (f > 0)` slår til i forelderen (fork returnerer barnets PID > 0 til forelder og 0 til barn), skriver forelderen \"Process 0 checking in\" og avslutter! Barnet fortsetter løkken med i=1, forker et nytt barn, skriver \"Process 1 checking in\" og avslutter, osv. til i=4.\n\nTotalt skrives de 5 linjene \"Process 0 checking in\" t.o.m. \"Process 4 checking in\" én gang hver. Fordi OS-planleggeren kan skedulere forelderen (som skal printe og avslutte) og barnet (som fortsetter løkken) i vilkårlig rekkefølge – og `printf` skjer før `exit`, ofte bufret/flushet parallelt – vil rekkefølgen ikke alltid være deterministisk 0..4.",
+      "keyPoints": [
+        "`f > 0` gjelder foreldreprosessen, som skriver ut `i` og avslutter mens barnet går til neste iterasjon",
+        "Programmet skriver ut \"Process 0 checking in\" til og med \"Process 4 checking in\"",
+        "Rekkefølgen er ikke deterministisk fordi OS-planleggeren styrer når hver prosess får kjøre"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kode_5",
+      "type": "kode",
+      "category": "filsystemer",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2024, oppg. 22",
+      "prompt": "Skriv et C-program som oppretter en ny fil kalt `numbers.txt` og skriver tallene 1 til og med 30 på hver sin linje inn i filen, før filen lukkes skikkelig.",
+      "modelAnswer": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n  FILE *f = fopen(\"numbers.txt\", \"w\");\n  if (!f) {\n    perror(\"fopen\");\n    return 1;\n  }\n  for (int i = 1; i <= 30; i++) {\n    fprintf(f, \"%d\\n\", i);\n  }\n  fclose(f);\n  return 0;\n}",
+      "keyPoints": [
+        "Åpner `\"numbers.txt\"` for skriving med `fopen(..., \"w\")`",
+        "Bruker løkke fra 1 til 30 og skriver med `fprintf(f, \"%d\\n\", i)`",
+        "Lukker filen med `fclose(f)`"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kode_6",
+      "type": "kode",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 23",
+      "prompt": "I C-programmet nedenfor mangler 7 nøkkelord/symboler (merket `__1__` .. `__7__`) for å inkludere headere, avslutte tråder, opprette 5 tråder og vente på dem. Skriv hva som skal stå i plassene `__1__` til `__7__`.",
+      "code": "#include <__1__>\n#include <__2__.h>\n#define NUMTHREADS 5\npthread_t threads[NUMTHREADS];\n\nvoid *go(void *param) {\n  printf(\"Thread %d says hello\\n\", *(int*)__3__);\n  pthread___4__(param);\n}\n\nint main() {\n  for (int i = 0; i < NUMTHREADS; i++) {\n    pthread___5__(&threads[i], NULL, __6__, (void *)&i);\n  }\n  for (int i = 0; i < NUMTHREADS; i++) {\n    void *retval;\n    pthread___7__(threads[i], &retval);\n  }\n}",
+      "modelAnswer": "__1__: `stdio.h`\n__2__: `pthread`\n__3__: `param`\n__4__: `exit` (`pthread_exit`)\n__5__: `create` (`pthread_create`)\n__6__: `go` (peker til trådfunksjonen)\n__7__: `join` (`pthread_join`)",
+      "keyPoints": [
+        "__1__ = stdio.h og __2__ = pthread",
+        "__3__ = param og __4__ = exit (pthread_exit)",
+        "__5__ = create (pthread_create), __6__ = go, __7__ = join (pthread_join)"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kode_7",
+      "type": "kode",
+      "category": "trader_synkronisering",
+      "difficulty": "hard",
+      "source": "IDATT2202 eksamen H2025, oppg. 21",
+      "prompt": "Spor utskriften til det synkroniserte C-programmet nedenfor. `usleep(1000)` i `main()` sikrer at `thread_B` starter først og når `pthread_cond_wait()` før `thread_A` opprettes. List opp linjene som skrives ut i nøyaktig riktig rekkefølge.",
+      "code": "pthread_mutex_t lock_A = PTHREAD_MUTEX_INITIALIZER, lock_B = PTHREAD_MUTEX_INITIALIZER;\npthread_cond_t cond_A = PTHREAD_COND_INITIALIZER, cond_B = PTHREAD_COND_INITIALIZER;\nint ready_A = 0, ready_B = 0;\n\nvoid *thread_A(void *arg) {\n  printf(\"Alpha 1\\n\");\n  pthread_mutex_lock(&lock_A);\n  ready_A = 1;\n  printf(\"Ready A updated\\n\");\n  printf(\"Alpha 2\\n\");\n  pthread_cond_signal(&cond_A);\n  pthread_mutex_unlock(&lock_A);\n  pthread_mutex_lock(&lock_B);\n  while (!ready_B) pthread_cond_wait(&cond_B, &lock_B);\n  pthread_mutex_unlock(&lock_B);\n  printf(\"Alpha 3\\n\");\n  return NULL;\n}\n\nvoid *thread_B(void *arg) {\n  pthread_mutex_lock(&lock_A);\n  while (!ready_A) {\n    printf(\"Beta 1\\n\");\n    pthread_cond_wait(&cond_A, &lock_A);\n  }\n  printf(\"Beta 2\\n\");\n  pthread_mutex_unlock(&lock_A);\n  printf(\"Beta 3\\n\");\n  pthread_mutex_lock(&lock_B);\n  ready_B = 1;\n  printf(\"Ready B updated\\n\");\n  pthread_cond_signal(&cond_B);\n  pthread_mutex_unlock(&lock_B);\n  return NULL;\n}",
+      "modelAnswer": "Riktig utskriftsrekkefølge er:\n1. Beta 1 (thread_B starter først, ready_A == 0, skriver ut Beta 1 og går inn i cond_wait som frigir lock_A)\n2. Alpha 1 (thread_A starter og tar lock_A)\n3. Ready A updated\n4. Alpha 2\n5. (Alpha sender signal på cond_A og slipper lock_A, så legger seg til å vente på cond_B)\n6. Beta 2\n7. Beta 3\n8. Ready B updated\n9. Alpha 3 (Alpha blir vekket av signal på cond_B etter at ready_B = 1 og skriver Alpha 3 til slutt)",
+      "keyPoints": [
+        "Starter med `Beta 1`, deretter `Alpha 1`, `Ready A updated`, `Alpha 2`",
+        "Etter signal på cond_A skriver thread_B ut `Beta 2`, `Beta 3`, `Ready B updated`",
+        "Til slutt vekkes thread_A av cond_B og skriver `Alpha 3`"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kode_8",
+      "type": "kode",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2025, oppg. 22",
+      "prompt": "Fyll inn de 5 manglende C/POSIX-kallene (`__1__` .. `__5__`) i skallet nedenfor slik at skallet oppretter en barneprosess som kjører kommandoen, og foreldreprosessen venter på at barnet blir ferdig før den skriver ny prompt.",
+      "code": "#include <sys/wait.h>\n...\nwhile (1) {\n  printf(\"simple_shell> \");\n  if (!fgets(line, MAX_LINE, stdin)) break;\n  parse_command(line, args);\n  if (args[0] == NULL) continue;\n  pid = __1__();\n  if (pid < 0) { perror(\"Error\"); exit(1); }\n  else if (pid == __2__) {\n    if (__3__(args[0], args) == -1) { perror(\"Error\"); exit(1); }\n  } else {\n    __4__(pid, &__5__, 0);\n  }\n}\nreturn 0;",
+      "modelAnswer": "__1__: `fork` (`pid = fork();`)\n__2__: `0` (`pid == 0` er barneprosessen)\n__3__: `execvp` (`execvp(args[0], args)` kjører programmet med argumentliste og PATH-oppslag)\n__4__: `waitpid` (`waitpid(pid, &status, 0)`)\n__5__: `status`",
+      "keyPoints": [
+        "`fork()` oppretter barneprosess, der `pid == 0` er barnet",
+        "`execvp(args[0], args)` erstatter barneprosessens programbilde",
+        "`waitpid(pid, &status, 0)` venter spesifikt på barneprosessen"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kode_9",
+      "type": "kode",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 eksamen H2025, oppg. 23",
+      "prompt": "Skriv et C-program som tar imot to kommandolinjeargumenter: (1) et heltall `N` og (2) en tekststreng `S`, og skriver strengen ut `N` ganger rett etter hverandre uten linjeskift (f.eks. `./myprog 3 \"String\"` -> `StringStringString`).",
+      "modelAnswer": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(int argc, char *argv[]) {\n  if (argc < 3) return 1;\n  int N = atoi(argv[1]);\n  for (int i = 0; i < N; i++) {\n    printf(\"%s\", argv[2]);\n  }\n  return 0;\n}",
+      "keyPoints": [
+        "Bruker `int argc, char *argv[]` for å lese kommandolinjeargumenter",
+        "Konverterer `argv[1]` til heltall med `atoi()` (eller `strtol()`)",
+        "Skriver ut `argv[2]` N ganger i en for-løkke med `printf(\"%s\", argv[2])` uten ekstra linjeskift"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_kode_10",
+      "type": "kode",
+      "category": "sikkerhet",
+      "difficulty": "easy",
+      "source": "Modellert etter IDATT2202 eksamen H2025, oppg. 19",
+      "prompt": "Koden nedenfor inneholder en klassisk sikkerhetssårbarhet. Forklar kort hvorfor `gets()` er farlig, og skriv om programmet slik at det blir trygt mot buffer overflow på stacken.",
+      "code": "#include <stdio.h>\nint main() {\n  char buff[32];\n  gets(buff);\n  printf(\"%s\", buff);\n  return 0;\n}",
+      "modelAnswer": "`gets(buff)` kjenner ikke størrelsen på `buff` og skriver ukritisk videre forbi de 32 bytene, noe som kan overskrive variabler og returadressen på stacken.\n\nTrygg versjon bruker `fgets()` med `sizeof(buff)` som grense:\n```c\n#include <stdio.h>\nint main(void) {\n  char buff[32];\n  if (fgets(buff, sizeof(buff), stdin) != NULL) {\n    printf(\"%s\", buff);\n  }\n  return 0;\n}\n```",
+      "keyPoints": [
+        "`gets()` mangler lengdesjekk og lar inndata skrive forbi slutten av `buff` på stacken",
+        "Erstatter `gets(buff)` med `fgets(buff, sizeof(buff), stdin)`",
+        "Beholder trygg formatstreng `\"%s\"` i `printf` (ikke `printf(buff)`)"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_ber_1",
+      "type": "beregning",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2023, oppg. 16",
+      "prompt": "En prosess har 3 fysiske siderammer (slots) i RAM som alle er tomme fra start. Prosessen aksesserer følgende sekvens av virtuelle sider:\n\n`A B A B C B D D D A E A E F A B C`\n\nBeregn antall sidefeil (page faults) for hver av de tre sideerstatningsstrategiene **MIN (optimal)**, **FIFO** og **LRU**.",
+      "modelAnswer": "Med 3 tomme siderammer gir `ABABCBDDDAEAEFABC` følgende antall sidefeil:\n- **MIN (Optimal): 7 sidefeil** (feil på A, B, C, D, E, F, C; sluttinnhold i rammer: A, B, C)\n- **FIFO (First-In-First-Out): 9 sidefeil** (feil på A, B, C, D, E, F, A, B, C; sluttinnhold: F, B, C)\n- **LRU (Least Recently Used): 9 sidefeil** (feil på A, B, C, D, E, F, A, B, C; sluttinnhold: C, B, A)",
+      "keyPoints": [
+        "MIN gir 7 sidefeil",
+        "FIFO gir 9 sidefeil",
+        "LRU gir 9 sidefeil"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_ber_2",
+      "type": "beregning",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2025, oppg. 25",
+      "prompt": "En prosess har 3 fysiske siderammer (initially empty) og refererer til følgende sidesekvens:\n\n`A B C A D B E F A C D`\n\nHvor mange sidefeil (page faults) oppstår med henholdsvis **MIN (optimal)**, **FIFO** og **LRU**?",
+      "modelAnswer": "For sekvensen `ABCADBEFACD` med 3 rammer:\n- **MIN (Optimal): 7 sidefeil** (A, B, C, [treff A], D kaster ut C, [treff B], E kaster ut D, F kaster ut B, [treff A], C kaster ut E/F, D)\n- **FIFO: 9 sidefeil** (feil på A, B, C, D, E, F, A, C, D)\n- **LRU: 10 sidefeil** (kun det fjerde oppslaget `A` er cache-treff; alle øvrige 10 gir sidefeil)",
+      "keyPoints": [
+        "MIN gir 7 sidefeil",
+        "FIFO gir 9 sidefeil",
+        "LRU gir 10 sidefeil"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_ber_3",
+      "type": "beregning",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "Modellert etter IDATT2202 eksamen (sideerstatning)",
+      "prompt": "En prosess har 3 fysiske siderammer som er tomme fra start. Referansestrengen er:\n\n`A B C D A B E A B C D E`\n\nBeregn antall sidefeil (page faults) for **MIN**, **FIFO** og **LRU**.",
+      "modelAnswer": "For `ABCDABEABCDE` med 3 rammer:\n- **MIN (Optimal): 7 sidefeil** (A, B, C, D, E, C, D)\n- **FIFO: 9 sidefeil** (A, B, C, D, A, B, E, C, D – merk at B, A i midten og A, B senere delvis treffer i rett fase)\n- **LRU: 10 sidefeil** (treff kun på A, B etter E, ellers feil på A, B, C, D, A, B, E, C, D, E)",
+      "keyPoints": [
+        "MIN gir 7 sidefeil",
+        "FIFO gir 9 sidefeil",
+        "LRU gir 10 sidefeil"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_ber_4",
+      "type": "beregning",
+      "category": "planlegging",
+      "difficulty": "hard",
+      "source": "IDATT2202 eksamen H2023, oppg. 17",
+      "prompt": "Fire jobber ankommer ved `t = 0` med kjøretidene: Task 1 = `20`, Task 2 = `1`, Task 3 = `5`, Task 4 = `2`.\nBeregn gjennomsnittlig **response time**, **turnaround time** og **wait time** for **Round Robin (RR)** ved:\n1. Tidskvantum `q = 2`\n2. Tidskvantum `q = 5`",
+      "modelAnswer": "1. Tidskvantum `q = 2`:\n- Starttider (response): T1=0, T2=2, T3=3, T4=5 -> snitt = (0+2+3+5)/4 = **2.5**\n- Ferdigtider (turnaround): T2=3, T4=7, T3=14, T1=28 -> snitt = (3+7+14+28)/4 = **13.0**\n- Ventetid: (28-20) + (3-1) + (14-5) + (7-2) = 8+2+9+5 = 24 -> snitt = 24/4 = **6.0**\n\n2. Tidskvantum `q = 5`:\n- Starttider (response): T1=0, T2=5, T3=6, T4=11 -> snitt = (0+5+6+11)/4 = **5.5**\n- Ferdigtider (turnaround): T2=6, T3=11, T4=13, T1=28 -> snitt = (6+11+13+28)/4 = **14.5**\n- Ventetid: 8 + 5 + 6 + 11 = 30 -> snitt = 30/4 = **7.5**",
+      "keyPoints": [
+        "q = 2: Response = 2.5, Turnaround = 13.0, Wait = 6.0",
+        "q = 5: Response = 5.5, Turnaround = 14.5, Wait = 7.5",
+        "Tydelig gantt-/tidsregnskap for hvordan oppgaver får tidsbolker i køen"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_ber_5",
+      "type": "beregning",
+      "category": "planlegging",
+      "difficulty": "medium",
+      "source": "Modellert etter IDATT2202 pensum (FIFO vs SJF vs RR)",
+      "prompt": "Fire jobber ankommer samtidig ved `t = 0`: J1=`6`, J2=`2`, J3=`8`, J4=`4`.\nBeregn gjennomsnittlig **response time** og **turnaround time** for:\n1. **FIFO** (i rekkefølgen J1, J2, J3, J4)\n2. **SJF** (Shortest Job First)\n3. **Round Robin** med tidskvantum `q = 2`",
+      "modelAnswer": "1. **FIFO** (rekkefølge 6, 2, 8, 4):\n- Starttider: 0, 6, 8, 16 -> snitt response = **7.5**\n- Ferdigtider: 6, 8, 16, 20 -> snitt turnaround = **12.5**\n\n2. **SJF** (rekkefølge 2, 4, 6, 8):\n- Starttider: 0, 2, 6, 12 -> snitt response = **5.0**\n- Ferdigtider: 2, 6, 12, 20 -> snitt turnaround = **10.0** (optimal snitt turnaround for ikke-preemptiv!)\n\n3. **Round Robin (`q = 2`)**:\n- Starttider: 0, 2, 4, 6 -> snitt response = **3.0**\n- Ferdigtider: J2=4, J4=12, J1=18, J3=20 -> snitt turnaround = (4+12+18+20)/4 = **13.5** (snitt ventetid = 8.5)",
+      "keyPoints": [
+        "FIFO: response 7.5, turnaround 12.5",
+        "SJF: response 5.0, turnaround 10.0",
+        "RR (q=2): response 3.0, turnaround 13.5"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_ber_6",
+      "type": "beregning",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "IDATT2202 eksamen H2024, oppg. 24",
+      "prompt": "Et 32-bits virtuelt adresseformat bruker to-nivå sidetabell: `[8 bit nivå 1 | 8 bit nivå 2 | 16 bit offset]`. Bruk sidetabelltilstanden under til å oversette disse tre virtuelle adressene til fysiske hex-adresser (eller `invalid` hvis ugyldig):\n1. `0x0003AB05`\n2. `0x03008080`\n3. `0x01044140`",
+      "code": "Top-level (nivå 1):     0 -> Tabell A | 1 -> (invalid) | 2 -> (invalid) | 3 -> Tabell B\n2nd-level Tabell A:     0: 0xFEAD | 1: 0xFEED | 2: 0xFEEF | 3: 0xCACA | rest invalid\n2nd-level Tabell B:     0: 0xBEEF | 1: 0xFEFE | 2: 0x0000 | 3: 0xAEFF | rest invalid",
+      "modelAnswer": "Vi splitter 32-bits adressen i øverste byte (L1), neste byte (L2) og de to siste bytene (16-bit offset):\n\n1. `0x0003AB05`: L1=`0x00` (Tabell A), L2=`0x03` (`0xCACA`), offset=`0xAB05` -> **`0xCACAAB05`**\n2. `0x03008080`: L1=`0x03` (Tabell B), L2=`0x00` (`0xBEEF`), offset=`0x8080` -> **`0xBEEF8080`**\n3. `0x01044140`: L1=`0x01` -> `(invalid)` i toppnivåtabellen -> **`invalid`**",
+      "keyPoints": [
+        "0x0003AB05 -> 0xCACAAB05 (Tabell A[3] + offset AB05)",
+        "0x03008080 -> 0xBEEF8080 (Tabell B[0] + offset 8080)",
+        "0x01044140 -> invalid (nivå 1-oppføring 1 er ugyldig)"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_ber_7",
+      "type": "beregning",
+      "category": "virtuelt_minne",
+      "difficulty": "hard",
+      "source": "IDATT2202 eksamen H2025, oppg. 24",
+      "prompt": "Et system bruker paging med sidestørrelse **256 byte** og et **20-bits** virtuelt adresseområde. Se utdraget av sidetabellen under og svar på følgende:\n1. Hvor mange oppføringer (entries) har sidetabellen?\n2. Hvor mange bit er offsettet, og hvor stort er hele det virtuelle adresseområdet?\n3. Hva oversettes den virtuelle adressen `0000 0000 1110 1010 1011` til?\n4. Hvor ligger selve sidetabellen lagret?\n5. Hvis vi i stedet har sidestørrelse **16 KB**, **36-bits** virtuell adresse og to-nivå sidetabell med like mange bit per nivå, hvor mange oppføringer er det i hver tabell?",
+      "code": "VPN | PFN            | PB (Present)\n15  | 0110 0000 0110 | 1\n14  | 0001 0110 0000 | 1\n13  | 0111 0111 0111 | 1\n12  | 0101 1011 1011 | 1",
+      "modelAnswer": "1. Sidestørrelse 256 B = 2^8 B -> 8 offset-bit og 20 - 8 = 12 VPN-bit -> **2^12 = 4096 oppføringer**.\n2. Offset = **8 bit**. Virtuelt adresseområde = 2^20 B = **1 MB (1M bytes)**.\n3. Øverste 12 bit er `0000 0000 1110` = VPN **14** (PB=1 -> PFN = `0001 0110 0000`). Med offset `1010 1011` blir fysisk adresse **`0001 0110 0000 1010 1011`**.\n4. Sidetabellen ligger i **RAM (hovedminnet)**.\n5. 16 KB = 2^14 B -> 14 bit offset. Igjen til VPN: 36 - 14 = 22 bit, delt likt på to nivåer = 11 bit per nivå -> **2^11 = 2048 oppføringer** per tabell.",
+      "keyPoints": [
+        "1: 4096 oppføringer (2^(20-8))",
+        "2: 8 bit offset og 1 MB virtuelt adresseområde",
+        "3: VPN 14 gir 0001 0110 0000 1010 1011",
+        "4: Sidetabellen ligger i RAM; 5: 2048 oppføringer per nivå (2^11)"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_ber_8",
+      "type": "beregning",
+      "category": "filsystemer",
+      "difficulty": "hard",
+      "source": "IDATT2202 eksamen H2024, oppg. 25",
+      "prompt": "Et FFS-lignende filsystem bruker first-fit allokering med kommandoene `file <sti> <blokker>`, `dir <sti>` og `delete <sti>` (rekursiv sletting). Nye kataloger plasseres i neste gruppe etter runde-prinsipp, mens filer forsøker samme gruppe som sin foreldremappe først. Finn de 7 kommandoene i rekkefølge som gir disse tre påfølgende disk-tilstandene:",
+      "code": "Steg 1 (kommando 1–3):\n0  /ab-------   /aaaabb---   ----------   ----------\n1  c---------   c---------   ----------   ----------\n\nSteg 2 (kommando 4–5):\n0  /abc------   /aaaabbccc   ----------   ----------\n1  ----------   ----------   ----------   ----------\n\nSteg 3 (kommando 6–7):\n0  /abc------   /aaaabbccc   ----------   ----------\n1  dE--------   dEEEEEEEEE   EEEEEEEEEE   EEEEEEEEEE",
+      "modelAnswer": "Steg 1 (kommando 1–3):\n1. `file /a 4` (oppretter `a` i rot `/` i gruppe 0 med 4 datablokker)\n2. `file /b 2` (eller `dir /c` først og så `file /b 2` – NB! For at `c` skal havne i gruppe 1 og `b` i gruppe 0: enten `file /a 4`, `file /b 2`, `dir /c` eller `file /a 4`, `dir /c`, `file /b 2`)\n3. `dir /c` (oppretter mappen `/c` i gruppe 1 med 1 katalogblokk `c`)\n\nSteg 2 (kommando 4–5):\n4. `delete /c` (fjerner katalogen `/c` fra gruppe 1)\n5. `file /c 3` (oppretter filen `/c` på 3 blokker i gruppe 0, siden forelderen `/` ligger i gruppe 0)\n\nSteg 3 (kommando 6–7):\n6. `dir /d` (oppretter katalogen `/d` i gruppe 1)\n7. `file /d/E 29` (oppretter filen `E` på 29 datablokker inne i `/d` i gruppe 1; gruppe 1 har nå 1 `d`-blokk + 29 `E`-blokker = 30 blokker)",
+      "keyPoints": [
+        "Steg 1: `file /a 4`, `file /b 2` og `dir /c` (c i gruppe 1)",
+        "Steg 2: `delete /c` etterfulgt av `file /c 3` (flyttes til foreldregruppe 0)",
+        "Steg 3: `dir /d` etterfulgt av `file /d/E 29` (29 datablokker i gruppe 1)"
+      ],
+      "origin": "eksamen"
+    },
+    {
+      "id": "os_ber_9",
+      "type": "beregning",
+      "category": "filsystemer",
+      "difficulty": "easy",
+      "source": "Modellert etter IDATT2202 eksamen H2023, oppg. 18",
+      "prompt": "En variant av FAT32 bruker 32-bits oppføringer der 4 bit er reservert (28 bit brukes til blokkadressering). Hvor stort er det maksimale volumet dersom blokkstørrelsen økes fra **4 KB** (4096 B) til **16 KB** (16384 B)?",
+      "modelAnswer": "Antall adresserbare blokker er 2^28.\nMed blokkstørrelse 16 KB = 16 · 1024 B = 2^14 byte blir maksimal volumstørrelse:\n2^28 · 2^14 = 2^42 byte = 4 · 2^40 byte = **4 TB (4 TiB)**.",
+      "keyPoints": [
+        "2^28 blokker × 2^14 byte per blokk (16 KB)",
+        "2^42 byte = 4 TiB / 4 TB"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_ber_10",
+      "type": "beregning",
+      "category": "virtuelt_minne",
+      "difficulty": "hard",
+      "source": "IDATT2202 pensum (sidetabellstørrelse)",
+      "prompt": "Et 32-bits system har **4 KB** (4096 B) sidestørrelse, og hver sidetabelloppføring (PTE) tar **4 byte**.\n1. Hvor mye RAM krever én flat (én-nivå) sidetabell per prosess?\n2. Hvis man i stedet bruker to-nivå paging (`[10 bit L1 | 10 bit L2 | 12 bit offset]`) og prosessen bare trenger 10 MB sammenhengende kode/data + litt stack i hver sin ende av adresseområdet, hvor mange tabeller (1 topp + L2) trengs omtrent?",
+      "modelAnswer": "1. 4 KB = 2^12 B -> 12 offset-bit og 32 - 12 = 20 VPN-bit.\nAntall oppføringer = 2^20 = 1 048 576. Med 4 byte per PTE blir størrelsen 2^20 · 4 B = **4 MB per prosess**.\n\n2. Én L2-tabell dekker 2^10 · 4 KB = 1024 · 4 KB = **4 MB** virtuelt minne.\nDermed trengs kun **1 toppnivåtabell (4 KB)** pluss **3–4 L2-tabeller** (~3 for 10 MB kode/data og 1 for stacken) – altså ca. **16–20 KB totalt** i stedet for 4 MB!",
+      "keyPoints": [
+        "Flat sidetabell: 2^20 oppføringer × 4 byte = 4 MB per prosess",
+        "Hver L2-tabell dekker 4 MB, så det trengs kun ~4–5 tabeller (16–20 KB) i to-nivå"
+      ],
+      "origin": "ai"
+    },
+    {
+      "id": "os_pq_1",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 1",
+      "prompt": "Hva beskriver best hovedfunksjonen til et operativsystem?",
+      "options": [
+        "Å forvalte systemressursene og tilby et sett med felles tjenester til brukerprogrammer",
+        "Å la brukerprogrammer styre alle fysiske maskinvareressurser direkte",
+        "Å la brukerprogrammer ta direkte kontroll over CPU-en uten begrensninger",
+        "Å starte maskinen og deretter overlate all kontroll over tastatur og mus til brukerprogrammene"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Operativsystemets to kjerneoppgaver er å administrere/dele maskinvareressurser rettferdig og sikkert, samt tilby abstrakte og praktiske tjenester (filer, prosesser, nettverk) til brukerprogrammer.",
+      "keyPoints": [
+        "Ressursforvaltning mellom programmer",
+        "Abstraksjoner og tjenester til brukerprogrammer"
+      ]
+    },
+    {
+      "id": "os_pq_2",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 1",
+      "prompt": "I hvilket scenario er det unødvendig å kjøre et tradisjonelt operativsystem?",
+      "options": [
+        "Et innebygd system (embedded system) som kun utfører én fast, spesialisert oppgave",
+        "En virtuell maskin som kjører under et vertsoperativsystem",
+        "Et satsvis prosesseringssystem (batch system)",
+        "En klynge-infrastruktur (cluster) for distribuert beregning"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En enkel mikrokontroller eller innebygd enhet som bare kjører ett dedikert program (f.eks. en brødrister eller enkel sensor), trenger ikke flerbruk, prosessisolasjon eller et generelt operativsystem.",
+      "keyPoints": [
+        "Enkeltstående innebygde enheter med én fast oppgave trenger ikke OS",
+        "Generelle OS trengs når ressurser skal deles mellom flere oppgaver/brukere"
+      ]
+    },
+    {
+      "id": "os_pq_3",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 1",
+      "prompt": "Operativsystemene macOS og Android stammer gjennom sin designhistorie fra hvilken felles stamfar?",
+      "options": [
+        "UNIX",
+        "BSD UNIX",
+        "NEXTSTEP",
+        "Windows NT"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "macOS bygger på Darwin/BSD UNIX og Android bygger på Linux-kjernen, som igjen er UNIX-inspirert. Begge slekter dermed tilbake til UNIX som felles opphav.",
+      "keyPoints": [
+        "macOS (via BSD) og Android (via Linux) har begge UNIX som felles utgangspunkt"
+      ]
+    },
+    {
+      "id": "os_pq_4",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 1",
+      "prompt": "MS-DOS er et eksempel på hvilken type operativsystem?",
+      "options": [
+        "Ikke-multikjørende (non-multitasking)",
+        "Multikjørende (multitasking)",
+        "Flerbruker (multi-user)",
+        "Tidsdelt (time-sharing)"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "MS-DOS ga ett enkelt brukerprogram full kontroll over maskinen til det avsluttet, uten tidsdeling, minnebeskyttelse eller ekte multitasking.",
+      "keyPoints": [
+        "MS-DOS kjørte ett program om gangen (non-multitasking)"
+      ]
+    },
+    {
+      "id": "os_pq_5",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 1",
+      "prompt": "Hvilket av følgende er et åpent (ikke-proprietært) operativsystem?",
+      "options": [
+        "Linux",
+        "Microsoft Windows",
+        "MS-DOS",
+        "macOS"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Linux har åpen kildekode (GPL) som hvem som helst kan inspisere, endre og distribuere, i motsetning til kommersielle proprietære systemer som Windows, MS-DOS og macOS.",
+      "keyPoints": [
+        "Linux er open source; de andre er proprietære"
+      ]
+    },
+    {
+      "id": "os_pq_6",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "planlegging",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 1",
+      "prompt": "Hvordan defineres gjennomstrømning (throughput) for et system?",
+      "options": [
+        "Antall oppgaver/jobber systemet fullfører per tidsenhet (raten av fullførte oppgaver)",
+        "Den totale tiden brukt på scheduling-overhead under kjøring",
+        "Tiden det tar for én enkelt oppgave å bli ferdig",
+        "Tiden for én oppgave å bli ferdig minus overhead"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Throughput måler kapasiteten som oppgaver fullført per tidsenhet (f.eks. jobber/sekund), ikke responstid eller varighet for en enkeltoppgave.",
+      "keyPoints": [
+        "Fullførte oppgaver per tidsenhet (rate)"
+      ]
+    },
+    {
+      "id": "os_pq_7",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "sikkerhet",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 2",
+      "prompt": "Beskyttelse (protection) i et operativsystem er avgjørende for alle de følgende målene, UNNTATT:",
+      "options": [
+        "Portabilitet (portability)",
+        "Personvern (privacy)",
+        "Pålitelighet (reliability)",
+        "Sikkerhet (security)"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Beskyttelsesmekanismer sikrer pålitelighet, sikkerhet og personvern ved å isolere prosesser og data. Portabilitet handler derimot om å kunne flytte programmer til ny maskinvare eller andre OS.",
+      "keyPoints": [
+        "Beskyttelse gir sikkerhet, pålitelighet og personvern",
+        "Portabilitet handler om flyttbarhet på tvers av plattformer"
+      ]
+    },
+    {
+      "id": "os_pq_8",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 2",
+      "prompt": "Hvilken påstand om operativsystemkjernen (kernel) er sann?",
+      "options": [
+        "Kjernen har full og direkte tilgang til maskinvaren.",
+        "Kjernen må konkurrere om ressurser på lik linje med brukerprogrammer.",
+        "Kjernen må sjekke tillatelse for hver enkelt vanlig instruksjon i brukerkode.",
+        "Kjernen gir rutinemessig brukerprogrammer direkte skrivetilgang til interne kjernestrukturer."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Kjernen kjører i privilegert kjernemodus med full, direkte tilgang til CPU-registre, minnetabeller og I/O-enheter for å kunne håndheve isolasjon og ressursdeling.",
+      "keyPoints": [
+        "Kjernen kjører i kjernemodus med direkte maskinvaretilgang"
+      ]
+    },
+    {
+      "id": "os_pq_9",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 2",
+      "prompt": "Prosesskontrollblokken (PCB / Process Control Block) lagrer all følgende informasjon, UNNTATT:",
+      "options": [
+        "En fullstendig kopi av prosessens programkode",
+        "ID-en til brukeren som startet prosessen",
+        "Hvilke rettigheter (privilegier) prosessen har",
+        "Minneplasseringen / sidetabellpekeren til prosessen"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "PCB-en lagrer metadata og tilstand (PID, registre, PC, tilstand, bruker-ID, rettigheter, åpne filer og minpekere), men aldri selve programkoden inne i PCB-strukturen.",
+      "keyPoints": [
+        "PCB lagrer metadata og tilstand, ikke en kopi av selve programkoden"
+      ]
+    },
+    {
+      "id": "os_pq_10",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 2",
+      "prompt": "Hva er forskjellen mellom et program og en prosess?",
+      "options": [
+        "En prosess er en kjørende instans av et program som ligger lagret på disk.",
+        "Begrepene program og prosess betyr eksakt det samme (instruksjoner på disk).",
+        "Et program er en kjørende instans av en prosess som ligger lagret på disk.",
+        "Begrepene betyr begge en samling instruksjoner under utførelse i RAM."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Et program er passiv kode/data lagret som en fil på disk, mens en prosess er en aktiv, kjørende instans med eget adresseområde, stack, registre og utførelsestilstand.",
+      "keyPoints": [
+        "Program = passiv fil på disk; Prosess = aktiv kjørende instans"
+      ]
+    },
+    {
+      "id": "os_pq_11",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 3",
+      "prompt": "Hvordan realiseres to-modus utførelse (dual-mode operation) i prosessoren?",
+      "options": [
+        "Et maskinvareflagg (modusbit) i prosessoren angir om gjeldende kjøremodus er bruker- eller kjernemodus.",
+        "Fysisk minne deles i to faste halvdeler: én for brukere og én for kjernen.",
+        "Den fysiske CPU-en splittes i to separate virtuelle prosessorer for henholdsvis bruker og kjerne.",
+        "En fortolker inne i kjernen sjekker hver enkelt instruksjon før den får kjøre."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "CPU-ens statusregister inneholder en modusbit (user vs. kernel/supervisor). Privilegerte instruksjoner og minnetilgang sjekkes direkte i maskinvaren mot denne biten.",
+      "keyPoints": [
+        "Et maskinvareflagg i CPU styrer bruker- vs. kjernemodus"
+      ]
+    },
+    {
+      "id": "os_pq_12",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "sikkerhet",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 3",
+      "prompt": "Hvilket av følgende er et eksempel på minste privilegiums prinsipp (principle of least privilege)?",
+      "options": [
+        "Kode for grafisk brukergrensesnitt (GUI) er ofte en del av OS-et, men kjører i brukermodus utenfor selve kjernen.",
+        "En bruker krever administratorrettigheter for å lukke et nettleservindu.",
+        "Et tekstbehandlingsprogram kjører i kjernemodus for å reagere raskere.",
+        "Systemfiler gjøres skrivbare for alle brukere for å forenkle oppdateringer."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Ved å legge GUI og andre tjenester i brukermodus i stedet for i kjernen unngår man at feil eller sårbarheter i GUI-kode får full kjerne-/maskinvaretilgang.",
+      "keyPoints": [
+        "Komponenter som ikke trenger kjernetilgang kjøres i brukermodus"
+      ]
+    },
+    {
+      "id": "os_pq_13",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 3",
+      "prompt": "Alle de følgende maskinvarefunksjonene kreves spesifikt for å beskytte kjernen mot brukerprosesser, UNNTATT:",
+      "options": [
+        "Programteller (program counter)",
+        "Privilegerte instruksjoner (privileged instructions)",
+        "Minnebeskyttelse (memory protection)",
+        "Tidsavbrudd (timer interrupts)"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Ifølge pensum krever sikker kjerneisolasjon tre maskinvarestøtter: privilegerte instruksjoner (inkl. modusbit), minnebeskyttelse (MMU/base-bounds) og timer-avbrudd så brukerprosesser ikke kan monopolisere CPU. Programteller finnes på alle CPU-er uansett beskyttelse.",
+      "keyPoints": [
+        "Tre kjernekrav: privilegerte instruksjoner, minnebeskyttelse og timer interrupts",
+        "Programteller er en generell CPU-del, ikke en beskyttelsesmekanisme"
+      ]
+    },
+    {
+      "id": "os_pq_14",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 3",
+      "prompt": "Hva er et eksempel på en privilegert instruksjon (som bare kan kjøres i kjernemodus)?",
+      "options": [
+        "Deaktivere avbrudd (disable interrupts)",
+        "Hoppinstruksjon (branch)",
+        "Addere innholdet i to CPU-registre",
+        "Lese en tillatt minneadresse inn i et register"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Dersom et brukerprogram kunne slå av avbrudd, kunne det hindret timer-avbruddet i å vekke kjernen og dermed tatt over CPU-en permanent. Derfor er disable interrupts privilegert.",
+      "keyPoints": [
+        "Å slå av avbrudd må begrenses til kjernemodus så brukere ikke kan låse CPU-en"
+      ]
+    },
+    {
+      "id": "os_pq_15",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 3",
+      "prompt": "Hva inneholder kode-/tekstsegmentet (code/text section) i en prosess' minneoppsett?",
+      "options": [
+        "Kjørbare maskinkodeinstruksjoner",
+        "Statiske og globale variabler",
+        "Lokale funksjonsvariabler",
+        "Dynamisk allokerte variabler"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Text-/kodesegmentet inneholder programmets kompilerte maskininstruksjoner og markeres normalt som read-only og kjørbar.",
+      "keyPoints": [
+        "Text segment = kjørbare instruksjoner"
+      ]
+    },
+    {
+      "id": "os_pq_16",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 3",
+      "prompt": "Hva inneholder datasegmentet (data segment) i en prosess' minneoppsett?",
+      "options": [
+        "Statiske og globale variabler",
+        "Dynamiske variabler fra malloc()",
+        "Lokale variabler inne i funksjoner",
+        "Kjørbare instruksjoner"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Datasegmentet lagrer globale og statiske variabler som lever gjennom hele prosessens levetid.",
+      "keyPoints": [
+        "Data segment = globale og statiske variabler"
+      ]
+    },
+    {
+      "id": "os_pq_17",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 3",
+      "prompt": "Hva inneholder stacksegmentet i en prosess' minneoppsett?",
+      "options": [
+        "Lokale variabler og returadresser knyttet til funksjonskall",
+        "Kjørbare instruksjoner",
+        "Dynamisk allokerte variabler på heap",
+        "Statiske og globale variabler"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Hvert funksjonskall legger en stack-ramme (stack frame) med lokale variabler, parametre og returadresse på stacken.",
+      "keyPoints": [
+        "Stack segment = lokale funksjonsvariabler og returadresser"
+      ]
+    },
+    {
+      "id": "os_pq_18",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 4",
+      "prompt": "Sant eller usant: Overganger mellom bruker- og kjernemodus forekommer hyppig under kjøring av et typisk program.",
+      "options": [
+        "Sant (True)",
+        "Usant (False)"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Sant – typiske programmer utfører jevnlig I/O-systemkall (read, write), minneallokering og blir jevnlig avbrutt av timer- og enhetsavbrudd.",
+      "keyPoints": [
+        "Systemkall og avbrudd gjør modusbytter svært vanlige i praksis"
+      ]
+    },
+    {
+      "id": "os_pq_19",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 4",
+      "prompt": "Hvilket av følgende krever normalt IKKE et modusbytte (mode transfer)?",
+      "options": [
+        "Å hente neste programinstruksjon i vanlig brukerkode",
+        "Et maskinvareavbrudd (interrupt)",
+        "Et systemkall (system call)",
+        "Et prosessorunntak (processor exception)"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Vanlig instruksjonshenting og beregning i brukermodus skjer direkte på CPU-en i brukermodus uten innblanding fra kjernen.",
+      "keyPoints": [
+        "Henting av vanlig brukerinstruksjon krever ikke modusbytte",
+        "Avbrudd, systemkall og unntak overfører kontroll til kjernen"
+      ]
+    },
+    {
+      "id": "os_pq_20",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 4",
+      "prompt": "Hvordan defineres et prosessorunntak (processor exception)?",
+      "options": [
+        "En maskinvarehendelse forårsaket synkront av kjøringen av en instruksjon i brukerprogrammet (f.eks. divisjon med null).",
+        "Et asynkront signal til prosessoren fra en ekstern enhet.",
+        "Et asynkront signal fra kjernen til en brukerprosess.",
+        "En hendelse forårsaket av at en avbruddshåndterer fullfører."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Et prosessorunntak utløses direkte av utførelsen av gjeldende instruksjon (som ulovlig adresse, page fault, privilegiefeil eller divisjon med null) og sender kontrollen til kjernens unntakshåndterer.",
+      "keyPoints": [
+        "Utløst synkront av en programinstruksjon",
+        "Forskjellig fra eksterne asynkrone maskinvareavbrudd"
+      ]
+    },
+    {
+      "id": "os_pq_21",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 4",
+      "prompt": "Hvordan defineres et systemkall (system call)?",
+      "options": [
+        "En kontrollert overgang inn i operativsystemkjernen på forespørsel fra brukerprogrammet (for en privilegert tjeneste).",
+        "Et periodisk timer-avbrudd som overfører kontrollen til kjernen.",
+        "En vanlig betinget hoppinstruksjon inne i brukerprogrammet.",
+        "Et vilkårlig asynkront hopp fra kjerne til brukermodus."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Når et brukerprogram trenger kjernetjenester (som filåpning, nettverk eller prosessopprettelse), utfører det en trap/syscall-instruksjon som ber kjernen overta.",
+      "keyPoints": [
+        "Forespurt synkront av brukerprogrammet",
+        "Gir kontrollert inngang til kjernen via forhåndsdefinert grensesnitt"
+      ]
+    },
+    {
+      "id": "os_pq_22",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 4",
+      "prompt": "En overgang fra kjernemodus til brukermodus skjer i alle de følgende situasjonene, UNNTATT:",
+      "options": [
+        "Når en prosess avsluttes (process termination)",
+        "Når en ny prosess startes opp første gang",
+        "Ved kontekstbytte (context switch til en annen brukerprosess)",
+        "Ved gjenopptakelse etter et avbrudd (resume after interrupt)"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Når en prosess avslutter (exit), finnes det ingen brukerprosess å returnere til – kontrollen forblir i kjernen som velger en ny klar prosess (som så får kjerne->bruker-bytte).",
+      "keyPoints": [
+        "Avslutning av prosess returnerer aldri tilbake til den døde brukerprosessen",
+        "Ny prosess, kontekstbytte og retur fra avbrudd bytter fra kjerne til brukermodus"
+      ]
+    },
+    {
+      "id": "os_pq_23",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 5",
+      "prompt": "CPU-en blir avbrutt (interrupted) i alle de følgende situasjonene, UNNTATT:",
+      "options": [
+        "Når en vanlig lesing fra RAM (memory read) er ferdig",
+        "Når en I/O-enhet er ferdig med å behandle en forespørsel",
+        "Når en DMA-overføring (Direct Memory Access) er fullført",
+        "Når en periodisk maskinvaretimer vekker kjernen"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Minneaksess (RAM/cache-read) håndteres synkront av CPU og minnekontrolleren uten avbrudd. I/O-enheter, DMA-kontrollere og timere bruker derimot avbrudd.",
+      "keyPoints": [
+        "Vanlig RAM-lesing utløser ikke maskinvareavbrudd",
+        "Enheter, DMA og timere bruker interrupts"
+      ]
+    },
+    {
+      "id": "os_pq_24",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 5",
+      "prompt": "Hva er hovedfordelen med Direct Memory Access (DMA) sammenlignet med programmert I/O (programmed I/O)?",
+      "options": [
+        "CPU-en slipper å være involvert i flyttingen av hver enkelt byte mellom enhet og RAM.",
+        "Enheter som bruker DMA trenger ikke tilgang til minnebussen.",
+        "DMA krever mindre maskinvare enn programmert I/O.",
+        "Programmert I/O baserer seg kun på interrupts for hver byte."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Ved DMA kopierer en egen DMA-kontroller hele blokker direkte til/fra RAM over minnebussen, slik at CPU-en kan gjøre nyttig arbeid og bare får ett avbrudd når hele blokken er ferdig.",
+      "keyPoints": [
+        "CPU slipper å kopiere data ord-for-ord",
+        "DMA-kontroller flytter blokker direkte til RAM og sender ett interrupt til slutt"
+      ]
+    },
+    {
+      "id": "os_pq_25",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 5",
+      "prompt": "Hva slags datastruktur er avbruddsvektoren (interrupt vector)?",
+      "options": [
+        "En tabell av pekere til avbruddshåndterere (interrupt handlers) i kjernen",
+        "En tabell av pekere til vilkårlige steder i kjerne-heapen",
+        "En enkelt peker til én interrupt-stack",
+        "En lenket liste av oppføringer i prosesskontrollblokken"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Avbruddsvektortabellen indekseres etter avbruddsnummer/unntaksnummer og inneholder startadressen til den tilhørende håndteringsrutinen i kjernen.",
+      "keyPoints": [
+        "Tabell med funksjonspekere til kjernens interrupt- og unntakshåndterere"
+      ]
+    },
+    {
+      "id": "os_pq_26",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 5",
+      "prompt": "Hvem setter opp innholdet i avbruddsvektoren (interrupt vector)?",
+      "options": [
+        "Operativsystemkjernen (ved oppstart)",
+        "BIOS alene for alle moderne systemkall under kjøring",
+        "Prosessoren (CPU) automatisk",
+        "DMA-kontrolleren"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Operativsystemkjernen setter opp avbruddsvektortabellen under oppstart slik at hvert maskinvareavbrudd og unntak peker trygt til kjernens egne håndteringsfunksjoner.",
+      "keyPoints": [
+        "Operativsystemkjernen konfigurerer avbruddsvektoren ved boot"
+      ]
+    },
+    {
+      "id": "os_pq_27",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 5",
+      "prompt": "Hva er en av de aller første handlingene CPU-en gjør når et maskinvareavbrudd mottas?",
+      "options": [
+        "Avbrudd deaktiveres (maskeres) for å beskytte starten av håndteringen.",
+        "Nye avbrudd aktiveres umiddelbart.",
+        "Avbruddshåndtereren kjøres på brukerprosessens stack.",
+        "Et nytt avbrudd sendes tilbake til CPU-en som bekreftelse."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Ved mottak av et avbrudd deaktiverer CPU-en avbrudd automatisk, bytter til kjernemodus og kjernens interrupt stack, og lagrer kontekst (PC, status) så ikke nøstede avbrudd ødelegger tilstanden.",
+      "keyPoints": [
+        "Avbrudd deaktiveres innledningsvis under kontekstlagring / top-half"
+      ]
+    },
+    {
+      "id": "os_pq_28",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 5",
+      "prompt": "Alle de følgende er nødvendige for sikker håndtering av avbrudd, UNNTATT:",
+      "options": [
+        "Avbruddshåndterere som utfører brukerprogramkode direkte i kjernemodus",
+        "Transparent og gjenstartbar utførelse (restartable execution)",
+        "Atomisk kontrolloverføring",
+        "Et begrenset sett av definerte inngangspunkter inn til kjernen"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En avbruddshåndterer må aldri kjøre utrygg brukerkode direkte i kjernemodus; det ville ødelagt hele beskyttelsesmodellen. Den krever atomisk overføring, få faste inngangspunkter og sømløs gjenopptakelse.",
+      "keyPoints": [
+        "Kjernen må aldri utføre brukerkode ukritisk i avbruddskontekst",
+        "Krever atomisk hopp, begrensede entrypoints og transparent gjenstart"
+      ]
+    },
+    {
+      "id": "os_pq_29",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "hard",
+      "source": "IDATT2202 Pensumquiz – Modul 6",
+      "prompt": "Hva siktes det til med begrepet «fleksibilitet» (flexibility) i design av operativsystemer (jf. mikrokjernens filosofi)?",
+      "options": [
+        "At kjernefunksjonalitet skilles fra øvrige OS-tjenester slik at disse tjenestene kan kjøres og byttes ut i brukermodus (userland).",
+        "At kjernen har innebygde drivere for alle tenkelige I/O-enheter.",
+        "Et enkelt systemkall-grensesnitt som kan portes uten å skrive om applikasjoner.",
+        "Et svært komplekst systemkall-grensesnitt som krever omskriving ved oppdatering."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "I pensum skiller man mellom portabilitet (flyttbarhet til ny maskinvare) og fleksibilitet: fleksibilitet oppnås ved å holde kjernen minimal og la filsystem, nettverk og drivere kjøre modulært på brukernivå.",
+      "keyPoints": [
+        "Separasjon av grunnleggende kjerne fra utbyttbare brukermodus-tjenester"
+      ]
+    },
+    {
+      "id": "os_pq_30",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 6",
+      "prompt": "Hvorfor må ressursforvaltning og beskyttelse i et systemkall-grensesnitt håndheves av kjernen og ikke overlates til brukerprogrammene selv?",
+      "options": [
+        "Fordi brukerprogrammer ellers enkelt kunne hoppet over beskyttelsessjekker eller monopolisert ressurser.",
+        "Fordi kjernekode alltid er skrevet i det trygge språket C.",
+        "Fordi kjernekode alltid er skrevet i Java.",
+        "Fordi kjernekode per definisjon har færre programmeringsfeil."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Brukerprogrammer er uprivilegerte og kan være både feilbefengte og ondsinnede. Bare en isolert kjerne i kjernemodus kan sikkert håndheve grenser og rettigheter.",
+      "keyPoints": [
+        "Ubetrodde brukerprogrammer kunne omgatt sjekker og tatt alle ressurser"
+      ]
+    },
+    {
+      "id": "os_pq_31",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 7",
+      "prompt": "Hvilken definisjon av en tråd (thread) er mest presis?",
+      "options": [
+        "En separat planleggbar (schedulable) sekvens av instruksjoner som utfører en bestemt oppgave.",
+        "En hvilken som helst sekvens av instruksjoner, ikke nødvendigvis separat planleggbar.",
+        "En avbruddshåndterer i kjerneminnet.",
+        "En helt separat tungvekt-prosess med eget virtuelt minne."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En tråd er den minste enheten CPU-planleggeren skedulerer – en separat utførelsesstrøm med egen PC og stack inne i en prosess.",
+      "keyPoints": [
+        "Separat planleggbar instruksjonssekvens (schedulable execution sequence)"
+      ]
+    },
+    {
+      "id": "os_pq_32",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 7",
+      "prompt": "Hvilket av følgende programmer trenger IKKE flere tråder for å fungere normalt?",
+      "options": [
+        "Et kommandolinjeverktøy som leser og skriver ut innholdet av flere filer én etter én (sekvensielt)",
+        "En moderne tekstbehandler med bakgrunnslagring og stavekontroll",
+        "En moderne nettleser med flere faner og nettverkskall",
+        "Et kommandolinjeverktøy for å laste ned flere filer samtidig parallelt"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Et rent sekvensielt CLI-verktøy (som `cat`) utfører én oppgave om gangen fra start til slutt og har ingen nytte av ekstra tråder.",
+      "keyPoints": [
+        "Sekvensiell behandling uten samtidig I/O eller interaktivt GUI trenger bare én tråd"
+      ]
+    },
+    {
+      "id": "os_pq_33",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 7",
+      "prompt": "POSIX-kallet `pthread_create()` er konseptuelt analogt med hvilket systemkall (eller kombinasjon) på prosessnivå?",
+      "options": [
+        "`fork()` etterfulgt av `exec()`",
+        "`fork()` alene",
+        "`exec()` etterfulgt av `wait()`",
+        "`create()`"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "På prosessnivå kloner `fork()` forelderen og `exec()` starter en ny valgt oppgave. `pthread_create()` kombinerer opprettelse av en ny utførelsesstrøm med å starte den direkte i en oppgitt startfunksjon – analogt til `fork()` + `exec()`.",
+      "keyPoints": [
+        "Oppretter ny utførelseskontekst og starter den på en angitt funksjon",
+        "Tilsvarer fork() + exec() på prosessnivå"
+      ]
+    },
+    {
+      "id": "os_pq_34",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 8",
+      "prompt": "Hva er grunnideen bak adresseoversettelse (address translation)?",
+      "options": [
+        "Å oversette virtuelle minneadresser til fysiske RAM-adresser transparent for brukerprogrammet.",
+        "At hver prosess kun bruker fysiske adresser direkte uten MMU.",
+        "Å oversette fysiske adresser til virtuelle kun i kjernemodus.",
+        "At alle kjørende prosesser deler eksakt samme base- og bound-register."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Maskinvaren (MMU) oversetter kontinuerlig prosessens virtuelle adresser til faktiske fysiske adresser i RAM, slik at hvert program tror det har sitt eget private minne.",
+      "keyPoints": [
+        "Transparent oversettelse fra virtuell til fysisk adresse",
+        "Gir isolasjon og fleksibel minneplassering"
+      ]
+    },
+    {
+      "id": "os_pq_35",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 8",
+      "prompt": "Hva bør skje dersom en adresse under oversettelse viser seg å være ugyldig (utenfor tillatte områder)?",
+      "options": [
+        "Det skal utløses et prosessorunntak (exception) så kjernen kan håndtere feilen eller terminere prosessen.",
+        "Adressen skal oversettes automatisk til nullpekeren (0x0).",
+        "Et I/O-avbrudd skal tvinge et vanlig kontekstbytte uten feilmelding.",
+        "Hele CPU-en må stoppe permanent og slå av maskinen."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Ved ugyldig minneadresse (eller manglende rettighet) reiser MMU et unntak (page fault / segmentation fault) til kjernen.",
+      "keyPoints": [
+        "Utløser prosessorunntak inn til kjernen"
+      ]
+    },
+    {
+      "id": "os_pq_36",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 8",
+      "prompt": "Når oppstår en segmenteringsfeil (segmentation fault)?",
+      "options": [
+        "Når en prosess forsøker å aksessere en minneadresse utenfor et av sine lovlige segmenter (eller med feil rettighet).",
+        "Når prosessen prøver å dividere med null.",
+        "Når prosessen har opprettet for mange tråder samtidig.",
+        "Når en fil på harddisken er slettet."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En segmentation fault skjer når en minneaksess faller utenfor prosessens gyldige adresseområder/segmentgrenser eller bryter lese-/skrive-/kjørerettigheter.",
+      "keyPoints": [
+        "Tilgang utenfor prosessens gyldige segmenter/grenser"
+      ]
+    },
+    {
+      "id": "os_pq_37",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 8",
+      "prompt": "Hvordan kan to eller flere prosesser kommunisere via segmentert minne?",
+      "options": [
+        "Kjernen gir prosessene tilgang til et felles segment som mappes inn i hver av prosessenes adresseområder.",
+        "Prosessene utløser bevisst segmentation faults for å sende biter gjennom kjernen.",
+        "Prosessene må bruke et systemkall for hver enkelt byte som skal leses.",
+        "Hver prosess søker gjennom hele fysiske RAM til den gjetter adressen."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Ved å peke segmenttabell-oppføringer (eller sidetabeller) i to prosesser mot samme fysiske minneområde kan prosessene dele minne direkte og svært raskt.",
+      "keyPoints": [
+        "Kjernen mapper samme fysiske segment inn i begge prosessers virtuelle adresseområder"
+      ]
+    },
+    {
+      "id": "os_pq_38",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 9",
+      "prompt": "Hva er hovedmålet med minnehierarkiet (registre -> L1/L2/L3 cache -> RAM -> disk)?",
+      "options": [
+        "Å gi brukerprogrammer illusjonen av et svært stort og samtidig svært raskt minnesystem.",
+        "Å gi illusjonen av at et brukerprogram eier CPU-en alene.",
+        "Å beskytte kjernen mot skadelig programvare.",
+        "Å lage redundante sikkerhetskopier på harddisken automatisk."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Minnehierarkiet kombinerer små, ekstremt raske cacher øverst med stor, rimelig lagring nederst for å utnytte lokalitet og oppnå både høy hastighet og stor kapasitet.",
+      "keyPoints": [
+        "Kombinerer hastigheten til cache med størrelsen til RAM/disk"
+      ]
+    },
+    {
+      "id": "os_pq_39",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 9",
+      "prompt": "Hva betyr et «cache hit»?",
+      "options": [
+        "Dataene for den etterspurte minneadressen finnes allerede i cachen.",
+        "Dataene finnes ikke i cachen, så de må hentes fra RAM.",
+        "Det finnes en oppføring i cachen, men selve datafeltet er tomt.",
+        "En tidsnær adresse ligger der, men ikke selve forespurte adresse."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Ved cache hit finner prosessoren gyldige data for forespurt adresse direkte i hurtigminnet uten å vente på tregere hovedminne.",
+      "keyPoints": [
+        "Etterspurte data ligger gyldig i cachen"
+      ]
+    },
+    {
+      "id": "os_pq_40",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 9",
+      "prompt": "Hva refererer romlig lokalitet (spatial locality) til?",
+      "options": [
+        "Minneadresser i nærheten av nylig aksesserte adresser vil sannsynligvis brukes i nær fremtid.",
+        "Minneadresser som nylig er brukt vil sannsynligvis brukes igjen snart (temporal lokalitet).",
+        "Nylig brukte adresser vil trolig ikke brukes igjen.",
+        "Nærliggende adresser vil trolig ikke brukes."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Romlig/spatial lokalitet betyr at når adresse X leses, blir X+1, X+2 osv. ofte lest rett etterpå – f.eks. når man itererer over en array eller henter påfølgende instruksjoner.",
+      "keyPoints": [
+        "Adresser fysisk nær nylig brukte adresser aksesseres snart"
+      ]
+    },
+    {
+      "id": "os_pq_41",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 9",
+      "prompt": "Når fungerer forhåndshenting (prefetching) i minnet aller best?",
+      "options": [
+        "Når det er høy romlig lokalitet (spatial locality) i minneaksessene (f.eks. sekvensiell lesing).",
+        "Når minneaksesser skjer helt tilfeldig (random access).",
+        "Når koden inneholder svært mange hopp og forgreninger.",
+        "Utelukkende når all kode har ren temporal lokalitet uten sekvensielle data."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Prefetching henter neste blokk/cache-linje i forveien. Når adgangsmønsteret er sekvensielt/forutsigbart (spatial lokalitet), er de forhåndshentede dataene klare før CPU-en spør etter dem.",
+      "keyPoints": [
+        "Spatial lokalitet gjør neste minneadresse forutsigbar for prefetching"
+      ]
+    },
+    {
+      "id": "os_pq_42",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 10",
+      "prompt": "Når oppstår et datakappløp / race condition?",
+      "options": [
+        "Når oppførselen eller resultatet til et program avhenger av hvordan operasjoner mellom ulike tråder flettes (interleaving).",
+        "Når én tråd starter før en annen tråd avslutter.",
+        "Når én tråd avslutter før en annen tråd starter.",
+        "Når programmets oppførsel er fullstendig uavhengig av trådrekkefølgen."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En race condition oppstår når flere tråder aksesserer delte data (minst én skriver) uten synkronisering, slik at utfallet avhenger av tilfeldig timing/context switching.",
+      "keyPoints": [
+        "Utfallet avhenger av uforutsigbar fletting (interleaving) av tråder"
+      ]
+    },
+    {
+      "id": "os_pq_43",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 10",
+      "prompt": "Hvilket av følgende er IKKE en gyldig løsning på en race condition?",
+      "options": [
+        "Å bruke et vanlig usynkronisert globalt variabel-flagg for å styre tilgang til kritisk seksjon.",
+        "Å bruke en mutex-lås rundt kritisk seksjon.",
+        "Å bruke en semafor for å beskytte kritisk seksjon.",
+        "Å bruke Petersons algoritme for to tråder (med minnebarrierer)."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En vanlig global `int lock = 0`-variabel har selv en race condition mellom testen (`while (lock == 1);`) og settingen (`lock = 1;`): begge trådene kan se 0 samtidig.",
+      "keyPoints": [
+        "Vanlig global variabel uten atomisk test-and-set feiler pga. kappløp mellom sjekk og oppdatering"
+      ]
+    },
+    {
+      "id": "os_pq_44",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 10",
+      "prompt": "Hvilket av følgende er et eksempel på en ekte atomisk operasjon i maskinvare?",
+      "options": [
+        "En maskinvare-instruksjon som `test-and-set`",
+        "Alle instruksjonene inne i en hel avbruddshåndterer",
+        "Sekvensen `load r1, x; add r2, r1, 1; store x, r2`",
+        "Et komplett C-bibliotekskall for å lese en filbyte"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "`test-and-set` (eller `compare-and-swap`) utfører både lesing og oppdatering udelelig i ett atomisk steg på maskinvarebussen. En tre-instruksjons load-add-store kan avbrytes mellom stegene.",
+      "keyPoints": [
+        "test-and-set utføres udelelig av CPU-maskinvaren"
+      ]
+    },
+    {
+      "id": "os_pq_45",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 10",
+      "prompt": "Innen samtidighetsteori: Hva betyr sikkerhetsegenskapen (the safety property)?",
+      "options": [
+        "At et program aldri går inn i en ugyldig eller dårlig tilstand (\"something bad never happens\").",
+        "At et program før eller siden garantert når en god tilstand (\"something good eventually occurs\" = liveness)."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Safety betyr «ingenting galt skjer noen gang» (f.eks. gjensidig utelukkelse holder alltid), mens liveness betyr «noe godt skjer til slutt» (f.eks. ingen deadlock/utsulting).",
+      "keyPoints": [
+        "Safety = noe dårlig skjer aldri",
+        "Liveness = noe godt skjer til slutt"
+      ]
+    },
+    {
+      "id": "os_pq_46",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 10",
+      "prompt": "Hva er «busy waiting»?",
+      "options": [
+        "Å bruke CPU-en aktivt i en løkke for å sjekke gjentatte ganger om en ressurs/lås er ledig.",
+        "Å bruke avbrudd eller condition variables for å bli vekket når ressursen blir fri.",
+        "At en tråd aldri slipper inn i ready-køen.",
+        "At en tråd aldri forlater wait-køen."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Busy waiting (aktiv venting) betyr at tråden spinner og bruker 100 % av tildelt CPU-tid på å spørre «er låsen klar ennå?», i stedet for å sove til den vekkes.",
+      "keyPoints": [
+        "Tråden spinner på CPU og sjekker tilstanden i en løkke"
+      ]
+    },
+    {
+      "id": "os_pq_47",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 10",
+      "prompt": "Kan en vanlig mutex-lås (lock) holdes av mer enn én tråd samtidig?",
+      "options": [
+        "Nei, en mutex beskytter kritisk seksjon gjennom gjensidig utelukkelse (mutual exclusion).",
+        "Ja, en mutex slipper inn opptil tre tråder samtidig."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En lås/mutex sikrer gjensidig utelukkelse: maksimalt én tråd kan eie låsen om gangen (mens en generell tellende semafor med startverdi > 1 kan slippe inn flere).",
+      "keyPoints": [
+        "Bare én tråd av gangen kan eie en mutex-lås"
+      ]
+    },
+    {
+      "id": "os_pq_48",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 10",
+      "prompt": "Når er det trygt og riktig å kalle `wait()`, `signal()` eller `broadcast()` på en tilstandsvariabel (condition variable)?",
+      "options": [
+        "Når tråden er inne i den kritiske seksjonen (altså holder den tilhørende mutex-låsen).",
+        "Utenfor den kritiske seksjonen (uten å holde låsen)."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Tilstandsvariabler må alltid brukes mens man holder mutex-låsen for å unngå tapt vekkelsessignal (lost wakeup) mellom sjekk av betingelsen og søvn.",
+      "keyPoints": [
+        "Man må holde låsen når man kaller wait(), signal() og broadcast()"
+      ]
+    },
+    {
+      "id": "os_pq_49",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 10",
+      "prompt": "En tråd returnerer fra `wait()` på en tilstandsvariabel (Mesa-semantikk). Hva må skje videre?",
+      "options": [
+        "Låsen tas på nytt (automatisk av wait), og tråden må sjekke delt tilstand i en `while`-løkke i tilfelle spurious wakeup eller at en annen tråd tok tilstanden.",
+        "Låsen tas på nytt og tilstanden sjekkes kun én gang med en `if`-setning.",
+        "Tråden fortsetter rett videre uten å sjekke tilstanden på nytt.",
+        "Tråden må aldri eie noen lås etter wait()."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Med Mesa-semantikk (som POSIX pthreads bruker) tar `wait()` tilbake låsen før den returnerer, men en annen tråd kan ha endret tilstanden i mellomtiden – derfor alltid `while (!ready) wait(...)`.",
+      "keyPoints": [
+        "Re-acquire lock skjer inni wait()",
+        "Tilstanden må sjekkes på nytt i en while-løkke"
+      ]
+    },
+    {
+      "id": "os_pq_50",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 11",
+      "prompt": "MCS-låser (Mellor-Crummey & Scott) og RCU (Read-Copy-Update) er utviklet spesielt for å løse hvilket problem?",
+      "options": [
+        "Låskamp (lock contention) og dårlig skalerbarhet på systemer med mange kjerner",
+        "Manglende atomiske instruksjoner i enkeltkjerne-CPU-er",
+        "Utsulting av enkle leseoperasjoner i FIFO-kø",
+        "Manglende minnebeskyttelse mellom brukerprosesser"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Enkle spinlocks sender massive cache-invalideringer til alle kjerner når mange kjemper om samme lås. MCS (spinn på lokal kønode) og RCU (lås-fri lesing) fjerner slik skalerbarhetsflaskehals.",
+      "keyPoints": [
+        "Reduserer lock contention og koherenstrafikk på flerkjerne-CPU-er"
+      ]
+    },
+    {
+      "id": "os_pq_51",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "planlegging",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 12",
+      "prompt": "Hvilken påstand beskriver korrekt First-In-First-Out (FIFO)-planlegging?",
+      "options": [
+        "Jobber kjøres helt til de er ferdige, i nøyaktig den rekkefølgen de ankommer.",
+        "Jobber kjøres helt til de er ferdige, sortert etter korteste lengde først.",
+        "Jobber kjøres i ankomstrekkefølge med små tidskvanta i sirkel.",
+        "Korteste jobb får alltid avbryte en lengre jobb som allerede kjører."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "FIFO (eller FCFS) er ikke-preemptiv og kjører hver prosess ferdig (eller til den blokkerer) i kørekkefølgen den kom inn.",
+      "keyPoints": [
+        "Ikke-preemptiv; kjører til fullførelse i ankomstrekkefølge"
+      ]
+    },
+    {
+      "id": "os_pq_52",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "planlegging",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 12",
+      "prompt": "Hvilket av følgende hverdagsscenarier ligner mest på hvordan en Multi-Level Feedback Queue (MLFQ / MFQ) fungerer?",
+      "options": [
+        "Kasseområdet på et supermarked med ekspresskasser (10 varer eller færre) i tillegg til vanlige kasser",
+        "Et vanlig trafikkryss med rundkjøring",
+        "Et venterom hos tannlegen med faste avtaletider",
+        "En kø der alle varer må telles før noen får gå inn i butikken"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "I pensum (Anderson & Dahlin) sammenlignes MLFQ med ekspresskasser i supermarkedet: korte oppgaver (få varer) kommer raskt gjennom høy-prioritetskøen, mens tunge jobber som bruker opp kvantumet sitt flyttes til lengre vanlige køer.",
+      "keyPoints": [
+        "Ekspresskasser slipper korte oppgaver raskt gjennom uten å vente på kjempekjøp"
+      ]
+    },
+    {
+      "id": "os_pq_53",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "planlegging",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 12",
+      "prompt": "Hvilken av følgende planleggingsalgoritmer unngår utsulting (starvation) av jobber?",
+      "options": [
+        "Round Robin",
+        "Shortest Job First (SJF) uten aldring",
+        "Strenge prioritetskøer med FIFO per nivå uten aldring",
+        "Ren First-In-First-Out der en jobb kan kjøre i en evig løkke (uten preemption)"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Med Round Robin og fast tidskvantum garanteres alle klare jobber i køen jevnlig CPU-tid innenfor begrenset ventetid, mens SJF/faste prioritetskøer kan sulte lange/lavprioriterte jobber.",
+      "keyPoints": [
+        "Round Robin gir alle klare jobber garantert tur og unngår starvation"
+      ]
+    },
+    {
+      "id": "os_pq_54",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "planlegging",
+      "difficulty": "hard",
+      "source": "IDATT2202 Pensumquiz – Modul 12",
+      "prompt": "Hvilket problem i ren Round Robin-planlegging forsøker «Max-min fairness» å løse?",
+      "options": [
+        "At I/O-bundne oppgaver fullfører mye saktere enn om de hadde sin rettferdige del av CPU-en (fordi de gir fra seg restkvantumet sitt hele tiden).",
+        "At I/O-bundne oppgaver alltid tar 100 % av CPU-en.",
+        "At CPU-bundne oppgaver aldri får kjørt i Round Robin.",
+        "At alle jobber i FIFO blir ferdige på samme tidspunkt."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En I/O-bundet oppgave bruker bare korte glimt av CPU før den blokkerer på disk/nettverk. Under vanlig Round Robin får den én kort plass i køen per runde og må vente full runde bak tunge CPU-jobber; Max-min fairness sørger for at oppgaver som trenger mindre CPU får dekket behovet først.",
+      "keyPoints": [
+        "I/O-bundne oppgaver straffes av å havne bakerst etter korte CPU-glimt i vanlig RR",
+        "Max-min fairness prioriterer den som hittil har fått minst ressursbruk"
+      ]
+    },
+    {
+      "id": "os_pq_55",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "filsystemer",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 13",
+      "prompt": "Hvilket av følgende er IKKE et eksempel på fil-metadata?",
+      "options": [
+        "Selv filinnholdet (dataene inne i filen)",
+        "Fileier (owner)",
+        "Tidspunkt for siste endring (modification time)",
+        "Filnavn"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Metadata beskriver informasjon OM filen (eier, størrelse, rettigheter, tidsstempler, navn), mens selve bytestrømmen inne i filen er fildata (innhold).",
+      "keyPoints": [
+        "Filinnhold er data, ikke metadata"
+      ]
+    },
+    {
+      "id": "os_pq_56",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "filsystemer",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 13",
+      "prompt": "Hvilken sti angir korrekt rotkatalogen (root directory) i et Unix-filsystem?",
+      "options": [
+        "/",
+        "/root",
+        "/home/root",
+        "/sys"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "I Unix/Linux heter selve rotmappen øverst i filtrreet `/`. (`/root` er bare hjemmemappen til root-brukeren.)",
+      "keyPoints": [
+        "`/` er roten i hele filtrreet"
+      ]
+    },
+    {
+      "id": "os_pq_57",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "filsystemer",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 13",
+      "prompt": "Hva kjennetegner alltid en absolutt filsti i Unix?",
+      "options": [
+        "Stien begynner med tegnet `/`",
+        "Stien begynner aldri med `/`",
+        "Stien må inneholde `../`",
+        "Stien må inneholde `./`"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En absolutt sti starter alltid fra rotkatalogen `/` (uavhengig av nåværende arbeidskatalog), mens en relativ sti starter fra gjeldende mappe uten ledende `/`.",
+      "keyPoints": [
+        "Absolutt sti starter med `/`"
+      ]
+    },
+    {
+      "id": "os_pq_58",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "filsystemer",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensumquiz – Modul 13",
+      "prompt": "Hvilken ÉN påstand om harde lenker (hard links) og symbolske lenker (symlinks) er sann?",
+      "options": [
+        "Harde lenker er begrenset til oppføringer innenfor samme filsystem, mens symbolske lenker kan peke til filer på tvers av ulike filsystemer.",
+        "Å opprette en hard lenke legger til en helt ny inode; å lage en symbolsk lenke oppretter ingen ny inode.",
+        "Harde lenker kan ikke slettes med `rm`/`unlink`, mens symbolske lenker kan slettes.",
+        "Harde lenker kan peke på både filer og kataloger vilkårlig, mens symlinks bare virker på filer."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "En hard link peker direkte til et inode-nummer (som bare er unikt innen ett filsystem), og oppretter ingen ny inode. En symlink har derimot en egen liten inode som lagrer en tekststi – og kan derfor peke både til andre filsystemer og til mapper.",
+      "keyPoints": [
+        "Hard link: deler inode, begrenset til samme filsystem",
+        "Symlink: egen inode med tekststi, fungerer på tvers av filsystemer og mot mapper"
+      ]
+    },
+    {
+      "id": "os_pq_59",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "sikkerhet",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 14",
+      "prompt": "Hvordan defineres autorisasjon (authorisation) innen sikkerhet?",
+      "options": [
+        "Å avgjøre hvem som har tillatelse til å gjøre hva (tilgangskontroll etter at brukeren er identifisert).",
+        "Hvordan vi vet/verifiserer hvem brukeren er (det er autentisering).",
+        "Hvor brukeren befinner seg geografisk.",
+        "Tilstedeværelsen av flerfaktor-innlogging alene."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Autentisering svarer på «hvem er du?», mens autorisasjon svarer på «hva har du lov til å gjøre?».",
+      "keyPoints": [
+        "Autorisasjon = hvem får lov til å gjøre hva",
+        "Autentisering = verifisere brukerens identitet"
+      ]
+    },
+    {
+      "id": "os_pq_60",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "sikkerhet",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 14",
+      "prompt": "Hva regnes som sikker lagring av passord på et operativsystem?",
+      "options": [
+        "Hvert passord får et eget unikt salt, hashes med en sikker hashfunksjon og lagres utilgjengelig for vanlige brukere (f.eks. /etc/shadow).",
+        "Passordet hashes uten salt i en lesbar fil.",
+        "Alle brukere deler samme globale salt før hashing.",
+        "Passordet lagres i klartekst i en fil som bare root kan lese."
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Sikker passordlagring kombinerer unikt tilfeldig salt per bruker + kryptografisk treg hash + streng tilgangskontroll (kun root/auth-tjeneste kan lese passordfilen).",
+      "keyPoints": [
+        "Unikt salt per passord + hashing + beskyttet lagringsfil (/etc/shadow)"
+      ]
+    },
+    {
+      "id": "os_pq_61",
+      "type": "flervalg",
+      "origin": "pensum",
+      "category": "sikkerhet",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensumquiz – Modul 14",
+      "prompt": "Hva er en «ciphertext»?",
+      "options": [
+        "Den krypterte utgaven av klarteksten (the encrypted plaintext)",
+        "Krypteringsnøkkelen",
+        "Dekrypteringsnøkkelen",
+        "Den ukrypterte klarteksten"
+      ],
+      "correctIndex": 0,
+      "modelAnswer": "Ciphertext er resultatet etter at klartekst (plaintext) er kryptert med en krypteringsalgoritme og en nøkkel.",
+      "keyPoints": [
+        "Ciphertext = kryptert klartekst"
+      ]
+    }
+  ]
+}

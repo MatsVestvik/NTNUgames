@@ -1,0 +1,104 @@
+{
+  "quiz": [
+    {
+      "question_number": 1,
+      "points": 1,
+      "question": "Dual-mode operation is accomplished by:",
+      "options": [
+        "Dividing physical memory into two regions: one for user processes and one for the kernel",
+        "Dividing the physical CPU into two virtual processors: one for user processes and one for the kernel",
+        "An interpreter in the kernel that checks whether the process has permission to execute the current instruction",
+        "A flag in the processor signifying whether the current execution mode is user- or kernel-mode"
+      ]
+    },
+    {
+      "question_number": 2,
+      "points": 1,
+      "question": "Which of the following is an example of the principle of least privilege?",
+      "options": [
+        "A user requires administrator access to close a web browser window.",
+        "A word processor runs in kernel-mode in order to be more responsive.",
+        "Graphical user interface (GUI) code is often a part of the OS, but rarely part of the kernel.",
+        "System files are writable by any user to make OS updates easier."
+      ]
+    },
+    {
+      "question_number": 3,
+      "points": 1,
+      "question": "All of the following hardware features are required for kernel protection against user processes except:",
+      "options": [
+        "Privileged instructions",
+        "Memory protection",
+        "Program counter",
+        "Timer interrupts"
+      ]
+    },
+    {
+      "question_number": 4,
+      "points": 1,
+      "question": "An example of a privileged instruction is:",
+      "options": [
+        "Branch",
+        "Disable interrupts",
+        "Add the contents of two registers",
+        "Fetch the contents of a memory address into a register"
+      ]
+    },
+    {
+      "question_number": 5,
+      "points": 1,
+      "question": "All of the following are limitations to base and bound memory protection except:",
+      "options": [
+        "No process isolation",
+        "Non-expandable heap and stack",
+        "Memory fragmentation",
+        "No shared memory"
+      ]
+    },
+    {
+      "question_number": 6,
+      "points": 1,
+      "question": "The code or text section of the process layout contains:",
+      "options": [
+        "Static and global variables",
+        "Executable instructions",
+        "Local variables",
+        "Dynamic variables"
+      ]
+    },
+    {
+      "question_number": 7,
+      "points": 1,
+      "question": "The data segment of the process layout contains:",
+      "options": [
+        "Static and global variables",
+        "Dynamic variables",
+        "Local variables",
+        "Executable instructions"
+      ]
+    },
+    {
+      "question_number": 8,
+      "points": 1,
+      "question": "The stack segment of the process layout contains:",
+      "options": [
+        "Executable instructions",
+        "Dynamic variables",
+        "Function/procedure local variables",
+        "Static and global variables"
+      ]
+    },
+    {
+      "question_number": 9,
+      "points": 1,
+      "question": "Address space layout randomisation is a technique used to:",
+      "options": [
+        "Reduce the chance of successful attack by malicious code by randomising the location of a process' program code",
+        "Reduce the chance of successful attack by malicious code by randomising the base and bound addresses of a process",
+        "Reduce the chance of successful attack by malicious code by randomising the location of a process' heap and stack",
+        "Isolate kernel and user process memory spaces"
+      ]
+    }
+  ]
+}
+```[cite: 5, 6]

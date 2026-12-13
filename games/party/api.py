@@ -179,6 +179,13 @@ PARTY_REGISTRY: Dict[str, Dict[str, Any]] = {
         "max_players": 16,
         "is_internal": False,
     },
+    "kartkamp": {
+        "name": "Kartkamp 3D",
+        "url_path": "/kartkamp/",
+        "min_players": 1,
+        "max_players": 16,
+        "is_internal": False,
+    },
     "verdenskart": {
         "name": "Verdenskart",
         "url_path": "/verdenskart/",
@@ -263,6 +270,21 @@ def cleanup_external_game_session(code: str, game_id: Optional[str], player_id: 
                             b_room.status = "finished"
         except Exception as err:
             print("Cleanup blokkskudd error:", err)
+
+    elif game_id == "kartkamp":
+        try:
+            from games.kartkamp.api import _rooms as kk_rooms, _rooms_lock as kk_lock
+            with kk_lock:
+                k_room = kk_rooms.get(code)
+                if k_room:
+                    with k_room.lock:
+                        if player_id and player_id in k_room.players:
+                            k_room.remove_player(player_id)
+                        else:
+                            k_room.status = "finished"
+                            k_room.bump()
+        except Exception as err:
+            print("Cleanup kartkamp error:", err)
 
     elif game_id == "verdenskart":
         try:
@@ -474,6 +496,25 @@ class PartyRoom:
                                 self.bump()
                 except Exception as b_err:
                     print("Error checking blokkskudd room state in party:", b_err)
+            elif self.current_game == "kartkamp":
+                effective_game_state = dict(self.game_state)
+                try:
+                    from games.kartkamp.api import _rooms as kk_rooms, _rooms_lock as kk_lock
+                    with kk_lock:
+                        kk_room = kk_rooms.get(self.code)
+                    if kk_room:
+                        with kk_room.lock:
+                            effective_game_state["status"] = kk_room.status
+                            if client_player_id:
+                                kk_p = kk_room.players.get(client_player_id)
+                                if kk_p and kk_p.get("left"):
+                                    effective_game_state["my_status"] = "left"
+                            if kk_room.status == "finished":
+                                self.current_game = None
+                                self.game_state = {}
+                                self.bump()
+                except Exception as k_err:
+                    print("Error checking kartkamp room state in party:", k_err)
             elif self.current_game == "verdenskart":
                 effective_game_state = dict(self.game_state)
                 try:
@@ -507,6 +548,12 @@ class PartyRoom:
                     phone_connected = ControllerHub.is_connected(self.code, client_player_id)
                 except Exception:
                     phone_connected = False
+                if not phone_connected:
+                    try:
+                        from games.kartkamp.controller import KartControllerHub
+                        phone_connected = KartControllerHub.is_connected(self.code, client_player_id)
+                    except Exception:
+                        pass
 
             return {
                 "ok": True,
@@ -2442,6 +2489,17 @@ class PartyAPI:
                         "route": "/blokkskudd/",
                     },
                     {
+                        "id": "kartkamp",
+                        "title": "Kartkamp 3D",
+                        "subtitle": "Mario Kart-inspirert 3D-racing med mobilratt!",
+                        "desc": "Drift gjennom 4 unike 3D-baner, bruk gjenstander og styr med tastatur eller telefonen som ratt!",
+                        "status": "ready",
+                        "badge": "Klar til å spilles",
+                        "players": "1–16 spillere",
+                        "icon": "/assets/icons/kartkamp.svg",
+                        "route": "/kartkamp/",
+                    },
+                    {
                         "id": "verdenskart",
                         "title": "Verdenskart",
                         "subtitle": "Fyll ut verdenskartet (1–16 spillere)",
@@ -3188,6 +3246,49 @@ class PartyAPI:
                             bs_rooms[code] = b_room
                     except Exception as err:
                         print("Error creating blokkskudd party room bridge:", err)
+                    room.bump()
+                elif game_id == "kartkamp":
+                    room.current_game = "kartkamp"
+                    room.game_state = {"settings": settings, "status": "lobby"}
+                    try:
+                        from games.kartkamp.api import _rooms as kk_rooms, _rooms_lock as kk_lock, KartkampRoom, PLAYER_PALETTE
+                        with kk_lock:
+                            host_player = room.players.get(room.host_id, {})
+                            track_id = str(settings.get("trackId", "gloshaugen"))
+                            laps = int(settings.get("laps", 3))
+                            cc_class = str(settings.get("ccClass", "150cc"))
+                            default_bots = 3 if len(room.players) <= 1 else 2
+                            bot_count = int(settings.get("botCount", default_bots))
+                            bot_difficulty = str(settings.get("botDifficulty", "medium"))
+                            host_color = host_player.get("color") or extract_color_from_avatar(host_player.get("avatar", "")) or PLAYER_PALETTE[0]["color"]
+
+                            k_room = KartkampRoom(
+                                code=code,
+                                host_name=host_player.get("name", "Spiller 1"),
+                                host_color=host_color,
+                                track_id=track_id,
+                                laps=laps,
+                                cc_class=cc_class,
+                                bot_count=bot_count,
+                                bot_difficulty=bot_difficulty,
+                                host_avatar=host_player.get("avatar", ""),
+                                host_id=room.host_id,
+                            )
+                            slot = 1
+                            for pid, pdata in room.players.items():
+                                if pid != room.host_id and len(k_room.players) < 16:
+                                    pal = PLAYER_PALETTE[slot % len(PLAYER_PALETTE)]
+                                    p_color = pdata.get("color") or extract_color_from_avatar(pdata.get("avatar", "")) or pal["color"]
+                                    k_room.add_player(
+                                        name=pdata.get("name", f"Spiller {slot + 1}")[:18],
+                                        color=p_color,
+                                        avatar=pdata.get("avatar", ""),
+                                        player_id=pid,
+                                    )
+                                    slot += 1
+                            kk_rooms[code] = k_room
+                    except Exception as err:
+                        print("Error creating kartkamp party room bridge:", err)
                     room.bump()
                 elif game_id == "verdenskart":
                     room.current_game = "verdenskart"

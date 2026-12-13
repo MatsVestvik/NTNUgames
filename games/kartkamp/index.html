@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="no">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kartkamp 3D • Mario Kart-inspirert Racing &amp; Mobilratt</title>
+
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/kartkamp.svg?v=1.0" />
+  <link rel="stylesheet" href="/hub.css" />
+  <link rel="stylesheet" href="/game-lobby.css" />
+  <link rel="stylesheet" href="/parallax-bg.css" />
+  <link rel="stylesheet" href="styles.css?v=1.0" />
+</head>
+
+<body class="kartkamp-page">
+  <!-- Parallax Background (visible in Lobby view) -->
+  <div class="dynamic-parallax-bg" id="dynamicParallaxBg" aria-hidden="true">
+    <div class="parallax-layer layer-1-sky" id="plSky" data-depth="0.04"></div>
+    <div class="parallax-layer layer-2-fjord" id="plFjord" data-depth="0.10"></div>
+    <div class="parallax-layer layer-3-campus" id="plCampus" data-depth="0.22"></div>
+    <div class="parallax-layer layer-4-lawn" id="plLawn" data-depth="0.50"></div>
+    <canvas class="ambient-sparkles-canvas" id="ambientSparklesCanvas"></canvas>
+    <div class="parallax-vignette-overlay"></div>
+  </div>
+
+  <!-- LOBBY VIEW -->
+  <div class="kk-shell" id="viewLobby">
+    <header class="kk-header">
+      <div class="kk-header-left">
+        <a href="/party/" class="kk-back-btn" id="btnHeaderBack">← Lounge</a>
+        <div class="kk-brand">
+          <img src="/assets/icons/kartkamp.svg?v=1.0" alt="Kartkamp 3D" class="kk-brand-icon" />
+          <div>
+            <h1 class="kk-brand-title">KARTKAMP 3D</h1>
+            <span class="kk-brand-sub">3D Kart-racing • Tastatur &amp; Trådløst Mobilratt</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kk-header-right">
+        <button type="button" class="kk-phone-btn" id="btnLobbyPhone" title="Koble til telefon som trådløst ratt">
+          📱 <span id="phoneLobbyStatus">Mobilratt</span>
+        </button>
+        <div class="kk-room-pill">
+          <span class="kk-room-lbl">ROM</span>
+          <strong id="lobbyRoomCode">----</strong>
+          <button type="button" class="kk-copy-btn" id="btnCopyRoom">Kopier</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="kk-lobby-grid">
+      <!-- Left column: Track, Class, Bots, Players -->
+      <section class="kk-panel kk-settings-panel">
+        <div class="kk-panel-head">
+          <h2>Løpsoppsett</h2>
+          <span class="kk-host-badge hidden" id="hostBadge">Du er vert</span>
+        </div>
+
+        <div class="kk-field-group">
+          <label class="kk-label">Velg 3D-bane</label>
+          <div class="kk-track-grid" id="trackSelector"></div>
+        </div>
+
+        <div class="kk-inline-controls">
+          <label class="kk-mini-field">
+            <span>Runder</span>
+            <select id="selLaps" class="kk-select">
+              <option value="2">2 runder</option>
+              <option value="3" selected>3 runder</option>
+              <option value="5">5 runder</option>
+            </select>
+          </label>
+          <label class="kk-mini-field">
+            <span>Klasse</span>
+            <select id="selCcClass" class="kk-select">
+              <option value="100cc">100cc (Enkel)</option>
+              <option value="150cc" selected>150cc (Standard)</option>
+              <option value="200cc">200cc (Lynrask)</option>
+            </select>
+          </label>
+          <label class="kk-mini-field">
+            <span>AI-motstandere</span>
+            <select id="selBotCount" class="kk-select">
+              <option value="0">0 bots</option>
+              <option value="2">2 bots</option>
+              <option value="3" selected>3 bots</option>
+              <option value="5">5 bots</option>
+              <option value="7">7 bots</option>
+            </select>
+          </label>
+          <label class="kk-mini-field">
+            <span>Bot-nivå</span>
+            <select id="selBotDiff" class="kk-select">
+              <option value="easy">Enkel</option>
+              <option value="medium" selected>Middels</option>
+              <option value="hard">Vanskelig</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="kk-field-group">
+          <div class="kk-panel-head" style="margin-bottom:0.45rem;">
+            <label class="kk-label" style="margin:0;">Kjørere (<span id="lobbyPlayerCount">1</span>)</label>
+          </div>
+          <div class="kk-players-list" id="lobbyPlayersList"></div>
+        </div>
+
+        <div class="kk-lobby-actions">
+          <button type="button" class="kk-btn kk-btn-primary" id="btnStartRace">🏁 Start løp</button>
+          <button type="button" class="kk-btn kk-btn-ghost" id="btnLeaveLobby">Tilbake til Lounge</button>
+        </div>
+      </section>
+
+      <!-- Right column: Phone Wheel Hero + Controls + Items -->
+      <section class="kk-panel kk-side-panel">
+        <div class="kk-phone-hero">
+          <div class="kk-phone-hero-head">
+            <span class="kk-phone-pill">📱 Trådløst Ratt</span>
+            <span class="kk-phone-state" id="phoneHeroState">Ikke tilkoblet</span>
+          </div>
+          <h3>Styr karten med telefonen!</h3>
+          <p>
+            Vipp telefonen som et ekte Mario Kart-ratt (gyro) eller bruk touch-ratt. Drift og avfyr gjenstander direkte fra mobilen!
+          </p>
+          <button type="button" class="kk-btn kk-btn-amber" id="btnOpenPhonePairSide">
+            📱 Koble til mobilratt (QR / Kode)
+          </button>
+        </div>
+
+        <div class="kk-info-card">
+          <h4>Tastaturstyring</h4>
+          <div class="kk-keys-grid">
+            <div><kbd>W</kbd> / <kbd>↑</kbd> Gass</div>
+            <div><kbd>S</kbd> / <kbd>↓</kbd> Brems / Rygg</div>
+            <div><kbd>A D</kbd> / <kbd>← →</kbd> Sving</div>
+            <div><kbd>Shift</kbd> Drift (Mini-Turbo)</div>
+            <div><kbd>Space</kbd> / <kbd>E</kbd> Bruk gjenstand</div>
+            <div><kbd>C</kbd> Se bakover</div>
+          </div>
+        </div>
+
+        <div class="kk-info-card">
+          <h4>Gjenstander på banen</h4>
+          <div class="kk-items-legend">
+            <span>🍄 Turbo-sopp</span>
+            <span>🍌 Bananskall</span>
+            <span>🐢 Grønt skall</span>
+            <span>🎯 Rødt skall</span>
+            <span>💠 Blått piggskall</span>
+            <span>⭐ Superstjerne</span>
+            <span>⚡ Lynnedslag</span>
+            <span>🛡️ Bobleskjold</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- RACING VIEW -->
+  <div class="kk-race-wrap hidden" id="viewRace">
+    <canvas id="kkCanvas" class="kk-canvas"></canvas>
+    <div id="kkNametags" class="kk-nametags"></div>
+
+    <div class="kk-hud" id="kkHud">
+      <!-- Top Bar -->
+      <div class="hud-top">
+        <div class="hud-top-left">
+          <div class="hud-rank-badge" id="hudRankBox">
+            <span class="hud-rank-num" id="hudRankNum">1</span><span class="hud-rank-suf">.</span>
+            <span class="hud-rank-tot" id="hudRankTotal">/ 4</span>
+          </div>
+          <div class="hud-meta-stack">
+            <div class="hud-pill">Runde <strong id="hudLap">1 / 3</strong></div>
+            <div class="hud-pill hud-timer" id="hudTimer">00:00.0</div>
+          </div>
+        </div>
+
+        <!-- Item Roulette Box -->
+        <div class="hud-item-wrap">
+          <div class="hud-item-box" id="hudItemBox" title="Trykk Space / E eller mobilknapp">
+            <span class="hud-item-emoji" id="hudItemEmoji">—</span>
+            <span class="hud-item-charges hidden" id="hudItemCharges">×3</span>
+          </div>
+          <div class="hud-item-name" id="hudItemName">Ingen gjenstand</div>
+        </div>
+
+        <div class="hud-top-right">
+          <button type="button" class="hud-icon-btn" id="btnRacePhone" title="Koble til / status mobilratt">
+            📱 <span id="hudPhoneState">Mobil</span>
+          </button>
+          <button type="button" class="hud-icon-btn" id="btnSoundToggle" title="Lyd av/på">🔊</button>
+          <button type="button" class="hud-icon-btn" id="btnPauseMenu" title="Pause / Meny">Meny</button>
+        </div>
+      </div>
+
+      <!-- Center overlays -->
+      <div class="hud-center-banner hidden" id="hudCountdown">3</div>
+      <div class="hud-event-toast hidden" id="hudEventToast"></div>
+
+      <!-- Bottom Bar -->
+      <div class="hud-bottom">
+        <div class="hud-speed-card">
+          <div class="hud-speed-row">
+            <strong id="hudSpeedNum">0</strong>
+            <span>km/t</span>
+          </div>
+          <div class="hud-drift-bar">
+            <div class="hud-drift-fill" id="hudDriftFill"></div>
+          </div>
+          <div class="hud-drift-label" id="hudDriftLabel">SHIFT for å drifte</div>
+        </div>
+
+        <div class="hud-minimap-card">
+          <canvas id="kkMinimap" width="176" height="176"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div class="kk-modal hidden" id="modalPause" role="dialog" aria-modal="true">
+    <div class="kk-modal-card" style="max-width:360px;text-align:center;">
+      <h2 style="margin:0 0 0.5rem;">Pause</h2>
+      <p class="kk-muted" style="margin:0 0 1.2rem;">Løpet kjører videre i sanntid for andre spillere.</p>
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        <button type="button" class="kk-btn kk-btn-primary" id="btnResumeRace">Fortsett løp</button>
+        <button type="button" class="kk-btn kk-btn-amber" id="btnPausePhone">📱 Koble til mobilratt</button>
+        <button type="button" class="kk-btn kk-btn-ghost hidden" id="btnHostRestartLobby">Tilbake til lobby (alle)</button>
+        <button type="button" class="kk-btn kk-btn-ghost" id="btnQuitToParty">Forlat til Party Lounge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINISH / PODIUM MODAL -->
+  <div class="kk-modal hidden" id="modalFinish" role="dialog" aria-modal="true">
+    <div class="kk-modal-card" style="max-width:520px;">
+      <div style="text-align:center;margin-bottom:1rem;">
+        <div style="font-size:2.4rem;">🏆</div>
+        <h2 style="margin:0.2rem 0;" id="finishTitle">Løpet er ferdig!</h2>
+        <p class="kk-muted" id="finishSub" style="margin:0;"></p>
+      </div>
+      <div class="kk-podium-list" id="finishStandings"></div>
+      <div class="kk-lobby-actions" style="margin-top:1.1rem;">
+        <button type="button" class="kk-btn kk-btn-primary hidden" id="btnFinishAgain">Ny runde i lobby</button>
+        <button type="button" class="kk-btn kk-btn-ghost" id="btnFinishLounge">Tilbake til Party Lounge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHONE WHEEL PAIRING MODAL -->
+  <div class="kk-modal hidden" id="modalPhonePair" role="dialog" aria-modal="true" style="z-index: 98;">
+    <div class="kk-modal-card" style="max-width: 420px;">
+      <div class="kk-modal-head">
+        <h3>📱 Koble til mobilratt</h3>
+        <button type="button" class="kk-copy-btn" id="btnClosePhoneModal">Lukk</button>
+      </div>
+      <p class="kk-muted" style="margin:0 0 0.85rem;font-size:0.84rem;line-height:1.45;">
+        Skann QR-koden med telefonen (samme Wi-Fi) eller åpne lenken og tast inn paringskoden for å bruke mobilen som trådløst ratt:
+      </p>
+      <div class="kk-qr-box" id="phoneQrWrap">Laster QR-kode…</div>
+      <div class="kk-phone-meta-grid">
+        <div class="kk-phone-meta-box">
+          <span>PARINGSKODE</span>
+          <strong id="phonePairCode">----</strong>
+        </div>
+        <div class="kk-phone-meta-box">
+          <span>STATUS</span>
+          <strong id="phoneModalStatus">Venter på telefon…</strong>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.45rem;margin-bottom:0.7rem;">
+        <input type="text" id="phonePairUrl" class="kk-phone-url" readonly />
+        <button type="button" class="kk-copy-btn" id="btnCopyPhoneUrl">Kopier</button>
+      </div>
+      <div class="hidden" id="phoneDisconnectWrap">
+        <button type="button" class="kk-btn kk-btn-ghost" id="btnDisconnectPhone" style="width:100%;">Koble fra telefon</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/parallax-bg.js"></script>
+  <script src="/blokkskudd/qr.js?v=1.0"></script>
+  <script src="renderer3d.js?v=1.0"></script>
+  <script src="app.js?v=1.0"></script>
+</body>
+
+</html>
+

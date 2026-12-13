@@ -1,0 +1,71 @@
+{
+  "quiz": [
+    {
+      "question_number": 1,
+      "points": 1,
+      "question": "A main benefit of using threads for concurrency over processes is:",
+      "options": [
+        "Threads do not need to be attached to a process.",
+        "Threads require less resources and overhead to create.",
+        "Threads are faster when executing.",
+        "Threads do not require any memory (stack, heap) during execution."
+      ]
+    },
+    {
+      "question_number": 2,
+      "points": 1,
+      "question": "The definition of a thread that is most correct is:",
+      "options": [
+        "An interrupt handler",
+        "A separately schedulable sequence of instructions performing a certain task",
+        "A lightweight process",
+        "A sequence of instructions performing a certain task but not necessarily separately schedulable"
+      ]
+    },
+    {
+      "question_number": 3,
+      "points": 1,
+      "question": "Which of the following programs does NOT need multiple threads to operate normally:",
+      "options": [
+        "A modern word processor",
+        "A modern web browser",
+        "A command line tool that prints the contents of multiple files sequentially",
+        "A command line tool for downloading multiple files at once"
+      ]
+    },
+    {
+      "question_number": 4,
+      "points": 1,
+      "question": "What is meant by a thread abstraction?",
+      "options": [
+        "A single sequence of instructions has the illusion of running on multiple processors at the same time",
+        "Each threads runs on its own virtual processor with unpredictable and variable speed",
+        "A process without a process control block in kernel memory",
+        "Each threads runs on its own virtual processor with predictable speed"
+      ]
+    },
+    {
+      "question_number": 5,
+      "points": 1,
+      "question": "The POSIX threading call pthread_create() is analogous to which system call(s)?",
+      "options": [
+        "fork()",
+        "exec() followed by wait()",
+        "create()",
+        "fork() followed by exec()"
+      ]
+    },
+    {
+      "question_number": 6,
+      "points": 1,
+      "question": "POSIX pthread_create() requires several parameters. Imagine writing a simple wrapper function for pthread_create() called start_thread(). This wrapper function can take only one parameter. What should that parameter be?",
+      "options": [
+        "A pointer to a callback function to indicate the thread has finished",
+        "A pointer to a function which represents the schedulable task",
+        "The address of a variable which will store the thread handle",
+        "A pointer to an empty thread control block which will store the new thread context"
+      ]
+    },
+    {
+      "question_number": 7,
+      "points": 1,

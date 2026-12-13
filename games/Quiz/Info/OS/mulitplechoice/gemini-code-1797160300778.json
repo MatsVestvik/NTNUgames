@@ -1,0 +1,54 @@
+{
+  "quiz": [
+    {
+      "question_number": 1,
+      "points": 1,
+      "question": "A synchronisation problem unique to multicore systems as opposed to unicore systems is:",
+      "options": [
+        "Lack of support for memory barriers",
+        "Releasing a spinlock cannot be guaranteed",
+        "Lock contention can be much greater",
+        "Lack of atomic instructions"
+      ]
+    },
+    {
+      "question_number": 2,
+      "points": 1,
+      "question": "A memory barrier is:",
+      "options": [
+        "Program behaviour that 'forgets' its CPU state after a specified number of instructions",
+        "The virtual address space available to a process",
+        "An instruction disabling instruction reordering of memory accesses across the barrier",
+        "The amount of physical memory addressable within the virtual address space"
+      ]
+    },
+    {
+      "question_number": 3,
+      "points": 1,
+      "question": "False sharing is:",
+      "options": [
+        "The same memory location (word) is read from by one core and written to by another",
+        "Two different memory locations are sequentially accessed by the same core",
+        "Two or more cores share the same physical L3 cache",
+        "An entire cache line is presumed shared across cores when in fact the cores are referencing unique addresses within that cache line"
+      ]
+    },
+    {
+      "question_number": 4,
+      "points": 1,
+      "question": "MCU (Mellor-Crummey and Scott) and RCU (read-copy-update) locks are devised to solve which problem?",
+      "options": [
+        "Lack of atomic operations",
+        "Lock contention in multicore systems",
+        "The optimisation and scalability problems of Petersen's algorithm",
+        "Cache coherency in multicore systems"
+      ]
+    },
+    {
+      "question_number": 5,
+      "points": 1,
+      "question": "MCU is optimised for the scenario where:",
+      "options": [
+        "There are many more threads waiting to read a shared variable compared to threads waiting to write to a shared variable",
+        "There are a significant number of threads waiting to acquire a lock",
+        "There are many more threads waiting

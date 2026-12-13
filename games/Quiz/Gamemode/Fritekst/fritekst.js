@@ -773,17 +773,31 @@
     const gm = g.gamemode || "fritekst";
     const q = g.question || {};
     const diffLabel = DIFF_LABELS[q.difficulty] || DIFF_LABELS[g.difficulty] || "Middels";
-    const droftingBadgeHtml = q.type === "drofting"
+    const ORIGIN_BADGES = {
+      eksamen: { cls: "is-eksamen", label: "Tidligere eksamen" },
+      pensum: { cls: "is-pensum", label: "Pensumressurs" },
+      ai: { cls: "is-ai", label: "KI-generert" },
+    };
+    const originInfo = q.origin && ORIGIN_BADGES[q.origin];
+    const originBadgeHtml = originInfo
+      ? `<span class="ft-origin-badge ${originInfo.cls}">${originInfo.label}</span>`
+      : "";
+    const typeBadgeHtml = q.type === "drofting"
       ? `<span class="ft-drofting-badge">Drøftingsoppgave</span>`
       : (q.type === "begrep"
         ? `<span class="ft-begrep-badge">Begrepsoppgave</span>`
-        : (q.type === "flervalg"
-          ? `<span class="ft-flervalg-badge">${q.graph ? "Flervalg &bull; Graf" : (q.code ? "Flervalg &bull; Kompleksitet" : "Flervalg")}</span>`
-          : (q.type === "eksempel_kortsvar"
-            ? `<span class="ft-eksempel-badge">Eksempel &bull; Kortsvar</span>`
-            : (q.graph
-              ? `<span class="ft-graf-badge">Redegjørelse &bull; Graf</span>`
-              : ""))));
+        : (q.type === "kode"
+          ? `<span class="ft-kode-badge">Kode &amp; Systemkall</span>`
+          : (q.type === "beregning"
+            ? `<span class="ft-beregning-badge">Beregning &amp; Sporing</span>`
+            : (q.type === "flervalg"
+              ? `<span class="ft-flervalg-badge">${q.graph ? "Flervalg &bull; Graf" : (q.code ? (q.category === "kompleksitet" ? "Flervalg &bull; Kompleksitet" : "Flervalg &bull; Kode/Tabell") : "Flervalg")}</span>`
+              : (q.type === "eksempel_kortsvar"
+                ? `<span class="ft-eksempel-badge">Eksempel &bull; Kortsvar</span>`
+                : (q.graph
+                  ? `<span class="ft-graf-badge">Redegjørelse &bull; Graf</span>`
+                  : ""))))));
+    const droftingBadgeHtml = `${typeBadgeHtml}${originBadgeHtml}`;
 
     if (g.phase === "writing" && q.type === "flervalg") {
       activeMcCtx = {

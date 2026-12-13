@@ -7,7 +7,7 @@
   <title>Studere – Quiz, Skriverace &amp; Kombo | NTNU Games</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="stylesheet" href="/hub.css?v=3.0" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=7.3" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=7.6" />
 </head>
 
 <body class="qz-body">
@@ -95,6 +95,14 @@
               <button type="button" class="qz-link-btn" id="btnToggleAllQTypes">Velg alle</button>
             </div>
             <div class="qz-cat-chips" id="questionTypeGrid"></div>
+          </div>
+
+          <div class="qz-field hidden" id="fieldOrigins">
+            <div class="qz-label-row">
+              <span class="qz-label">Kilde</span>
+              <button type="button" class="qz-link-btn" id="btnToggleAllOrigins">Velg alle</button>
+            </div>
+            <div class="qz-cat-chips" id="originChips"></div>
           </div>
 
           <div class="qz-settings-grid">
@@ -270,89 +278,111 @@
           </div>
         </div>
 
-        <div class="qz-pill-group" id="progressSubjectPills"></div>
+        <div class="qz-prog-subject-tabs" id="progressSubjectPills" role="tablist" aria-label="Velg fag"></div>
 
-        <div class="qz-progress-stats" id="progressStatsGrid"></div>
+        <div class="qz-prog-subject-panel">
+          <div class="qz-progress-stats" id="progressStatsGrid"></div>
 
-        <section class="qz-prog-chart-card" id="progressChartSection">
-          <div class="qz-chart-head">
-            <div>
-              <div class="qz-prog-section-label" style="margin-bottom:0.2rem;">Score-fordeling</div>
-              <div class="qz-chart-summary" id="progressChartSummary"></div>
-            </div>
-            <div class="qz-chart-filters">
-              <select id="chartSubjectFilter" class="qz-select qz-select-sm" aria-label="Emne for kurve">
-                <option value="all">Alle emner</option>
-              </select>
-            </div>
+          <div class="qz-prog-subtabs" id="progressSectionTabs" role="tablist" aria-label="Visning for valgt fag">
+            <button type="button" class="qz-prog-subtab active" data-prog-tab="overview" role="tab" aria-selected="true">Oversikt</button>
+            <button type="button" class="qz-prog-subtab" data-prog-tab="questions" role="tab" aria-selected="false">
+              Oppgaver <span class="qz-prog-tab-count" id="progressQuestionsTabCount">0</span>
+            </button>
           </div>
 
-          <div class="qz-chart-chip-filters">
-            <div class="qz-chart-chip-group">
-              <div class="qz-label-row">
-                <span class="qz-label">Temaer</span>
-                <button type="button" class="qz-link-btn" id="btnChartAllCats">Velg alle</button>
+          <div class="qz-prog-pane" id="progressPaneOverview">
+            <section class="qz-prog-chart-card" id="progressChartSection">
+              <div class="qz-chart-head">
+                <div>
+                  <div class="qz-prog-section-label" style="margin-bottom:0.2rem;">Score-fordeling</div>
+                  <div class="qz-chart-summary" id="progressChartSummary"></div>
+                </div>
+                <div class="qz-chart-filters">
+                  <button type="button" class="qz-ghost-btn qz-chart-filter-toggle" id="btnToggleChartFilters" aria-expanded="false" aria-controls="chartFilterDrawer">
+                    Filtrer kurve
+                  </button>
+                </div>
               </div>
-              <div class="qz-cat-chips qz-chart-chips" id="chartCategoryChips"></div>
-            </div>
 
-            <div class="qz-chart-chip-group">
-              <div class="qz-label-row">
-                <span class="qz-label">Oppgavetyper</span>
-                <button type="button" class="qz-link-btn" id="btnChartAllTypes">Velg alle</button>
+              <div class="qz-chart-chip-filters hidden" id="chartFilterDrawer">
+                <div class="qz-chart-chip-group" id="chartCategoryGroup">
+                  <div class="qz-label-row">
+                    <span class="qz-label">Temaer</span>
+                    <button type="button" class="qz-link-btn" id="btnChartAllCats">Velg alle</button>
+                  </div>
+                  <div class="qz-cat-chips qz-chart-chips" id="chartCategoryChips"></div>
+                </div>
+
+                <div class="qz-chart-chip-group" id="chartTypeGroup">
+                  <div class="qz-label-row">
+                    <span class="qz-label">Oppgavetyper</span>
+                    <button type="button" class="qz-link-btn" id="btnChartAllTypes">Velg alle</button>
+                  </div>
+                  <div class="qz-cat-chips qz-chart-chips" id="chartTypeChips"></div>
+                </div>
               </div>
-              <div class="qz-cat-chips qz-chart-chips" id="chartTypeChips"></div>
+
+              <div class="qz-chart-stage" id="progressChartStage"></div>
+
+              <div class="qz-chart-legend">
+                <span class="qz-legend-item"><span class="qz-legend-dot is-raw"></span>Fordelingskurve</span>
+                <span class="qz-legend-item"><span class="qz-legend-line is-mean"></span>Ditt snitt</span>
+                <span class="qz-legend-item"><span class="qz-legend-line is-mastery"></span>Mestringsgrense (700p)</span>
+              </div>
+            </section>
+
+            <div id="progressTypesSection">
+              <div class="qz-prog-section-head">
+                <div class="qz-prog-section-label">Fremgang per oppgavetype</div>
+                <span class="qz-prog-section-hint">Klikk for å se oppgavene</span>
+              </div>
+              <div class="qz-progress-cats qz-progress-types" id="progressTypeGrid"></div>
+            </div>
+
+            <div id="progressCatsSection">
+              <div class="qz-prog-section-head">
+                <div class="qz-prog-section-label">Fremgang per tema</div>
+                <span class="qz-prog-section-hint">Klikk for å se oppgavene</span>
+              </div>
+              <div class="qz-progress-cats" id="progressCategoryGrid"></div>
             </div>
           </div>
 
-          <div class="qz-chart-stage" id="progressChartStage"></div>
+          <div class="qz-prog-pane hidden" id="progressPaneQuestions">
+            <div class="qz-progress-filters">
+              <div class="qz-prog-filters-top">
+                <div class="qz-pill-group" id="progressStatusPills">
+                  <button type="button" class="qz-choice-pill active" data-prog-status="all">Alle</button>
+                  <button type="button" class="qz-choice-pill" data-prog-status="answered">Besvart</button>
+                  <button type="button" class="qz-choice-pill" data-prog-status="unanswered">Ubesvart</button>
+                  <button type="button" class="qz-choice-pill" data-prog-status="weak">Under 700p</button>
+                </div>
+                <button type="button" class="qz-link-btn hidden" id="btnResetProgressFilters">Nullstill filtre</button>
+              </div>
 
-          <div class="qz-chart-legend">
-            <span class="qz-legend-item"><span class="qz-legend-dot is-raw"></span>Fordelingskurve</span>
-            <span class="qz-legend-item"><span class="qz-legend-line is-mean"></span>Ditt snitt</span>
-            <span class="qz-legend-item"><span class="qz-legend-line is-mastery"></span>Mestringsgrense (700p)</span>
-          </div>
-        </section>
+              <div class="qz-progress-filter-inputs">
+                <select id="progressCatFilter" class="qz-select" aria-label="Filtrer på kategori">
+                  <option value="all">Alle temaer</option>
+                </select>
+                <select id="progressTypeFilter" class="qz-select" aria-label="Filtrer på oppgavetype">
+                  <option value="all">Alle oppgavetyper</option>
+                </select>
+                <select id="progressSort" class="qz-select" aria-label="Sorter oppgaver">
+                  <option value="default">Standard rekkefølge</option>
+                  <option value="score_asc">Laveste score først</option>
+                  <option value="score_desc">Høyeste score først</option>
+                  <option value="recent">Sist besvart først</option>
+                  <option value="attempts_desc">Flest forsøk først</option>
+                  <option value="unanswered_first">Ubesvarte først</option>
+                </select>
+                <input type="search" id="progressSearch" class="qz-input" placeholder="Søk i spørsmål..." />
+              </div>
+            </div>
 
-        <div id="progressTypesSection">
-          <div class="qz-prog-section-label">Fremgang per oppgavetype</div>
-          <div class="qz-progress-cats qz-progress-types" id="progressTypeGrid"></div>
-        </div>
-
-        <div id="progressCatsSection">
-          <div class="qz-prog-section-label">Fremgang per kategori</div>
-          <div class="qz-progress-cats" id="progressCategoryGrid"></div>
-        </div>
-
-        <div class="qz-progress-filters">
-          <div class="qz-pill-group" id="progressStatusPills">
-            <button type="button" class="qz-choice-pill active" data-prog-status="all">Alle</button>
-            <button type="button" class="qz-choice-pill" data-prog-status="answered">Besvart</button>
-            <button type="button" class="qz-choice-pill" data-prog-status="unanswered">Ubesvart</button>
-            <button type="button" class="qz-choice-pill" data-prog-status="weak">Under 700p</button>
-          </div>
-
-          <div class="qz-progress-filter-inputs">
-            <select id="progressCatFilter" class="qz-select" aria-label="Filtrer på kategori">
-              <option value="all">Alle kategorier</option>
-            </select>
-            <select id="progressTypeFilter" class="qz-select" aria-label="Filtrer på oppgavetype">
-              <option value="all">Alle oppgavetyper</option>
-            </select>
-            <select id="progressSort" class="qz-select" aria-label="Sorter oppgaver">
-              <option value="default">Standard rekkefølge</option>
-              <option value="score_asc">Laveste score først</option>
-              <option value="score_desc">Høyeste score først</option>
-              <option value="recent">Sist besvart først</option>
-              <option value="attempts_desc">Flest forsøk først</option>
-              <option value="unanswered_first">Ubesvarte først</option>
-            </select>
-            <input type="search" id="progressSearch" class="qz-input" placeholder="Søk i spørsmål..." />
+            <div class="qz-muted qz-prog-meta" id="progressListMeta"></div>
+            <div class="qz-prog-list" id="progressQuestionList"></div>
           </div>
         </div>
-
-        <div class="qz-muted qz-prog-meta" id="progressListMeta"></div>
-        <div class="qz-prog-list" id="progressQuestionList"></div>
       </div>
     </main>
   </div>
@@ -398,8 +428,8 @@
     </div>
   </div>
 
-  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=7.5"></script>
-  <script src="/quiz/app.js?v=7.3"></script>
+  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=7.7"></script>
+  <script src="/quiz/app.js?v=7.6"></script>
 </body>
 
 </html>

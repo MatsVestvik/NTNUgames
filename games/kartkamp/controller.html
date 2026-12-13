@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="no">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kartkamp 3D • Mobilratt</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/kartkamp.svg?v=1.0" />
+  <link rel="stylesheet" href="controller.css?v=1.0" />
+</head>
+
+<body class="ctrl-body">
+  <!-- PAIRING VIEW -->
+  <main class="ctrl-pair-view" id="viewPair">
+    <div class="ctrl-pair-card">
+      <div class="ctrl-brand-row">
+        <img src="/assets/icons/kartkamp.svg?v=1.0" alt="Kartkamp" class="ctrl-logo" />
+        <div>
+          <h1>KARTKAMP MOBILRATT</h1>
+          <p>Vipp telefonen eller bruk touch-ratt for å styre karten</p>
+        </div>
+      </div>
+
+      <form id="formPairCode" class="ctrl-section">
+        <label class="ctrl-lbl" for="inputPairCode">4-tegns paringskode fra skjermen</label>
+        <div class="ctrl-row">
+          <input type="text" id="inputPairCode" class="ctrl-input is-code" maxlength="6" placeholder="F.eks. A7K2" autocomplete="off" autocapitalize="characters" />
+          <button type="submit" class="ctrl-btn-primary" id="btnPairCode">Koble til</button>
+        </div>
+      </form>
+
+      <div class="ctrl-divider"><span>ELLER VELG VIA PARTY-ROM</span></div>
+
+      <form id="formRoomLookup" class="ctrl-section">
+        <label class="ctrl-lbl" for="inputRoomCode">Romkode i Pause Lounge / Kartkamp</label>
+        <div class="ctrl-row">
+          <input type="text" id="inputRoomCode" class="ctrl-input is-code" maxlength="6" placeholder="F.eks. KART" autocomplete="off" autocapitalize="characters" />
+          <button type="submit" class="ctrl-btn-secondary" id="btnFindPlayers">Finn spillere</button>
+        </div>
+      </form>
+
+      <div class="ctrl-player-picker hidden" id="roomPlayersWrap">
+        <div class="ctrl-lbl">Velg din bruker i rommet:</div>
+        <div class="ctrl-players-list" id="roomPlayersList"></div>
+      </div>
+
+      <div class="ctrl-error hidden" id="pairError"></div>
+    </div>
+  </main>
+
+  <!-- WHEEL CONTROLLER VIEW -->
+  <div class="ctrl-wheel-view hidden" id="viewWheel">
+    <header class="ctrl-hud-bar">
+      <div class="ctrl-hud-left">
+        <span class="ctrl-dot" id="hudColorDot"></span>
+        <strong id="hudPlayerName">Spiller</strong>
+        <span class="ctrl-stat-pill is-rank" id="hudRank">1.</span>
+        <span class="ctrl-stat-pill" id="hudLap">Runde 1/3</span>
+        <span class="ctrl-stat-pill" id="hudSpeed">0 km/t</span>
+      </div>
+
+      <div class="ctrl-hud-right">
+        <button type="button" class="ctrl-mini-btn is-active" id="btnModeToggle">Gyro-ratt</button>
+        <button type="button" class="ctrl-mini-btn is-active" id="btnAutoGas">Auto-gass: PÅ</button>
+        <button type="button" class="ctrl-mini-btn" id="btnCalibrate">Kalibrer</button>
+        <button type="button" class="ctrl-mini-btn is-danger" id="btnDisconnect">Koble fra</button>
+      </div>
+    </header>
+
+    <div class="ctrl-sensor-warn hidden" id="sensorWarn">
+      <span id="sensorWarnText">Trykk for å aktivere bevegelsessensor (gyro), eller bytt til Touch-ratt.</span>
+      <div style="display:flex;gap:0.45rem;">
+        <button type="button" class="ctrl-mini-btn is-active hidden" id="btnEnableGyro">Aktiver Gyro</button>
+        <button type="button" class="ctrl-mini-btn" id="btnSwitchTouch">Bruk Touch-ratt</button>
+      </div>
+    </div>
+
+    <div class="ctrl-cockpit">
+      <!-- Left: Steering Wheel / Touch Steer Pad -->
+      <section class="ctrl-left-zone" id="steerZone">
+        <!-- Gyro visual wheel -->
+        <div class="ctrl-gyro-wrap" id="gyroVisualWrap">
+          <svg viewBox="0 0 180 180" class="ctrl-wheel-svg" id="wheelSvg">
+            <circle cx="90" cy="90" r="76" fill="none" stroke="#334155" stroke-width="18" />
+            <circle cx="90" cy="90" r="76" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="16 220" stroke-dashoffset="42" />
+            <path d="M22 90 H158 M90 90 V162" stroke="#475569" stroke-width="14" stroke-linecap="round" />
+            <circle cx="90" cy="90" r="24" fill="#0f172a" stroke="#facc15" stroke-width="4" />
+            <text x="90" y="95" text-anchor="middle" fill="#fde047" font-size="14" font-weight="900">KK</text>
+          </svg>
+          <div class="ctrl-steer-meter">
+            <div class="ctrl-steer-indicator" id="gyroSteerFill"></div>
+          </div>
+          <div class="ctrl-zone-sub">Vipp telefonen som et ratt</div>
+        </div>
+
+        <!-- Touch steering pad -->
+        <div class="ctrl-touch-pad hidden" id="touchSteerPad">
+          <div class="ctrl-touch-arrows">
+            <span>◀ VENSTRE</span>
+            <span>HØYRE ▶</span>
+          </div>
+          <div class="ctrl-touch-track">
+            <div class="ctrl-touch-knob" id="touchSteerKnob"></div>
+          </div>
+          <div class="ctrl-zone-sub">Dra fingeren horisontalt for å styre</div>
+        </div>
+      </section>
+
+      <!-- Center: Live Item Card & Look Back -->
+      <section class="ctrl-center-zone">
+        <button type="button" class="ctrl-item-card" id="btnItemCard">
+          <span class="ctrl-item-emoji" id="ctrlItemEmoji">—</span>
+          <span class="ctrl-item-name" id="ctrlItemName">Ingen gjenstand</span>
+          <span class="ctrl-item-charges hidden" id="ctrlItemCharges">×3</span>
+        </button>
+
+        <button type="button" class="ctrl-lookback-btn" id="btnLookBack">👀 Se bakover</button>
+      </section>
+
+      <!-- Right: Pedals, Drift & Fire Item -->
+      <section class="ctrl-right-zone">
+        <div class="ctrl-action-row">
+          <button type="button" class="ctrl-pad-btn is-item" id="btnActItem">
+            <strong>GJENSTAND</strong>
+            <small id="lblActItemSub">Klar</small>
+          </button>
+          <button type="button" class="ctrl-pad-btn is-drift" id="btnActDrift">
+            <strong>DRIFT</strong>
+            <small id="lblDriftTier">Hold i sving</small>
+          </button>
+        </div>
+
+        <div class="ctrl-pedals-row">
+          <button type="button" class="ctrl-pad-btn is-brake" id="btnActBrake">BREMS / RYGG</button>
+          <button type="button" class="ctrl-pad-btn is-gas hidden" id="btnActGas">GASS</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="controller.js?v=1.0"></script>
+</body>
+
+</html>
+

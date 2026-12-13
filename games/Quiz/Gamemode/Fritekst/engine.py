@@ -19,6 +19,7 @@ from games.Quiz.Gamemode.Fritekst.grader import grade_answers, is_gemini_configu
 
 
 INFO_DIR = Path(__file__).resolve().parents[2] / "Info"
+VALID_ORIGINS = ("eksamen", "pensum", "ai")
 READING_SECONDS = 10.0
 MAX_TYPERACER_SECONDS = 240.0
 KOMBO_TYPING_GRACE_SECONDS = 90.0
@@ -26,7 +27,27 @@ KOMBO_PASS_THRESHOLD = 400  # AI score < 400 yields minus points (-400..0)
 WEAK_SCORE_THRESHOLD = 700
 
 
-def normalize_typing_text(raw: str) -> str:
+def infer_question_origin(question: Dict[str, Any]) -> str:
+    """
+    Classify a question's origin into 'eksamen', 'pensum', or 'ai'.
+    Honors an explicit valid 'origin' field first, then infers deterministically from source/type.
+    """
+    raw_origin = str((question or {}).get("origin") or "").strip().lower()
+    if raw_origin in VALID_ORIGINS:
+        return raw_origin
+
+    qtype = str((question or {}).get("type") or "kort").strip().lower()
+    src = str((question or {}).get("source") or "").strip().lower()
+
+    if qtype == "eksempel_kortsvar" or any(
+        tok in src for tok in ("eksempeloppgave", "pensumquiz", "studiespørsmål", "ordforklaring")
+    ) or src.startswith("flervalg –"):
+        return "pensum"
+
+    if "eksamen" in src and not any(tok in src for tok in ("modellert", "eksamensøving", "eksempeloppgave")):
+        return "eksamen"
+
+    return "ai"
     """Convert syllabus text into clean Norwegian keyboard-typable text."""
     text = str(raw or "")
     replacements = [
@@ -87,6 +108,8 @@ TIMER_SECONDS_BY_TYPE: Dict[str, Dict[str, int]] = {
     "begrep": {"kort": 60, "normal": 90, "lang": 150},
     "kort": {"kort": 90, "normal": 150, "lang": 240},
     "eksempel_kortsvar": {"kort": 120, "normal": 180, "lang": 300},
+    "kode": {"kort": 120, "normal": 210, "lang": 330},
+    "beregning": {"kort": 120, "normal": 210, "lang": 330},
     "kort_graph": {"kort": 120, "normal": 210, "lang": 330},
     "drofting": {"kort": 180, "normal": 300, "lang": 480},
 }
@@ -399,7 +422,7 @@ class FritekstEngine:
         self.difficulty = str(settings.get("difficulty", "medium")).lower()
         if self.difficulty not in ("easy", "medium", "hard", "mixed"):
             self.difficulty = "medium"
-        valid_qtypes = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar")
+        valid_qtypes = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar", "kode", "beregning")
         raw_qtypes = settings.get("questionTypes")
         selected_qtypes: set = set()
         if isinstance(raw_qtypes, list) and raw_qtypes:
@@ -410,6 +433,13 @@ class FritekstEngine:
                 selected_qtypes = {qt}
         self.question_types = selected_qtypes
         self.question_type = next(iter(selected_qtypes)) if len(selected_qtypes) == 1 else "all"
+
+        raw_origins = settings.get("origins")
+        selected_origins: set = set()
+        if isinstance(raw_origins, list) and raw_origins:
+            selected_origins = {str(x).lower().strip() for x in raw_origins if str(x).lower().strip() in VALID_ORIGINS}
+        self.origins = selected_origins
+
         self.timer_preset = normalize_timer_preset(settings.get("timer", "normal"))
         self.active_timer_sec: int = 120
         self.active_reading_sec: float = READING_SECONDS
@@ -429,6 +459,7 @@ class FritekstEngine:
         self.excluded_ids: set = set(excluded_question_ids or ())
         self.question_best_scores: Dict[str, int] = dict(question_best_scores or {})
         self.no_unanswered_left: bool = False
+        self.no_matching_questions: bool = False
         self.used_ids: set = set()
 
         self.current_round = 0
@@ -459,40 +490,44 @@ class FritekstEngine:
         self.last_event: str = ""
         self.history: List[Dict[str, Any]] = []
 
+        eligible = self._get_eligible_pool()
+        if not eligible:
+            self.no_matching_questions = True
+            self.no_unanswered_left = bool(self.only_unanswered)
+            self.phase = "finished"
+            return
         if self.only_unanswered:
-            eligible = self._get_eligible_pool()
-            if not eligible:
-                self.no_unanswered_left = True
-                self.phase = "finished"
-                return
             self.total_rounds = len(eligible) if self.total_rounds == 0 else min(self.total_rounds, len(eligible))
 
         self._start_next_round()
 
     def _get_eligible_pool(self) -> List[Dict[str, Any]]:
         base_pool = list(self.essay_pool)
+        if self.origins:
+            base_pool = [q for q in base_pool if infer_question_origin(q) in self.origins]
+            if not base_pool:
+                return []
+
         if self.gamemode in ("typeracer", "kombo"):
-            # TypeRacer & Kombo require prose passages rather than multiple-choice or visual graph tracing
+            # TypeRacer & Kombo require prose passages rather than multiple-choice, code, math, or visual graph tracing
             prose_pool = [
                 q for q in base_pool
-                if (q.get("type") or "kort") != "flervalg" and not q.get("graph")
+                if (q.get("type") or "kort") not in ("flervalg", "kode", "beregning") and not q.get("graph")
             ]
-            if prose_pool:
-                base_pool = prose_pool
-            allowed = {qt for qt in self.question_types if qt != "flervalg"}
+            base_pool = prose_pool
+            allowed = {qt for qt in self.question_types if qt not in ("flervalg", "kode", "beregning")}
             if allowed:
-                typed = [q for q in base_pool if (q.get("type") or "kort") in allowed]
-                if typed:
-                    base_pool = typed
+                base_pool = [q for q in base_pool if (q.get("type") or "kort") in allowed]
         elif self.question_types:
-            typed = [q for q in base_pool if (q.get("type") or "kort") in self.question_types]
-            if typed:
-                base_pool = typed
+            base_pool = [q for q in base_pool if (q.get("type") or "kort") in self.question_types]
+
+        if not base_pool:
+            return []
 
         selected_cat_ids = {c["id"] for c in self.categories}
         in_cats = [q for q in base_pool if q.get("category") in selected_cat_ids]
         if not in_cats:
-            in_cats = base_pool
+            return []
 
         if self.only_unanswered and self.excluded_ids:
             in_cats = [q for q in in_cats if q.get("id") not in self.excluded_ids]
@@ -1212,6 +1247,7 @@ class FritekstEngine:
             pub_question = {
                 "id": q.get("id"),
                 "type": q.get("type", "kort"),
+                "origin": infer_question_origin(q),
                 "category": q.get("category"),
                 "categoryName": cat_obj.get("name", q.get("category", "")),
                 "difficulty": q.get("difficulty", "medium"),
