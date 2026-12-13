@@ -1,5 +1,5 @@
 /**
- * Kartkamp 3D WebGL1 Renderer
+ * F1 3D WebGL1 Renderer
  * First-person Formula 1 & Splitscreen 3D renderer with curved spline tracks,
  * elevation, curbs, scenery, boost pads, detailed F1 cars, cockpit nose & front wheels,
  * subtle corner roll, speed-scaled FOV, and per-viewport nametag projection.
@@ -223,7 +223,7 @@
     }
   }
 
-  class KartkampRenderer3D {
+  class F1Renderer3D {
     constructor(canvas) {
       this.canvas = canvas;
       const gl = canvas.getContext("webgl", { antialias: true, powerPreference: "high-performance" })
@@ -968,6 +968,6 @@
     }
   }
 
-  window.KartkampRenderer3D = KartkampRenderer3D;
+  window.F1Renderer3D = F1Renderer3D;
 })();
 

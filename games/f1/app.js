@@ -1,5 +1,5 @@
 /**
- * Kartkamp F1 - First-Person Formula 1 & Splitscreen Client
+ * F1 - First-Person Formula 1 & Splitscreen Client
  * 60 FPS High-Grip F1 Physics, Cockpit Wheel HUD, Dual Phone Wheel Sync & Minimap
  */
 (() => {
@@ -235,7 +235,7 @@
     const isLocalHost = loc.hostname === "localhost" || loc.hostname === "127.0.0.1" || loc.hostname === "0.0.0.0";
     const host = (isLocalHost && lanIp) ? lanIp : loc.hostname;
     const portPart = loc.port ? `:${loc.port}` : "";
-    return `${loc.protocol}//${host}${portPart}/kartkamp/controller.html?pair=${encodeURIComponent(pairCode)}`;
+    return `${loc.protocol}//${host}${portPart}/f1/controller.html?pair=${encodeURIComponent(pairCode)}`;
   }
 
   function mountF1WheelHud(mountEl, accentColor = "#ef4444") {
@@ -315,15 +315,15 @@
     state.phoneConnected = Boolean(connected);
     state.p2PhoneConnected = Boolean(p2Connected);
     if (el.btnLobbyPhone) el.btnLobbyPhone.classList.toggle("is-connected", state.phoneConnected);
-    if (el.phoneLobbyStatus) el.phoneLobbyStatus.textContent = state.phoneConnected ? "Mobilratt klar ✓" : "Mobilratt";
+    if (el.phoneLobbyStatus) el.phoneLobbyStatus.textContent = state.phoneConnected ? "Mobilratt klar" : "Mobilratt";
     if (el.phoneHeroState) {
-      el.phoneHeroState.textContent = state.phoneConnected ? "P1 tilkoblet ✓" : "Ikke tilkoblet";
+      el.phoneHeroState.textContent = state.phoneConnected ? "P1 tilkoblet" : "Ikke tilkoblet";
       el.phoneHeroState.style.color = state.phoneConnected ? "#34d399" : "#fbbf24";
     }
     if (el.btnRacePhone) el.btnRacePhone.classList.toggle("is-connected", state.phoneConnected);
-    if (el.hudPhoneState) el.hudPhoneState.textContent = state.phoneConnected ? "P1 Ratt ✓" : "P1 Mobil";
+    if (el.hudPhoneState) el.hudPhoneState.textContent = state.phoneConnected ? "P1 Ratt" : "P1 Mobil";
     if (el.btnRacePhoneP2) el.btnRacePhoneP2.classList.toggle("is-connected", state.p2PhoneConnected);
-    if (el.hudPhoneStateP2) el.hudPhoneStateP2.textContent = state.p2PhoneConnected ? "P2 Ratt ✓" : "P2 Mobil";
+    if (el.hudPhoneStateP2) el.hudPhoneStateP2.textContent = state.p2PhoneConnected ? "P2 Ratt" : "P2 Mobil";
     const modalConn = (state.pairingTargetId && state.pairingTargetId === state.p2Id)
       ? state.p2PhoneConnected
       : state.phoneConnected;
@@ -345,7 +345,7 @@
     el.modalPhonePair.classList.remove("hidden");
     if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Laster QR-kode…";
     try {
-      const resp = await fetch("/api/kartkamp/controller/create-pair", {
+      const resp = await fetch("/api/f1/controller/create-pair", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -362,8 +362,8 @@
       const url = buildPhonePairUrl(data.pairCode, data.lanIp);
       if (el.phonePairCode) el.phonePairCode.textContent = data.pairCode;
       if (el.phonePairUrl) el.phonePairUrl.value = url;
-      if (el.phoneQrWrap && window.BlokkskuddQR) {
-        el.phoneQrWrap.innerHTML = window.BlokkskuddQR.renderSvg(url, 188);
+      if (el.phoneQrWrap && window.NTNUGamesQR) {
+        el.phoneQrWrap.innerHTML = window.NTNUGamesQR.renderSvg(url, 188);
       }
       if (pid === state.p2Id) {
         updatePhoneBadgeUi(state.phoneConnected, Boolean(data.connected));
@@ -483,7 +483,7 @@
             <span>${r.name}${r.id === state.playerId ? " (Deg)" : (r.id === state.p2Id ? " (P2)" : "")}</span>
           </div>
           <div style="display:flex;gap:0.35rem;align-items:center;">
-            ${r.phoneConnected ? `<span class="kk-tag-badge is-phone">📱 Mobilratt</span>` : ""}
+            ${r.phoneConnected ? `<span class="kk-tag-badge is-phone">Mobilratt</span>` : ""}
             ${r.isBot ? `<span class="kk-tag-badge is-bot">AI Bot</span>` : ""}
             ${r.isHost ? `<span class="kk-tag-badge">Vert</span>` : ""}
           </div>
@@ -501,7 +501,7 @@
   async function updateSettings(patch) {
     if (!state.roomCode || !state.playerId) return;
     try {
-      const resp = await fetch("/api/kartkamp/settings", {
+      const resp = await fetch("/api/f1/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId, ...patch }),
@@ -531,7 +531,7 @@
     el.viewRace.classList.remove("hidden");
     el.modalFinish.classList.add("hidden");
     if (!renderer) {
-      renderer = new window.KartkampRenderer3D(el.kkCanvas);
+      renderer = new window.F1Renderer3D(el.kkCanvas);
     }
     if (g.track) {
       state.track = g.track;
@@ -574,7 +574,7 @@
     const racers = g.racers || [];
     const me = racers.find((r) => r.id === state.playerId);
     if (el.finishTitle) {
-      el.finishTitle.textContent = me && me.rank === 1 ? "🏆 1. plass – Seier!" : `🏁 Løpet er ferdig (${me ? me.rank + ". plass" : ""})`;
+      el.finishTitle.textContent = me && me.rank === 1 ? "1. plass – Seier!" : `Løpet er ferdig (${me ? me.rank + ". plass" : ""})`;
     }
     if (el.finishSub) {
       el.finishSub.textContent = state.track ? `${state.track.name} • ${g.ccClass}` : g.ccClass;
@@ -733,7 +733,7 @@
       phys.yaw = Math.atan2(proj.tx, proj.tz);
       phys.speed = 8.0;
       playHitSound();
-      showToast("✨ Reddet tilbake på Regnbueveien!");
+      showToast("Reddet tilbake på Regnbueveien!");
     }
 
     // Boost pads
@@ -1008,7 +1008,7 @@
   async function pollLobbyOrState() {
     if (!state.roomCode || state.leaving) return;
     try {
-      const resp = await fetch(`/api/kartkamp/state?room=${encodeURIComponent(state.roomCode)}&player=${encodeURIComponent(state.playerId)}&track=1`);
+      const resp = await fetch(`/api/f1/state?room=${encodeURIComponent(state.roomCode)}&player=${encodeURIComponent(state.playerId)}&track=1`);
       if (resp.status === 404) {
         state.leaving = true;
         clearInterval(state.lobbyPollTimer);
@@ -1080,7 +1080,7 @@
           boostTriggered: boostTrig2,
         };
       }
-      const resp = await fetch("/api/kartkamp/sync", {
+      const resp = await fetch("/api/f1/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(bodyPayload),
@@ -1114,13 +1114,13 @@
     if (!state.roomCode || !state.playerId) return;
     try {
       const reqs = [
-        fetch(`/api/kartkamp/controller/poll?room=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.playerId)}`)
+        fetch(`/api/f1/controller/poll?room=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.playerId)}`)
           .then((r) => r.json())
           .catch(() => null),
       ];
       if (state.game && state.game.splitscreen && state.p2Id) {
         reqs.push(
-          fetch(`/api/kartkamp/controller/poll?room=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.p2Id)}`)
+          fetch(`/api/f1/controller/poll?room=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.p2Id)}`)
             .then((r) => r.json())
             .catch(() => null)
         );
@@ -1149,7 +1149,7 @@
   async function init() {
     if (!state.roomCode) {
       // Create a room directly if navigated directly without room (rare fallback)
-      const resp = await fetch("/api/kartkamp/create", {
+      const resp = await fetch("/api/f1/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ playerName: state.playerName }),
@@ -1161,7 +1161,7 @@
         renderLobby(data.state);
       }
     } else if (!state.playerId) {
-      const resp = await fetch("/api/kartkamp/join", {
+      const resp = await fetch("/api/f1/join", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ roomCode: state.roomCode, playerName: state.playerName }),
@@ -1192,7 +1192,7 @@
 
     el.btnStartRace?.addEventListener("click", async () => {
       ensureAudio();
-      const resp = await fetch("/api/kartkamp/start", {
+      const resp = await fetch("/api/f1/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),
@@ -1220,7 +1220,7 @@
         : "/party/";
       if (code && pid) {
         await Promise.all([
-          fetch("/api/kartkamp/leave", {
+          fetch("/api/f1/leave", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             keepalive: true,
@@ -1273,7 +1273,7 @@
     });
     el.btnDisconnectPhone?.addEventListener("click", async () => {
       const targetPid = state.pairingTargetId || state.playerId;
-      await fetch("/api/kartkamp/controller/disconnect", {
+      await fetch("/api/f1/controller/disconnect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ roomCode: state.roomCode, playerId: targetPid }),
@@ -1288,7 +1288,7 @@
     // Race UI buttons
     el.btnSoundToggle?.addEventListener("click", () => {
       state.soundEnabled = !state.soundEnabled;
-      if (el.btnSoundToggle) el.btnSoundToggle.textContent = state.soundEnabled ? "🔊" : "🔇";
+      if (el.btnSoundToggle) el.btnSoundToggle.textContent = state.soundEnabled ? "Lyd: På" : "Lyd: Av";
       if (!state.soundEnabled) updateEngineSound(0, false);
     });
     el.btnPauseMenu?.addEventListener("click", () => {
@@ -1298,7 +1298,7 @@
     el.btnResumeRace?.addEventListener("click", () => el.modalPause?.classList.add("hidden"));
 
     const restartToLobby = async () => {
-      const resp = await fetch("/api/kartkamp/restart", {
+      const resp = await fetch("/api/f1/restart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),

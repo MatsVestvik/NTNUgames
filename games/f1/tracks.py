@@ -1,5 +1,5 @@
 """
-3D Track generator and spline geometry utilities for Kartkamp 3D.
+3D Track generator and spline geometry utilities for F1.
 Builds 4 distinct closed Catmull-Rom tracks with arc-length parameterization,
 elevation profiles, boost pads, item box rows, scenery props, and fast
 nearest-point projection for racing logic, bots, and homing shells.

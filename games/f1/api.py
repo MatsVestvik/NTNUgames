@@ -1,5 +1,5 @@
 """
-Kartkamp 3D API - First-person Formula 1-inspired multiplayer & splitscreen 3D racing backend.
+F1 3D API - First-person Formula 1-inspired multiplayer & splitscreen 3D racing backend.
 Handles room lobbies, 4 tracks, F3/F2/F1 classes, 1-16 players + AI bots, 2P splitscreen,
 checkpoint lap validation, real-time player telemetry sync, and wireless phone wheel integration.
 """
@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from .tracks import TRACKS, TRACK_ORDER, get_track, list_tracks_summary, project_point_to_track, spawn_pose_for_slot
 from .controller import KartControllerHub, list_room_players, resolve_player_context
 
-_rooms: Dict[str, "KartkampRoom"] = {}
+_rooms: Dict[str, "F1Room"] = {}
 _rooms_lock = threading.RLock()
 
 CLEAN_ROOM_CODES = [
@@ -99,7 +99,7 @@ def _gen_room_code() -> str:
         return uuid.uuid4().hex[:4].upper()
 
 
-class KartkampRoom:
+class F1Room:
     def __init__(
         self,
         code: str,
@@ -501,7 +501,7 @@ class KartkampRoom:
                     p["finishTime"] = round(max(0.1, now - self.race_started_at), 2)
                     if self.first_finish_at <= 0.0:
                         self.first_finish_at = now
-                    self._push_event("finish", f"🏁 {p['name']} passerte mål!", actor_id=p["id"])
+                    self._push_event("finish", f"{p['name']} passerte mål!", actor_id=p["id"])
 
         if p["finished"]:
             p["trackProgress"] = float(self.laps) * total_len + 1000.0
@@ -591,7 +591,7 @@ class KartkampRoom:
                 if now >= self.countdown_ends_at:
                     self.status = "racing"
                     self.last_step_at = now
-                    self._push_event("go", "🏁 KJØR!")
+                    self._push_event("go", "KJØR!")
                     self.bump()
                 return
 
@@ -634,7 +634,7 @@ class KartkampRoom:
                         p["finishTime"] = round(elapsed_race + max(0.5, (self.laps * track["length"] - p["trackProgress"]) / 28.0), 2)
                 self._recompute_ranks()
                 self.status = "finished"
-                self._push_event("race_over", "🏆 Løpet er ferdig!")
+                self._push_event("race_over", "Løpet er ferdig!")
                 for p in humans:
                     KartControllerHub.update_hud(self.code, p["id"], {
                         "status": "finished",
@@ -826,15 +826,15 @@ class KartkampRoom:
             return out
 
 
-class KartkampAPI:
+class F1API:
     @staticmethod
     def handle_get(path: str, query: Dict[str, List[str]]) -> Optional[Tuple[int, Any]]:
         _clean_expired_rooms()
 
-        if path == "/api/kartkamp/tracks":
+        if path == "/api/f1/tracks":
             return 200, {"ok": True, "tracks": list_tracks_summary()}
 
-        if path == "/api/kartkamp/state":
+        if path == "/api/f1/state":
             code = ((query.get("room") or query.get("code") or [""])[0]).strip().upper()
             pid = ((query.get("player") or query.get("playerId") or [""])[0]).strip() or None
             include_track = ((query.get("track") or ["1"])[0]) != "0"
@@ -844,14 +844,14 @@ class KartkampAPI:
                 return 404, {"ok": False, "error": "Rommet finnes ikke."}
             return 200, room.get_public_state(viewer_id=pid, include_track=include_track)
 
-        if path == "/api/kartkamp/controller/poll":
+        if path == "/api/f1/controller/poll":
             code = ((query.get("room") or query.get("code") or [""])[0]).strip().upper()
             pid = ((query.get("player") or query.get("playerId") or [""])[0]).strip()
             if not code or not pid:
                 return 400, {"ok": False, "error": "Mangler room eller playerId."}
             return 200, KartControllerHub.poll_for_host(code, pid)
 
-        if path == "/api/kartkamp/controller/room-players":
+        if path == "/api/f1/controller/room-players":
             code = ((query.get("room") or query.get("code") or [""])[0]).strip().upper()
             if not code:
                 return 400, {"ok": False, "error": "Oppgi en romkode."}
@@ -866,7 +866,7 @@ class KartkampAPI:
     def handle_post(path: str, body: Dict[str, Any]) -> Optional[Tuple[int, Any]]:
         _clean_expired_rooms()
 
-        if path == "/api/kartkamp/create":
+        if path == "/api/f1/create":
             name = (body.get("playerName") or "Spiller 1").strip()[:18]
             color = body.get("color")
             avatar = str(body.get("avatar") or "")
@@ -878,7 +878,7 @@ class KartkampAPI:
             splitscreen = bool(body.get("splitscreen", False))
 
             code = _gen_room_code()
-            room = KartkampRoom(
+            room = F1Room(
                 code=code,
                 host_name=name,
                 host_color=color or PLAYER_PALETTE[0]["color"],
@@ -899,7 +899,7 @@ class KartkampAPI:
                 "state": room.get_public_state(viewer_id=room.host_id, include_track=True),
             }
 
-        if path == "/api/kartkamp/join":
+        if path == "/api/f1/join":
             code = (body.get("roomCode") or body.get("code") or "").strip().upper()
             name = (body.get("playerName") or "").strip()[:18]
             color = body.get("color")
@@ -917,7 +917,7 @@ class KartkampAPI:
                 "state": room.get_public_state(viewer_id=p["id"], include_track=True),
             }
 
-        if path == "/api/kartkamp/settings":
+        if path == "/api/f1/settings":
             code = (body.get("roomCode") or "").strip().upper()
             pid = (body.get("playerId") or "").strip()
             with _rooms_lock:
@@ -929,7 +929,7 @@ class KartkampAPI:
             room.update_settings(body)
             return 200, {"ok": True, "state": room.get_public_state(viewer_id=pid, include_track=True)}
 
-        if path == "/api/kartkamp/start":
+        if path == "/api/f1/start":
             code = (body.get("roomCode") or "").strip().upper()
             pid = (body.get("playerId") or "").strip()
             with _rooms_lock:
@@ -941,7 +941,7 @@ class KartkampAPI:
             room.start_race()
             return 200, {"ok": True, "state": room.get_public_state(viewer_id=pid, include_track=True)}
 
-        if path == "/api/kartkamp/sync":
+        if path == "/api/f1/sync":
             code = (body.get("roomCode") or "").strip().upper()
             pid = (body.get("playerId") or "").strip()
             with _rooms_lock:
@@ -950,7 +950,7 @@ class KartkampAPI:
                 return 404, {"ok": False, "error": "Rommet finnes ikke."}
             return 200, room.sync_player(pid, body)
 
-        if path == "/api/kartkamp/restart":
+        if path == "/api/f1/restart":
             code = (body.get("roomCode") or "").strip().upper()
             pid = (body.get("playerId") or "").strip()
             with _rooms_lock:
@@ -962,7 +962,7 @@ class KartkampAPI:
             room.restart_to_lobby()
             return 200, {"ok": True, "state": room.get_public_state(viewer_id=pid, include_track=True)}
 
-        if path == "/api/kartkamp/leave":
+        if path == "/api/f1/leave":
             code = (body.get("roomCode") or "").strip().upper()
             pid = (body.get("playerId") or "").strip()
             with _rooms_lock:
@@ -974,7 +974,7 @@ class KartkampAPI:
                         _rooms.pop(code, None)
             return 200, {"ok": True}
 
-        if path == "/api/kartkamp/controller/create-pair":
+        if path == "/api/f1/controller/create-pair":
             code = (body.get("roomCode") or "").strip().upper()
             pid = (body.get("playerId") or "").strip()
             pname = (body.get("playerName") or "").strip()
@@ -982,7 +982,7 @@ class KartkampAPI:
                 return 400, {"ok": False, "error": "Mangler roomCode eller playerId."}
             return 200, KartControllerHub.create_pair(code, pid, pname)
 
-        if path == "/api/kartkamp/controller/pair":
+        if path == "/api/f1/controller/pair":
             pcode = (body.get("pairCode") or "").strip().upper() or None
             rcode = (body.get("roomCode") or "").strip().upper() or None
             pid = (body.get("playerId") or "").strip() or None
@@ -991,14 +991,14 @@ class KartkampAPI:
                 return 404, {"ok": False, "error": "Fant ikke paringskode eller aktiv spiller i rommet."}
             return 200, res
 
-        if path == "/api/kartkamp/controller/input":
+        if path == "/api/f1/controller/input":
             tok = (body.get("controllerToken") or "").strip()
             res = KartControllerHub.submit_input(tok, body)
             if not res:
                 return 401, {"ok": False, "error": "Ugyldig eller utløpt kontrollertoken."}
             return 200, res
 
-        if path == "/api/kartkamp/controller/disconnect":
+        if path == "/api/f1/controller/disconnect":
             tok = (body.get("controllerToken") or "").strip() or None
             rcode = (body.get("roomCode") or "").strip().upper() or None
             pid = (body.get("playerId") or "").strip() or None

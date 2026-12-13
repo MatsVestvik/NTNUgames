@@ -1,6 +1,6 @@
 /**
  * Dependency-free ISO/IEC 18004 QR Code Generator (Byte Mode, Error Correction Level L, Versions 1–6).
- * Exports window.BlokkskuddQR = { encodeMatrix(text), renderSvg(text, size) }
+ * Exports window.NTNUGamesQR = { encodeMatrix(text), renderSvg(text, size) }
  */
 (function (root) {
   "use strict";
@@ -380,5 +380,5 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
   }
-  root.BlokkskuddQR = api;
+  root.NTNUGamesQR = api;
 })(typeof window !== "undefined" ? window : globalThis);

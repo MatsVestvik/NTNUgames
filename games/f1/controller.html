@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Kartkamp F1 • Mobilratt</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/icons/kartkamp.svg?v=1.0" />
-  <link rel="stylesheet" href="controller.css?v=1.2" />
+  <title>F1 • Mobilratt</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/f1.svg?v=1.0" />
+  <link rel="stylesheet" href="controller.css?v=1.3" />
 </head>
 
 <body class="ctrl-body">
@@ -14,9 +14,9 @@
   <main class="ctrl-pair-view" id="viewPair">
     <div class="ctrl-pair-card">
       <div class="ctrl-brand-row">
-        <img src="/assets/icons/kartkamp.svg?v=1.0" alt="Kartkamp" class="ctrl-logo" />
+        <img src="/assets/icons/f1.svg?v=1.0" alt="F1" class="ctrl-logo" />
         <div>
-          <h1>KARTKAMP MOBILRATT</h1>
+          <h1>F1 MOBILRATT</h1>
           <p>Enkelt ratt og gass på telefonen</p>
         </div>
       </div>
@@ -32,7 +32,7 @@
       <details class="ctrl-alt-pair">
         <summary>Har du bare romkode?</summary>
         <form id="formRoomLookup" class="ctrl-section" style="margin-top:0.75rem;">
-          <label class="ctrl-lbl" for="inputRoomCode">Romkode i Pause Lounge / Kartkamp</label>
+          <label class="ctrl-lbl" for="inputRoomCode">Romkode i Pause Lounge / F1</label>
           <div class="ctrl-row">
             <input type="text" id="inputRoomCode" class="ctrl-input is-code" maxlength="6" placeholder="KART" autocomplete="off" autocapitalize="characters" />
             <button type="submit" class="ctrl-btn-secondary" id="btnFindPlayers">Finn</button>
@@ -62,7 +62,12 @@
 
       <div class="ctrl-hud-right">
         <button type="button" class="ctrl-mini-btn is-active" id="btnModeToggle">Gyro</button>
-        <button type="button" class="ctrl-mini-btn" id="btnSettingsToggle" aria-label="Innstillinger">&#9881;</button>
+        <button type="button" class="ctrl-mini-btn" id="btnSettingsToggle" aria-label="Innstillinger">
+          <svg viewBox="0 0 24 24" class="ctrl-mini-icon" aria-hidden="true">
+            <path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.9 4.4-.1-2-2.2-.5a6.6 6.6 0 0 0-.7-1.6l1.2-1.9-1.4-1.4-1.9 1.2a6.6 6.6 0 0 0-1.6-.7L13 3.1h-2l-.5 2.2a6.6 6.6 0 0 0-1.6.7L7 4.8 5.6 6.2l1.2 1.9a6.6 6.6 0 0 0-.7 1.6l-2.2.5v2l2.2.5c.2.6.4 1.1.7 1.6l-1.2 1.9L7 17.6l1.9-1.2c.5.3 1 .5 1.6.7l.5 2.2h2l.5-2.2c.6-.2 1.1-.4 1.6-.7l1.9 1.2 1.4-1.4-1.2-1.9c.3-.5.5-1 .7-1.6l2-.5Z"
+                  fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -94,9 +99,10 @@
             <circle cx="120" cy="22" r="4" fill="#ef4444" />
             <circle cx="132" cy="22" r="4" fill="#c084fc" />
             <circle cx="144" cy="22" r="4" fill="#c084fc" />
-            <!-- Center Emblem -->
+            <!-- Center Dash Panel (non-text visual bars) -->
             <rect x="74" y="38" width="72" height="44" rx="8" fill="#020617" stroke="#334155" stroke-width="2" />
-            <text x="110" y="66" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900">F1</text>
+            <rect x="88" y="55" width="44" height="6" rx="3" fill="#fde047" />
+            <rect x="98" y="66" width="24" height="4" rx="2" fill="#38bdf8" opacity="0.7" />
           </svg>
           <div class="ctrl-steer-meter">
             <div class="ctrl-steer-indicator" id="gyroSteerFill"></div>
@@ -105,8 +111,12 @@
 
         <div class="ctrl-touch-pad hidden" id="touchSteerPad">
           <div class="ctrl-touch-arrows">
-            <span>◀</span>
-            <span>▶</span>
+            <svg viewBox="0 0 24 24" class="ctrl-chevron-icon" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg viewBox="0 0 24 24" class="ctrl-chevron-icon" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
           <div class="ctrl-touch-track">
             <div class="ctrl-touch-knob" id="touchSteerKnob"></div>
@@ -114,12 +124,29 @@
         </div>
       </section>
 
-      <!-- Right: Clean F1 Pedals & Look Back -->
+      <!-- Right: Clean F1 Pedals & Look Back (icon-only, zero selectable text) -->
       <section class="ctrl-right-zone">
         <div class="ctrl-pedals-row">
-          <button type="button" class="ctrl-pad-btn is-brake" id="btnActBrake">BREMS</button>
-          <button type="button" class="ctrl-pad-btn is-gas hidden" id="btnActGas">GASS</button>
-          <button type="button" class="ctrl-lookback-btn" id="btnLookBack" aria-label="Se bakover" title="Se bakover">👀</button>
+          <button type="button" class="ctrl-pad-btn is-brake" id="btnActBrake" aria-label="Brems">
+            <svg viewBox="0 0 48 48" class="ctrl-pad-icon" aria-hidden="true">
+              <rect x="12" y="10" width="24" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="3.6" />
+              <line x1="17" y1="18" x2="31" y2="18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="17" y1="25" x2="31" y2="25" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="17" y1="32" x2="31" y2="32" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button type="button" class="ctrl-pad-btn is-gas hidden" id="btnActGas" aria-label="Gass">
+            <svg viewBox="0 0 48 48" class="ctrl-pad-icon" aria-hidden="true">
+              <path d="M12 31l12-12 12 12" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M12 20l12-12 12 12" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button type="button" class="ctrl-lookback-btn" id="btnLookBack" aria-label="Se bakover" title="Se bakover">
+            <svg viewBox="0 0 32 32" class="ctrl-look-icon" aria-hidden="true">
+              <rect x="4" y="7" width="24" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2.4" />
+              <path d="M12 21l4 5 4-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
         </div>
       </section>
     </div>
@@ -140,7 +167,7 @@
     </div>
   </div>
 
-  <script src="controller.js?v=1.2"></script>
+  <script src="controller.js?v=1.4"></script>
 </body>
 
 </html>

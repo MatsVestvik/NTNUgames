@@ -1,5 +1,5 @@
 /**
- * Kartkamp F1 – Mobile F1 Steering Wheel Client
+ * F1 – Mobile F1 Steering Wheel Client
  * Supports pairing via ?pair=XXXX or roomCode + player lookup,
  * landscape gyro F1 steering wheel + analog touch-wheel fallback,
  * auto-gas toggle, clean brake/gas/look-back pedals, and haptic feedback.
@@ -103,7 +103,7 @@
   async function performPair(payload) {
     clearPairError();
     try {
-      const resp = await fetch("/api/kartkamp/controller/pair", {
+      const resp = await fetch("/api/f1/controller/pair", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -123,7 +123,7 @@
     clearPairError();
     el.roomPlayersWrap.classList.add("hidden");
     try {
-      const resp = await fetch(`/api/kartkamp/controller/room-players?room=${encodeURIComponent(roomCode)}`);
+      const resp = await fetch(`/api/f1/controller/room-players?room=${encodeURIComponent(roomCode)}`);
       const data = await resp.json();
       if (!data.ok || !data.players?.length) {
         showPairError(data.error || "Fant ingen aktive spillere i rommet.");
@@ -296,7 +296,7 @@
     const brake = state.brakeDown ? 1.0 : 0.0;
 
     try {
-      const resp = await fetch("/api/kartkamp/controller/input", {
+      const resp = await fetch("/api/f1/controller/input", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -418,7 +418,7 @@
       clearInterval(state.sendTimer);
       state.sendTimer = null;
     }
-    await fetch("/api/kartkamp/controller/disconnect", {
+    await fetch("/api/f1/controller/disconnect", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ controllerToken: state.controllerToken }),
@@ -461,6 +461,9 @@
   bindHoldButton(el.btnActBrake, (down) => { state.brakeDown = down; });
   bindHoldButton(el.btnActGas, (down) => { state.gasDown = down; });
   bindHoldButton(el.btnLookBack, (down) => { state.lookBackDown = down; });
+
+  el.viewWheel?.addEventListener("selectstart", (e) => e.preventDefault());
+  el.viewWheel?.addEventListener("contextmenu", (e) => e.preventDefault());
 
   // Auto-pair if ?pair=XXXX is in query string
   const params = new URLSearchParams(window.location.search);

@@ -1,6 +1,6 @@
 """
-Controller Hub - Wireless mobile phone gamepad / aim-pad bridge for Blokkskudd 3D.
-Links phones to a player's active Party Lounge / Blokkskudd room session via
+Controller Hub - Wireless mobile steering wheel bridge for F1.
+Links phones to a player's active Party Lounge / F1 room session via
 short pairing codes (QR / manual) or direct roomCode + player selection.
 """
 
@@ -44,38 +44,42 @@ def detect_lan_ip() -> Optional[str]:
 
 
 def resolve_player_context(room_code: str, player_id: str) -> Optional[Dict[str, Any]]:
-    """Look up player & live status across both Blokkskudd and Party Lounge rooms."""
+    """Look up player & live race status across both F1 and Party Lounge rooms."""
     code = (room_code or "").strip().upper()
     pid = (player_id or "").strip()
     if not code or not pid:
         return None
 
-    # 1. Check active Blokkskudd room first
+    # 1. Check active F1 room first
     try:
-        from games.blokkskudd.api import WEAPONS, _rooms as bs_rooms, _rooms_lock as bs_lock
-        with bs_lock:
-            b_room = bs_rooms.get(code)
-            if b_room:
-                with b_room.lock:
-                    p = b_room.players.get(pid)
+        from games.f1.api import _rooms as kk_rooms, _rooms_lock as kk_lock
+        with kk_lock:
+            k_room = kk_rooms.get(code)
+            if k_room:
+                with k_room.lock:
+                    p = k_room.players.get(pid)
                     if p and not p.get("left"):
-                        w_id = p.get("weapon", "rifle")
-                        w_spec = WEAPONS.get(w_id, WEAPONS["rifle"])
                         return {
-                            "location": b_room.status,  # lobby | countdown | playing | finished
+                            "location": k_room.status,  # lobby | countdown | racing | finished
+                            "status": k_room.status,
                             "roomCode": code,
                             "playerId": pid,
                             "playerName": p.get("name", "Spiller"),
-                            "color": p.get("color", "#f97316"),
-                            "hp": int(round(p.get("health", 100))),
-                            "maxHp": int(p.get("maxHealth", 100)),
-                            "weapon": w_id,
-                            "weaponName": w_spec["name"],
-                            "magSize": int(w_spec["magSize"]),
-                            "kills": int(p.get("kills", 0)),
-                            "deaths": int(p.get("deaths", 0)),
-                            "alive": bool(p.get("alive", True)),
-                            "mode": b_room.mode,
+                            "color": p.get("color", "#ef4444"),
+                            "rank": int(p.get("rank", 1)),
+                            "totalRacers": max(1, len([x for x in k_room.players.values() if not x.get("left")])),
+                            "lap": int(p.get("lap", 1)),
+                            "totalLaps": int(k_room.laps),
+                            "speedKmh": int(p.get("speedKmh", 0)),
+                            "item": p.get("item"),
+                            "itemCharges": int(p.get("itemCharges", 0)),
+                            "itemRolling": bool(p.get("itemRollUntil", 0.0) > time.time()),
+                            "driftTier": int(p.get("driftTier", 0)),
+                            "hitSeq": int(p.get("hitSeq", 0)),
+                            "boostSeq": int(p.get("boostSeq", 0)),
+                            "pickupSeq": int(p.get("pickupSeq", 0)),
+                            "trackId": k_room.track_id,
+                            "ccClass": k_room.cc_class,
                         }
     except Exception:
         pass
@@ -91,19 +95,25 @@ def resolve_player_context(room_code: str, player_id: str) -> Optional[Dict[str,
                     if p:
                         return {
                             "location": "party" if not p_room.current_game else f"party:{p_room.current_game}",
+                            "status": "lobby",
                             "roomCode": code,
                             "playerId": pid,
                             "playerName": p.get("name", "Spiller"),
-                            "color": p.get("color", "#f97316"),
-                            "hp": 100,
-                            "maxHp": 100,
-                            "weapon": "rifle",
-                            "weaponName": "Stormrifle",
-                            "magSize": 28,
-                            "kills": 0,
-                            "deaths": 0,
-                            "alive": True,
-                            "mode": "party",
+                            "color": p.get("color", "#ef4444"),
+                            "rank": 1,
+                            "totalRacers": max(1, len(p_room.players)),
+                            "lap": 1,
+                            "totalLaps": 3,
+                            "speedKmh": 0,
+                            "item": None,
+                            "itemCharges": 0,
+                            "itemRolling": False,
+                            "driftTier": 0,
+                            "hitSeq": 0,
+                            "boostSeq": 0,
+                            "pickupSeq": 0,
+                            "trackId": "gloshaugen",
+                            "ccClass": "150cc",
                         }
     except Exception:
         pass
@@ -112,7 +122,7 @@ def resolve_player_context(room_code: str, player_id: str) -> Optional[Dict[str,
 
 
 def list_room_players(room_code: str) -> List[Dict[str, Any]]:
-    """Return human players currently in the given Blokkskudd or Party Lounge room."""
+    """Return human players currently in the given F1 or Party Lounge room."""
     code = (room_code or "").strip().upper()
     if not code:
         return []
@@ -129,27 +139,27 @@ def list_room_players(room_code: str) -> List[Dict[str, Any]]:
                             found[pid] = {
                                 "id": pid,
                                 "name": p.get("name", "Spiller"),
-                                "color": p.get("color", "#f97316"),
+                                "color": p.get("color", "#ef4444"),
                                 "isHost": (pid == p_room.host_id),
-                                "phoneConnected": ControllerHub.is_connected(code, pid),
+                                "phoneConnected": KartControllerHub.is_connected(code, pid),
                             }
     except Exception:
         pass
 
     try:
-        from games.blokkskudd.api import _rooms as bs_rooms, _rooms_lock as bs_lock
-        with bs_lock:
-            b_room = bs_rooms.get(code)
-            if b_room:
-                with b_room.lock:
-                    for pid, p in b_room.players.items():
+        from games.f1.api import _rooms as kk_rooms, _rooms_lock as kk_lock
+        with kk_lock:
+            k_room = kk_rooms.get(code)
+            if k_room:
+                with k_room.lock:
+                    for pid, p in k_room.players.items():
                         if not p.get("isBot") and not p.get("left"):
                             found[pid] = {
                                 "id": pid,
                                 "name": p.get("name", "Spiller"),
-                                "color": p.get("color", "#f97316"),
+                                "color": p.get("color", "#ef4444"),
                                 "isHost": bool(p.get("isHost")),
-                                "phoneConnected": ControllerHub.is_connected(code, pid),
+                                "phoneConnected": KartControllerHub.is_connected(code, pid),
                             }
     except Exception:
         pass
@@ -157,7 +167,7 @@ def list_room_players(room_code: str) -> List[Dict[str, Any]]:
     return sorted(found.values(), key=lambda x: (0 if x.get("isHost") else 1, x["name"].lower()))
 
 
-class ControllerHub:
+class KartControllerHub:
     _lock = threading.RLock()
     _by_key: Dict[Tuple[str, str], Dict[str, Any]] = {}
     _pair_codes: Dict[str, Tuple[str, str]] = {}
@@ -184,6 +194,49 @@ class ControllerHub:
         return "".join(random.choices(PAIR_ALPHABET, k=5))
 
     @classmethod
+    def _default_input(cls, session_id: str = "") -> Dict[str, Any]:
+        return {
+            "seq": 0,
+            "sessionId": session_id,
+            "steer": 0.0,
+            "throttle": 0.0,
+            "brake": 0.0,
+            "drift": False,
+            "itemSeq": 0,
+            "lookBack": False,
+            "steerMode": "gyro",
+        }
+
+    @classmethod
+    def _default_hud(cls) -> Dict[str, Any]:
+        return {
+            "rank": 1,
+            "totalRacers": 1,
+            "lap": 1,
+            "totalLaps": 3,
+            "speedKmh": 0,
+            "item": None,
+            "itemCharges": 0,
+            "itemRolling": False,
+            "driftTier": 0,
+            "hitSeq": 0,
+            "boostSeq": 0,
+            "pickupSeq": 0,
+            "status": "lobby",
+        }
+
+    @classmethod
+    def _merged_hud(cls, ent: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any]:
+        hud = dict(ctx)
+        cached = ent.get("hud") or {}
+        for k in ("rank", "totalRacers", "lap", "totalLaps", "speedKmh", "item", "itemCharges", "itemRolling", "driftTier", "status"):
+            if hud.get(k) is None and k in cached:
+                hud[k] = cached[k]
+        for seq_k in ("hitSeq", "boostSeq", "pickupSeq"):
+            hud[seq_k] = max(int(ctx.get(seq_k, 0) or 0), int(cached.get(seq_k, 0) or 0))
+        return hud
+
+    @classmethod
     def create_pair(cls, room_code: str, player_id: str, player_name: str = "") -> Dict[str, Any]:
         code = (room_code or "").strip().upper()
         pid = (player_id or "").strip()
@@ -207,28 +260,8 @@ class ControllerHub:
                     "createdAt": now,
                     "pairedAt": 0.0,
                     "lastInputAt": 0.0,
-                    "input": {
-                        "seq": 0,
-                        "sessionId": "",
-                        "moveX": 0.0,
-                        "moveZ": 0.0,
-                        "totalYaw": 0.0,
-                        "totalPitch": 0.0,
-                        "fire": False,
-                        "ads": False,
-                        "jump": False,
-                        "crouch": False,
-                        "reloadSeq": 0,
-                        "gyroActive": False,
-                    },
-                    "hud": {
-                        "ammo": 28,
-                        "magSize": 28,
-                        "reloading": False,
-                        "damageSeq": 0,
-                        "hitSeq": 0,
-                        "headshotSeq": 0,
-                    },
+                    "input": cls._default_input(),
+                    "hud": cls._default_hud(),
                 }
                 cls._by_key[key] = ent
                 cls._pair_codes[pair_code] = key
@@ -282,7 +315,6 @@ class ControllerHub:
             if not ctx:
                 return None
 
-            # Rotate controller token & sessionId cleanly so laptop resets baseline cleanly
             if ent.get("token"):
                 cls._tokens.pop(ent["token"], None)
             token = uuid.uuid4().hex
@@ -292,20 +324,7 @@ class ControllerHub:
             ent["playerName"] = ctx.get("playerName", ent["playerName"])
             ent["pairedAt"] = now
             ent["lastInputAt"] = now
-            ent["input"] = {
-                "seq": 0,
-                "sessionId": session_id,
-                "moveX": 0.0,
-                "moveZ": 0.0,
-                "totalYaw": 0.0,
-                "totalPitch": 0.0,
-                "fire": False,
-                "ads": False,
-                "jump": False,
-                "crouch": False,
-                "reloadSeq": 0,
-                "gyroActive": False,
-            }
+            ent["input"] = cls._default_input(session_id)
             cls._tokens[token] = key
 
             return {
@@ -316,18 +335,11 @@ class ControllerHub:
                 "roomCode": rcode,
                 "playerId": pid,
                 "playerName": ent["playerName"],
-                "hud": {
-                    **ctx,
-                    "ammo": ent["hud"]["ammo"],
-                    "reloading": ent["hud"]["reloading"],
-                    "damageSeq": ent["hud"]["damageSeq"],
-                    "hitSeq": ent["hud"]["hitSeq"],
-                    "headshotSeq": ent["hud"]["headshotSeq"],
-                },
+                "hud": cls._merged_hud(ent, ctx),
             }
 
     @classmethod
-    def update_input(cls, token: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def submit_input(cls, token: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         tok = (token or "").strip()
         if not tok:
             return None
@@ -351,18 +363,20 @@ class ControllerHub:
 
             seq = int(payload.get("seq", ent["input"]["seq"]) or 0)
             if seq >= ent["input"]["seq"]:
+                mode_raw = str(payload.get("steerMode", ent["input"].get("steerMode", "gyro")) or "gyro").strip().lower()
+                steer_mode = mode_raw if mode_raw in ("gyro", "touch") else "gyro"
                 ent["input"]["seq"] = seq
                 ent["input"]["sessionId"] = ent["sessionId"]
-                ent["input"]["moveX"] = _clamp(payload.get("moveX", 0.0), -1.0, 1.0)
-                ent["input"]["moveZ"] = _clamp(payload.get("moveZ", 0.0), -1.0, 1.0)
-                ent["input"]["totalYaw"] = _clamp(payload.get("totalYaw", 0.0), -10000.0, 10000.0)
-                ent["input"]["totalPitch"] = _clamp(payload.get("totalPitch", 0.0), -10000.0, 10000.0)
-                ent["input"]["fire"] = bool(payload.get("fire", False))
-                ent["input"]["ads"] = bool(payload.get("ads", False))
-                ent["input"]["jump"] = bool(payload.get("jump", False))
-                ent["input"]["crouch"] = bool(payload.get("crouch", False))
-                ent["input"]["reloadSeq"] = int(payload.get("reloadSeq", ent["input"]["reloadSeq"]) or 0)
-                ent["input"]["gyroActive"] = bool(payload.get("gyroActive", False))
+                ent["input"]["steer"] = _clamp(payload.get("steer", 0.0), -1.0, 1.0)
+                ent["input"]["throttle"] = _clamp(payload.get("throttle", 0.0), 0.0, 1.0)
+                ent["input"]["brake"] = _clamp(payload.get("brake", 0.0), 0.0, 1.0)
+                ent["input"]["drift"] = bool(payload.get("drift", False))
+                ent["input"]["itemSeq"] = max(
+                    ent["input"]["itemSeq"],
+                    int(payload.get("itemSeq", ent["input"]["itemSeq"]) or 0),
+                )
+                ent["input"]["lookBack"] = bool(payload.get("lookBack", False))
+                ent["input"]["steerMode"] = steer_mode
             ent["lastInputAt"] = now
 
             rcode, pid = key
@@ -375,20 +389,12 @@ class ControllerHub:
                 "roomCode": rcode,
                 "playerId": pid,
                 "playerName": ctx.get("playerName", ent["playerName"]),
-                "hud": {
-                    **ctx,
-                    "ammo": ent["hud"]["ammo"],
-                    "magSize": ent["hud"].get("magSize") or ctx.get("magSize", 28),
-                    "reloading": ent["hud"]["reloading"],
-                    "damageSeq": ent["hud"]["damageSeq"],
-                    "hitSeq": ent["hud"]["hitSeq"],
-                    "headshotSeq": ent["hud"]["headshotSeq"],
-                },
+                "hud": cls._merged_hud(ent, ctx),
             }
 
     @classmethod
-    def update_hud(cls, room_code: str, player_id: str, telemetry: Dict[str, Any]) -> None:
-        if not isinstance(telemetry, dict):
+    def update_hud(cls, room_code: str, player_id: str, hud_patch: Dict[str, Any]) -> None:
+        if not isinstance(hud_patch, dict):
             return
         key = ((room_code or "").strip().upper(), (player_id or "").strip())
         with cls._lock:
@@ -396,22 +402,22 @@ class ControllerHub:
             if not ent:
                 return
             hud = ent["hud"]
-            if "ammo" in telemetry:
-                try:
-                    hud["ammo"] = max(0, int(telemetry["ammo"]))
-                except (TypeError, ValueError):
-                    pass
-            if "magSize" in telemetry:
-                try:
-                    hud["magSize"] = max(1, int(telemetry["magSize"]))
-                except (TypeError, ValueError):
-                    pass
-            if "reloading" in telemetry:
-                hud["reloading"] = bool(telemetry["reloading"])
-            for seq_key in ("damageSeq", "hitSeq", "headshotSeq"):
-                if seq_key in telemetry:
+            for int_key, lo in (("rank", 1), ("totalRacers", 1), ("lap", 1), ("totalLaps", 1), ("speedKmh", 0), ("itemCharges", 0), ("driftTier", 0)):
+                if int_key in hud_patch:
                     try:
-                        val = int(telemetry[seq_key])
+                        hud[int_key] = max(lo, int(hud_patch[int_key]))
+                    except (TypeError, ValueError):
+                        pass
+            if "item" in hud_patch:
+                hud["item"] = hud_patch["item"]
+            if "itemRolling" in hud_patch:
+                hud["itemRolling"] = bool(hud_patch["itemRolling"])
+            if "status" in hud_patch:
+                hud["status"] = str(hud_patch["status"])
+            for seq_key in ("hitSeq", "boostSeq", "pickupSeq"):
+                if seq_key in hud_patch:
+                    try:
+                        val = int(hud_patch[seq_key])
                         if val > hud.get(seq_key, 0):
                             hud[seq_key] = val
                     except (TypeError, ValueError):
@@ -433,7 +439,7 @@ class ControllerHub:
             return cls._is_entry_connected(cls._by_key.get(key), now)
 
     @classmethod
-    def poll_input(cls, room_code: str, player_id: str) -> Dict[str, Any]:
+    def poll_for_host(cls, room_code: str, player_id: str) -> Dict[str, Any]:
         key = ((room_code or "").strip().upper(), (player_id or "").strip())
         now = time.time()
         with cls._lock:
@@ -455,9 +461,9 @@ class ControllerHub:
     @classmethod
     def disconnect(
         cls,
-        token: Optional[str] = None,
         room_code: Optional[str] = None,
         player_id: Optional[str] = None,
+        token: Optional[str] = None,
     ) -> bool:
         tok = (token or "").strip()
         rcode = (room_code or "").strip().upper()
