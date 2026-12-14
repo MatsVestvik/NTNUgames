@@ -669,7 +669,7 @@
     const localBoost = nowSec < phys.localBoostUntil;
     const isBoosting = serverBoost || localBoost;
 
-    const ccMax = (g.ccSpec && g.ccSpec.baseMaxSpeed) ? g.ccSpec.baseMaxSpeed : 40.0;
+    const ccMax = (g.ccSpec && g.ccSpec.baseMaxSpeed) ? g.ccSpec.baseMaxSpeed : 45.0;
     const maxFwd = isBoosting ? ccMax * 1.28 : ccMax;
     const grip = track.grip || 1.0;
 
@@ -681,14 +681,14 @@
     const turnRate = -steerIn * (2.32 * (0.90 + 0.10 * grip)) * speedTurnFactor * revSign;
     phys.yaw += turnRate * dt;
 
-    // High-grip F1 acceleration (diminishing curve near top speed) & carbon-ceramic braking
+    // High-grip F1 acceleration (gradual diminishing curve up to higher top speed) & carbon-ceramic braking
     if (isBoosting) {
-      phys.speed += (maxFwd - phys.speed) * (1 - Math.exp(-7.0 * dt));
+      phys.speed += (maxFwd - phys.speed) * (1 - Math.exp(-4.5 * dt));
     } else if (throttle > 0.05) {
       const speedFrac = Math.max(0, Math.min(1, phys.speed / Math.max(1, maxFwd)));
-      const taper = Math.pow(1 - speedFrac, 1.45);
-      const baseLaunchAccel = (36.0 + 10.0 * grip) * throttle;
-      const minTopAccel = 3.2 * throttle;
+      const taper = Math.pow(1 - speedFrac, 1.85);
+      const baseLaunchAccel = (24.0 + 6.0 * grip) * throttle;
+      const minTopAccel = 1.6 * throttle;
       const accel = minTopAccel + (baseLaunchAccel - minTopAccel) * taper;
       phys.speed = Math.min(maxFwd, phys.speed + accel * dt);
     } else if (brake > 0.05) {
@@ -877,7 +877,7 @@
     const isSplit = Boolean(g.splitscreen && state.p2Id);
     const me = racers.find((r) => r.id === state.playerId);
     const p2 = isSplit ? racers.find((r) => r.id === state.p2Id) : null;
-    const ccMax = (g.ccSpec && g.ccSpec.baseMaxSpeed) ? g.ccSpec.baseMaxSpeed : 40.0;
+    const ccMax = (g.ccSpec && g.ccSpec.baseMaxSpeed) ? g.ccSpec.baseMaxSpeed : 45.0;
 
     if (me) {
       if (el.hudRankNum) el.hudRankNum.textContent = String(me.rank || 1);

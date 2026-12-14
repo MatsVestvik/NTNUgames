@@ -884,7 +884,7 @@
 
         const vs = this.viewStates[vi] || (this.viewStates[vi] = { camFovDeg: 68, camRoll: 0 });
         const boostFov = Boolean((followPose && followPose.boostActive) || (fpResolved && fpResolved.isBoosting));
-        const spdRatio = Math.min(1.0, Math.abs(followPose.speed || 0) / 48.0);
+        const spdRatio = Math.min(1.0, Math.abs(followPose.speed || 0) / 54.0);
         const baseFov = viewCount === 2 ? 72 : 67;
         const targetFov = boostFov ? (baseFov + 19) : (baseFov + spdRatio * 13);
         vs.camFovDeg += (targetFov - vs.camFovDeg) * (1 - Math.exp(-8 * dt));

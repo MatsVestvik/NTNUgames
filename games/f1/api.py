@@ -46,9 +46,9 @@ PLAYER_PALETTE = [
 ]
 
 CC_CLASSES: Dict[str, Dict[str, Any]] = {
-    "f3": {"label": "F3 (Trening)", "speedMult": 0.90, "baseMaxSpeed": 33.0},
-    "f2": {"label": "F2 (Grand Prix)", "speedMult": 1.00, "baseMaxSpeed": 40.0},
-    "f1": {"label": "F1 (Hyper-fart)", "speedMult": 1.18, "baseMaxSpeed": 48.0},
+    "f3": {"label": "F3 (Trening)", "speedMult": 0.90, "baseMaxSpeed": 37.0},
+    "f2": {"label": "F2 (Grand Prix)", "speedMult": 1.00, "baseMaxSpeed": 45.0},
+    "f1": {"label": "F1 (Hyper-fart)", "speedMult": 1.18, "baseMaxSpeed": 54.0},
 }
 CC_ALIASES: Dict[str, str] = {"100cc": "f3", "150cc": "f2", "200cc": "f1"}
 
@@ -589,7 +589,7 @@ class F1Room:
 
         if target_speed > p["speed"]:
             speed_frac = min(1.0, max(0.0, p["speed"] / max(1.0, cc_max)))
-            accel = 5.0 + 28.0 * ((1.0 - speed_frac) ** 1.35)
+            accel = 2.6 + 19.0 * ((1.0 - speed_frac) ** 1.75)
             p["speed"] = min(target_speed, p["speed"] + accel * dt)
         else:
             p["speed"] = max(target_speed, p["speed"] - 38.0 * dt)
@@ -681,7 +681,7 @@ class F1Room:
             p["z"] = round(max(-400.0, min(400.0, float(payload.get("z", p["z"])))), 2)
             p["yaw"] = round(float(payload.get("yaw", p["yaw"])), 4)
             p["speed"] = round(float(payload.get("speed", p["speed"])), 2)
-            p["speedKmh"] = max(0, min(380, int(round(float(payload.get("speedKmh", abs(p["speed"]) * 5.2))))))
+            p["speedKmh"] = max(0, min(400, int(round(float(payload.get("speedKmh", abs(p["speed"]) * 5.2))))))
             p["steer"] = round(max(-1.0, min(1.0, float(payload.get("steer", 0.0)))), 3)
             p["driftDir"] = 0
             p["driftTier"] = 0
