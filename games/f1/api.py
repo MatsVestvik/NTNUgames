@@ -128,7 +128,8 @@ class F1Room:
         self.bot_difficulty = bot_difficulty if bot_difficulty in VALID_BOT_DIFFICULTIES else "medium"
         self.splitscreen = bool(splitscreen)
 
-        self.status = "lobby"  # lobby | countdown | racing | finished
+        self.status = "lobby"  # lobby | countdown | racing | finished | returned
+        self.returned_to_lounge = False
         self.countdown_ends_at = 0.0
         self.race_started_at = 0.0
         self.first_finish_at = 0.0
@@ -456,6 +457,7 @@ class F1Room:
             self._sync_bots()
             self._reset_racers_for_start()
             now = time.time()
+            self.returned_to_lounge = False
             self.status = "countdown"
             self.countdown_ends_at = now + 3.2
             self.race_started_at = self.countdown_ends_at
@@ -465,10 +467,36 @@ class F1Room:
 
     def restart_to_lobby(self) -> None:
         with self.lock:
+            self.returned_to_lounge = False
             self.status = "lobby"
             self._sync_bots()
             self._reset_racers_for_start()
             self.bump()
+
+    def return_all_to_lounge(self, player_id: str) -> Tuple[int, Dict[str, Any]]:
+        with self.lock:
+            if player_id != self.host_id:
+                return 403, {"ok": False, "error": "Bare party-mesteren kan sende alle tilbake til loungen."}
+            self.returned_to_lounge = True
+            self.status = "returned"
+            self.bump()
+
+        try:
+            from games.party.api import _rooms as party_rooms, _rooms_lock as party_lock
+            with party_lock:
+                p_room = party_rooms.get(self.code)
+            if p_room:
+                with p_room.lock:
+                    p_room.current_game = None
+                    p_room.game_state = {}
+                    for rp in p_room.players.values():
+                        rp["is_ready"] = True
+                        rp["in_game"] = False
+                    p_room.bump()
+        except Exception as err:
+            print("Error returning party room to lounge from F1:", err)
+
+        return 200, {"ok": True}
 
     def _update_racer_progress(self, p: Dict[str, Any], track: Dict[str, Any], now: float) -> None:
         proj = project_point_to_track(track, p["x"], p["z"], hint_idx=p.get("trackIdx"))
@@ -556,14 +584,15 @@ class F1Room:
         p["yaw"] = _normalize_angle(p["yaw"] + turn)
         p["steer"] = max(-1.0, min(1.0, err * 1.6))
 
-        if abs(err) > 0.55:
-            target_speed *= 0.85
+        if abs(err) > 0.32:
+            target_speed *= max(0.68, 1.0 - abs(err) * 0.40)
 
-        accel = 32.0 if target_speed > p["speed"] else 38.0
-        if p["speed"] < target_speed:
+        if target_speed > p["speed"]:
+            speed_frac = min(1.0, max(0.0, p["speed"] / max(1.0, cc_max)))
+            accel = 5.0 + 28.0 * ((1.0 - speed_frac) ** 1.35)
             p["speed"] = min(target_speed, p["speed"] + accel * dt)
         else:
-            p["speed"] = max(target_speed, p["speed"] - accel * dt)
+            p["speed"] = max(target_speed, p["speed"] - 38.0 * dt)
 
         p["x"] += math.sin(p["yaw"]) * p["speed"] * dt
         p["z"] += math.cos(p["yaw"]) * p["speed"] * dt
@@ -799,6 +828,7 @@ class F1Room:
                 "ok": True,
                 "roomCode": self.code,
                 "status": self.status,
+                "returnedToLounge": bool(self.returned_to_lounge),
                 "version": self.version,
                 "hostId": self.host_id,
                 "isHost": bool(viewer_id and viewer_id == self.host_id),
@@ -961,6 +991,15 @@ class F1API:
                 return 403, {"ok": False, "error": "Bare verten kan starte om igjen."}
             room.restart_to_lobby()
             return 200, {"ok": True, "state": room.get_public_state(viewer_id=pid, include_track=True)}
+
+        if path == "/api/f1/return-to-lounge":
+            code = (body.get("roomCode") or "").strip().upper()
+            pid = (body.get("playerId") or "").strip()
+            with _rooms_lock:
+                room = _rooms.get(code)
+            if not room:
+                return 404, {"ok": False, "error": "Rommet finnes ikke."}
+            return room.return_all_to_lounge(pid)
 
         if path == "/api/f1/leave":
             code = (body.get("roomCode") or "").strip().upper()

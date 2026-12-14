@@ -469,7 +469,7 @@ class PartyRoom:
                                 kk_p = kk_room.players.get(client_player_id)
                                 if kk_p and kk_p.get("left"):
                                     effective_game_state["my_status"] = "left"
-                            if kk_room.status == "finished":
+                            if kk_room.status in ("finished", "returned"):
                                 self.current_game = None
                                 self.game_state = {}
                                 self.bump()

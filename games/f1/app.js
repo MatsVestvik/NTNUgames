@@ -134,8 +134,8 @@
     finishTitle: document.getElementById("finishTitle"),
     finishSub: document.getElementById("finishSub"),
     finishStandings: document.getElementById("finishStandings"),
-    btnFinishAgain: document.getElementById("btnFinishAgain"),
-    btnFinishLounge: document.getElementById("btnFinishLounge"),
+    btnFinishNext: document.getElementById("btnFinishNext"),
+    finishWaitingHost: document.getElementById("finishWaitingHost"),
   };
 
   // ---------------------------------------------------------------------------
@@ -594,7 +594,8 @@
         </div>
       `).join("");
     }
-    el.btnFinishAgain?.classList.toggle("hidden", !g.isHost);
+    el.btnFinishNext?.classList.toggle("hidden", !g.isHost);
+    el.finishWaitingHost?.classList.toggle("hidden", Boolean(g.isHost));
   }
 
   // ---------------------------------------------------------------------------
@@ -680,11 +681,15 @@
     const turnRate = -steerIn * (2.32 * (0.90 + 0.10 * grip)) * speedTurnFactor * revSign;
     phys.yaw += turnRate * dt;
 
-    // High-grip F1 acceleration & carbon-ceramic braking
+    // High-grip F1 acceleration (diminishing curve near top speed) & carbon-ceramic braking
     if (isBoosting) {
       phys.speed += (maxFwd - phys.speed) * (1 - Math.exp(-7.0 * dt));
     } else if (throttle > 0.05) {
-      const accel = (38.0 + 14.0 * grip) * throttle;
+      const speedFrac = Math.max(0, Math.min(1, phys.speed / Math.max(1, maxFwd)));
+      const taper = Math.pow(1 - speedFrac, 1.45);
+      const baseLaunchAccel = (36.0 + 10.0 * grip) * throttle;
+      const minTopAccel = 3.2 * throttle;
+      const accel = minTopAccel + (baseLaunchAccel - minTopAccel) * taper;
       phys.speed = Math.min(maxFwd, phys.speed + accel * dt);
     } else if (brake > 0.05) {
       if (phys.speed > 1.0) {
@@ -694,6 +699,15 @@
       }
     } else {
       phys.speed *= Math.exp(-(1.35 * grip) * dt);
+    }
+
+    // Sharp cornering speed scrub (tires scrub lateral energy in hard turns)
+    if (phys.speed > 6.0 && Math.abs(phys.steer) > 0.18) {
+      const turnIntensity = Math.min(1.0, (Math.abs(phys.steer) - 0.18) / 0.82);
+      const spdFrac = Math.min(1.25, phys.speed / Math.max(1, ccMax));
+      const cornerDrag = (turnIntensity * turnIntensity) * (0.62 + 0.55 * spdFrac) * (1.12 - 0.12 * grip);
+      const boostRelief = isBoosting ? 0.45 : 1.0;
+      phys.speed = Math.max(6.0, phys.speed * Math.exp(-cornerDrag * boostRelief * dt));
     }
 
     phys.x += Math.sin(phys.yaw) * phys.speed * dt;
@@ -1023,6 +1037,11 @@
       if (typeof data.version === "number" && data.version < state.lastServerVersion) return;
       if (typeof data.version === "number") state.lastServerVersion = data.version;
 
+      if (data.returnedToLounge || data.status === "returned") {
+        redirectToPartyLounge();
+        return;
+      }
+
       if (data.status === "lobby") {
         if (!el.viewRace.classList.contains("hidden")) {
           enterLobbyView(data);
@@ -1042,6 +1061,9 @@
         }
         if (el.modalFinish.classList.contains("hidden")) {
           showFinishModal(data);
+        } else {
+          el.btnFinishNext?.classList.toggle("hidden", !data.isHost);
+          el.finishWaitingHost?.classList.toggle("hidden", Boolean(data.isHost));
         }
       }
     } catch (_) {}
@@ -1099,6 +1121,10 @@
       state.p2PhoneConnected = Boolean(st.p2PhoneConnected);
       if (st.p2PhoneInput) state.p2PhoneInput = st.p2PhoneInput;
 
+      if (st.returnedToLounge || st.status === "returned") {
+        redirectToPartyLounge();
+        return;
+      }
       if (st.status === "finished" && el.modalFinish.classList.contains("hidden")) {
         showFinishModal(st);
       } else if (st.status === "lobby") {
@@ -1204,7 +1230,7 @@
       }
     });
 
-    const leaveToLounge = async () => {
+    function redirectToPartyLounge() {
       if (state.leaving) return;
       state.leaving = true;
       clearInterval(state.lobbyPollTimer);
@@ -1218,6 +1244,13 @@
       const leaveHref = code
         ? `/party/?room=${encodeURIComponent(code)}${pid ? `&player=${encodeURIComponent(pid)}` : ""}`
         : "/party/";
+      window.location.replace(leaveHref);
+    }
+
+    const leaveToLounge = async () => {
+      if (state.leaving) return;
+      const code = state.roomCode;
+      const pid = state.playerId;
       if (code && pid) {
         await Promise.all([
           fetch("/api/f1/leave", {
@@ -1234,11 +1267,22 @@
           }).catch(() => {}),
         ]);
       }
-      window.location.replace(leaveHref);
+      redirectToPartyLounge();
     };
     el.btnLeaveLobby?.addEventListener("click", leaveToLounge);
     el.btnQuitToParty?.addEventListener("click", leaveToLounge);
-    el.btnFinishLounge?.addEventListener("click", leaveToLounge);
+    el.btnFinishNext?.addEventListener("click", async () => {
+      if (!state.game?.isHost || state.leaving) return;
+      el.btnFinishNext.disabled = true;
+      try {
+        await fetch("/api/f1/return-to-lounge", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),
+        });
+      } catch (_) {}
+      redirectToPartyLounge();
+    });
 
     el.btnCopyRoom?.addEventListener("click", () => {
       navigator.clipboard?.writeText(state.roomCode).catch(() => {});
@@ -1309,7 +1353,6 @@
       }
     };
     el.btnHostRestartLobby?.addEventListener("click", restartToLobby);
-    el.btnFinishAgain?.addEventListener("click", restartToLobby);
 
     window.addEventListener("keydown", (e) => {
       keys[e.code] = true;
