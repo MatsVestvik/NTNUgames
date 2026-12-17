@@ -1503,22 +1503,6 @@
       "origin": "eksamen"
     },
     {
-      "id": "os_kode_3",
-      "type": "kode",
-      "category": "trader_synkronisering",
-      "difficulty": "medium",
-      "source": "IDATT2202 eksamen H2023, oppg. 11",
-      "prompt": "Fullfør C-programmet nedenfor ved å bruke POSIX `pthread`-biblioteket slik at tråden returnerer summen av heltallene 1–1000 som exit-status, og `main()` oppretter tråden, venter på den og skriver ut resultatet.",
-      "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <pthread.h>\n\nvoid *calculateSum(void *args) {\n  int sum = 0;\n  for (int i = 1; i <= 1000; i++) sum += i;\n  // 1. Returner sum fra tråden\n}\n\nint main() {\n  pthread_t thread;\n  void *result;\n  // 2. Opprett tråd + vent på tråd\n  printf(\"Sum: %ld\\n\", (long)result);\n  return 0;\n}",
-      "modelAnswer": "// 1. I calculateSum:\npthread_exit((void *)(long)sum);\n// (eller return (void *)(long)sum;)\n\n// 2. I main():\nif (pthread_create(&thread, NULL, calculateSum, NULL) != 0) {\n  perror(\"Error creating thread\");\n  exit(EXIT_FAILURE);\n}\nif (pthread_join(thread, &result) != 0) {\n  perror(\"Error joining thread\");\n  exit(EXIT_FAILURE);\n}",
-      "keyPoints": [
-        "Returnerer summen via `pthread_exit((void *)(long)sum)` eller `return`",
-        "Starter tråden med `pthread_create(&thread, NULL, calculateSum, NULL)`",
-        "Venter på tråden og henter resultat med `pthread_join(thread, &result)`"
-      ],
-      "origin": "eksamen"
-    },
-    {
       "id": "os_kode_4",
       "type": "kode",
       "category": "kjerne_prosesser",
@@ -1531,21 +1515,6 @@
         "`f > 0` gjelder foreldreprosessen, som skriver ut `i` og avslutter mens barnet går til neste iterasjon",
         "Programmet skriver ut \"Process 0 checking in\" til og med \"Process 4 checking in\"",
         "Rekkefølgen er ikke deterministisk fordi OS-planleggeren styrer når hver prosess får kjøre"
-      ],
-      "origin": "eksamen"
-    },
-    {
-      "id": "os_kode_5",
-      "type": "kode",
-      "category": "filsystemer",
-      "difficulty": "easy",
-      "source": "IDATT2202 eksamen H2024, oppg. 22",
-      "prompt": "Skriv et C-program som oppretter en ny fil kalt `numbers.txt` og skriver tallene 1 til og med 30 på hver sin linje inn i filen, før filen lukkes skikkelig.",
-      "modelAnswer": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n  FILE *f = fopen(\"numbers.txt\", \"w\");\n  if (!f) {\n    perror(\"fopen\");\n    return 1;\n  }\n  for (int i = 1; i <= 30; i++) {\n    fprintf(f, \"%d\\n\", i);\n  }\n  fclose(f);\n  return 0;\n}",
-      "keyPoints": [
-        "Åpner `\"numbers.txt\"` for skriving med `fopen(..., \"w\")`",
-        "Bruker løkke fra 1 til 30 og skriver med `fprintf(f, \"%d\\n\", i)`",
-        "Lukker filen med `fclose(f)`"
       ],
       "origin": "eksamen"
     },
@@ -1594,21 +1563,6 @@
         "`fork()` oppretter barneprosess, der `pid == 0` er barnet",
         "`execvp(args[0], args)` erstatter barneprosessens programbilde",
         "`waitpid(pid, &status, 0)` venter spesifikt på barneprosessen"
-      ],
-      "origin": "eksamen"
-    },
-    {
-      "id": "os_kode_9",
-      "type": "kode",
-      "category": "kjerne_prosesser",
-      "difficulty": "easy",
-      "source": "IDATT2202 eksamen H2025, oppg. 23",
-      "prompt": "Skriv et C-program som tar imot to kommandolinjeargumenter: (1) et heltall `N` og (2) en tekststreng `S`, og skriver strengen ut `N` ganger rett etter hverandre uten linjeskift (f.eks. `./myprog 3 \"String\"` -> `StringStringString`).",
-      "modelAnswer": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(int argc, char *argv[]) {\n  if (argc < 3) return 1;\n  int N = atoi(argv[1]);\n  for (int i = 0; i < N; i++) {\n    printf(\"%s\", argv[2]);\n  }\n  return 0;\n}",
-      "keyPoints": [
-        "Bruker `int argc, char *argv[]` for å lese kommandolinjeargumenter",
-        "Konverterer `argv[1]` til heltall med `atoi()` (eller `strtol()`)",
-        "Skriver ut `argv[2]` N ganger i en for-løkke med `printf(\"%s\", argv[2])` uten ekstra linjeskift"
       ],
       "origin": "eksamen"
     },
@@ -3008,6 +2962,258 @@
       "modelAnswer": "Ciphertext er resultatet etter at klartekst (plaintext) er kryptert med en krypteringsalgoritme og en nøkkel.",
       "keyPoints": [
         "Ciphertext = kryptert klartekst"
+      ]
+    },
+    {
+      "id": "os_cprog_1",
+      "type": "c_prog",
+      "origin": "eksamen",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 Eksamen H2023 (threading.sum)",
+      "prompt": "Skriv et C-program med POSIX threads (`pthread`) der `main()` starter én tråd som summerer heltallene fra 1 til og med 1000 og returnerer summen via `pthread_exit((void *)(intptr_t)sum)`.\n`main()` skal vente på tråden med `pthread_join()`, hente ut summen og skrive den ut med `printf(\"%ld\\n\", (long)res)`.",
+      "cRequirements": [
+        "pthread_create() og pthread_join()",
+        "pthread_exit() med sum 1..1000",
+        "Skriv ut kun summen (500500) på stdout"
+      ],
+      "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdint.h>\n#include <pthread.h>\n\nvoid *calculate_sum(void *arg) {\n  (void)arg;\n  // Summer 1..1000 og returner via pthread_exit((void *)(intptr_t)sum)\n  return NULL;\n}\n\nint main(void) {\n  pthread_t tid;\n  void *ret = NULL;\n  // Opprett tråd, join og skriv ut summen\n  return 0;\n}\n",
+      "modelAnswer": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdint.h>\n#include <pthread.h>\n\nvoid *calculate_sum(void *arg) {\n  (void)arg;\n  long sum = 0;\n  for (int i = 1; i <= 1000; i++) {\n    sum += i;\n  }\n  pthread_exit((void *)(intptr_t)sum);\n}\n\nint main(void) {\n  pthread_t tid;\n  void *ret = NULL;\n  if (pthread_create(&tid, NULL, calculate_sum, NULL) != 0) {\n    return 1;\n  }\n  if (pthread_join(tid, &ret) != 0) {\n    return 1;\n  }\n  long res = (long)(intptr_t)ret;\n  printf(\"%ld\\n\", res);\n  return 0;\n}\n",
+      "keyPoints": [
+        "Trådfunksjonen summerer 1 til og med 1000 og kaller pthread_exit((void *)(intptr_t)sum)",
+        "main() starter tråden med pthread_create(&tid, NULL, ...)",
+        "main() henter returverdien med pthread_join(tid, &ret) og skriver ut 500500"
+      ]
+    },
+    {
+      "id": "os_cprog_2",
+      "type": "c_prog",
+      "origin": "eksamen",
+      "category": "kjerne_prosesser",
+      "difficulty": "easy",
+      "source": "IDATT2202 Eksamen H2025 (process.args)",
+      "prompt": "Skriv et C-program som tar to kommandolinjeargumenter: (1) et heltall `N` og (2) en tekststreng `tekst`.\nProgrammet skal skrive ut `tekst` `N` ganger (én linje per utskrift).\nHvis færre enn to argumenter er oppgitt (`argc < 3`), eller `N <= 0`, skal programmet returnere en feilkode (`return 1;`).",
+      "cRequirements": [
+        "Bruk int main(int argc, char *argv[])",
+        "Sjekk argc < 3 og returner 1",
+        "Konverter argv[1] med atoi og skriv argv[2] N ganger"
+      ],
+      "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(int argc, char *argv[]) {\n  // Sjekk argc, parse N og skriv ut argv[2] N ganger\n  return 0;\n}\n",
+      "modelAnswer": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(int argc, char *argv[]) {\n  if (argc < 3) {\n    return 1;\n  }\n  int n = atoi(argv[1]);\n  if (n <= 0) {\n    return 1;\n  }\n  for (int i = 0; i < n; i++) {\n    printf(\"%s\\n\", argv[2]);\n  }\n  return 0;\n}\n",
+      "keyPoints": [
+        "Validerer argc >= 3 og N > 0 før indeksering av argv[1] og argv[2]",
+        "Parser heltall N fra argv[1] med atoi() eller strtol()",
+        "Skriver ut argv[2] på egen linje N ganger"
+      ]
+    },
+    {
+      "id": "os_cprog_3",
+      "type": "c_prog",
+      "origin": "eksamen",
+      "category": "filsystemer",
+      "difficulty": "easy",
+      "source": "IDATT2202 Eksamen H2024 (C programming)",
+      "prompt": "Skriv et C-program som oppretter (eller overskriver) filen `numbers.txt` i gjeldende mappe og skriver tallene fra `1` til og med `30` inn i filen, med ett tall per linje.\nHusk å sjekke at filåpningen lykkes og lukke filen korrekt.",
+      "cRequirements": [
+        "Bruk fopen(\"numbers.txt\", \"w\")",
+        "Skriv tallene 1..30 (ett per linje)",
+        "Lukk filen med fclose()"
+      ],
+      "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n  // Åpne numbers.txt, skriv 1..30 og lukk filen\n  return 0;\n}\n",
+      "modelAnswer": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n  FILE *f = fopen(\"numbers.txt\", \"w\");\n  if (!f) {\n    return 1;\n  }\n  for (int i = 1; i <= 30; i++) {\n    fprintf(f, \"%d\\n\", i);\n  }\n  fclose(f);\n  return 0;\n}\n",
+      "keyPoints": [
+        "Åpner 'numbers.txt' i skrivemodus med fopen() og sjekker for NULL",
+        "Skriver tallene 1 til og med 30 på egne linjer med fprintf()",
+        "Lukker filpekeren med fclose() så bufferen flushes"
+      ]
+    },
+    {
+      "id": "os_cprog_4",
+      "type": "c_prog",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensum – fork() og waitpid()",
+      "prompt": "Skriv et C-program som tar et heltall `N` (`1 <= N <= 10`) som kommandolinjeargument (`argv[1]`).\nForeldreprosessen skal opprette `N` barneprosesser med `fork()`. Barn `i` (`i = 1..N`) skal avslutte umiddelbart med `exit(i)`.\nForeldreprosessen skal vente på alle barna med `waitpid()`, hente ut exit-kodene med `WIFEXITED` / `WEXITSTATUS`, og til slutt skrive ut summen av exit-kodene (`1 + 2 + ... + N`).",
+      "cRequirements": [
+        "Bruk fork() i løkke for N barn",
+        "Barnet avslutter med exit(i) uten å fortsette løkken",
+        "Forelder bruker waitpid() + WEXITSTATUS() og summerer"
+      ],
+      "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\nint main(int argc, char *argv[]) {\n  if (argc < 2) return 1;\n  int n = atoi(argv[1]);\n  // Opprett n barneprosesser, samle WEXITSTATUS og skriv ut summen\n  return 0;\n}\n",
+      "modelAnswer": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\nint main(int argc, char *argv[]) {\n  if (argc < 2) {\n    return 1;\n  }\n  int n = atoi(argv[1]);\n  if (n < 1 || n > 10) {\n    return 1;\n  }\n  for (int i = 1; i <= n; i++) {\n    pid_t pid = fork();\n    if (pid < 0) {\n      return 1;\n    }\n    if (pid == 0) {\n      exit(i);\n    }\n  }\n  int sum = 0;\n  int status = 0;\n  while (waitpid(-1, &status, 0) > 0) {\n    if (WIFEXITED(status)) {\n      sum += WEXITSTATUS(status);\n    }\n  }\n  printf(\"%d\\n\", sum);\n  return 0;\n}\n",
+      "keyPoints": [
+        "Barneprosessen (pid == 0) kaller exit(i) direkte slik at den ikke forker videre",
+        "Foreldreprosessen venter på alle barneprosesser med waitpid(-1, &status, 0)",
+        "Bruker WIFEXITED(status) og WEXITSTATUS(status) for å hente ut exit-koden"
+      ]
+    },
+    {
+      "id": "os_cprog_5",
+      "type": "c_prog",
+      "origin": "pensum",
+      "category": "kjerne_prosesser",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensum – IPC med pipe()",
+      "prompt": "Skriv et C-program som leser et heltall `N` fra `stdin`, oppretter en POSIX `pipe(fd)` og deretter kaller `fork()`.\nBarneprosessen skal beregne kvadratsummen `1^2 + 2^2 + ... + N^2` (som `long`), skrive verdien inn i `fd[1]`, lukke begge ender og avslutte.\nForeldreprosessen skal lese resultatet fra `fd[0]`, vente på barnet med `wait(NULL)` og skrive ut tallet med `printf(\"%ld\\n\", res)`.",
+      "cRequirements": [
+        "Bruk pipe(), fork(), read(), write() og close()",
+        "Lukk ubrukte pipe-ender i forelder og barn",
+        "Skriv ut kun kvadratsummen"
+      ],
+      "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\nint main(void) {\n  long n = 0;\n  if (scanf(\"%ld\", &n) != 1) return 1;\n  int fd[2];\n  // Opprett pipe, fork, regn ut 1^2+...+n^2 i barnet og les i forelder\n  return 0;\n}\n",
+      "modelAnswer": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <sys/wait.h>\n\nint main(void) {\n  long n = 0;\n  if (scanf(\"%ld\", &n) != 1) {\n    return 1;\n  }\n  int fd[2];\n  if (pipe(fd) != 0) {\n    return 1;\n  }\n  pid_t pid = fork();\n  if (pid < 0) {\n    return 1;\n  }\n  if (pid == 0) {\n    close(fd[0]);\n    long sum = 0;\n    for (long i = 1; i <= n; i++) {\n      sum += i * i;\n    }\n    if (write(fd[1], &sum, sizeof(sum)) != sizeof(sum)) {\n      close(fd[1]);\n      _exit(1);\n    }\n    close(fd[1]);\n    _exit(0);\n  }\n  close(fd[1]);\n  long res = 0;\n  if (read(fd[0], &res, sizeof(res)) != sizeof(res)) {\n    close(fd[0]);\n    wait(NULL);\n    return 1;\n  }\n  close(fd[0]);\n  wait(NULL);\n  printf(\"%ld\\n\", res);\n  return 0;\n}\n",
+      "keyPoints": [
+        "Oppretter pipe(fd) før fork() slik at begge prosessene deler fildeskriptorene",
+        "Barnet lukker fd[0], beregner summen og skriver med write(fd[1], ...)",
+        "Forelder lukker fd[1], leser med read(fd[0], ...) og kaller wait(NULL)"
+      ]
+    },
+    {
+      "id": "os_cprog_6",
+      "type": "c_prog",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensum – Race condition & pthread_mutex",
+      "prompt": "Programmet i editoren starter 4 tråder som hver øker den globale telleren `counter` 25 000 ganger.\nUten synkronisering oppstår en race condition slik at sluttverdien blir mindre enn `100000`.\nBruk `pthread_mutex_t` (`pthread_mutex_lock` / `pthread_mutex_unlock`) til å beskytte den kritiske regionen slik at programmet alltid skriver ut `100000`.",
+      "cRequirements": [
+        "Bruk pthread_mutex_t",
+        "Bruk pthread_mutex_lock() og pthread_mutex_unlock()",
+        "Forventet utskrift: 100000"
+      ],
+      "starterCode": "#include <stdio.h>\n#include <pthread.h>\n\n#define NUM_THREADS 4\n#define ITERS 25000\n\nlong counter = 0;\n// Deklarer pthread_mutex_t her\n\nvoid *worker(void *arg) {\n  (void)arg;\n  for (int i = 0; i < ITERS; i++) {\n    // Beskytt oppdateringen av counter\n    counter++;\n  }\n  return NULL;\n}\n\nint main(void) {\n  pthread_t t[NUM_THREADS];\n  for (int i = 0; i < NUM_THREADS; i++) {\n    pthread_create(&t[i], NULL, worker, NULL);\n  }\n  for (int i = 0; i < NUM_THREADS; i++) {\n    pthread_join(t[i], NULL);\n  }\n  printf(\"%ld\\n\", counter);\n  return 0;\n}\n",
+      "modelAnswer": "#include <stdio.h>\n#include <pthread.h>\n\n#define NUM_THREADS 4\n#define ITERS 25000\n\nlong counter = 0;\npthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;\n\nvoid *worker(void *arg) {\n  (void)arg;\n  for (int i = 0; i < ITERS; i++) {\n    pthread_mutex_lock(&lock);\n    counter++;\n    pthread_mutex_unlock(&lock);\n  }\n  return NULL;\n}\n\nint main(void) {\n  pthread_t t[NUM_THREADS];\n  for (int i = 0; i < NUM_THREADS; i++) {\n    pthread_create(&t[i], NULL, worker, NULL);\n  }\n  for (int i = 0; i < NUM_THREADS; i++) {\n    pthread_join(t[i], NULL);\n  }\n  pthread_mutex_destroy(&lock);\n  printf(\"%ld\\n\", counter);\n  return 0;\n}\n",
+      "keyPoints": [
+        "Initialiserer pthread_mutex_t (PTHREAD_MUTEX_INITIALIZER eller pthread_mutex_init)",
+        "Låser rundt counter++ med pthread_mutex_lock(&lock) og pthread_mutex_unlock(&lock)",
+        "Unngår race condition slik at sluttverdien alltid blir 100000"
+      ]
+    },
+    {
+      "id": "os_cprog_7",
+      "type": "c_prog",
+      "origin": "pensum",
+      "category": "trader_synkronisering",
+      "difficulty": "hard",
+      "source": "IDATT2202 Pensum – Condition Variable synkronisering",
+      "prompt": "To tråder `t1` og `t2` startes i `main()` (merk `usleep(2000)` slik at `t2` ofte starter før `t1`).\nBruk mutex og condition variable (`pthread_cond_wait` i en `while`-løkke + `pthread_cond_signal`) slik at `t2` alltid venter til `t1` har skrevet ut `Steg 1` før `t2` skriver ut `Steg 2`.",
+      "cRequirements": [
+        "Bruk pthread_cond_t med pthread_cond_wait() og pthread_cond_signal()",
+        "Bruk while-løkke rundt sjekk av delt tilstandsvariabel",
+        "Rekkefølge alltid: Steg 1 så Steg 2"
+      ],
+      "starterCode": "#include <stdio.h>\n#include <unistd.h>\n#include <pthread.h>\n\npthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;\npthread_cond_t cond = PTHREAD_COND_INITIALIZER;\nint step1_done = 0;\n\nvoid *task1(void *arg) {\n  (void)arg;\n  // Skriv ut Steg 1, oppdater step1_done under lås og signaliser\n  return NULL;\n}\n\nvoid *task2(void *arg) {\n  (void)arg;\n  // Vent på step1_done under lås, skriv ut Steg 2\n  return NULL;\n}\n\nint main(void) {\n  pthread_t t1, t2;\n  pthread_create(&t2, NULL, task2, NULL);\n  usleep(2000);\n  pthread_create(&t1, NULL, task1, NULL);\n  pthread_join(t1, NULL);\n  pthread_join(t2, NULL);\n  return 0;\n}\n",
+      "modelAnswer": "#include <stdio.h>\n#include <unistd.h>\n#include <pthread.h>\n\npthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;\npthread_cond_t cond = PTHREAD_COND_INITIALIZER;\nint step1_done = 0;\n\nvoid *task1(void *arg) {\n  (void)arg;\n  pthread_mutex_lock(&lock);\n  printf(\"Steg 1\\n\");\n  step1_done = 1;\n  pthread_cond_signal(&cond);\n  pthread_mutex_unlock(&lock);\n  return NULL;\n}\n\nvoid *task2(void *arg) {\n  (void)arg;\n  pthread_mutex_lock(&lock);\n  while (!step1_done) {\n    pthread_cond_wait(&cond, &lock);\n  }\n  printf(\"Steg 2\\n\");\n  pthread_mutex_unlock(&lock);\n  return NULL;\n}\n\nint main(void) {\n  pthread_t t1, t2;\n  pthread_create(&t2, NULL, task2, NULL);\n  usleep(2000);\n  pthread_create(&t1, NULL, task1, NULL);\n  pthread_join(t1, NULL);\n  pthread_join(t2, NULL);\n  return 0;\n}\n",
+      "keyPoints": [
+        "task2 holder mutex og bruker while (!step1_done) pthread_cond_wait(&cond, &lock) mot spurious wakeups",
+        "task1 skriver Steg 1, setter step1_done = 1 og kaller pthread_cond_signal(&cond) under lås",
+        "Ingen busy-waiting og alltid deterministisk rekkefølge Steg 1 så Steg 2"
+      ]
+    },
+    {
+      "id": "os_cprog_8",
+      "type": "c_prog",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensum – Paging & Adresseoversettelse i C",
+      "prompt": "Implementer funksjonen `int translate_va(uint16_t va, const int page_table[], int num_pages)` for et 16-bits virtuelt adressesystem med sidestørrelse **256 byte** (`8` bit offset, `8` bit VPN).\n- Trekk ut VPN og offset fra `va` med bitoperasjoner.\n- Hvis `vpn >= num_pages` eller `page_table[vpn] < 0` (ugyldig/ikke-present side), skal funksjonen returnere `-1`.\n- Ellers returnerer funksjonen den fysiske adressen `(pfn << 8) | offset`.\nMerk: Test-kjøreren leverer sin egen `main()`, så du skal **kun** definere `translate_va`.",
+      "cRequirements": [
+        "Kun funksjonen translate_va() (ikke skriv main())",
+        "256 B sidestørrelse (8 bit offset, 8 bit VPN)",
+        "Returner -1 ved ugyldig side eller utenfor num_pages"
+      ],
+      "starterCode": "#include <stdint.h>\n\nint translate_va(uint16_t va, const int page_table[], int num_pages) {\n  // Trekk ut vpn og offset (256B sider), sjekk grense og page_table[vpn] >= 0\n  return -1;\n}\n",
+      "modelAnswer": "#include <stdint.h>\n\nint translate_va(uint16_t va, const int page_table[], int num_pages) {\n  int vpn = (va >> 8) & 0xFF;\n  int offset = va & 0xFF;\n  if (vpn < 0 || vpn >= num_pages || page_table[vpn] < 0) {\n    return -1;\n  }\n  int pfn = page_table[vpn];\n  return (pfn << 8) | offset;\n}\n",
+      "keyPoints": [
+        "Beregn vpn = (va >> 8) & 0xFF og offset = va & 0xFF for 256B sider",
+        "Validerer at vpn < num_pages og page_table[vpn] >= 0 (ellers returner -1)",
+        "Kombinerer PFN og offset tilbake til fysisk adresse med (pfn << 8) | offset"
+      ]
+    },
+    {
+      "id": "os_cprog_9",
+      "type": "c_prog",
+      "origin": "pensum",
+      "category": "virtuelt_minne",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensum – Dynamisk heap-allokering (malloc/free)",
+      "prompt": "Skriv et C-program som leser et heltall `N` (`N > 0`) fra `stdin`, allokerer en dynamisk heltallstabell på heapen med `malloc((size_t)N * sizeof(int))`, og deretter leser inn `N` heltall.\nProgrammet skal finne minste verdi (`min`), største verdi (`max`) og gjennomsnittet (`avg`), skrive ut `min max avg` med 2 desimaler på `avg` (f.eks. `2 10 6.00`), og til slutt frigjøre minnet med `free()`.",
+      "cRequirements": [
+        "Alloker tabell på heap med malloc()",
+        "Skriv ut: min max avg (%.2f)",
+        "Frigjør minnet med free()"
+      ],
+      "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n  int n = 0;\n  if (scanf(\"%d\", &n) != 1 || n <= 0) return 1;\n  // Alloker array på heapen, les n tall, finn min max avg, frigjør minnet\n  return 0;\n}\n",
+      "modelAnswer": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n  int n = 0;\n  if (scanf(\"%d\", &n) != 1 || n <= 0) {\n    return 1;\n  }\n  int *arr = malloc((size_t)n * sizeof(int));\n  if (!arr) {\n    return 1;\n  }\n  for (int i = 0; i < n; i++) {\n    if (scanf(\"%d\", &arr[i]) != 1) {\n      free(arr);\n      return 1;\n    }\n  }\n  int min_v = arr[0];\n  int max_v = arr[0];\n  long sum = 0;\n  for (int i = 0; i < n; i++) {\n    if (arr[i] < min_v) min_v = arr[i];\n    if (arr[i] > max_v) max_v = arr[i];\n    sum += arr[i];\n  }\n  printf(\"%d %d %.2f\\n\", min_v, max_v, (double)sum / n);\n  free(arr);\n  return 0;\n}\n",
+      "keyPoints": [
+        "Allokerer n * sizeof(int) byte på heapen med malloc() og sjekker for NULL",
+        "Beregner min, max og gjennomsnitt med flyttallsdivisjon ((double)sum / n)",
+        "Frigjør allokert minne med free(arr) for å unngå minnelekkasje"
+      ]
+    },
+    {
+      "id": "os_cprog_10",
+      "type": "c_prog",
+      "origin": "pensum",
+      "category": "filsystemer",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensum – POSIX fildeskriptorer (open/read/write/close)",
+      "prompt": "Skriv et C-program som kopierer innholdet fra `input.txt` til `output.txt` ved hjelp av lavnivå POSIX-systemkall `open()`, `read()`, `write()` og `close()` (ikke `fopen`/`fread`).\nBruk en buffer på f.eks. `char buf[64]` i en løkke til hele filen er kopiert, og opprett `output.txt` med rettigheter `0644`.",
+      "cRequirements": [
+        "Bruk POSIX open(), read(), write(), close()",
+        "Opprett output.txt med O_WRONLY | O_CREAT | O_TRUNC, 0644",
+        "Kopier hele filinnholdet via buffer"
+      ],
+      "starterCode": "#include <fcntl.h>\n#include <unistd.h>\n\nint main(void) {\n  // Åpne input.txt og output.txt med open(), kopier via read/write-løkke og close()\n  return 0;\n}\n",
+      "modelAnswer": "#include <fcntl.h>\n#include <unistd.h>\n\nint main(void) {\n  int in_fd = open(\"input.txt\", O_RDONLY);\n  if (in_fd < 0) {\n    return 1;\n  }\n  int out_fd = open(\"output.txt\", O_WRONLY | O_CREAT | O_TRUNC, 0644);\n  if (out_fd < 0) {\n    close(in_fd);\n    return 1;\n  }\n  char buf[64];\n  ssize_t n;\n  while ((n = read(in_fd, buf, sizeof(buf))) > 0) {\n    ssize_t written = 0;\n    while (written < n) {\n      ssize_t w = write(out_fd, buf + written, (size_t)(n - written));\n      if (w <= 0) {\n        close(in_fd);\n        close(out_fd);\n        return 1;\n      }\n      written += w;\n    }\n  }\n  close(in_fd);\n  close(out_fd);\n  return (n < 0) ? 1 : 0;\n}\n",
+      "keyPoints": [
+        "Åpner input.txt med O_RDONLY og output.txt med O_WRONLY | O_CREAT | O_TRUNC og modus 0644",
+        "Leser i løkke med read() og skriver nøyaktig n bytes med write()",
+        "Lukker begge fildeskriptorene med close()"
+      ]
+    },
+    {
+      "id": "os_cprog_11",
+      "type": "c_prog",
+      "origin": "pensum",
+      "category": "planlegging",
+      "difficulty": "medium",
+      "source": "IDATT2202 Pensum – SJF CPU-planlegging i C",
+      "prompt": "Skriv et C-program som simulerer ikke-preemptiv **Shortest Job First (SJF)**-planlegging når alle jobber ankommer ved `t = 0`.\nProgrammet leser et heltall `N` (`1 <= N <= 100`) og deretter `N` CPU-bursttider (heltall) fra `stdin`.\nSorter bursttidene stigende, beregn gjennomsnittlig **ventetid** (`avg_wait`) og gjennomsnittlig **gjennomløpstid** (`avg_turnaround`), og skriv ut `<avg_wait> <avg_turnaround>` formatert med `%.2f %.2f`.",
+      "cRequirements": [
+        "Sorter CPU-bursttider stigende (SJF)",
+        "Ventetid for prosess k = sum av tidligere burst",
+        "Skriv ut avg_wait og avg_turnaround med %.2f"
+      ],
+      "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n  int n = 0;\n  if (scanf(\"%d\", &n) != 1 || n <= 0 || n > 100) return 1;\n  int burst[100];\n  for (int i = 0; i < n; i++) {\n    if (scanf(\"%d\", &burst[i]) != 1) return 1;\n  }\n  // Sorter burst stigende og skriv ut avg_wait avg_turnaround\n  return 0;\n}\n",
+      "modelAnswer": "#include <stdio.h>\n#include <stdlib.h>\n\nstatic int cmp_int(const void *a, const void *b) {\n  return (*(const int *)a) - (*(const int *)b);\n}\n\nint main(void) {\n  int n = 0;\n  if (scanf(\"%d\", &n) != 1 || n <= 0 || n > 100) {\n    return 1;\n  }\n  int burst[100];\n  for (int i = 0; i < n; i++) {\n    if (scanf(\"%d\", &burst[i]) != 1) return 1;\n  }\n  qsort(burst, (size_t)n, sizeof(int), cmp_int);\n  long elapsed = 0;\n  long total_wait = 0;\n  long total_turn = 0;\n  for (int i = 0; i < n; i++) {\n    total_wait += elapsed;\n    elapsed += burst[i];\n    total_turn += elapsed;\n  }\n  printf(\"%.2f %.2f\\n\", (double)total_wait / n, (double)total_turn / n);\n  return 0;\n}\n",
+      "keyPoints": [
+        "Sorterer CPU-bursttidene stigende (qsort eller boblesortering) fordi alle ankommer ved t=0",
+        "Beregn wait_i som summen av tidligere kjøretider og turnaround_i = wait_i + burst_i",
+        "Skriver ut gjennomsnittene med to desimaler (%.2f %.2f)"
+      ]
+    },
+    {
+      "id": "os_cprog_12",
+      "type": "c_prog",
+      "origin": "pensum",
+      "category": "sikkerhet",
+      "difficulty": "easy",
+      "source": "IDATT2202 Pensum – Buffer Overflow-sikring i C",
+      "prompt": "Programmet i editoren skal lese et navn trygt fra `stdin` inn i bufferen `char name[16]` uten risiko for buffer overflow.\n- Bruk `fgets(name, sizeof(name), stdin)` (aldri `gets` eller ubegrenset `scanf(\"%s\")`).\n- Fjern eventuelt avsluttende `'\\n'` med `strcspn(name, \"\\r\\n\")`.\n- Skriv ut `Hei, <name>!` på stdout.",
+      "cRequirements": [
+        "Bruk fgets(name, sizeof(name), stdin)",
+        "Fjern avsluttende linjeskift",
+        "Skriv ut Hei, <navn>! uten buffer overflow"
+      ],
+      "starterCode": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n  char name[16];\n  // Les inn trygt med fgets(), fjern newline og skriv ut: Hei, <name>!\n  return 0;\n}\n",
+      "modelAnswer": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n  char name[16];\n  if (!fgets(name, sizeof(name), stdin)) {\n    return 1;\n  }\n  name[strcspn(name, \"\\r\\n\")] = '\\0';\n  printf(\"Hei, %s!\\n\", name);\n  return 0;\n}\n",
+      "keyPoints": [
+        "Leser maksimalt sizeof(name) - 1 tegn + '\\0' med fgets() for å hindre stack buffer overflow",
+        "Stripper avsluttende '\\n'/'\\r' med strcspn() før utskrift",
+        "Programmet krasjer ikke selv når input er lengre enn bufferen på 16 bytes"
       ]
     }
   ]

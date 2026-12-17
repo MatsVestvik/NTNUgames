@@ -11,6 +11,7 @@ import random
 import threading
 import time
 import uuid
+from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
 
 from games.Quiz.Gamemode.Fritekst.engine import (
@@ -171,11 +172,22 @@ def list_subjects() -> List[Dict[str, Any]]:
             flervalg_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "flervalg")
             eksempel_kortsvar_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "eksempel_kortsvar")
             kode_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "kode")
+            c_prog_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "c_prog")
             beregning_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "beregning")
             short_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "kort")
             origin_counts = {o: 0 for o in VALID_ORIGINS}
+            bucket_counts: Counter = Counter()
             for q in essay_qs:
-                origin_counts[infer_question_origin(q)] += 1
+                origin = infer_question_origin(q)
+                origin_counts[origin] += 1
+                cat = str(q.get("category") or "")
+                qt = str(q.get("type") or "kort").strip().lower()
+                hg = 1 if q.get("graph") else 0
+                bucket_counts[(cat, qt, origin, hg)] += 1
+            facet_buckets = [
+                {"c": cat, "t": qt, "o": origin, "g": hg, "n": cnt}
+                for (cat, qt, origin, hg), cnt in sorted(bucket_counts.items())
+            ]
             results.append({
                 "id": data.get("id", sid),
                 "code": data.get("code", sid),
@@ -190,8 +202,10 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "flervalgCount": flervalg_cnt,
                 "eksempelKortsvarCount": eksempel_kortsvar_cnt,
                 "kodeCount": kode_cnt,
+                "cProgCount": c_prog_cnt,
                 "beregningCount": beregning_cnt,
                 "originCounts": origin_counts,
+                "facetBuckets": facet_buckets,
                 "categories": data.get("categories", []),
             })
         else:
@@ -210,8 +224,10 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "flervalgCount": 0,
                 "eksempelKortsvarCount": 0,
                 "kodeCount": 0,
+                "cProgCount": 0,
                 "beregningCount": 0,
                 "originCounts": {o: 0 for o in VALID_ORIGINS},
+                "facetBuckets": [],
                 "categories": [],
             })
 
@@ -219,7 +235,7 @@ def list_subjects() -> List[Dict[str, Any]]:
     return results
 
 
-VALID_QUESTION_TYPES = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar", "kode", "beregning")
+VALID_QUESTION_TYPES = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar", "kode", "c_prog", "beregning")
 
 
 def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
@@ -269,6 +285,8 @@ class QuizRoom:
         self.ready_start_ids: set = set()
         self.returned_to_lobby: set = set()
         self.player_user_ids: Dict[str, int] = {}
+        self.round_prev_best: Dict[Tuple[int, str], Optional[int]] = {}
+        self.session_round_outcomes: Dict[Tuple[int, str], Dict[str, bool]] = {}
         self.engine: Optional[FritekstEngine] = None
 
     def bind_player_user(self, player_id: Optional[str], user_id: Optional[int]) -> None:
@@ -289,6 +307,7 @@ class QuizRoom:
     ) -> None:
         with self.lock:
             user_map = dict(self.player_user_ids)
+            round_num = int(getattr(self.engine, "current_round", 0) or 0)
         qid = str((question or {}).get("id") or "").strip()
         if not qid or not user_map:
             return
@@ -310,6 +329,30 @@ class QuizRoom:
             else:
                 is_corr = score_val >= 500
             resp_t = g.get("responseTime") if g.get("responseTime") is not None else g.get("finishTime")
+
+            key = (round_num, pid)
+            with self.lock:
+                has_cached_prev = key in self.round_prev_best
+                cached_prev = self.round_prev_best.get(key)
+
+            if replace_latest and has_cached_prev:
+                prev_best = cached_prev
+            else:
+                try:
+                    best_before = get_user_question_best_scores(uid, subject_id)
+                    prev_best = best_before.get(qid)
+                except Exception:
+                    prev_best = None
+                with self.lock:
+                    self.round_prev_best[key] = prev_best
+
+            with self.lock:
+                self.session_round_outcomes[key] = {
+                    "wasNew": prev_best is None,
+                    "improved": prev_best is not None and score_val > prev_best,
+                    "newlyMastered": (prev_best is None or prev_best < 700) and score_val >= 700,
+                }
+
             try:
                 record_attempt(
                     user_id=uid,
@@ -573,6 +616,8 @@ class QuizRoom:
 
             self.ready_start_ids.clear()
             self.returned_to_lobby.clear()
+            self.round_prev_best.clear()
+            self.session_round_outcomes.clear()
             self.engine = candidate_engine
             self.status = "playing"
             self.bump()
@@ -659,6 +704,98 @@ class QuizRoom:
                     self.bump()
             return res
 
+    def _build_live_subject_progress(
+        self,
+        viewer_id: Optional[str],
+        subj: Optional[Dict[str, Any]],
+    ) -> Optional[Dict[str, Any]]:
+        if not viewer_id or not subj:
+            return None
+        uid = self.player_user_ids.get(viewer_id)
+        if not uid:
+            return None
+
+        sid = str(subj.get("id") or "").upper()
+        try:
+            best_map = get_user_question_best_scores(uid, sid)
+        except Exception:
+            best_map = {}
+
+        if self.engine and self.engine.subject_id == sid:
+            questions = self.engine.essay_pool
+        else:
+            questions = load_essay_questions(sid, subj)
+
+        total_qs = len(questions)
+        answered_scores: List[int] = []
+        mastered_cnt = 0
+
+        active_q = self.engine.active_question if self.engine else None
+        active_cat_id = str((active_q or {}).get("category") or "") if active_q else ""
+        cat_total = 0
+        cat_answered = 0
+        cat_mastered = 0
+
+        for q in questions:
+            qid = str(q.get("id") or "")
+            qcat = str(q.get("category") or "")
+            b = best_map.get(qid)
+            is_active_cat = bool(active_cat_id and qcat == active_cat_id)
+            if is_active_cat:
+                cat_total += 1
+            if b is not None:
+                b_val = int(b)
+                answered_scores.append(b_val)
+                if b_val >= 700:
+                    mastered_cnt += 1
+                if is_active_cat:
+                    cat_answered += 1
+                    if b_val >= 700:
+                        cat_mastered += 1
+
+        answered_cnt = len(answered_scores)
+        avg_best = int(round(sum(answered_scores) / answered_cnt)) if answered_cnt > 0 else None
+
+        current_cat_obj = None
+        if active_cat_id and cat_total > 0:
+            cat_meta = next((c for c in (subj.get("categories") or []) if c.get("id") == active_cat_id), None)
+            cat_name = (cat_meta.get("shortName") or cat_meta.get("name") or active_cat_id) if cat_meta else active_cat_id
+            current_cat_obj = {
+                "id": active_cat_id,
+                "name": cat_name,
+                "total": cat_total,
+                "answered": cat_answered,
+                "mastered": cat_mastered,
+            }
+
+        new_answered = 0
+        improved_cnt = 0
+        newly_mastered = 0
+        for ( _rnum, pid ), outcome in self.session_round_outcomes.items():
+            if pid != viewer_id:
+                continue
+            if outcome.get("wasNew"):
+                new_answered += 1
+            if outcome.get("improved"):
+                improved_cnt += 1
+            if outcome.get("newlyMastered"):
+                newly_mastered += 1
+
+        return {
+            "subjectId": sid,
+            "subjectName": subj.get("name", sid),
+            "totalQuestions": total_qs,
+            "answeredCount": answered_cnt,
+            "masteredCount": mastered_cnt,
+            "avgBestScore": avg_best,
+            "currentCategory": current_cat_obj,
+            "session": {
+                "newAnswered": new_answered,
+                "improvedCount": improved_cnt,
+                "newlyMastered": newly_mastered,
+            },
+        }
+
     def get_public_state(self, viewer_id: Optional[str] = None, host_token: Optional[str] = None) -> Dict[str, Any]:
         with self.lock:
             if self.engine and self.status == "playing":
@@ -698,6 +835,15 @@ class QuizRoom:
                 else []
             )
 
+            game_pub = self.engine.get_public_state(viewer_id) if self.engine else None
+            if game_pub and game_pub.get("phase") == "reveal":
+                cur_round = int(game_pub.get("currentRound") or 0)
+                for rr in (game_pub.get("roundResults") or []):
+                    rpid = rr.get("playerId")
+                    rkey = (cur_round, rpid)
+                    rr["hasProgressAccount"] = bool(rpid and rpid in self.player_user_ids)
+                    rr["prevBestScore"] = self.round_prev_best.get(rkey) if rkey in self.round_prev_best else None
+
             return {
                 "ok": True,
                 "roomCode": self.code,
@@ -708,13 +854,14 @@ class QuizRoom:
                 "version": self.version,
                 "settings": self.settings,
                 "subjectInfo": subject_info,
+                "subjectProgress": self._build_live_subject_progress(viewer_id, subj),
                 "players": players_list,
                 "leaderboard": sorted_leaderboard,
                 "readyStartIds": [pid for pid in self.player_order if pid in self.ready_start_ids],
                 "myReadyStart": bool(viewer_id and viewer_id in self.ready_start_ids),
                 "inResultsIds": in_results_ids,
                 "me": self.players.get(viewer_id) if viewer_id else None,
-                "game": self.engine.get_public_state(viewer_id) if self.engine else None,
+                "game": game_pub,
                 "serverTime": time.time(),
             }
 
@@ -898,7 +1045,7 @@ class QuizAPI:
                 cs["avgBestScore"] = int(round(sum(scores) / len(scores))) if scores else None
                 formatted_cats.append(cs)
 
-            canonical_type_order = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "kode", "beregning", "drofting"]
+            canonical_type_order = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "kode", "c_prog", "beregning", "drofting"]
             ordered_types = [t for t in canonical_type_order if t in type_stats] + [
                 t for t in type_stats if t not in canonical_type_order
             ]
@@ -977,6 +1124,10 @@ class QuizAPI:
                 room = _rooms.get(code)
             if not room:
                 return 404, {"ok": False, "error": "Rommet finnes ikke eller er utløpt."}
+            if pid and pid not in room.player_user_ids:
+                user = get_user_by_token(_extract_auth_token(headers=headers))
+                if user:
+                    room.bind_player_user(pid, user["id"])
             return 200, room.get_public_state(viewer_id=pid, host_token=htoken)
 
         return None

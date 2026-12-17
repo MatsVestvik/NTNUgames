@@ -48,6 +48,59 @@
     return "is-very-low";
   }
 
+  function renderScoreProgressHtml(curScore, prevBest, tierCls, hasProgressAccount) {
+    const score = Math.max(0, Math.min(1000, Math.round(Number(curScore || 0))));
+    const curPct = Math.max(0, Math.min(100, Math.round((score / 1000) * 100)));
+    const hasPrev = prevBest !== null && prevBest !== undefined && !Number.isNaN(Number(prevBest));
+
+    if (hasPrev) {
+      const prev = Math.max(0, Math.min(1000, Math.round(Number(prevBest))));
+      const prevPct = Math.max(0, Math.min(100, Math.round((prev / 1000) * 100)));
+      const delta = score - prev;
+      if (delta > 0) {
+        const gainW = Math.max(1, curPct - prevPct);
+        const pillHtml = `<div class="ft-improve-row"><span class="ft-improve-pill is-up">Ny rekord! +${delta} <span class="ft-improve-sub">(forrige beste: ${prev})</span></span></div>`;
+        const barHtml = `
+          <div class="ft-score-bar-track has-prev is-improved" title="Tidligere beste: ${prev} → Nå: ${score}">
+            <div class="ft-score-bar-prev" style="width: ${prevPct}%;"></div>
+            <div class="ft-score-bar-gain" style="left: ${prevPct}%; --gain-w: ${gainW}%;"></div>
+            <span class="ft-score-prev-marker" style="left: ${prevPct}%;"></span>
+          </div>
+        `;
+        return { pillHtml, barHtml };
+      }
+      if (delta === 0) {
+        const pillHtml = `<div class="ft-improve-row"><span class="ft-improve-pill is-same">Tangerte beste (${prev})</span></div>`;
+        const barHtml = `
+          <div class="ft-score-bar-track has-prev" title="Tidligere beste: ${prev}">
+            <div class="ft-score-bar-fill ${tierCls}" style="width: ${curPct}%;"></div>
+            <span class="ft-score-prev-marker" style="left: ${prevPct}%;"></span>
+          </div>
+        `;
+        return { pillHtml, barHtml };
+      }
+      const pillHtml = `<div class="ft-improve-row"><span class="ft-improve-pill is-below">Tidligere beste: ${prev}</span></div>`;
+      const barHtml = `
+        <div class="ft-score-bar-track has-prev" title="Tidligere beste: ${prev} → Nå: ${score}">
+          <div class="ft-score-bar-fill ${tierCls}" style="width: ${curPct}%;"></div>
+          <span class="ft-score-prev-marker" style="left: ${prevPct}%;"></span>
+        </div>
+      `;
+      return { pillHtml, barHtml };
+    }
+
+    if (hasProgressAccount) {
+      const pillHtml = `<div class="ft-improve-row"><span class="ft-improve-pill is-new">Første forsøk registrert</span></div>`;
+      const barHtml = `<div class="ft-score-bar-track"><div class="ft-score-bar-fill ${tierCls} is-animate-in" style="--fill-w: ${curPct}%;"></div></div>`;
+      return { pillHtml, barHtml };
+    }
+
+    return {
+      pillHtml: "",
+      barHtml: `<div class="ft-score-bar-track"><div class="ft-score-bar-fill ${tierCls}" style="width: ${curPct}%;"></div></div>`,
+    };
+  }
+
   function signedPoints(val) {
     const n = Number(val || 0);
     return n > 0 ? `+${n}` : String(n);
@@ -663,6 +716,147 @@
     });
   }
 
+  function countLines(text) {
+    if (!text) return 0;
+    return String(text).split("\n").length;
+  }
+
+  function updateLineGutter(gutterEl, value) {
+    if (!gutterEl) return;
+    const total = Math.max(1, countLines(value));
+    const lines = [];
+    for (let i = 1; i <= total; i++) lines.push(i);
+    gutterEl.textContent = lines.join("\n");
+  }
+
+  function bindCProgEditor(container, q, sendAction, isLocked) {
+    const textarea = container.querySelector("#ftAnswerInput");
+    const gutter = container.querySelector("#ftCLineNums");
+    const wordCountEl = container.querySelector("#ftWordCount");
+    const resetBtn = container.querySelector("#btnCReset");
+
+    const updateCounts = () => {
+      const val = textarea ? textarea.value : draftText;
+      if (wordCountEl) wordCountEl.textContent = `${countLines(val)} linjer • ${val.length} tegn`;
+      updateLineGutter(gutter, val);
+    };
+    updateCounts();
+
+    if (textarea && !isLocked) {
+      textarea.focus();
+      textarea.addEventListener("scroll", () => {
+        if (gutter) gutter.scrollTop = textarea.scrollTop;
+      });
+      textarea.addEventListener("input", () => {
+        draftText = textarea.value;
+        draftDirty = true;
+        updateCounts();
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          if (draftDirty) {
+            draftDirty = false;
+            sendAction("save_draft", { text: draftText });
+          }
+        }, 2000);
+      });
+
+      textarea.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          if (saveTimer) clearTimeout(saveTimer);
+          draftText = textarea.value;
+          draftDirty = false;
+          sendAction("submit_answer", { text: draftText });
+          return;
+        }
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = textarea.selectionStart;
+          const end = textarea.selectionEnd;
+          const val = textarea.value;
+          if (!e.shiftKey && start === end) {
+            textarea.value = val.slice(0, start) + "    " + val.slice(end);
+            textarea.selectionStart = textarea.selectionEnd = start + 4;
+          } else {
+            const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+            const lineEndIdx = val.indexOf("\n", end);
+            const blockEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+            const block = val.slice(lineStart, blockEnd);
+            const lines = block.split("\n");
+            let deltaFirst = 0;
+            let deltaTotal = 0;
+            const nextLines = lines.map((line, i) => {
+              if (e.shiftKey) {
+                const m = line.match(/^ {1,4}/);
+                const rem = m ? m[0].length : 0;
+                if (i === 0) deltaFirst = -rem;
+                deltaTotal -= rem;
+                return line.slice(rem);
+              }
+              if (i === 0) deltaFirst = 4;
+              deltaTotal += 4;
+              return "    " + line;
+            });
+            textarea.value = val.slice(0, lineStart) + nextLines.join("\n") + val.slice(blockEnd);
+            textarea.selectionStart = Math.max(lineStart, start + deltaFirst);
+            textarea.selectionEnd = Math.max(textarea.selectionStart, end + deltaTotal);
+          }
+          draftText = textarea.value;
+          draftDirty = true;
+          updateCounts();
+          return;
+        }
+        if (e.key === "Enter") {
+          const start = textarea.selectionStart;
+          const end = textarea.selectionEnd;
+          if (start === end) {
+            const val = textarea.value;
+            const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+            const curLineBefore = val.slice(lineStart, start);
+            const baseIndent = (curLineBefore.match(/^[ \t]*/) || [""])[0];
+            const extra = curLineBefore.trimEnd().endsWith("{") ? "    " : "";
+            e.preventDefault();
+            const insert = "\n" + baseIndent + extra;
+            textarea.value = val.slice(0, start) + insert + val.slice(end);
+            textarea.selectionStart = textarea.selectionEnd = start + insert.length;
+            draftText = textarea.value;
+            draftDirty = true;
+            updateCounts();
+          }
+        }
+      });
+    }
+
+    resetBtn?.addEventListener("click", () => {
+      if (isLocked || !textarea) return;
+      draftText = q.starterCode || "";
+      textarea.value = draftText;
+      draftDirty = false;
+      updateCounts();
+      sendAction("save_draft", { text: draftText });
+    });
+
+    container.querySelector("#btnFtSubmit")?.addEventListener("click", () => {
+      if (saveTimer) clearTimeout(saveTimer);
+      if (textarea) draftText = textarea.value;
+      draftDirty = false;
+      sendAction("submit_answer", { text: draftText });
+    });
+
+    container.querySelector("#btnFtUnlock")?.addEventListener("click", () => {
+      sendAction("unlock_answer", {});
+    });
+
+    container.querySelector("#btnFtForceGrade")?.addEventListener("click", () => {
+      if (saveTimer) clearTimeout(saveTimer);
+      if (textarea && !isLocked) {
+        draftText = textarea.value;
+        sendAction("save_draft", { text: draftText });
+      }
+      sendAction("force_grade", {});
+    });
+  }
+
   function bindTypeRacerInput(container, g, myPlayerId, sendAction) {
     const trInput = container.querySelector("#trInput");
     const trPassage = container.querySelector("#trPassage");
@@ -764,6 +958,24 @@
     });
   }
 
+  function renderTypeBadgeHtml(q) {
+    const qt = q?.type;
+    if (qt === "drofting") return `<span class="ft-drofting-badge">Drøftingsoppgave</span>`;
+    if (qt === "begrep") return `<span class="ft-begrep-badge">Begrepsoppgave</span>`;
+    if (qt === "kode") return `<span class="ft-kode-badge">Kode &amp; Systemkall</span>`;
+    if (qt === "c_prog") return `<span class="ft-cprog-badge">C-programmering</span>`;
+    if (qt === "beregning") return `<span class="ft-beregning-badge">Beregning &amp; Sporing</span>`;
+    if (qt === "flervalg") {
+      const lbl = q.graph
+        ? "Flervalg &bull; Graf"
+        : (q.code ? (q.category === "kompleksitet" ? "Flervalg &bull; Kompleksitet" : "Flervalg &bull; Kode/Tabell") : "Flervalg");
+      return `<span class="ft-flervalg-badge">${lbl}</span>`;
+    }
+    if (qt === "eksempel_kortsvar") return `<span class="ft-eksempel-badge">Eksempel &bull; Kortsvar</span>`;
+    if (q?.graph) return `<span class="ft-graf-badge">Redegjørelse &bull; Graf</span>`;
+    return "";
+  }
+
   function render(container, ctx) {
     const { state, myPlayerId, sendAction } = ctx;
     const g = state.game;
@@ -783,21 +995,7 @@
     const originBadgeHtml = originInfo
       ? `<span class="ft-origin-badge ${originInfo.cls}">${originInfo.label}</span>`
       : "";
-    const typeBadgeHtml = q.type === "drofting"
-      ? `<span class="ft-drofting-badge">Drøftingsoppgave</span>`
-      : (q.type === "begrep"
-        ? `<span class="ft-begrep-badge">Begrepsoppgave</span>`
-        : (q.type === "kode"
-          ? `<span class="ft-kode-badge">Kode &amp; Systemkall</span>`
-          : (q.type === "beregning"
-            ? `<span class="ft-beregning-badge">Beregning &amp; Sporing</span>`
-            : (q.type === "flervalg"
-              ? `<span class="ft-flervalg-badge">${q.graph ? "Flervalg &bull; Graf" : (q.code ? (q.category === "kompleksitet" ? "Flervalg &bull; Kompleksitet" : "Flervalg &bull; Kode/Tabell") : "Flervalg")}</span>`
-              : (q.type === "eksempel_kortsvar"
-                ? `<span class="ft-eksempel-badge">Eksempel &bull; Kortsvar</span>`
-                : (q.graph
-                  ? `<span class="ft-graf-badge">Redegjørelse &bull; Graf</span>`
-                  : ""))))));
+    const typeBadgeHtml = renderTypeBadgeHtml(q);
     const droftingBadgeHtml = `${typeBadgeHtml}${originBadgeHtml}`;
 
     if (g.phase === "writing" && q.type === "flervalg") {
@@ -812,7 +1010,7 @@
 
     if (draftRound !== g.currentRound) {
       draftRound = g.currentRound;
-      draftText = g.mySubmission || "";
+      draftText = q.type === "c_prog" ? (g.mySubmission || q.starterCode || "") : (g.mySubmission || "");
       draftDirty = false;
       lastFlushedBeforeZero = null;
       trKey = null;
@@ -923,15 +1121,20 @@
       }
 
       const isMc = q.type === "flervalg";
+      const isCProg = q.type === "c_prog";
       const readTitle = isMc
         ? "Les spørsmålet før svaralternativene vises"
-        : "Les spørsmålet før skrivetiden starter";
+        : (isCProg
+          ? "Les C-oppgaven før editoren åpner"
+          : "Les spørsmålet før skrivetiden starter");
       const readSubtitle = isMc
         ? (g.timerPreset === "ingen"
           ? "Alternativene åpner automatisk når nedtellingen er ferdig."
           : "Alternativene åpner når nedtellingen er ferdig – jo raskere du svarer, desto flere poeng!")
-        : "Svarfeltet åpner automatisk når nedtellingen er ferdig.";
-      const soloReadBtnLabel = isMc ? "Vis alternativer nå" : "Start nå";
+        : (isCProg
+          ? "C-kodeeditoren åpner automatisk når nedtellingen er ferdig (uten kompilator, som på eksamen)."
+          : "Svarfeltet åpner automatisk når nedtellingen er ferdig.");
+      const soloReadBtnLabel = isMc ? "Vis alternativer nå" : (isCProg ? "Åpne C-editor nå" : "Start nå");
 
       container.innerHTML = `
         <div class="qz-stage-card ft-stage">
@@ -1062,6 +1265,73 @@
         container.querySelector("#btnFtForceGrade")?.addEventListener("click", () => {
           sendAction("force_finish_writing", {});
         });
+        return;
+      }
+
+      if (q.type === "c_prog") {
+        const curCode = draftText || g.mySubmission || q.starterCode || "";
+        draftText = curCode;
+
+        container.innerHTML = `
+          <div class="qz-stage-card ft-stage">
+            <div class="ft-top-meta">
+              <div class="ft-meta-line">
+                <span class="ft-round-label">${formatRoundLabel(g)}</span>
+                <span class="ft-sep">&bull;</span>
+                <span>${esc(q.categoryName || q.category || "")}</span>
+                <span class="ft-sep">&bull;</span>
+                <span class="ft-diff-text is-${esc(q.difficulty || "medium")}">${esc(diffLabel)}</span>
+                ${droftingBadgeHtml}
+              </div>
+              ${players.length > 1 ? `<span class="qz-muted" data-ft-submit-status>${lockedCount} / ${players.length} levert</span>` : ""}
+            </div>
+
+            ${g.timerPreset === "ingen" ? `<div class="qz-no-timer-note">Ingen tidsgrense</div>` : renderTimerHtml(g.timeRemaining, g.timerTotal)}
+
+            <div class="ft-prompt-box">
+              <div class="ft-prompt-source">${esc(q.source || "")}</div>
+              <h2 class="ft-prompt-text">${esc(q.prompt || "")}</h2>
+              ${renderCodeBlock(q.code)}
+            </div>
+
+            <div class="cide-shell" id="ftCProgEditor">
+              <div class="cide-toolbar">
+                <span class="cide-file-pill">main.c &bull; C (uten kompilator)</span>
+                <div class="cide-toolbar-actions">
+                  ${!isLocked ? `<button type="button" class="cide-btn" id="btnCReset">Tilbakestill startkode</button>` : ""}
+                </div>
+              </div>
+              <div class="cide-body">
+                <div class="cide-gutter" id="ftCLineNums" aria-hidden="true">1</div>
+                <textarea
+                  id="ftAnswerInput"
+                  class="cide-textarea"
+                  placeholder="Skriv C-kode her..."
+                  maxlength="8000"
+                  spellcheck="false"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  ${isLocked ? "disabled" : ""}
+                >${esc(curCode)}</textarea>
+              </div>
+            </div>
+
+            <div class="ft-editor-bar" style="margin-top:0.65rem;">
+              <span class="qz-muted" id="ftWordCount">${countLines(curCode)} linjer &bull; ${curCode.length} tegn</span>
+              <div class="ft-editor-actions">
+                ${(isHost && players.length > 1) ? `<button type="button" class="qz-ghost-btn" id="btnFtForceGrade">Avslutt skriving</button>` : ""}
+                ${!isLocked
+                  ? `<button type="button" class="qz-primary-btn" id="btnFtSubmit">Lever C-kode</button>`
+                  : `<button type="button" class="qz-ghost-btn" id="btnFtUnlock">Rediger C-kode</button>`}
+              </div>
+            </div>
+
+            ${isLocked ? `<div class="ft-locked-note">C-koden din er levert. Venter på resten av rommet.</div>` : ""}
+          </div>
+        `;
+
+        bindCProgEditor(container, q, sendAction, isLocked);
         return;
       }
 
@@ -1272,6 +1542,7 @@
 
         let scoreBadgeHtml = "";
         let breakdownHtml = "";
+        let improvePillHtml = "";
         let barHtml = "";
 
         if (gm === "typeracer") {
@@ -1304,8 +1575,9 @@
               </div>
             `;
           }
-          const pct = Math.max(0, Math.min(100, Math.round((r.score / 1000) * 100)));
-          barHtml = `<div class="ft-score-bar-track"><div class="ft-score-bar-fill ${okCls}" style="width: ${pct}%;"></div></div>`;
+          const progUi = renderScoreProgressHtml(r.score, r.prevBestScore, okCls, Boolean(r.hasProgressAccount));
+          improvePillHtml = progUi.pillHtml;
+          barHtml = progUi.barHtml;
         } else if (gm === "kombo") {
           const qp = Number(r.quizPoints || 0);
           const rp = Number(r.racePoints || 0);
@@ -1322,17 +1594,19 @@
               <span class="kombo-chip ${qpCls}">🧠 Svar (KI ${r.aiScore ?? 0}/1000): ${signedPoints(qp)} p</span>
             </div>
           `;
-          const pct = Math.max(0, Math.min(100, Math.round(((r.aiScore || 0) / 1000) * 100)));
-          barHtml = `<div class="ft-score-bar-track"><div class="ft-score-bar-fill ${scoreTierClass(r.aiScore || 0)}" style="width: ${pct}%;"></div></div>`;
+          const progUi = renderScoreProgressHtml(r.aiScore || 0, r.prevBestScore, scoreTierClass(r.aiScore || 0), Boolean(r.hasProgressAccount));
+          improvePillHtml = progUi.pillHtml;
+          barHtml = progUi.barHtml;
         } else {
-          const pct = Math.max(0, Math.min(100, Math.round((r.score / 1000) * 100)));
           scoreBadgeHtml = `
             <div class="ft-score-badge ${tierCls}">
               <span class="ft-score-num">${r.score}</span>
               <span class="ft-score-max">/ 1000</span>
             </div>
           `;
-          barHtml = `<div class="ft-score-bar-track"><div class="ft-score-bar-fill ${tierCls}" style="width: ${pct}%;"></div></div>`;
+          const progUi = renderScoreProgressHtml(r.score, r.prevBestScore, tierCls, Boolean(r.hasProgressAccount));
+          improvePillHtml = progUi.pillHtml;
+          barHtml = progUi.barHtml;
         }
 
         const strengthsHtml = (r.strengths && r.strengths.length)
@@ -1349,12 +1623,19 @@
           ? ""
           : (q.type === "flervalg"
             ? `<div class="mc-player-choice-line">${r.choiceText ? `Valgte: <strong>${esc(r.choiceText)}</strong>` : "<span class='qz-muted'>Ingen svar valgt</span>"}</div>`
-            : `
-            <details class="ft-answer-details" ${isMe ? "open" : ""}>
-              <summary>Besvarelse (${countWords(r.answer)} ord)</summary>
-              <div class="ft-answer-body">${r.answer ? esc(r.answer) : "<span class='qz-muted'>Ingen besvarelse levert.</span>"}</div>
-            </details>
-          `);
+            : (q.type === "c_prog"
+              ? `
+                <details class="ft-answer-details" ${isMe ? "open" : ""}>
+                  <summary>Besvarelse (${countLines(r.answer)} linjer)</summary>
+                  ${r.answer ? `<pre class="ft-code-block is-compact"><code>${esc(r.answer)}</code></pre>` : "<div class='ft-answer-body'><span class='qz-muted'>Ingen besvarelse levert.</span></div>"}
+                </details>
+              `
+              : `
+                <details class="ft-answer-details" ${isMe ? "open" : ""}>
+                  <summary>Besvarelse (${countWords(r.answer)} ord)</summary>
+                  <div class="ft-answer-body">${r.answer ? esc(r.answer) : "<span class='qz-muted'>Ingen besvarelse levert.</span>"}</div>
+                </details>
+              `));
 
         return `
           <div class="ft-result-card ${isMe ? "is-me" : ""}">
@@ -1369,6 +1650,7 @@
             </div>
 
             ${breakdownHtml}
+            ${improvePillHtml}
             ${barHtml}
             ${r.feedback ? `<p class="ft-feedback-text">${esc(r.feedback)}</p>` : ""}
             ${strengthsHtml}
@@ -1431,7 +1713,11 @@
         ? `
           <div class="qz-fasit-box is-solution">
             <div class="qz-fasit-title">${gm === "typeracer" ? "Husk dette fra pensum" : "Løsningsforslag"}${q.source ? ` &bull; ${esc(q.source)}` : ""}</div>
-            ${q.modelAnswer ? `<p class="qz-fasit-text">${esc(q.modelAnswer)}</p>` : ""}
+            ${q.modelAnswer
+              ? (q.type === "c_prog"
+                ? `<pre class="ft-code-block"><code>${esc(q.modelAnswer)}</code></pre>`
+                : `<p class="qz-fasit-text">${esc(q.modelAnswer)}</p>`)
+              : ""}
             ${kpHtml}
           </div>
         `

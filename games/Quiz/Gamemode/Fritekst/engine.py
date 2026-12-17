@@ -112,6 +112,7 @@ TIMER_SECONDS_BY_TYPE: Dict[str, Dict[str, int]] = {
     "beregning": {"kort": 120, "normal": 210, "lang": 330},
     "kort_graph": {"kort": 120, "normal": 210, "lang": 330},
     "drofting": {"kort": 180, "normal": 300, "lang": 480},
+    "c_prog": {"kort": 300, "normal": 600, "lang": 900},
 }
 
 
@@ -422,7 +423,7 @@ class FritekstEngine:
         self.difficulty = str(settings.get("difficulty", "medium")).lower()
         if self.difficulty not in ("easy", "medium", "hard", "mixed"):
             self.difficulty = "medium"
-        valid_qtypes = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar", "kode", "beregning")
+        valid_qtypes = ("begrep", "kort", "drofting", "flervalg", "eksempel_kortsvar", "kode", "beregning", "c_prog")
         raw_qtypes = settings.get("questionTypes")
         selected_qtypes: set = set()
         if isinstance(raw_qtypes, list) and raw_qtypes:
@@ -512,10 +513,10 @@ class FritekstEngine:
             # TypeRacer & Kombo require prose passages rather than multiple-choice, code, math, or visual graph tracing
             prose_pool = [
                 q for q in base_pool
-                if (q.get("type") or "kort") not in ("flervalg", "kode", "beregning") and not q.get("graph")
+                if (q.get("type") or "kort") not in ("flervalg", "kode", "beregning", "c_prog") and not q.get("graph")
             ]
             base_pool = prose_pool
-            allowed = {qt for qt in self.question_types if qt not in ("flervalg", "kode", "beregning")}
+            allowed = {qt for qt in self.question_types if qt not in ("flervalg", "kode", "beregning", "c_prog")}
             if allowed:
                 base_pool = [q for q in base_pool if (q.get("type") or "kort") in allowed]
         elif self.question_types:
@@ -1032,14 +1033,18 @@ class FritekstEngine:
                     "results": results_map,
                 })
 
+            recorded_grades = dict(enriched)
+
+        self._notify_round_recorded(question, recorded_grades, label, replace_latest=is_retry)
+
+        with self._grade_lock:
+            if token != self.grading_round_token or self.phase != "grading":
+                return
             self.phase = "reveal"
             self.ready_next_ids = set()
             self.phase_started_at = time.time()
             self.phase_deadline = None
             self.last_event = f"Vurdering ferdig – {label}"
-            recorded_grades = dict(enriched)
-
-        self._notify_round_recorded(question, recorded_grades, label, replace_latest=is_retry)
 
         if self.on_async_update:
             try:
@@ -1136,7 +1141,8 @@ class FritekstEngine:
                 return {"ok": False, "error": "Kan bare lagre utkast i skrivefasen."}
             if player_id in self.locked_ids:
                 return {"ok": True}
-            text = str(payload.get("text", ""))[:3000]
+            max_chars = 8000 if (self.active_question or {}).get("type") == "c_prog" else 3000
+            text = str(payload.get("text", ""))[:max_chars]
             self.submissions[player_id] = text
             return {"ok": True, "silent": True}
 
@@ -1172,7 +1178,8 @@ class FritekstEngine:
             )
             if not can_write or player_id not in self.players:
                 return {"ok": False, "error": "Fullfør typerace før du sender inn svar."}
-            text = str(payload.get("text", ""))[:3000]
+            max_chars = 8000 if (self.active_question or {}).get("type") == "c_prog" else 3000
+            text = str(payload.get("text", ""))[:max_chars]
             self.submissions[player_id] = text
             self.locked_ids.add(player_id)
             if self.player_order and all(pid in self.locked_ids for pid in self.player_order):
@@ -1267,6 +1274,8 @@ class FritekstEngine:
                     pub_question["correctIndex"] = self.active_correct_index
                     if 0 <= self.active_correct_index < len(self.active_options):
                         pub_question["correctText"] = self.active_options[self.active_correct_index]
+            if q.get("type") == "c_prog":
+                pub_question["starterCode"] = q.get("starterCode", "")
             if self.gamemode == "typeracer":
                 pub_question["raceText"] = self.active_race_text
                 pub_question["raceWordCount"] = len(self.active_race_text.split())

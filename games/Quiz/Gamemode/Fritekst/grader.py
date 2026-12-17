@@ -483,7 +483,7 @@ def _call_gemini_batch(
         {
             "playerId": pid,
             "playerName": player_names.get(pid, "Spiller"),
-            "answer": text[:2500],
+            "answer": text[:6000 if q_type == "c_prog" else 2500],
         }
         for pid, text in non_empty_submissions.items()
     ]
@@ -502,6 +502,17 @@ def _call_gemini_batch(
             "Vage hverdagssvar eller forveksling med beslektede begreper skal trekkes tydelig.\n\n"
         )
         type_tag = ", BEGREPSOPPGAVE"
+    elif q_type == "c_prog":
+        type_extra = (
+            "DETTE ER EN C-PROGRAMMERINGSOPPGAVE (IDATT2202 EKSAMEN – UTEN KOMPILATOR): "
+            "Vurder studentens C-kode som en streng og rettferdig NTNU-eksamenssensor. "
+            "Vurder korrekt bruk av C og POSIX/OS-primitiver (fork, waitpid, WEXITSTATUS, pipe, close, "
+            "pthread_create/join/exit, mutex/cond, fopen/fprintf/fclose, open/read/write/close, malloc/free, "
+            "bitmasker/-skift, fgets/snprintf), riktig kontrollflyt, feilhåndtering og minne-/ressursopprydding. "
+            "Godta mindre skrivefeil (f.eks. manglende semikolon eller en uteglemt #include) når C-logikk, "
+            "pekere og OS-semantikk stemmer, men trekk tydelig for race conditions, feil systemkallbruk eller manglende opprydding.\n\n"
+        )
+        type_tag = ", C-PROGRAMMERING"
     elif q_type == "kode":
         type_extra = (
             "DETTE ER EN KODE- OG SYSTEMKALLOPPGAVE (IDATT2202): Vurder korrekt bruk av C- og "

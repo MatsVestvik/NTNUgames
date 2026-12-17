@@ -32,6 +32,7 @@
     flervalg: "Flervalg",
     eksempel_kortsvar: "Eksempler på kortsvar",
     kode: "Kode & Systemkall",
+    c_prog: "C-programmering",
     beregning: "Beregning & Sporing",
   };
 
@@ -76,6 +77,23 @@
 
     lbRoundMeta: document.getElementById("lbRoundMeta"),
     lbList: document.getElementById("lbList"),
+    subjectProgressAside: document.getElementById("subjectProgressAside"),
+    spSubjectName: document.getElementById("spSubjectName"),
+    spLoggedIn: document.getElementById("spLoggedIn"),
+    spPct: document.getElementById("spPct"),
+    spBarAnswered: document.getElementById("spBarAnswered"),
+    spBarMastered: document.getElementById("spBarMastered"),
+    spAnswered: document.getElementById("spAnswered"),
+    spMastered: document.getElementById("spMastered"),
+    spAvg: document.getElementById("spAvg"),
+    spCatWrap: document.getElementById("spCatWrap"),
+    spCatName: document.getElementById("spCatName"),
+    spCatMeta: document.getElementById("spCatMeta"),
+    spCatBarAnswered: document.getElementById("spCatBarAnswered"),
+    spCatBarMastered: document.getElementById("spCatBarMastered"),
+    spSessionChips: document.getElementById("spSessionChips"),
+    spGuest: document.getElementById("spGuest"),
+    btnAsideLogin: document.getElementById("btnAsideLogin"),
     qzToast: document.getElementById("qzToast"),
 
     viewSetup: document.getElementById("viewSetup"),
@@ -713,7 +731,7 @@
       });
     }
 
-    const canonicalTypes = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "kode", "beregning", "drofting"];
+    const canonicalTypes = ["flervalg", "eksempel_kortsvar", "begrep", "kort", "kode", "c_prog", "beregning", "drofting"];
     const subjectHistory = activeSubjId
       ? history.filter((pt) => pt.subjectId === activeSubjId)
       : history;
@@ -1347,9 +1365,101 @@
   // -------------------------------------------------------------------------
   // SETUP UI
   // -------------------------------------------------------------------------
-  function renderSetupSummary() {
+  const NON_PROSE_TYPES = new Set(["flervalg", "kode", "beregning", "c_prog"]);
+
+  function getModeEligibleBuckets(subj) {
+    if (!subj) return [];
+    const buckets = Array.isArray(subj.facetBuckets) ? subj.facetBuckets : [];
+    if (app.settings.gamemode === "fritekst") return buckets;
+    return buckets.filter((b) => !NON_PROSE_TYPES.has(b.t) && !b.g);
+  }
+
+  function normalizeFilterSelections(subj) {
+    if (!subj) return;
+    const cats = subj.categories || [];
+    const validCatIds = new Set(cats.map((c) => c.id));
+    app.settings.categories = (app.settings.categories || []).filter((id) => validCatIds.has(id));
+    if (!app.settings.categories.length) {
+      app.settings.categories = cats.map((c) => c.id);
+    }
+
+    const typeOpts = getAvailableQuestionTypes(subj);
+    const validTypeIds = new Set(typeOpts.map((o) => o.id));
+    let selTypes = Array.isArray(app.settings.questionTypes)
+      ? app.settings.questionTypes.filter((id) => validTypeIds.has(id))
+      : [];
+    if (!selTypes.length) {
+      if (app.settings.questionType && validTypeIds.has(app.settings.questionType)) {
+        selTypes = [app.settings.questionType];
+      } else {
+        selTypes = typeOpts.map((o) => o.id);
+      }
+    }
+    app.settings.questionTypes = selTypes;
+    app.settings.questionType = selTypes.length === 1 ? selTypes[0] : "all";
+
+    const origOpts = getAvailableOrigins(subj);
+    const validOrigIds = new Set(origOpts.map((o) => o.id));
+    let selOrigs = Array.isArray(app.settings.origins)
+      ? app.settings.origins.filter((id) => validOrigIds.has(id))
+      : [];
+    if (!selOrigs.length) {
+      selOrigs = origOpts.map((o) => o.id);
+    }
+    app.settings.origins = selOrigs;
+  }
+
+  function computeCrossCounts(subj) {
+    const buckets = getModeEligibleBuckets(subj);
+    const selCats = new Set(app.settings.categories || []);
+    const selTypes = new Set(app.settings.questionTypes || []);
+    const selOrigs = new Set(app.settings.origins || []);
+    const hasCatFilter = selCats.size > 0;
+    const hasTypeFilter = selTypes.size > 0;
+    const hasOrigFilter = selOrigs.size > 0;
+
+    const byCategory = {};
+    const byType = {};
+    const byOrigin = {};
+    let totalMatching = 0;
+
+    for (const b of buckets) {
+      const matchCat = !hasCatFilter || selCats.has(b.c);
+      const matchType = !hasTypeFilter || selTypes.has(b.t);
+      const matchOrig = !hasOrigFilter || selOrigs.has(b.o);
+      if (matchType && matchOrig) {
+        byCategory[b.c] = (byCategory[b.c] || 0) + b.n;
+      }
+      if (matchCat && matchOrig) {
+        byType[b.t] = (byType[b.t] || 0) + b.n;
+      }
+      if (matchCat && matchType) {
+        byOrigin[b.o] = (byOrigin[b.o] || 0) + b.n;
+      }
+      if (matchCat && matchType && matchOrig) {
+        totalMatching += b.n;
+      }
+    }
+    return { byCategory, byType, byOrigin, totalMatching };
+  }
+
+  function refreshAllFilterChips() {
+    const subj = getSelectedSubjectObj();
+    if (!subj) return;
+    normalizeFilterSelections(subj);
+    const counts = computeCrossCounts(subj);
+    renderCategoryChips(counts);
+    renderQuestionTypePills(counts);
+    renderOriginChips(counts);
+    renderSetupSummary(counts.totalMatching);
+  }
+
+  function renderSetupSummary(matchingCount) {
     const subj = getSelectedSubjectObj();
     if (el.setupFilterSummary && subj) {
+      const total = typeof matchingCount === "number"
+        ? matchingCount
+        : computeCrossCounts(subj).totalMatching;
       const parts = [];
       const cats = subj.categories || [];
       const validCatIds = new Set(cats.map((c) => c.id));
@@ -1375,9 +1485,11 @@
         parts.push(selOrigins.map((o) => shortNames[o] || ORIGIN_LABELS[o] || o).join(", "));
       }
 
+      const countWord = total === 1 ? "1 oppgave" : `${total} oppgaver`;
       el.setupFilterSummary.textContent = parts.length
-        ? parts.join(" • ")
-        : `Alle oppgaver (${subj.questionCount || 0})`;
+        ? `${countWord} • ${parts.join(" • ")}`
+        : `Alle oppgaver (${total})`;
+      el.setupFilterSummary.classList.toggle("is-empty", total === 0);
     }
 
     if (el.setupSelectionSummary) {
@@ -1401,11 +1513,7 @@
     if (el.fieldTimer) {
       el.fieldTimer.classList.toggle("hidden", app.settings.gamemode === "typeracer");
     }
-    if (app.settings.gamemode !== "fritekst" && app.settings.questionType === "flervalg") {
-      app.settings.questionType = "all";
-    }
-    renderQuestionTypePills();
-    renderSetupSummary();
+    refreshAllFilterChips();
   }
 
   function renderSubjects() {
@@ -1432,9 +1540,7 @@
         app.settings.questionTypes = [];
         app.settings.origins = [];
         renderSubjects();
-        renderCategoryChips();
-        renderQuestionTypePills();
-        renderOriginChips();
+        refreshAllFilterChips();
       });
     });
   }
@@ -1448,6 +1554,7 @@
     const shortCount = subj.shortCount || 0;
     const eksempelKortsvarCount = subj.eksempelKortsvarCount || 0;
     const kodeCount = isFritekst ? (subj.kodeCount || 0) : 0;
+    const cProgCount = isFritekst ? (subj.cProgCount || 0) : 0;
     const beregningCount = isFritekst ? (subj.beregningCount || 0) : 0;
     const flervalgCount = isFritekst ? (subj.flervalgCount || 0) : 0;
 
@@ -1456,12 +1563,13 @@
     if (begrepCount > 0) opts.push({ id: "begrep", label: `Begrep (${begrepCount})` });
     if (shortCount > 0) opts.push({ id: "kort", label: `Redegjørelse (${shortCount})` });
     if (kodeCount > 0) opts.push({ id: "kode", label: `Kode & Systemkall (${kodeCount})` });
+    if (cProgCount > 0) opts.push({ id: "c_prog", label: `C-programmering (${cProgCount})` });
     if (beregningCount > 0) opts.push({ id: "beregning", label: `Beregning & Sporing (${beregningCount})` });
     if (droftingCount > 0) opts.push({ id: "drofting", label: `Drøfting (${droftingCount})` });
     return opts;
   }
 
-  function renderQuestionTypePills() {
+  function renderQuestionTypePills(crossCounts) {
     if (!el.fieldQuestionType || !el.questionTypeGrid) return;
     const subj = getSelectedSubjectObj();
     const opts = getAvailableQuestionTypes(subj);
@@ -1471,24 +1579,12 @@
       app.settings.questionType = "all";
       app.settings.questionTypes = opts.map((o) => o.id);
       el.btnToggleAllQTypes?.classList.add("hidden");
-      renderSetupSummary();
       return;
     }
 
-    const validIds = new Set(opts.map((o) => o.id));
-    let selected = Array.isArray(app.settings.questionTypes)
-      ? app.settings.questionTypes.filter((id) => validIds.has(id))
-      : [];
-    if (!selected.length) {
-      if (app.settings.questionType && validIds.has(app.settings.questionType)) {
-        selected = [app.settings.questionType];
-      } else {
-        selected = opts.map((o) => o.id);
-      }
-    }
-    app.settings.questionTypes = selected;
-    app.settings.questionType = selected.length === 1 ? selected[0] : "all";
-
+    const counts = crossCounts || computeCrossCounts(subj);
+    const hasBuckets = Boolean(subj && Array.isArray(subj.facetBuckets));
+    const selected = app.settings.questionTypes || [];
     const isNarrowed = selected.length < opts.length;
     if (el.qtypeCountMeta) {
       el.qtypeCountMeta.textContent = isNarrowed ? `${selected.length} av ${opts.length}` : `Alle (${opts.length})`;
@@ -1498,9 +1594,11 @@
 
     el.questionTypeGrid.innerHTML = opts.map((o) => {
       const isSel = selected.includes(o.id);
+      const n = hasBuckets ? (counts.byType[o.id] || 0) : null;
+      const chipLabel = n !== null ? `${QTYPE_LABELS[o.id] || o.id} (${n})` : o.label;
       return `
-        <button type="button" class="qz-cat-chip ${isSel ? "selected" : ""}" data-qtype="${o.id}">
-          ${esc(o.label)}
+        <button type="button" class="qz-cat-chip ${isSel ? "selected" : ""}${n === 0 ? " is-zero" : ""}" data-qtype="${o.id}">
+          ${esc(chipLabel)}
         </button>
       `;
     }).join("");
@@ -1516,10 +1614,9 @@
         } else {
           app.settings.questionTypes.push(qid);
         }
-        renderQuestionTypePills();
+        refreshAllFilterChips();
       });
     });
-    renderSetupSummary();
   }
 
   function getAvailableOrigins(subj) {
@@ -1530,7 +1627,7 @@
       .map((id) => ({ id, label: `${ORIGIN_LABELS[id] || id} (${counts[id]})` }));
   }
 
-  function renderOriginChips() {
+  function renderOriginChips(crossCounts) {
     if (!el.fieldOrigins || !el.originChips) return;
     const subj = getSelectedSubjectObj();
     const opts = getAvailableOrigins(subj);
@@ -1539,19 +1636,12 @@
     if (opts.length <= 1) {
       app.settings.origins = opts.map((o) => o.id);
       el.btnToggleAllOrigins?.classList.add("hidden");
-      renderSetupSummary();
       return;
     }
 
-    const validIds = new Set(opts.map((o) => o.id));
-    let selected = Array.isArray(app.settings.origins)
-      ? app.settings.origins.filter((id) => validIds.has(id))
-      : [];
-    if (!selected.length) {
-      selected = opts.map((o) => o.id);
-    }
-    app.settings.origins = selected;
-
+    const counts = crossCounts || computeCrossCounts(subj);
+    const hasBuckets = Boolean(subj && Array.isArray(subj.facetBuckets));
+    const selected = app.settings.origins || [];
     const isNarrowed = selected.length < opts.length;
     if (el.originCountMeta) {
       el.originCountMeta.textContent = isNarrowed ? `${selected.length} av ${opts.length}` : `Alle (${opts.length})`;
@@ -1561,9 +1651,11 @@
 
     el.originChips.innerHTML = opts.map((o) => {
       const isSel = selected.includes(o.id);
+      const n = hasBuckets ? (counts.byOrigin[o.id] || 0) : null;
+      const chipLabel = n !== null ? `${ORIGIN_LABELS[o.id] || o.id} (${n})` : o.label;
       return `
-        <button type="button" class="qz-cat-chip ${isSel ? "selected" : ""}" data-origin="${o.id}">
-          ${esc(o.label)}
+        <button type="button" class="qz-cat-chip ${isSel ? "selected" : ""}${n === 0 ? " is-zero" : ""}" data-origin="${o.id}">
+          ${esc(chipLabel)}
         </button>
       `;
     }).join("");
@@ -1579,21 +1671,17 @@
         } else {
           app.settings.origins.push(oid);
         }
-        renderOriginChips();
+        refreshAllFilterChips();
       });
     });
-    renderSetupSummary();
   }
 
-  function renderCategoryChips() {
+  function renderCategoryChips(crossCounts) {
     const subj = getSelectedSubjectObj();
     if (!subj || !el.categoryChips) return;
     const cats = subj.categories || [];
-    const validCatIds = new Set(cats.map((c) => c.id));
-    app.settings.categories = (app.settings.categories || []).filter((id) => validCatIds.has(id));
-    if (!app.settings.categories.length) {
-      app.settings.categories = cats.map((c) => c.id);
-    }
+    const counts = crossCounts || computeCrossCounts(subj);
+    const hasBuckets = Boolean(Array.isArray(subj.facetBuckets));
 
     const isNarrowed = cats.length > 0 && app.settings.categories.length < cats.length;
     if (el.catCountMeta) {
@@ -1604,9 +1692,12 @@
 
     el.categoryChips.innerHTML = cats.map((c) => {
       const isSel = app.settings.categories.includes(c.id);
+      const n = hasBuckets ? (counts.byCategory[c.id] || 0) : null;
+      const name = c.shortName || c.name;
+      const chipLabel = n !== null ? `${name} (${n})` : name;
       return `
-        <button type="button" class="qz-cat-chip ${isSel ? "selected" : ""}" data-cat-id="${esc(c.id)}">
-          ${esc(c.shortName || c.name)}
+        <button type="button" class="qz-cat-chip ${isSel ? "selected" : ""}${n === 0 ? " is-zero" : ""}" data-cat-id="${esc(c.id)}">
+          ${esc(chipLabel)}
         </button>
       `;
     }).join("");
@@ -1621,10 +1712,9 @@
         } else {
           app.settings.categories.push(cid);
         }
-        renderCategoryChips();
+        refreshAllFilterChips();
       });
     });
-    renderSetupSummary();
   }
 
   function syncSettingsUI() {
@@ -1635,10 +1725,7 @@
     el.setFtDifficulty.value = app.settings.difficulty || "medium";
     el.setFtTimer.value = TIMER_LABELS[app.settings.timer] ? app.settings.timer : "normal";
     renderSubjects();
-    renderCategoryChips();
     renderGamemodeCards();
-    renderQuestionTypePills();
-    renderOriginChips();
     syncSoloTogglesUI();
     renderSetupSummary();
 
@@ -1829,6 +1916,67 @@
     }).join("");
   }
 
+  function renderSubjectProgress(state) {
+    if (!el.subjectProgressAside || !state) return;
+    const sp = state.subjectProgress;
+    const subjName = (sp && sp.subjectName) || state.subjectInfo?.name || app.settings.subject || "-";
+    if (el.spSubjectName) el.spSubjectName.textContent = subjName;
+
+    if (!sp) {
+      el.spLoggedIn?.classList.add("hidden");
+      el.spGuest?.classList.remove("hidden");
+      return;
+    }
+
+    el.spGuest?.classList.add("hidden");
+    el.spLoggedIn?.classList.remove("hidden");
+
+    const total = Math.max(1, Number(sp.totalQuestions || 0));
+    const answered = Math.max(0, Number(sp.answeredCount || 0));
+    const mastered = Math.max(0, Number(sp.masteredCount || 0));
+    const ansPct = Math.min(100, Math.round((answered / total) * 100));
+    const masPct = Math.min(100, Math.round((mastered / total) * 100));
+
+    if (el.spPct) el.spPct.textContent = `${ansPct}% (${masPct}% mestret)`;
+    if (el.spBarAnswered) el.spBarAnswered.style.width = `${ansPct}%`;
+    if (el.spBarMastered) el.spBarMastered.style.width = `${masPct}%`;
+    if (el.spAnswered) el.spAnswered.textContent = `${answered} / ${sp.totalQuestions || 0}`;
+    if (el.spMastered) el.spMastered.textContent = `${mastered}`;
+    if (el.spAvg) el.spAvg.textContent = sp.avgBestScore != null ? `${sp.avgBestScore}` : "–";
+
+    const cc = sp.currentCategory;
+    if (el.spCatWrap) {
+      if (cc && cc.total > 0) {
+        el.spCatWrap.classList.remove("hidden");
+        const cAns = Math.max(0, Number(cc.answered || 0));
+        const cMas = Math.max(0, Number(cc.mastered || 0));
+        const cAnsPct = Math.min(100, Math.round((cAns / cc.total) * 100));
+        const cMasPct = Math.min(100, Math.round((cMas / cc.total) * 100));
+        if (el.spCatName) el.spCatName.textContent = cc.name || cc.id;
+        if (el.spCatMeta) el.spCatMeta.textContent = `${cAns} / ${cc.total}`;
+        if (el.spCatBarAnswered) el.spCatBarAnswered.style.width = `${cAnsPct}%`;
+        if (el.spCatBarMastered) el.spCatBarMastered.style.width = `${cMasPct}%`;
+      } else {
+        el.spCatWrap.classList.add("hidden");
+      }
+    }
+
+    if (el.spSessionChips) {
+      const sess = sp.session || {};
+      const chips = [];
+      if (sess.newAnswered > 0) chips.push(`<span class="qz-sp-chip is-new">+${sess.newAnswered} ny besvart</span>`);
+      if (sess.improvedCount > 0) chips.push(`<span class="qz-sp-chip is-up">+${sess.improvedCount} ny rekord</span>`);
+      if (sess.newlyMastered > 0) chips.push(`<span class="qz-sp-chip is-master">+${sess.newlyMastered} mestret</span>`);
+      if (chips.length) {
+        el.spSessionChips.innerHTML = chips.join("");
+        el.spSessionChips.classList.remove("hidden");
+      } else {
+        el.spSessionChips.innerHTML = "";
+        el.spSessionChips.classList.add("hidden");
+      }
+    }
+  }
+
   function updateHeaderPills(state) {
     if (!state) return;
     const subj = state.subjectInfo;
@@ -1882,7 +2030,9 @@
         ${item.correctAnswer ? `<div class="qz-review-ans">Riktig svar / vurdering: <strong>${esc(item.correctAnswer)}</strong></div>` : ""}
         ${item.explanation ? `
           <div class="qz-review-exp-label">Løsningsforslag</div>
-          <p class="qz-review-exp">${esc(item.explanation)}</p>
+          ${item.type === "c_prog"
+            ? `<pre class="ft-code-block is-compact"><code>${esc(item.explanation)}</code></pre>`
+            : `<p class="qz-review-exp">${esc(item.explanation)}</p>`}
         ` : ""}
       </div>
     `).join("");
@@ -1919,6 +2069,7 @@
     if (state.status === "playing") {
       showView("game");
       renderLeaderboard(state);
+      renderSubjectProgress(state);
       if (window.FritekstMode) {
         window.FritekstMode.render(el.gamemodeMount, {
           state,
@@ -1966,7 +2117,7 @@
         const qs = new URLSearchParams({ room: app.roomCode });
         if (app.playerId) qs.set("player", app.playerId);
         if (app.hostToken) qs.set("hostToken", app.hostToken);
-        const resp = await fetch(`/api/quiz/state?${qs.toString()}`);
+        const resp = await fetch(`/api/quiz/state?${qs.toString()}`, { headers: authHeaders() });
         if (resp.status === 404) {
           stopPolling();
           clearSession();
@@ -2063,19 +2214,19 @@
       const subj = getSelectedSubjectObj();
       if (!subj) return;
       app.settings.categories = (subj.categories || []).map((c) => c.id);
-      renderCategoryChips();
+      refreshAllFilterChips();
     });
 
     el.btnToggleAllQTypes?.addEventListener("click", () => {
       const subj = getSelectedSubjectObj();
       app.settings.questionTypes = getAvailableQuestionTypes(subj).map((o) => o.id);
-      renderQuestionTypePills();
+      refreshAllFilterChips();
     });
 
     el.btnToggleAllOrigins?.addEventListener("click", () => {
       const subj = getSelectedSubjectObj();
       app.settings.origins = getAvailableOrigins(subj).map((o) => o.id);
-      renderOriginChips();
+      refreshAllFilterChips();
     });
 
     el.setFtRounds?.addEventListener("change", () => {
@@ -2195,6 +2346,12 @@
       } catch (_) {
         showToast(url);
       }
+    });
+
+    el.btnAsideLogin?.addEventListener("click", () => {
+      app.auth.afterLoginOpenProgress = false;
+      app.auth.afterLoginEnableToggle = null;
+      openAuthModal("login", false);
     });
 
     el.btnLobbyEdit?.addEventListener("click", () => {
@@ -2416,10 +2573,7 @@
     } catch (_) {}
 
     renderSubjects();
-    renderCategoryChips();
     renderGamemodeCards();
-    renderQuestionTypePills();
-    renderOriginChips();
 
     if (joinParam) {
       el.inputQuickCode.value = joinParam;
