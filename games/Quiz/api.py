@@ -8,6 +8,7 @@ open-ended syllabus questions, and receives 0-1000 AI-graded scores & feedback.
 import json
 import os
 import random
+import re
 import threading
 import time
 import uuid
@@ -18,6 +19,7 @@ from games.Quiz.Gamemode.Fritekst.engine import (
     FritekstEngine,
     VALID_ORIGINS,
     infer_question_origin,
+    infer_question_source_groups,
     load_essay_questions,
     normalize_timer_preset,
 )
@@ -176,17 +178,44 @@ def list_subjects() -> List[Dict[str, Any]]:
             beregning_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "beregning")
             short_cnt = sum(1 for q in essay_qs if (q.get("type") or "kort") == "kort")
             origin_counts = {o: 0 for o in VALID_ORIGINS}
+            sg_counts: Counter = Counter()
+            sg_meta: Dict[str, Tuple[str, str]] = {}
             bucket_counts: Counter = Counter()
             for q in essay_qs:
                 origin = infer_question_origin(q)
                 origin_counts[origin] += 1
+                s_groups = infer_question_source_groups(q)
+                sg_ids = tuple(gid for gid, _, _ in s_groups)
+                for gid, lbl, g_orig in s_groups:
+                    sg_counts[gid] += 1
+                    sg_meta[gid] = (lbl, g_orig)
                 cat = str(q.get("category") or "")
                 qt = str(q.get("type") or "kort").strip().lower()
                 hg = 1 if q.get("graph") else 0
-                bucket_counts[(cat, qt, origin, hg)] += 1
+                bucket_counts[(cat, qt, origin, hg, sg_ids)] += 1
+
+            def _sg_sort_key(gid: str) -> Tuple[int, int, int, str]:
+                lbl, g_orig = sg_meta[gid]
+                if g_orig == "eksamen":
+                    m_y = re.search(r"20\d{2}", gid)
+                    yr = -int(m_y.group(0)) if m_y else 0
+                    return (0, 1 if gid == "eksamen_annet" else 0, yr, gid)
+                if g_orig == "pensum":
+                    return (1, 0, 0, gid)
+                return (2, 0, 0, lbl.lower())
+
+            source_groups = [
+                {
+                    "id": gid,
+                    "label": sg_meta[gid][0],
+                    "origin": sg_meta[gid][1],
+                    "count": sg_counts[gid],
+                }
+                for gid in sorted(sg_counts.keys(), key=_sg_sort_key)
+            ]
             facet_buckets = [
-                {"c": cat, "t": qt, "o": origin, "g": hg, "n": cnt}
-                for (cat, qt, origin, hg), cnt in sorted(bucket_counts.items())
+                {"c": cat, "t": qt, "o": origin, "g": hg, "s": list(sg_ids), "n": cnt}
+                for (cat, qt, origin, hg, sg_ids), cnt in sorted(bucket_counts.items())
             ]
             results.append({
                 "id": data.get("id", sid),
@@ -205,6 +234,7 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "cProgCount": c_prog_cnt,
                 "beregningCount": beregning_cnt,
                 "originCounts": origin_counts,
+                "sourceGroups": source_groups,
                 "facetBuckets": facet_buckets,
                 "categories": data.get("categories", []),
             })
@@ -227,6 +257,7 @@ def list_subjects() -> List[Dict[str, Any]]:
                 "cProgCount": 0,
                 "beregningCount": 0,
                 "originCounts": {o: 0 for o in VALID_ORIGINS},
+                "sourceGroups": [],
                 "facetBuckets": [],
                 "categories": [],
             })
@@ -247,6 +278,7 @@ def default_settings(subject_id: str = "EXPHIL") -> Dict[str, Any]:
         "questionType": "all",
         "questionTypes": [],
         "origins": [],
+        "sourceGroups": [],
         "categories": cats,
         "essayRounds": 3,
         "difficulty": "medium",
@@ -480,6 +512,7 @@ class QuizRoom:
                 self.settings["questionType"] = "all"
                 self.settings["questionTypes"] = []
                 self.settings["origins"] = []
+                self.settings["sourceGroups"] = []
 
             gm = str(new_settings.get("gamemode", self.settings.get("gamemode", "fritekst"))).strip().lower()
             if gm in ("fritekst", "typeracer", "kombo"):
@@ -510,6 +543,14 @@ class QuizRoom:
                         filtered_orig.append(norm)
                 self.settings["origins"] = filtered_orig
 
+            if "sourceGroups" in new_settings and isinstance(new_settings["sourceGroups"], list):
+                filtered_sg = []
+                for sg in new_settings["sourceGroups"]:
+                    s_clean = str(sg).strip()
+                    if s_clean and s_clean not in filtered_sg:
+                        filtered_sg.append(s_clean)
+                self.settings["sourceGroups"] = filtered_sg
+
             if "categories" in new_settings and isinstance(new_settings["categories"], list):
                 valid_ids = {c["id"] for c in subj.get("categories", [])}
                 filtered = [cid for cid in new_settings["categories"] if cid in valid_ids]
@@ -521,12 +562,18 @@ class QuizRoom:
 
             if new_settings.get("essayRounds") is not None:
                 raw_er = new_settings["essayRounds"]
-                if str(raw_er).strip().lower() in ("0", "infinite", "uendelig") or raw_er == 0:
+                raw_str = str(raw_er).strip().lower()
+                if raw_str in ("-1", "all", "alle") or raw_er == -1:
+                    self.settings["essayRounds"] = -1
+                elif raw_str in ("0", "infinite", "uendelig") or raw_er == 0:
                     self.settings["essayRounds"] = 0
                 else:
                     try:
                         er = int(raw_er)
-                        self.settings["essayRounds"] = 0 if er <= 0 else max(1, min(20, er))
+                        if er < 0:
+                            self.settings["essayRounds"] = -1
+                        else:
+                            self.settings["essayRounds"] = 0 if er == 0 else max(1, min(20, er))
                     except (TypeError, ValueError):
                         pass
 

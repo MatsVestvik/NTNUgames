@@ -7,7 +7,7 @@
   <title>Studere – Quiz, Skriverace &amp; Kombo | NTNU Games</title>
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="stylesheet" href="/hub.css?v=3.0" />
-  <link rel="stylesheet" href="/quiz/styles.css?v=8.2" />
+  <link rel="stylesheet" href="/quiz/styles.css?v=8.3" />
 </head>
 
 <body class="qz-body">
@@ -116,9 +116,23 @@
                   <span class="qz-label">Kilde</span>
                   <span class="qz-filter-count" id="originCountMeta">Alle</span>
                 </span>
-                <button type="button" class="qz-link-btn hidden" id="btnToggleAllOrigins">Velg alle</button>
+                <div class="qz-origin-actions">
+                  <button type="button" class="qz-link-btn hidden" id="btnToggleSourceGroups">Velg sett &#9662;</button>
+                  <button type="button" class="qz-link-btn hidden" id="btnToggleAllOrigins">Velg alle</button>
+                </div>
               </div>
               <div class="qz-cat-chips" id="originChips"></div>
+            </div>
+
+            <div class="qz-filter-row qz-subfilter-row hidden" id="fieldSourceGroups">
+              <div class="qz-label-row">
+                <span class="qz-filter-label-wrap">
+                  <span class="qz-label">Spesifikk kilde / sett</span>
+                  <span class="qz-filter-count" id="sourceGroupCountMeta">Alle</span>
+                </span>
+                <button type="button" class="qz-link-btn hidden" id="btnClearSourceGroups">Nullstill</button>
+              </div>
+              <div class="qz-cat-chips" id="sourceGroupChips"></div>
             </div>
           </div>
 
@@ -137,6 +151,7 @@
                   <option value="5">5 runder</option>
                   <option value="8">8 runder</option>
                   <option value="15">15 runder</option>
+                  <option value="-1">Alle valgte (ett gjennomløp)</option>
                   <option value="0">Uendelig</option>
                 </select>
               </label>
@@ -524,8 +539,8 @@
     <iframe id="mindmapFrame" class="qz-mindmap-frame" title="IDATT2202 Operativsystemer Tankekart"></iframe>
   </aside>
 
-  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=8.2"></script>
-  <script src="/quiz/app.js?v=8.2"></script>
+  <script src="/quiz/Gamemode/Fritekst/fritekst.js?v=8.3"></script>
+  <script src="/quiz/app.js?v=8.3"></script>
 </body>
 
 </html>

@@ -123,8 +123,13 @@
     questionTypeGrid: document.getElementById("questionTypeGrid"),
     fieldOrigins: document.getElementById("fieldOrigins"),
     originCountMeta: document.getElementById("originCountMeta"),
+    btnToggleSourceGroups: document.getElementById("btnToggleSourceGroups"),
     btnToggleAllOrigins: document.getElementById("btnToggleAllOrigins"),
     originChips: document.getElementById("originChips"),
+    fieldSourceGroups: document.getElementById("fieldSourceGroups"),
+    sourceGroupCountMeta: document.getElementById("sourceGroupCountMeta"),
+    btnClearSourceGroups: document.getElementById("btnClearSourceGroups"),
+    sourceGroupChips: document.getElementById("sourceGroupChips"),
     setFtRounds: document.getElementById("setFtRounds"),
     setFtDifficulty: document.getElementById("setFtDifficulty"),
     fieldTimer: document.getElementById("fieldTimer"),
@@ -223,6 +228,7 @@
       questionType: "all",
       questionTypes: [],
       origins: [],
+      sourceGroups: [],
       subject: "EXPHIL",
       categories: [],
       essayRounds: 3,
@@ -232,6 +238,7 @@
       prioritizeWeak: true,
     },
     prioritizeWeakUserTouched: false,
+    sourceGroupsExpanded: false,
     roomState: null,
     pollTimer: null,
     toastHideTimer: null,
@@ -1407,6 +1414,19 @@
       selOrigs = origOpts.map((o) => o.id);
     }
     app.settings.origins = selOrigs;
+
+    const activeOrigSet = new Set(selOrigs);
+    const modeBuckets = getModeEligibleBuckets(subj);
+    const modeSgSet = new Set();
+    modeBuckets.forEach((b) => (b.s || []).forEach((gid) => modeSgSet.add(gid)));
+    const validSgIds = new Set(
+      (subj.sourceGroups || [])
+        .filter((sg) => (!activeOrigSet.size || activeOrigSet.has(sg.origin)) && (!modeBuckets.length || modeSgSet.has(sg.id)))
+        .map((sg) => sg.id),
+    );
+    app.settings.sourceGroups = Array.isArray(app.settings.sourceGroups)
+      ? app.settings.sourceGroups.filter((id) => validSgIds.has(id))
+      : [];
   }
 
   function computeCrossCounts(subj) {
@@ -1414,33 +1434,44 @@
     const selCats = new Set(app.settings.categories || []);
     const selTypes = new Set(app.settings.questionTypes || []);
     const selOrigs = new Set(app.settings.origins || []);
+    const selGroups = new Set(app.settings.sourceGroups || []);
     const hasCatFilter = selCats.size > 0;
     const hasTypeFilter = selTypes.size > 0;
     const hasOrigFilter = selOrigs.size > 0;
+    const hasGroupFilter = selGroups.size > 0;
 
     const byCategory = {};
     const byType = {};
     const byOrigin = {};
+    const bySourceGroup = {};
     let totalMatching = 0;
 
     for (const b of buckets) {
+      const bGroups = Array.isArray(b.s) ? b.s : [];
       const matchCat = !hasCatFilter || selCats.has(b.c);
       const matchType = !hasTypeFilter || selTypes.has(b.t);
       const matchOrig = !hasOrigFilter || selOrigs.has(b.o);
-      if (matchType && matchOrig) {
+      const matchGroup = !hasGroupFilter || bGroups.some((g) => selGroups.has(g));
+
+      if (matchType && matchOrig && matchGroup) {
         byCategory[b.c] = (byCategory[b.c] || 0) + b.n;
       }
-      if (matchCat && matchOrig) {
+      if (matchCat && matchOrig && matchGroup) {
         byType[b.t] = (byType[b.t] || 0) + b.n;
       }
       if (matchCat && matchType) {
         byOrigin[b.o] = (byOrigin[b.o] || 0) + b.n;
       }
       if (matchCat && matchType && matchOrig) {
+        for (const gid of bGroups) {
+          bySourceGroup[gid] = (bySourceGroup[gid] || 0) + b.n;
+        }
+      }
+      if (matchCat && matchType && matchOrig && matchGroup) {
         totalMatching += b.n;
       }
     }
-    return { byCategory, byType, byOrigin, totalMatching };
+    return { byCategory, byType, byOrigin, bySourceGroup, totalMatching };
   }
 
   function refreshAllFilterChips() {
@@ -1451,6 +1482,7 @@
     renderCategoryChips(counts);
     renderQuestionTypePills(counts);
     renderOriginChips(counts);
+    renderSourceGroupChips(counts);
     renderSetupSummary(counts.totalMatching);
   }
 
@@ -1485,6 +1517,16 @@
         parts.push(selOrigins.map((o) => shortNames[o] || ORIGIN_LABELS[o] || o).join(", "));
       }
 
+      const selGroups = app.settings.sourceGroups || [];
+      if (selGroups.length > 0) {
+        const sgMap = new Map((subj.sourceGroups || []).map((sg) => [sg.id, sg.label]));
+        parts.push(
+          selGroups.length <= 2
+            ? selGroups.map((gid) => sgMap.get(gid) || gid).join(", ")
+            : `${selGroups.length} sett`,
+        );
+      }
+
       const countWord = total === 1 ? "1 oppgave" : `${total} oppgaver`;
       el.setupFilterSummary.textContent = parts.length
         ? `${countWord} • ${parts.join(" • ")}`
@@ -1494,8 +1536,13 @@
 
     if (el.setupSelectionSummary) {
       const modeLabel = MODE_LABELS[app.settings.gamemode] || "Quiz";
-      const roundsVal = app.settings.essayRounds === 0 ? 0 : (app.settings.essayRounds || 3);
-      const roundsTxt = roundsVal === 0 ? "Uendelig" : `${roundsVal} runder`;
+      const roundsVal = app.settings.essayRounds;
+      const matchingN = typeof matchingCount === "number"
+        ? matchingCount
+        : (subj ? computeCrossCounts(subj).totalMatching : 0);
+      const roundsTxt = roundsVal === -1
+        ? `Alle valgte (${matchingN})`
+        : (roundsVal === 0 ? "Uendelig" : `${roundsVal || 3} runder`);
       const diffLabel = DIFF_LABELS[app.settings.difficulty] || "Middels";
       const timerPart = app.settings.gamemode === "typeracer"
         ? ""
@@ -1539,6 +1586,8 @@
         app.settings.questionType = "all";
         app.settings.questionTypes = [];
         app.settings.origins = [];
+        app.settings.sourceGroups = [];
+        app.sourceGroupsExpanded = false;
         renderSubjects();
         refreshAllFilterChips();
       });
@@ -1676,6 +1725,76 @@
     });
   }
 
+  function renderSourceGroupChips(crossCounts) {
+    if (!el.fieldSourceGroups || !el.sourceGroupChips) return;
+    const subj = getSelectedSubjectObj();
+    if (!subj) {
+      el.fieldSourceGroups.classList.add("hidden");
+      return;
+    }
+
+    const availOrigins = getAvailableOrigins(subj);
+    const activeOrigSet = new Set(app.settings.origins || []);
+    const isOriginsNarrowed = availOrigins.length > 1 && activeOrigSet.size > 0 && activeOrigSet.size < availOrigins.length;
+    const modeBuckets = getModeEligibleBuckets(subj);
+    const modeSgSet = new Set();
+    modeBuckets.forEach((b) => (b.s || []).forEach((gid) => modeSgSet.add(gid)));
+
+    const availGroups = (subj.sourceGroups || []).filter(
+      (sg) => (!activeOrigSet.size || activeOrigSet.has(sg.origin)) && (!modeBuckets.length || modeSgSet.has(sg.id)),
+    );
+    const canFilterGroups = availGroups.length > 1;
+    const selGroups = app.settings.sourceGroups || [];
+    const autoOpen = isOriginsNarrowed || selGroups.length > 0;
+    const showRow = canFilterGroups && (app.sourceGroupsExpanded || autoOpen);
+
+    if (el.btnToggleSourceGroups) {
+      el.btnToggleSourceGroups.classList.toggle("hidden", !canFilterGroups || autoOpen);
+      el.btnToggleSourceGroups.innerHTML = app.sourceGroupsExpanded ? "Skjul sett &#9652;" : "Velg sett &#9662;";
+    }
+
+    el.fieldSourceGroups.classList.toggle("hidden", !showRow);
+    if (!showRow) return;
+
+    const counts = crossCounts || computeCrossCounts(subj);
+    const hasBuckets = Boolean(Array.isArray(subj.facetBuckets));
+    const isNarrowed = selGroups.length > 0;
+
+    if (el.sourceGroupCountMeta) {
+      el.sourceGroupCountMeta.textContent = isNarrowed
+        ? `${selGroups.length} valgt`
+        : `Alle (${availGroups.length})`;
+      el.sourceGroupCountMeta.classList.toggle("is-narrowed", isNarrowed);
+    }
+    el.btnClearSourceGroups?.classList.toggle("hidden", !isNarrowed);
+
+    el.sourceGroupChips.innerHTML = availGroups.map((sg) => {
+      const isSel = selGroups.includes(sg.id);
+      const n = hasBuckets ? (counts.bySourceGroup[sg.id] || 0) : sg.count;
+      return `
+        <button type="button" class="qz-cat-chip ${isSel ? "selected" : ""}${n === 0 ? " is-zero" : ""}" data-sg-id="${esc(sg.id)}">
+          ${esc(sg.label)} (${n})
+        </button>
+      `;
+    }).join("");
+
+    el.sourceGroupChips.querySelectorAll("[data-sg-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const gid = btn.dataset.sgId;
+        if (!gid) return;
+        const cur = Array.isArray(app.settings.sourceGroups) ? [...app.settings.sourceGroups] : [];
+        const idx = cur.indexOf(gid);
+        if (idx >= 0) {
+          cur.splice(idx, 1);
+        } else {
+          cur.push(gid);
+        }
+        app.settings.sourceGroups = cur;
+        refreshAllFilterChips();
+      });
+    });
+  }
+
   function renderCategoryChips(crossCounts) {
     const subj = getSelectedSubjectObj();
     if (!subj || !el.categoryChips) return;
@@ -1721,7 +1840,9 @@
     if (el.inputHostPlayerName && !el.inputHostPlayerName.value) {
       el.inputHostPlayerName.value = localStorage.getItem("spillhjornet_player_name") || "";
     }
-    el.setFtRounds.value = String(app.settings.essayRounds === 0 ? 0 : (app.settings.essayRounds || 3));
+    el.setFtRounds.value = String(
+      app.settings.essayRounds === -1 ? -1 : (app.settings.essayRounds === 0 ? 0 : (app.settings.essayRounds || 3)),
+    );
     el.setFtDifficulty.value = app.settings.difficulty || "medium";
     el.setFtTimer.value = TIMER_LABELS[app.settings.timer] ? app.settings.timer : "normal";
     renderSubjects();
@@ -1770,7 +1891,9 @@
       : (s.prioritizeWeak ? " • Prioriterer svake/ubesvarte" : "");
 
     el.lobbyCode.textContent = state.roomCode || "----";
-    const roundsPart = s.essayRounds === 0 ? "Uendelig runder" : `${s.essayRounds || 3} runder`;
+    const roundsPart = s.essayRounds === -1
+      ? "Alle valgte"
+      : (s.essayRounds === 0 ? "Uendelig runder" : `${s.essayRounds || 3} runder`);
     el.lobbyMeta.textContent = `${modeLabel} • ${subj ? subj.name : s.subject}${qtypePart}${originPart} • ${roundsPart} • ${diffLabel}${timePart}${unansweredPart}`;
 
     const players = state.players || [];
@@ -2220,6 +2343,16 @@
     el.btnToggleAllQTypes?.addEventListener("click", () => {
       const subj = getSelectedSubjectObj();
       app.settings.questionTypes = getAvailableQuestionTypes(subj).map((o) => o.id);
+      refreshAllFilterChips();
+    });
+
+    el.btnToggleSourceGroups?.addEventListener("click", () => {
+      app.sourceGroupsExpanded = !app.sourceGroupsExpanded;
+      renderSourceGroupChips();
+    });
+
+    el.btnClearSourceGroups?.addEventListener("click", () => {
+      app.settings.sourceGroups = [];
       refreshAllFilterChips();
     });
 

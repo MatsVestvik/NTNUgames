@@ -80,6 +80,59 @@ def infer_question_origin(question: Dict[str, Any]) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def infer_question_source_groups(question: Dict[str, Any]) -> List[Tuple[str, str, str]]:
+    """
+    Classify a question into one or more fine-grained source groups:
+    returns [(group_id, label, origin), ...].
+    """
+    origin = infer_question_origin(question)
+    src = str((question or {}).get("source") or "").strip()
+    low = src.lower()
+
+    if origin == "eksamen":
+        tags: List[str] = []
+        for m in re.findall(r"\b([HV]?20\d{2})\b", src, re.IGNORECASE):
+            tag = m.upper()
+            if tag not in tags:
+                tags.append(tag)
+        if tags:
+            return [(f"eksamen_{t}", f"Eksamen {t}", "eksamen") for t in tags]
+        return [("eksamen_annet", "Øvrige eksamen", "eksamen")]
+
+    if origin == "pensum":
+        m_mod = re.search(r"pensumquiz\s*[–-]\s*modul\s*(\d+)", low)
+        if m_mod:
+            n = int(m_mod.group(1))
+            return [(f"pensum_modul_{n:02d}", f"Pensumquiz Modul {n}", "pensum")]
+        if "eksempeloppgave" in low or str((question or {}).get("type") or "").strip().lower() == "eksempel_kortsvar":
+            return [("pensum_eksempel", "Eksempeloppgaver (kortsvar)", "pensum")]
+        if "ordforklaring" in low:
+            return [("pensum_ordforklaring", "Tenk! Ordforklaringer", "pensum")]
+        if low.startswith("flervalg"):
+            return [("pensum_flervalg", "Pensum flervalg", "pensum")]
+        if str((question or {}).get("type") or "").strip().lower() == "c_prog":
+            return [("pensum_c_prog", "Pensum C-programmering", "pensum")]
+        return [("pensum_annet", "Øvrig pensum", "pensum")]
+
+    if "modellert" in low or "eksamensøving" in low:
+        return [("ai_modellert", "Modellert etter eksamen", "ai")]
+    if "hafting" in low or "ljosland" in low:
+        return [("ai_laerebok", "Hafting & Ljosland", "ai")]
+    if "tenk!" in low:
+        return [("ai_tenk", "Tenk! (lærebok)", "ai")]
+    if any(tok in low for tok in ("kompendium", "fjelland", "poel", "royakkers", "carson", "skauge", "martin", "schinzinger", "bøhn")):
+        return [("ai_kompendium", "Kompendium", "ai")]
+    return [("ai_annet", "KI-generert pensum", "ai")]
+
+
+def _exam_sort_key(question: Dict[str, Any]) -> Tuple[int, str, str]:
+    src = str((question or {}).get("source") or "")
+    m = re.search(r"oppg\.?\s*(\d+)\s*([a-z]?)", src, re.IGNORECASE)
+    if m:
+        return (int(m.group(1)), m.group(2).lower(), str((question or {}).get("id") or ""))
+    return (999999, "", str((question or {}).get("id") or ""))
+
+
 def normalize_timer_preset(raw: Any) -> str:
     """Normalize timer setting to 'kort', 'normal', 'lang', or 'ingen' (supporting legacy seconds)."""
     if raw is None:
@@ -412,12 +465,20 @@ class FritekstEngine:
         self.gamemode = gm
 
         raw_rounds = settings.get("essayRounds", 3)
-        if str(raw_rounds).strip().lower() in ("0", "infinite", "uendelig") or raw_rounds == 0:
+        self.play_all_eligible = False
+        if str(raw_rounds).strip().lower() in ("-1", "all", "alle") or raw_rounds == -1:
+            self.play_all_eligible = True
+            self.total_rounds = 1
+        elif str(raw_rounds).strip().lower() in ("0", "infinite", "uendelig") or raw_rounds == 0:
             self.total_rounds = 0
         else:
             try:
                 er_val = int(raw_rounds)
-                self.total_rounds = 0 if er_val <= 0 else max(1, min(20, er_val))
+                if er_val < 0:
+                    self.play_all_eligible = True
+                    self.total_rounds = 1
+                else:
+                    self.total_rounds = 0 if er_val == 0 else max(1, min(20, er_val))
             except (TypeError, ValueError):
                 self.total_rounds = 3
         self.difficulty = str(settings.get("difficulty", "medium")).lower()
@@ -440,6 +501,12 @@ class FritekstEngine:
         if isinstance(raw_origins, list) and raw_origins:
             selected_origins = {str(x).lower().strip() for x in raw_origins if str(x).lower().strip() in VALID_ORIGINS}
         self.origins = selected_origins
+
+        raw_sg = settings.get("sourceGroups")
+        selected_sg: set = set()
+        if isinstance(raw_sg, list) and raw_sg:
+            selected_sg = {str(x).strip() for x in raw_sg if str(x).strip()}
+        self.source_groups = selected_sg
 
         self.timer_preset = normalize_timer_preset(settings.get("timer", "normal"))
         self.active_timer_sec: int = 120
@@ -497,7 +564,9 @@ class FritekstEngine:
             self.no_unanswered_left = bool(self.only_unanswered)
             self.phase = "finished"
             return
-        if self.only_unanswered:
+        if self.play_all_eligible:
+            self.total_rounds = len(eligible)
+        elif self.only_unanswered:
             self.total_rounds = len(eligible) if self.total_rounds == 0 else min(self.total_rounds, len(eligible))
 
         self._start_next_round()
@@ -506,6 +575,14 @@ class FritekstEngine:
         base_pool = list(self.essay_pool)
         if self.origins:
             base_pool = [q for q in base_pool if infer_question_origin(q) in self.origins]
+            if not base_pool:
+                return []
+
+        if self.source_groups:
+            base_pool = [
+                q for q in base_pool
+                if any(gid in self.source_groups for gid, _, _ in infer_question_source_groups(q))
+            ]
             if not base_pool:
                 return []
 
@@ -594,7 +671,11 @@ class FritekstEngine:
                 return None
             pool = in_cats
 
-        chosen = random.choice(pool)
+        if self.play_all_eligible and len(self.source_groups) == 1:
+            unused = [q for q in in_cats if q["id"] not in self.used_ids] or list(pool)
+            chosen = min(unused, key=_exam_sort_key)
+        else:
+            chosen = random.choice(pool)
         self.used_ids.add(chosen["id"])
         return chosen
 
