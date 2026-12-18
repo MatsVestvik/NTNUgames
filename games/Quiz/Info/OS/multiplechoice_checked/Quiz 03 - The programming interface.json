@@ -1,0 +1,115 @@
+{
+  "title": "Quiz 03 - The programming interface",
+  "questions": [
+    {
+      "number": 1,
+      "points": 1,
+      "question": "The notion of \"flexibility\" in an operating system refers to:",
+      "options": [
+        "Separation of core kernel functionality from other operating system services that can be run in userland",
+        "Kernel device support for a wide range of I/O devices",
+        "A simple, portable system call interface that can be ported to new hardware without the need to rewrite application code",
+        "A complex system call interface with highly specific entrypoints, where updates to the interface require rewriting application code"
+      ]
+    },
+    {
+      "number": 2,
+      "points": 1,
+      "question": "Resource management and protection in a system call interface, must be governed by the kernel (and not user applications) because:",
+      "options": [
+        "Kernel code is always written in C, which is a safe programming language",
+        "Kernel code has a lower probability of containing bugs",
+        "Kernel code is always written in Java, which is a safe programming language",
+        "User applications could simply skip protection checks or monopolise resources"
+      ]
+    },
+    {
+      "number": 3,
+      "points": 1,
+      "question": "\"What can be at user level, should be\" is a philosophy of which type of kernel design?",
+      "options": [
+        "Hybrid kernel",
+        "Microkernel",
+        "Monolithic kernel",
+        "Macrokernel"
+      ]
+    },
+    {
+      "number": 4,
+      "points": 1,
+      "question": "How many new processes are created during the execution of the following Bash shell script?\n#!/bin/bash\ngcc -c x1.c\ngcc -c x2.c\nln -o program x1.o x2.o\npwd\nls -l",
+      "options": [
+        "4. Bash calls fork() and exec() for each line except for \"pwd\". A new process is not created for \"pwd\" since it is a builtin shell command, and thus executes in the Bash process itself.",
+        "0. Since the shell is executing a script, no new processes are created.",
+        "5. Each line is interpreted by Bash, which in turn calls fork() and exec().",
+        "1. Only one process is needed. Bash calls exec() for each line without fork()ing."
+      ]
+    },
+    {
+      "number": 5,
+      "points": 1,
+      "question": "What is the main difference between creating a new process in the Windows and Linux kernels?",
+      "options": [
+        "exec() is not necessary when starting a new program that has a different from the parent process in the Linux kernel.",
+        "The Windows kernel stores the process control block in user space.",
+        "fork() on Linux copies the parent process image into the child (new) process image. CreateProcess on the other hand reads the executable process image from disk.",
+        "The only difference is in the name of the system call: fork() vs CreateProcess()."
+      ]
+    },
+    {
+      "number": 6,
+      "points": 1,
+      "question": "fork() returns twice because:",
+      "options": [
+        "The first return is used after the process control block is set up, and the second return invokes the child process.",
+        "fork() creates two child processes, so two returns are needed.",
+        "The second return is used to check if the first return succeeded.",
+        "One return is to the parent, and the other return is to the child."
+      ]
+    },
+    {
+      "number": 7,
+      "points": 1,
+      "question": "What happens if a running program is updated on the disk before exec() is called? (Hint: try it with the two attached C files)\np.c\np2.c",
+      "options": [
+        "The new copy is executed.",
+        "The old copy is executed.",
+        "You cannot copy over a running executable. You receive a \"Text file busy\" error.",
+        "The exec() will fail because the old and new programs are different."
+      ]
+    },
+    {
+      "number": 8,
+      "points": 1,
+      "question": "wait(), called by a parent process, is used to:",
+      "options": [
+        "Block until the parent process exits.",
+        "Block until the specified child process has exited.",
+        "Sleep for the specified number of seconds.",
+        "Block until the parent's call to fork() returns."
+      ]
+    },
+    {
+      "number": 9,
+      "points": 1,
+      "question": "How can we use the shell (Bash) to send the output of a program (stdout) to a file? (Hint: try it with the program \"ls\")",
+      "options": [
+        "./program > file",
+        "./program | file",
+        "./program || file",
+        "./program < file"
+      ]
+    },
+    {
+      "number": 10,
+      "points": 1,
+      "question": "How does the shell handle the command \"ls | grep hello\"? (Hint: try it - create a file cmd.sh with the contents \"ls | grep hello\", and then run \"strace -f bash cmd.sh\" and inspect the output. Look for system calls \"dup2\", \"execve\", and \"clone\" (clone is fork()).",
+      "options": [
+        "Bash calls fork() twice\nwait() called from parent to block until children have exited",
+        "fork() not needed\nBash calls exec() for both \"ls\" and \"grep\"",
+        "Bash forks() twice, once for \"ls\" and once for \"grep\".\ndup2 is called twice in each child process to connect the communication pipe between \"ls\" and \"grep\"\nexecve is called in the child processes to start \"ls\" and \"grep\"",
+        "Bash forks() once for \"ls\"\nexec() called for \"ls\" in child process\nexec() called for \"grep\" in parent process"
+      ]
+    }
+  ]
+}

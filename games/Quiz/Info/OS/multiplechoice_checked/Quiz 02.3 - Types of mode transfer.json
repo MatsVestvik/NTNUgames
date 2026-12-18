@@ -1,0 +1,91 @@
+{
+  "title": "Quiz 02.3 - Types of mode transfer",
+  "questions": [
+    {
+      "number": 1,
+      "points": 1,
+      "question": "Transfers between user- and kernel-mode are frequent in a typical program.",
+      "options": [
+        "True",
+        "False"
+      ]
+    },
+    {
+      "number": 2,
+      "points": 1,
+      "question": "Which of the following does not normally require a mode transfer?",
+      "options": [
+        "Interrupt",
+        "System call",
+        "Processor exception",
+        "Fetching the next program instruction"
+      ]
+    },
+    {
+      "number": 3,
+      "points": 1,
+      "question": "A trap is defined as:",
+      "options": [
+        "A general term for an asynchronous transfer from user- to kernel-mode.",
+        "A general term for an asynchronous transfer from kernel- to user-mode.",
+        "A general term for a synchronous transfer from user- to kernel-mode.",
+        "A general term for a synchronous transfer from kernel- to user-mode."
+      ]
+    },
+    {
+      "number": 4,
+      "points": 1,
+      "question": "An interrupt is defined as:",
+      "options": [
+        "An asynchronous signal to the processor that an external event has occurred.",
+        "A hardware event caused by the execution of a user program instruction.",
+        "An asynchronous signal to the kernel that an external event has occurred.",
+        "A hardware event caused by the execution of an exception handler instruction."
+      ]
+    },
+    {
+      "number": 5,
+      "points": 1,
+      "question": "A processor exception is defined as:",
+      "options": [
+        "An asynchronous signal to the processor that an external event has occurred.",
+        "A hardware event caused by the execution of a user program instruction.",
+        "An asynchronous signal to the kernel that an external event has occurred.",
+        "A hardware event caused by the execution of an exception handler instruction."
+      ]
+    },
+    {
+      "number": 6,
+      "points": 1,
+      "question": "A system call is defined as:",
+      "options": [
+        "A transition into the operating system kernel at the request of the user program.",
+        "A periodic timer interrupt that transfers control of the CPU to the operating system kernel.",
+        "A branch or jump instruction in a user program.",
+        "A transfer of control from user- to kernel-mode."
+      ]
+    },
+    {
+      "number": 7,
+      "points": 1,
+      "question": "All of the following are examples of processor exceptions except:",
+      "options": [
+        "Divide-by-zero",
+        "Illegal memory reference",
+        "Attempt to execute a privileged instruction in user-mode",
+        "Timer interrupt"
+      ]
+    },
+    {
+      "number": 8,
+      "points": 1,
+      "question": "A transfer from kernel- to user-mode occurs in all of the following except:",
+      "options": [
+        "Process termination",
+        "New process",
+        "Context switch (switch to a different user process)",
+        "Resume after interrupt"
+      ]
+    }
+  ]
+}

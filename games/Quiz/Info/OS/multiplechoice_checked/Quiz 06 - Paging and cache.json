@@ -1,0 +1,146 @@
+{
+  "title": "Quiz 06 - Paging and cache",
+  "questions": [
+    {
+      "number": 1,
+      "points": 1,
+      "question": "The main goal of the memory hierarchy is:",
+      "options": [
+        "To provide the illusion to userspace programs of a very large, very fast memory system",
+        "To provide the illusion that a userspace program owns the CPU",
+        "To protect the kernel from malicious software",
+        "To provide data redundancy by storing as much information as possible on the hard disk"
+      ]
+    },
+    {
+      "number": 2,
+      "points": 1,
+      "question": "A cache hit means:",
+      "options": [
+        "The data for the requested memory address does not reside in the cache",
+        "There exists an entry in the cache for the requested memory address but it is empty",
+        "The data for the requested memory address resides in the cache",
+        "Data for a memory address temporally near to the requested memory address exists in the cache"
+      ]
+    },
+    {
+      "number": 3,
+      "points": 1,
+      "question": "Temporal locality refers to:",
+      "options": [
+        "Memory addresses nearby those that have been recently accessed are likely to be accessed in the near future",
+        "Memory addresses that have been accessed recently are likely to be used in the near future",
+        "Memory addresses that have been accessed recently are unlikely to be used in the near future",
+        "Memory addresses nearby those that have been recently accessed are unlikely to be accessed in the near future"
+      ]
+    },
+    {
+      "number": 4,
+      "points": 1,
+      "question": "Spacial locality refers to:",
+      "options": [
+        "Memory addresses nearby those that have been recently accessed are likely to be accessed in the near future",
+        "Memory addresses that have been accessed recently are unlikely to be used in the near future",
+        "Memory addresses nearby those that have been recently accessed are unlikely to be accessed in the near future",
+        "Memory addresses that have been accessed recently are likely to be used in the near future"
+      ]
+    },
+    {
+      "number": 5,
+      "points": 1,
+      "question": "A write-through cache is one that:",
+      "options": [
+        "Updates to the cache location are immediately sent onward through the memory hierarchy",
+        "Is actually an illusion - all updates go directly to main memory",
+        "Updates to the cache location are sent onward through the memory hierarchy only when they evicted from the cache",
+        "Is actually an illusion - all updates go directly to the hard disk"
+      ]
+    },
+    {
+      "number": 6,
+      "points": 1,
+      "question": "Prefetching performs best in conditions where:",
+      "options": [
+        "Instructions containing many jump and branch statements",
+        "There is temporal locality in the memory accesses",
+        "There is spatial locality in the memory accesses",
+        "Memory locations are accessed in a random fashion"
+      ]
+    },
+    {
+      "number": 7,
+      "points": 1,
+      "question": "The \"working set\" of a process is defined as:",
+      "options": [
+        "Cache misses are reduced by a critical mass of program data that fits in the cache",
+        "The set of levels (with the exception of the hard disk) in the memory hierarchy (e.g., L1, L2, L3, DRAM) currently in use by a process",
+        "The set of levels in the memory hierarchy (e.g., L1, L2, L3, DRAM, disk) currently in use by a process",
+        "Cache misses are increased by a critical mass of program data that fits in the cache"
+      ]
+    },
+    {
+      "number": 8,
+      "points": 1,
+      "question": "Cache thrashing occurs when:",
+      "options": [
+        "A smaller cache (e.g. L1) is empty but a larger cache (e.g. L2) is full.",
+        "A rare sequence of cache writebacks cause all the data in the cache to be evicted.",
+        "The cache is too small to hold the working set of a process.",
+        "A processor exception invalidates all cache entries at all cache levels."
+      ]
+    },
+    {
+      "number": 9,
+      "points": 1,
+      "question": "A fully associative cache is:",
+      "options": [
+        "A cache where an address can be stored anywhere in the table",
+        "A set of caches where the address can be checked in each table in series",
+        "A cache where an address is mapped to only one location in the table",
+        "A set of caches where the address can be checked in each table in parallel"
+      ]
+    },
+    {
+      "number": 10,
+      "points": 1,
+      "question": "Consider a memory mapped file where the file size is 9KB and the page size is 4KB. How many pages are required? How much memory space is wasted?",
+      "options": [
+        "2 pages are needed, and 1KB of memory is wasted.",
+        "3 pages are needed, and 3KB of memory is wasted.",
+        "1 page is needed, and no memory is wasted.",
+        "2 pages are needed, and 3KB of memory is wasted."
+      ]
+    },
+    {
+      "number": 11,
+      "points": 1,
+      "question": "Writing to a memory mapped file is much faster than writing to a file using system calls (open() and write()) because:",
+      "options": [
+        "The system call write() is unbuffered.",
+        "A memory store instruction (to local process memory) is much faster than write() (involves at least two context switches and blocks on I/O).",
+        "The system call write() is buffered.",
+        "Memory mapping bypasses the TLB and thus a page table walk is avoided."
+      ]
+    },
+    {
+      "number": 12,
+      "points": 1,
+      "question": "A scenario where the FIFO page replacement policy is ineffective is:",
+      "options": [
+        "Where the working set is equal to the cache size.",
+        "Where the working set is larger than the cache (leads to thrashing).",
+        "Where the working set is smaller than the cache (leads to thrashing)."
+      ]
+    },
+    {
+      "number": 13,
+      "points": 1,
+      "question": "A drawback of the least recently used (LRU) page replacement policy is:",
+      "options": [
+        "Its performance is equal to FIFO when the working set is larger than the cache size.",
+        "Its performance is equal to a random replacement policy when the working set is larger than the cache size.",
+        "It is expensive because the page age information (stored in a linked list) must be updated after every memory reference."
+      ]
+    }
+  ]
+}

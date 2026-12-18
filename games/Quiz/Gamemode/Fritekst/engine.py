@@ -40,7 +40,7 @@ def infer_question_origin(question: Dict[str, Any]) -> str:
     src = str((question or {}).get("source") or "").strip().lower()
 
     if qtype == "eksempel_kortsvar" or any(
-        tok in src for tok in ("eksempeloppgave", "pensumquiz", "studiespørsmål", "ordforklaring")
+        tok in src for tok in ("eksempeloppgave", "pensumquiz", "quiz ", "studiespørsmål", "ordforklaring")
     ) or src.startswith("flervalg –"):
         return "pensum"
 
@@ -100,6 +100,13 @@ def infer_question_source_groups(question: Dict[str, Any]) -> List[Tuple[str, st
         return [("eksamen_annet", "Øvrige eksamen", "eksamen")]
 
     if origin == "pensum":
+        m_quiz = re.search(r"quiz\s+(\d+)(?:\.(\d+))?\s*[–-]\s*(.+)", src, re.IGNORECASE)
+        if m_quiz:
+            major = int(m_quiz.group(1))
+            minor = int(m_quiz.group(2)) if m_quiz.group(2) is not None else 0
+            num_str = f"{major:02d}" + (f".{minor}" if m_quiz.group(2) is not None else "")
+            title = m_quiz.group(3).strip()
+            return [(f"pensum_quiz_{major:02d}_{minor:02d}", f"Quiz {num_str} – {title}", "pensum")]
         m_mod = re.search(r"pensumquiz\s*[–-]\s*modul\s*(\d+)", low)
         if m_mod:
             n = int(m_mod.group(1))
@@ -114,6 +121,8 @@ def infer_question_source_groups(question: Dict[str, Any]) -> List[Tuple[str, st
             return [("pensum_c_prog", "Pensum C-programmering", "pensum")]
         return [("pensum_annet", "Øvrig pensum", "pensum")]
 
+    if str((question or {}).get("type") or "").strip().lower() == "c_prog":
+        return [("ai_c_prog", "KI-generert C-programmering", "ai")]
     if "modellert" in low or "eksamensøving" in low:
         return [("ai_modellert", "Modellert etter eksamen", "ai")]
     if "hafting" in low or "ljosland" in low:

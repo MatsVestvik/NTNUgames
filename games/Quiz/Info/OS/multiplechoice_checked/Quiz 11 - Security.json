@@ -1,0 +1,115 @@
+{
+  "title": "Quiz 11 - Security",
+  "questions": [
+    {
+      "number": 1,
+      "points": 1,
+      "question": "What is not an example of the principle of least privilege?",
+      "options": [
+        "Minimise the amount of code running in kernel space.",
+        "Users should have exactly the permissions required to complete tasks and not more.",
+        "Reduce the number of programs with the set-UID root flag set to absolute minimum.",
+        "Run server daemons (e.g., webserver) as root user."
+      ]
+    },
+    {
+      "number": 2,
+      "points": 1,
+      "question": "A typical Unix filesystem like FFS has permissions:",
+      "options": [
+        "Per directory where all files inherit from their parent directory",
+        "Globally (one permission for the entire filesystem tree)",
+        "Per file",
+        "Per hard link"
+      ]
+    },
+    {
+      "number": 3,
+      "points": 1,
+      "question": "Inspect the file buffo.c attached to the module on security. What is the insecure function call?",
+      "options": [
+        "gets",
+        "buf",
+        "printf",
+        "main"
+      ]
+    },
+    {
+      "number": 4,
+      "points": 1,
+      "question": "Authorisation is defined as:",
+      "options": [
+        "how do we know who the user is?",
+        "where is the user located?",
+        "the presence of multi-factor methods for logging in",
+        "who is permitted to do what?"
+      ]
+    },
+    {
+      "number": 5,
+      "points": 1,
+      "question": "Safe password storage is generally accepted as:",
+      "options": [
+        "hashed and stored in a place inaccessible to regular users.",
+        "per-password unique salt, hashed, and stored in a place inaccessible to regular users.",
+        "plaintext, stored in a place inaccessible to regular users.",
+        "same salt for all passwords, hashed, and stored in a place inaccessible to regular users."
+      ]
+    },
+    {
+      "number": 6,
+      "points": 1,
+      "question": "Salting with random data before hashing a password helps against:",
+      "options": [
+        "rainbow tables (precomputed password hash tables)",
+        "system administrators gaining access to the plaintext password",
+        "weak passwords",
+        "password re-use by users"
+      ]
+    },
+    {
+      "number": 7,
+      "points": 1,
+      "question": "A ciphertext is:",
+      "options": [
+        "The encrypted plaintext",
+        "The encryption key",
+        "The decryption key",
+        "The plaintext"
+      ]
+    },
+    {
+      "number": 8,
+      "points": 1,
+      "question": "Symmetric encryption is not appropriate for which setting?",
+      "options": [
+        "As the master password for a password manager",
+        "For full disk encryption on a laptop (e.g., protected by a passphrase)",
+        "Where users have no secure out-of-bounds channel to share the symmetric key",
+        "For full disk encryption on a mobile phone (e.g., protected by a pin code or passphrase)"
+      ]
+    },
+    {
+      "number": 9,
+      "points": 1,
+      "question": "For two parties to communicate secretly using asymmetric encryption, it is necessary that:",
+      "options": [
+        "both parties exchange public keys",
+        "party A exchanges their private key for the public key of party B",
+        "both parties exchange private keys",
+        "both parties have the same shared key"
+      ]
+    },
+    {
+      "number": 10,
+      "points": 1,
+      "question": "The password bug affecting the early Tenex operating system involved:",
+      "options": [
+        "storing the passwords in plaintext, readable by all users of the system",
+        "special characters in the password caused the password check to always succeed",
+        "carefully aligning the password string to be checked across page boundaries, yielding a side-channel vulnerability",
+        "no protections against brute force password attacks"
+      ]
+    }
+  ]
+}

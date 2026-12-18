@@ -1,0 +1,104 @@
+{
+  "title": "Quiz 08 - Advanced synchronisation",
+  "questions": [
+    {
+      "number": 1,
+      "points": 1,
+      "question": "A synchronisation problem unique to multicore systems as opposed to unicore systems is:",
+      "options": [
+        "Lack of support for memory barriers",
+        "Releasing a spinlock cannot be guaranteed",
+        "Lock contention can be much greater",
+        "Lack of atomic instructions"
+      ]
+    },
+    {
+      "number": 2,
+      "points": 1,
+      "question": "A memory barrier is:",
+      "options": [
+        "Program behaviour that 'forgets' its CPU state after a specified number of instructions",
+        "The virtual address space available to a process",
+        "An instruction disabling instruction reordering of memory accesses across the barrier",
+        "The amount of physical memory addressable within the virtual address space"
+      ]
+    },
+    {
+      "number": 3,
+      "points": 1,
+      "question": "False sharing is:",
+      "options": [
+        "The same memory location (word) is read from by one core and written to by another",
+        "Two different memory locations are sequentially accessed by the same core",
+        "Two or more cores share the same physical L3 cache",
+        "An entire cache line is presumed shared across cores when in fact the cores are referencing unique addresses within that cache line"
+      ]
+    },
+    {
+      "number": 4,
+      "points": 1,
+      "question": "MCS (Mellor-Crummey and Scott) and RCU (read-copy-update) locks are devised to solve which problem?",
+      "options": [
+        "Lack of atomic operations",
+        "Lock contention in multicore systems",
+        "The optimisation and scalability problems of Peterson's algorithm",
+        "Cache coherency in multicore systems"
+      ]
+    },
+    {
+      "number": 5,
+      "points": 1,
+      "question": "MCS is optimised for the scenario where:",
+      "options": [
+        "There are many more threads waiting to read a shared variable compared to threads waiting to write to a shared variable",
+        "There are a significant number of threads waiting to acquire a lock",
+        "There are many more threads waiting to write a shared variable compared to threads waiting to read from a shared variable",
+        "The spinlock variable exists in only one core's cache"
+      ]
+    },
+    {
+      "number": 6,
+      "points": 1,
+      "question": "RCU is optimised for the scenario where:",
+      "options": [
+        "When acquisition of an MCS lock has failed",
+        "There are more reader threads than writer threads",
+        "There is very little lock contention",
+        "There are more writer threads than reader threads"
+      ]
+    },
+    {
+      "number": 7,
+      "points": 1,
+      "question": "RCU allows how many writes to happen concurrently?",
+      "options": [
+        "1",
+        "Unlimited",
+        "3",
+        "2"
+      ]
+    },
+    {
+      "number": 8,
+      "points": 1,
+      "question": "Which one of the following statements regarding deadlocks is true?",
+      "options": [
+        "Non-preemption is a necessary and sufficient condition for a deadlock",
+        "Starvation is a sufficient condition for a deadlock",
+        "Circular waiting is a necessary and sufficient condition for a deadlock",
+        "Starvation is not a sufficient condition for a deadlock"
+      ]
+    },
+    {
+      "number": 9,
+      "points": 1,
+      "question": "Which of the following is NOT a necessary condition for a deadlock?",
+      "options": [
+        "Hold while waiting",
+        "Preemption",
+        "Limited resources",
+        "Circular waiting"
+      ]
+    }
+  ]
+}

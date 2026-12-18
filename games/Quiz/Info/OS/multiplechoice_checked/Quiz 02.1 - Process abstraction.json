@@ -1,0 +1,93 @@
+{
+  "title": "Quiz 02.1 - Process abstraction",
+  "questions": [
+    {
+      "number": 1,
+      "points": 1,
+      "question": "Protection is essential to all of the following operating system goals except:",
+      "options": [
+        "Reliability",
+        "Portability",
+        "Privacy",
+        "Security"
+      ]
+    },
+    {
+      "number": 2,
+      "points": 1,
+      "question": "Which of the following statements is true about the operating system kernel?",
+      "options": [
+        "The kernel must check that a process has permission to execute each individual instruction in it's program code.",
+        "The kernel can, in certain circumstances, allow application software direct access to its internal data structures.",
+        "The kernel has full and direct access to the machine hardware.",
+        "The kernel must compete for resources with application software."
+      ]
+    },
+    {
+      "number": 3,
+      "points": 1,
+      "question": "When a process is running, the heap is used for:",
+      "options": [
+        "Dynamic memory",
+        "Global variables",
+        "Static memory",
+        "Program code"
+      ]
+    },
+    {
+      "number": 4,
+      "points": 1,
+      "question": "The stack is used for:",
+      "options": [
+        "Static variables",
+        "Dynamic memory",
+        "Local variables",
+        "Program code"
+      ]
+    },
+    {
+      "number": 5,
+      "points": 1,
+      "question": "In order to run multiple copies of the same program, the operating system:",
+      "options": [
+        "Makes multiple copies of the program's static data, heap, and stack, and reuses the first existing copy of the program's instructions to save memory",
+        "Creates a pointer to first existing copy of the program's instructions, static data, heap, and stack",
+        "Makes multiple copies of the program's instructions, static data, and stack, and reuses the first existing copy of the program's heap to save memory",
+        "Makes multiple copies of the program's instructions, static data, heap, and stack"
+      ]
+    },
+    {
+      "number": 6,
+      "points": 1,
+      "question": "The process control block (PCB) stores all of the following information except:",
+      "options": [
+        "The privileges the process has",
+        "The memory location of the process",
+        "A copy of the process' program code",
+        "The ID of the user that started the process"
+      ]
+    },
+    {
+      "number": 7,
+      "points": 1,
+      "question": "When a new program is run, the role of the operating system is:",
+      "options": [
+        "Copy the program code into memory if it doesn't already exist",
+        "Ensure that the program code is small enough to fit into physical memory",
+        "Compile the program into machine code",
+        "Ensure that no other copies of the program are already running"
+      ]
+    },
+    {
+      "number": 8,
+      "points": 1,
+      "question": "The difference between a process and a program is:",
+      "options": [
+        "The terms program and process are equivalent, referring to a series of instructions stored on disk",
+        "The terms program and process are equivalent, referring to a series instructions being executed in memory",
+        "A process is a running copy (instance) of a program stored on disk",
+        "A program is a running copy (instance) of a process stored on disk"
+      ]
+    }
+  ]
+}

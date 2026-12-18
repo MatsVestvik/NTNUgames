@@ -1,0 +1,148 @@
+{
+  "title": "Quiz 02.4 - Safe mode transfers, interrupts, exceptions and signals",
+  "questions": [
+    {
+      "number": 1,
+      "points": 1,
+      "question": "The CPU is interrupted in all of the following situations except:",
+      "options": [
+        "A device has finished processing a request.",
+        "A direct memory access (DMA) transfer has completed.",
+        "A read from memory has finished.",
+        "A periodic hardware timer resumes the kernel."
+      ]
+    },
+    {
+      "number": 2,
+      "points": 1,
+      "question": "Interrupts are favourable compared to polling (aka busy waiting) because:",
+      "options": [
+        "Polling wastes CPU cycles.",
+        "Interrupts are simpler to implement in software.",
+        "Polling is strictly synchronous.",
+        "Interrupts require less hardware."
+      ]
+    },
+    {
+      "number": 3,
+      "points": 1,
+      "question": "The main benefit of direct memory access (DMA) compared to programmed I/O is:",
+      "options": [
+        "The CPU does not need to be involved in the transfer.",
+        "Devices involved in a DMA transfer do not need access to the memory bus.",
+        "DMA requires less hardware than programmed I/O.",
+        "Programmed I/O relies on interrupts to signal when the transfer is finished."
+      ]
+    },
+    {
+      "number": 4,
+      "points": 1,
+      "question": "The interrupt vector is what kind of data structure?",
+      "options": [
+        "A table of pointers to locations in the kernel heap.",
+        "A pointer to an interrupt stack.",
+        "A linked list with pointers to entries in the process descriptor.",
+        "A table of pointers to interrupt handlers."
+      ]
+    },
+    {
+      "number": 5,
+      "points": 1,
+      "question": "The interrupt vector is set up by:",
+      "options": [
+        "BIOS.",
+        "The operating system kernel.",
+        "The CPU.",
+        "The DMA controller."
+      ]
+    },
+    {
+      "number": 6,
+      "points": 1,
+      "question": "One of the first actions taken when an interrupt is received by the CPU is:",
+      "options": [
+        "The interrupt handler runs on the stack of the interrupted user process.",
+        "Interrupts are enabled.",
+        "A new interrupt is sent to the CPU to remind it the interrupt handler has started.",
+        "Interrupts are disabled."
+      ]
+    },
+    {
+      "number": 7,
+      "points": 1,
+      "question": "All of the following are necessary for safe handling of interrupts except:",
+      "options": [
+        "Transparent restartable execution",
+        "Atomic transfer of control",
+        "Interrupt handlers that execute user program code",
+        "Limited number of entry points into the kernel"
+      ]
+    },
+    {
+      "number": 8,
+      "points": 1,
+      "question": "In which of the following scenarios is it also necessary to disable interrupts?",
+      "options": [
+        "For memory reads in kernel-mode.",
+        "When the scheduler is determining the next process or thread to run.",
+        "For memory writes in kernel-mode.",
+        "For user- to kernel-mode transfers."
+      ]
+    },
+    {
+      "number": 9,
+      "points": 1,
+      "question": "Which of the following statements is not true regarding the bottom-half of the interrupt handler?",
+      "options": [
+        "The bottom-half must finish as quickly as possible.",
+        "The bottom-half of the interrupt handler must not communicate with any kernel threads.",
+        "The bottom-half must be non-blocking.",
+        "Interrupts must be disabled while the bottom-half of the handler is running."
+      ]
+    },
+    {
+      "number": 10,
+      "points": 1,
+      "question": "A separate interrupt stack is required for handling interrupts because:",
+      "options": [
+        "The state of a user process stack cannot be trusted by the kernel.",
+        "The handler may require more space than is available on the user process stack.",
+        "Why not? Memory is cheap!",
+        "There is only one stack per CPU."
+      ]
+    },
+    {
+      "number": 11,
+      "points": 1,
+      "question": "The atomic operation at the end of the interrupt handler does all of the following except:",
+      "options": [
+        "Restore processor status and condition codes",
+        "Switch to kernel mode",
+        "Restore the program counter",
+        "Restore the program stack"
+      ]
+    },
+    {
+      "number": 12,
+      "points": 1,
+      "question": "An upcall is:",
+      "options": [
+        "A method used by the kernel to notify a user process of some event",
+        "A request to the kernel from a user process to perform a privileged action",
+        "A software interrupt",
+        "Interprocess communication"
+      ]
+    },
+    {
+      "number": 13,
+      "points": 1,
+      "question": "An upcall from the host kernel to a virtual machine player can be seen as analogous to:",
+      "options": [
+        "A system call from a virtual machine player to the host kernel",
+        "A processor exception in a guest operating system",
+        "Interprocess communication via shared memory",
+        "An interrupt from a hardware device to the CPU"
+      ]
+    }
+  ]
+}

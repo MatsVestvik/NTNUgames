@@ -1,0 +1,201 @@
+{
+  "title": "Quiz 10 - Storage and filesystems",
+  "questions": [
+    {
+      "number": 1,
+      "points": 1,
+      "question": "Which of the following is not an example of file metadata?",
+      "options": [
+        "File owner",
+        "File content",
+        "File modification time",
+        "File name"
+      ]
+    },
+    {
+      "number": 2,
+      "points": 1,
+      "question": "Which of the following paths correctly specifies the root directory of a Unix file system?",
+      "options": [
+        "/home/root",
+        "/root",
+        "/",
+        "/sys"
+      ]
+    },
+    {
+      "number": 3,
+      "points": 1,
+      "question": "An absolute path has which of the following characteristics?",
+      "options": [
+        "The path must include a directory traversal \"../\"",
+        "The path does not begin with \"/\"",
+        "The path must include a directory traversal \"./\"",
+        "The path begins with \"/\""
+      ]
+    },
+    {
+      "number": 4,
+      "points": 1,
+      "question": "Which ONE of the following statements about hard and symbolic links is true?",
+      "options": [
+        "Creating a hard link adds a new inode to the filesystem; creating a symbolic link does not add a new inode to the filesystem",
+        "Hard links cannot be deleted; symbolic links can be deleted",
+        "Hard links are limited to entries within the same filesystem; symbolic links can refer to entries within other filesystems",
+        "Hard links can refer to files or directories; symbolic links can only refer to files"
+      ]
+    },
+    {
+      "number": 5,
+      "points": 1,
+      "question": "A file descriptor (or handle) is:",
+      "options": [
+        "a memory buffer used to store file contents during a call to read()",
+        "a file reference identifier resulting in a call to open() or create()",
+        "a reference identifier to a file from its containing directory",
+        "metadata describing file attributes such as file creation time, file owner, file size"
+      ]
+    },
+    {
+      "number": 6,
+      "points": 1,
+      "question": "Direct memory access (DMA) is:",
+      "options": [
+        "where hardware I/O devices transfer data to and from main memory without continuous involvement of the CPU",
+        "where hardware I/O devices transfer data to and from main memory with continuous involvement of the CPU",
+        "where the CPU can request pages from the cache with certainty that cache misses will not occur",
+        "where the CPU can request pages from main memory bypassing the cache hierarchy"
+      ]
+    },
+    {
+      "number": 7,
+      "points": 1,
+      "question": "The FAT (file allocation table) filesystem uses which data structure to represent a file?",
+      "options": [
+        "Array",
+        "FIFO queue",
+        "Linked list",
+        "Stack"
+      ]
+    },
+    {
+      "number": 8,
+      "points": 1,
+      "question": "Which of the following operating systems does not use a variant or descendant of the Fast File System (FFS)?",
+      "options": [
+        "Microsoft Windows",
+        "Debian Linux",
+        "FreeBSD",
+        "Android"
+      ]
+    },
+    {
+      "number": 9,
+      "points": 1,
+      "question": "What is the maximum file size a FAT filesystem can store?",
+      "options": [
+        "2^32 - 1 bytes (~4GB)",
+        "2^31 - 1 bytes (~2GB)",
+        "2^64 - 1 bytes (~16PB)",
+        "2^24 - 1 bytes (~16MB)"
+      ]
+    },
+    {
+      "number": 10,
+      "points": 1,
+      "question": "The FAT filesystem supports access permissions and hard links.",
+      "options": [
+        "True",
+        "False"
+      ]
+    },
+    {
+      "number": 11,
+      "points": 1,
+      "question": "Entries in the FAT filesystem table are 32 bits (4 bits are reserved, leaving 28 bits for blocks on disk). Given a block size of 4096 bytes, what is the largest possible volume size?",
+      "options": [
+        "1 TB",
+        "4 GB",
+        "2 TB",
+        "4 TB"
+      ]
+    },
+    {
+      "number": 12,
+      "points": 1,
+      "question": "The Fast File System (FFS) uses what data structure to store inodes at its highest level?",
+      "options": [
+        "Inode array",
+        "Inode hash table",
+        "Inode linked list",
+        "Inode FIFO queue"
+      ]
+    },
+    {
+      "number": 13,
+      "points": 10,
+      "question": "Which one of the following fields is not contained in an inode?",
+      "options": [
+        "User (owner)",
+        "Setuid",
+        "Group",
+        "Parent directory"
+      ]
+    },
+    {
+      "number": 14,
+      "points": 1,
+      "question": "Consider a FFS with a block size of 4096 storing a file of size 24450 bytes. How many direct and indirect pointers does the file require in the inode?",
+      "options": [
+        "6 direct pointers, 1 indirect pointers",
+        "12 direct pointers, 1 indirect pointers",
+        "6 direct pointers, 0 indirect pointers",
+        "12 direct pointers, 0 indirect pointers"
+      ]
+    },
+    {
+      "number": 15,
+      "points": 1,
+      "question": "What are the \"extents\" used in NTFS?",
+      "options": [
+        "Variable-sized regions of files that are stored in a non-contiguous region on the device",
+        "Variable-sized regions of files that are stored in a contiguous region on the device",
+        "Fixed-sized regions of files that are stored in a contiguous region on the device",
+        "Fixed-sized regions of files that are stored in a non-contiguous region on the device"
+      ]
+    },
+    {
+      "number": 16,
+      "points": 1,
+      "question": "What NTFS structure is analogous to the inode table of FFS?",
+      "options": [
+        "MFT (Microsoft file table)",
+        "MFT (master file table)",
+        "OFT (ordered file table)",
+        "EFT (extent file table)"
+      ]
+    },
+    {
+      "number": 17,
+      "points": 1,
+      "question": "In NTFS, the filename of a file is stored in:",
+      "options": [
+        "The file's parent directory MFT record",
+        "The file allocation table (FAT)",
+        "The inode array",
+        "The file's MFT record"
+      ]
+    },
+    {
+      "number": 18,
+      "points": 1,
+      "question": "What is the definition of best fit when allocating space on disk for a file under NTFS?",
+      "options": [
+        "Place a file in the smallest unallocated region large enough to store it",
+        "Place the file in any block, contiguous or non-contiguous, but preferably close to other files in the same directory",
+        "Place the file in any block, contiguous or non-contiguous",
+        "Place a file in an unallocated region which is large enough to permit modifications to the file"
+      ]
+    }
+  ]
+}

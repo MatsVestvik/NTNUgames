@@ -1,0 +1,80 @@
+{
+  "title": "Quiz 09 - Scheduling",
+  "questions": [
+    {
+      "number": 1,
+      "points": 1,
+      "question": "Which of the following statements about first-in first-out (FIFO) scheduling is correct?",
+      "options": [
+        "Jobs are executed until completion in the order they arrive",
+        "Jobs are executed until completion in order of increasing job length",
+        "Jobs are executed in the order they arrive but are only given access to the CPU in small time quantums",
+        "Jobs are given access to the CPU in small time quantums and executed in circular order"
+      ]
+    },
+    {
+      "number": 2,
+      "points": 1,
+      "question": "Increasing the length of the time quantum has which effect on round robin scheduling?",
+      "options": [
+        "Overhead is decreased",
+        "Job length is increased",
+        "Job length is decreased",
+        "Overhead is increased"
+      ]
+    },
+    {
+      "number": 3,
+      "points": 1,
+      "question": "Round robin scheduling of jobs of equal job length performs poorly under which metric?",
+      "options": [
+        "Throughput",
+        "Average response time"
+      ]
+    },
+    {
+      "number": 4,
+      "points": 1,
+      "question": "Which of the following scenarios is most analogous to multi-level feedback queue (MFQ) scheduling?",
+      "options": [
+        "Supermarket checkout with express lanes (10 items or less)",
+        "Traffic intersection",
+        "Dentist waiting room",
+        "Hospital emergency room"
+      ]
+    },
+    {
+      "number": 5,
+      "points": 1,
+      "question": "Which of the following scheduling algorithms avoid starvation?",
+      "options": [
+        "First-in first-out",
+        "Shortest job first",
+        "Round robin",
+        "First-in first-out priority queue"
+      ]
+    },
+    {
+      "number": 6,
+      "points": 1,
+      "question": "Max-min fairness attempts to solve what problem of round robin scheduling?",
+      "options": [
+        "I/O-bound tasks can starve",
+        "CPU-bound tasks can starve",
+        "I/O-bound tasks complete at a much slower rate in relation to if they had the processor to themselves",
+        "CPU-bound tasks complete at a much slower rate in relation to if they had the processor to themselves"
+      ]
+    },
+    {
+      "number": 7,
+      "points": 1,
+      "question": "Which of the following statements regarding round robin is true?",
+      "options": [
+        "Round robin is non-preemptive",
+        "Mixed tasks (I/O- and CPU-bound) are well suited to round robin",
+        "With variable sized tasks, round robin approximates shortest job first",
+        "With fixed sized tasks, round robin achieves optimal average response time"
+      ]
+    }
+  ]
+}
