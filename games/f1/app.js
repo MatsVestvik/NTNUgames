@@ -44,6 +44,9 @@
       yaw: 1.57,
       speed: 0,
       steer: 0,
+      throttle: 0,
+      brake: 0,
+      boostActive: false,
       trackIdx: 0,
       localBoostUntil: 0,
       pendingBoostNotify: false,
@@ -60,7 +63,9 @@
   let engineOsc = null;
   let engineGain = null;
   let lastFrameMs = performance.now();
-  let lastCountdownNum = -1;
+  let lastCountdownStage = -1;
+  let lastTimingKey = "";
+  let lastTimingAt = 0;
 
   const el = {
     viewLobby: document.getElementById("viewLobby"),
@@ -116,6 +121,10 @@
     hudP2Total: document.getElementById("hudP2Total"),
     hudP2Lap: document.getElementById("hudP2Lap"),
     hudCountdown: document.getElementById("hudCountdown"),
+    hudCountdownLabel: document.getElementById("hudCountdownLabel"),
+    hudTimingTower: document.getElementById("hudTimingTower"),
+    hudSpeedVignette: document.getElementById("hudSpeedVignette"),
+    hudMinimapLabel: document.getElementById("hudMinimapLabel"),
     hudEventToast: document.getElementById("hudEventToast"),
     btnRacePhone: document.getElementById("btnRacePhone"),
     hudPhoneState: document.getElementById("hudPhoneState"),
@@ -238,41 +247,50 @@
     return `${loc.protocol}//${host}${portPart}/f1/controller.html?pair=${encodeURIComponent(pairCode)}`;
   }
 
-  function mountF1WheelHud(mountEl, accentColor = "#ef4444") {
+  function mountF1WheelHud(mountEl, accentColor = "#e10600") {
     if (!mountEl) return;
-    const ledX = [60, 74, 88, 102, 116, 130, 144, 158, 172, 186];
+    const ledX = [44, 56, 68, 80, 92, 108, 120, 132, 144, 156, 172, 184, 196, 208, 220];
     const ledColors = [
-      "#22c55e", "#22c55e", "#22c55e", "#22c55e",
-      "#ef4444", "#ef4444", "#ef4444",
-      "#c084fc", "#c084fc", "#c084fc",
+      "#22c55e", "#22c55e", "#22c55e", "#22c55e", "#22c55e",
+      "#ef4444", "#ef4444", "#ef4444", "#ef4444", "#ef4444",
+      "#c084fc", "#c084fc", "#c084fc", "#c084fc", "#c084fc",
     ];
     const ledsSvg = ledX.map((cx, i) =>
-      `<circle class="f1-rpm-led" data-led="${i}" cx="${cx}" cy="24" r="4.2" fill="${ledColors[i]}" />`
+      `<circle class="f1-rpm-led" data-led="${i}" cx="${cx}" cy="24" r="3.6" fill="${ledColors[i]}" color="${ledColors[i]}" />`
     ).join("");
 
     mountEl.innerHTML = `
       <div class="f1-wheel-shell">
-        <svg class="f1-wheel-svg" viewBox="0 0 248 134" aria-hidden="true">
+        <svg class="f1-wheel-svg" viewBox="0 0 264 138" aria-hidden="true">
           <!-- Carbon Fiber F1 Yoke Body -->
-          <path d="M 32 34 L 78 14 L 170 14 L 216 34 L 228 76 L 210 124 L 166 124 L 154 96 L 94 96 L 82 124 L 38 124 L 20 76 Z"
-                fill="#0f172a" stroke="#334155" stroke-width="3.2" stroke-linejoin="round" />
-          <!-- Side Rubber Grips -->
-          <rect x="24" y="42" width="22" height="72" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2" />
-          <rect x="202" y="42" width="22" height="72" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2" />
+          <path d="M 32 34 L 78 13 L 186 13 L 232 34 L 246 78 L 226 128 L 178 128 L 166 98 L 98 98 L 86 128 L 38 128 L 18 78 Z"
+                fill="#0b0f19" stroke="#334155" stroke-width="3.2" stroke-linejoin="round" />
+          <!-- Side Alcantara Grips -->
+          <rect x="24" y="42" width="22" height="74" rx="10" fill="#182032" stroke="#475569" stroke-width="2" />
+          <rect x="218" y="42" width="22" height="74" rx="10" fill="#182032" stroke="#475569" stroke-width="2" />
           <!-- Top Accent Stripes -->
-          <rect x="38" y="34" width="24" height="5" rx="2.5" fill="${accentColor}" />
-          <rect x="186" y="34" width="24" height="5" rx="2.5" fill="${accentColor}" />
-          <!-- Shift RPM LEDs -->
+          <rect x="38" y="34" width="26" height="4.5" rx="2.2" fill="${accentColor}" />
+          <rect x="200" y="34" width="26" height="4.5" rx="2.2" fill="${accentColor}" />
+          <!-- 15 Shift RPM LEDs -->
           ${ledsSvg}
           <!-- Center Telemetry OLED Display -->
-          <rect x="78" y="36" width="92" height="54" rx="8" fill="#020617" stroke="#334155" stroke-width="2" />
-          <text x="100" y="69" text-anchor="middle" fill="#fde047" font-family="system-ui,sans-serif" font-weight="900" font-size="24" class="f1-gear-txt">N</text>
-          <line x1="118" y1="44" x2="118" y2="82" stroke="#1e293b" stroke-width="1.5" />
-          <text x="145" y="65" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-weight="900" font-size="21" class="f1-kmh-txt">0</text>
-          <text x="145" y="80" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-weight="700" font-size="9">KM/T</text>
+          <rect x="74" y="35" width="116" height="58" rx="8" fill="#02050b" stroke="#334155" stroke-width="2" />
+          <!-- Brake Bar (left inside OLED) -->
+          <rect x="81" y="43" width="6" height="42" rx="2" fill="#1e293b" />
+          <rect x="81" y="85" width="6" height="0" rx="2" fill="#ef4444" class="f1-bar-brake" />
+          <!-- Throttle Bar (right inside OLED) -->
+          <rect x="177" y="43" width="6" height="42" rx="2" fill="#1e293b" />
+          <rect x="177" y="85" width="6" height="0" rx="2" fill="#22c55e" class="f1-bar-gas" />
+          <!-- Gear & Speed -->
+          <text x="108" y="71" text-anchor="middle" fill="#facc15" font-family="'JetBrains Mono',monospace" font-weight="800" font-size="25" class="f1-gear-txt">N</text>
+          <line x1="126" y1="43" x2="126" y2="85" stroke="#1e293b" stroke-width="1.5" />
+          <text x="152" y="65" text-anchor="middle" fill="#f8fafc" font-family="'JetBrains Mono',monospace" font-weight="800" font-size="20" class="f1-kmh-txt">0</text>
+          <text x="152" y="79" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="8">KM/T</text>
+          <!-- Boost Indicator Lamp -->
+          <rect x="111" y="85" width="42" height="5" rx="2.5" fill="#38bdf8" class="f1-boost-lamp" />
           <!-- Rotary Dials -->
-          <circle cx="62" cy="70" r="8" fill="#1e293b" stroke="#ef4444" stroke-width="2" />
-          <circle cx="186" cy="70" r="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <circle cx="59" cy="72" r="8" fill="#182032" stroke="#e10600" stroke-width="2" />
+          <circle cx="205" cy="72" r="8" fill="#182032" stroke="#38bdf8" stroke-width="2" />
         </svg>
       </div>
     `;
@@ -283,6 +301,9 @@
     const shell = mountEl.querySelector(".f1-wheel-shell");
     const gearEl = mountEl.querySelector(".f1-gear-txt");
     const kmhEl = mountEl.querySelector(".f1-kmh-txt");
+    const gasBar = mountEl.querySelector(".f1-bar-gas");
+    const brakeBar = mountEl.querySelector(".f1-bar-brake");
+    const boostLamp = mountEl.querySelector(".f1-boost-lamp");
     const leds = mountEl.querySelectorAll(".f1-rpm-led");
     if (shell) {
       const deg = Math.max(-40, Math.min(40, (p.steer || 0) * 38));
@@ -309,6 +330,19 @@
     leds.forEach((led, idx) => {
       led.classList.toggle("is-lit", idx < litCount);
     });
+    if (gasBar) {
+      const h = Math.round(Math.max(0, Math.min(1, p.throttle || 0)) * 42);
+      gasBar.setAttribute("y", String(85 - h));
+      gasBar.setAttribute("height", String(h));
+    }
+    if (brakeBar) {
+      const h = Math.round(Math.max(0, Math.min(1, p.brake || 0)) * 42);
+      brakeBar.setAttribute("y", String(85 - h));
+      brakeBar.setAttribute("height", String(h));
+    }
+    if (boostLamp) {
+      boostLamp.classList.toggle("is-lit", Boolean(p.boostActive));
+    }
   }
 
   function updatePhoneBadgeUi(connected, p2Connected = state.p2PhoneConnected) {
@@ -536,7 +570,10 @@
     if (g.track) {
       state.track = g.track;
       renderer.setTrack(g.track);
+      if (el.hudMinimapLabel) el.hudMinimapLabel.textContent = g.track.name || "";
     }
+    lastCountdownStage = -1;
+    lastTimingKey = "";
     state.p2Id = g.localP2Id || null;
     const isSplit = Boolean(g.splitscreen && state.p2Id);
     el.hudSingle?.classList.toggle("hidden", isSplit);
@@ -580,19 +617,33 @@
       el.finishSub.textContent = state.track ? `${state.track.name} • ${g.ccClass}` : g.ccClass;
     }
     if (el.finishStandings) {
-      el.finishStandings.innerHTML = racers.map((r) => `
-        <div class="kk-podium-row ${r.id === state.playerId ? "is-me" : ""}">
+      const sorted = [...racers].sort((a, b) => (a.rank || 99) - (b.rank || 99));
+      const winTime = sorted[0] && sorted[0].finishTime != null ? Number(sorted[0].finishTime) : null;
+      el.finishStandings.innerHTML = sorted.map((r) => {
+        const rankCls = r.rank === 1 ? "rank-1" : r.rank === 2 ? "rank-2" : r.rank === 3 ? "rank-3" : "";
+        let timeText = "Fullført";
+        if (r.finishTime != null) {
+          if (r.rank === 1 || winTime == null) {
+            timeText = `${formatRaceTime(r.finishTime)} • Vinner`;
+          } else {
+            const diff = Math.max(0, Number(r.finishTime) - winTime);
+            timeText = `${formatRaceTime(r.finishTime)} (+${diff.toFixed(1)}s)`;
+          }
+        }
+        return `
+        <div class="kk-podium-row ${rankCls} ${r.id === state.playerId ? "is-me" : ""}">
           <div style="display:flex;align-items:center;gap:0.65rem;">
-            <strong style="width:26px;color:#fde047;">${r.rank}.</strong>
+            <strong style="width:28px;font-family:'JetBrains Mono',monospace;color:#facc15;">P${r.rank}</strong>
             <span class="kk-color-swatch" style="background:${r.color}"></span>
             <strong>${r.name}${r.id === state.playerId ? " (Deg)" : ""}</strong>
             ${r.isBot ? `<span class="kk-tag-badge is-bot">Bot</span>` : ""}
           </div>
-          <span style="font-variant-numeric:tabular-nums;font-weight:700;color:#bae6fd;">
-            ${r.finishTime != null ? formatRaceTime(r.finishTime) : "Fullført"}
+          <span style="font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;font-weight:700;font-size:0.84rem;color:#bae6fd;">
+            ${timeText}
           </span>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
     el.btnFinishNext?.classList.toggle("hidden", !g.isHost);
     el.finishWaitingHost?.classList.toggle("hidden", Boolean(g.isHost));
@@ -668,6 +719,9 @@
     const serverBoost = Boolean(meServer && meServer.boostActive);
     const localBoost = nowSec < phys.localBoostUntil;
     const isBoosting = serverBoost || localBoost;
+    phys.throttle = throttle;
+    phys.brake = brake;
+    phys.boostActive = isBoosting;
 
     const ccMax = (g.ccSpec && g.ccSpec.baseMaxSpeed) ? g.ccSpec.baseMaxSpeed : 45.0;
     const maxFwd = isBoosting ? ccMax * 1.28 : ccMax;
@@ -834,8 +888,9 @@
 
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
-    ctx.lineWidth = 7;
+    // Outer track border
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.9)";
+    ctx.lineWidth = 10;
     ctx.beginPath();
     pts.forEach((p, i) => {
       const [mx, my] = toMm(p.x, p.z);
@@ -845,10 +900,18 @@
     ctx.closePath();
     ctx.stroke();
 
-    // Start line marker
+    // Inner asphalt surface
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.62)";
+    ctx.lineWidth = 5.5;
+    ctx.stroke();
+
+    // Checkered start/finish marker
     const [sx, sy] = toMm(pts[0].x, pts[0].z);
-    ctx.fillStyle = "#fde047";
-    ctx.fillRect(sx - 3, sy - 3, 6, 6);
+    ctx.fillStyle = "#e10600";
+    ctx.fillRect(sx - 4, sy - 4, 8, 8);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(sx - 4, sy - 4, 4, 4);
+    ctx.fillRect(sx, sy, 4, 4);
 
     // Racers dots
     const isSplit = Boolean(g.splitscreen && state.p2Id);
@@ -859,12 +922,18 @@
       if (isMe) { rx = phys1.x; rz = phys1.z; }
       else if (isP2) { rx = phys2.x; rz = phys2.z; }
       const [mx, my] = toMm(rx, rz);
+      if (isMe || isP2) {
+        ctx.beginPath();
+        ctx.arc(mx, my, 8.5, 0, Math.PI * 2);
+        ctx.fillStyle = isMe ? "rgba(250, 204, 21, 0.28)" : "rgba(56, 189, 248, 0.28)";
+        ctx.fill();
+      }
       ctx.beginPath();
-      ctx.arc(mx, my, (isMe || isP2) ? 5.5 : 3.8, 0, Math.PI * 2);
+      ctx.arc(mx, my, (isMe || isP2) ? 5.2 : 3.5, 0, Math.PI * 2);
       ctx.fillStyle = r.color || "#ffffff";
       ctx.fill();
       if (isMe || isP2) {
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.8;
         ctx.strokeStyle = "#ffffff";
         ctx.stroke();
       }
@@ -912,25 +981,77 @@
     if (el.hudTimer) el.hudTimer.textContent = timerText;
     if (el.hudP1Timer) el.hudP1Timer.textContent = timerText;
 
-    // Countdown banner
+    // F1 5-Red-Lights Starting Gantry
     if (g.status === "countdown") {
       const rem = Math.max(0, Number(g.countdownRemaining || 0));
-      const num = Math.max(1, Math.ceil(rem));
-      if (num !== lastCountdownNum) {
-        lastCountdownNum = num;
+      const litPods = rem > 2.0 ? 2 : rem > 1.0 ? 4 : 5;
+      if (litPods !== lastCountdownStage) {
+        lastCountdownStage = litPods;
         playTone(440, 0.14, "triangle", 0.16);
       }
-      el.hudCountdown?.classList.remove("hidden");
-      if (el.hudCountdown) el.hudCountdown.textContent = String(num);
+      el.hudCountdown?.classList.remove("hidden", "is-go");
+      el.hudCountdown?.querySelectorAll(".f1-start-pod").forEach((pod, idx) => {
+        pod.classList.toggle("is-lit", idx < litPods);
+      });
+      if (el.hudCountdownLabel) el.hudCountdownLabel.textContent = "KLAR";
     } else if (g.status === "racing" && (g.raceElapsed || 0) < 1.1) {
-      if (lastCountdownNum !== 0) {
-        lastCountdownNum = 0;
+      if (lastCountdownStage !== 99) {
+        lastCountdownStage = 99;
         playTone(880, 0.28, "triangle", 0.18);
       }
       el.hudCountdown?.classList.remove("hidden");
-      if (el.hudCountdown) el.hudCountdown.textContent = "KJØR!";
+      el.hudCountdown?.classList.add("is-go");
+      el.hudCountdown?.querySelectorAll(".f1-start-pod").forEach((pod) => pod.classList.remove("is-lit"));
+      if (el.hudCountdownLabel) el.hudCountdownLabel.textContent = "KJØR!";
     } else {
       el.hudCountdown?.classList.add("hidden");
+      el.hudCountdown?.classList.remove("is-go");
+    }
+
+    // Live F1 Broadcast Timing Tower (singleplayer, throttled ~120ms)
+    if (!isSplit && el.hudTimingTower) {
+      const nowPerf = performance.now();
+      if (nowPerf - lastTimingAt >= 120) {
+        lastTimingAt = nowPerf;
+        const sorted = [...racers].sort((a, b) => (a.rank || 99) - (b.rank || 99));
+        const leader = sorted[0];
+        const rows = sorted.slice(0, 8).map((r, i) => {
+          let gapText = "LEDER";
+          if (i > 0 && leader) {
+            if (r.finished && leader.finishTime != null && r.finishTime != null) {
+              gapText = `+${Math.max(0, Number(r.finishTime) - Number(leader.finishTime)).toFixed(1)}s`;
+            } else {
+              const distGap = Math.max(0, Number(leader.trackProgress || 0) - Number(r.trackProgress || 0));
+              const secGap = distGap / Math.max(25, ccMax);
+              gapText = `+${secGap.toFixed(1)}s`;
+            }
+          }
+          return `<div class="f1-tt-row ${r.id === state.playerId ? "is-me" : ""}">
+            <span class="f1-tt-pos">${r.rank || (i + 1)}</span>
+            <span class="f1-tt-bar" style="background:${r.color || "#94a3b8"}"></span>
+            <span class="f1-tt-name">${r.name || "Kjører"}</span>
+            <span class="f1-tt-gap ${i === 0 ? "is-leader" : ""}">${gapText}</span>
+          </div>`;
+        }).join("");
+        const towerHtml = `<div class="f1-tt-head"><span>LIVE</span><span>${g.ccClass ? g.ccClass.toUpperCase() : "F1"}</span></div>${rows}`;
+        if (towerHtml !== lastTimingKey) {
+          lastTimingKey = towerHtml;
+          el.hudTimingTower.innerHTML = towerHtml;
+        }
+      }
+    }
+
+    // Dynamic speed / boost vignette
+    if (el.hudSpeedVignette) {
+      const refPhys = isSplit ? (phys1.boostActive ? phys1 : phys2.boostActive ? phys2 : phys1) : phys1;
+      const spdRatio = Math.max(0, Math.min(1.2, Math.abs(refPhys.speed || 0) / Math.max(20, ccMax)));
+      const vigOpacity = refPhys.boostActive
+        ? 0.9
+        : spdRatio > 0.72
+          ? Math.min(0.65, (spdRatio - 0.72) * 1.45)
+          : 0;
+      el.hudSpeedVignette.classList.toggle("is-boost", Boolean(refPhys.boostActive));
+      el.hudSpeedVignette.style.opacity = vigOpacity.toFixed(2);
     }
 
     // Event toasts

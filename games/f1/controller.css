@@ -1,11 +1,18 @@
-/* F1 – Mobile Steering Wheel Controller */
+/* F1 – Mobile Telemetry Steering Wheel Controller (Portrait-Lockable +90°) */
 
 :root {
-  --c-bg: #070d1b;
-  --c-card: rgba(15, 23, 42, 0.92);
-  --c-border: rgba(148, 163, 184, 0.24);
+  --c-bg: #07090f;
+  --c-surface: rgba(13, 18, 30, 0.94);
+  --c-card: rgba(15, 21, 34, 0.92);
+  --c-border: rgba(148, 163, 184, 0.22);
+  --c-red: #e10600;
+  --c-gold: #facc15;
+  --c-green: #22c55e;
+  --c-cyan: #38bdf8;
   --c-text: #f8fafc;
   --c-muted: #94a3b8;
+  --font-ui: 'Titillium Web', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 * {
@@ -20,12 +27,19 @@ html, body {
   height: 100%;
   background: var(--c-bg);
   color: var(--c-text);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-ui);
   overflow: hidden;
   touch-action: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   user-select: none;
+}
+
+.ctrl-body {
+  background-color: var(--c-bg);
+  background-image:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 8px),
+    radial-gradient(circle at 50% 0%, rgba(225, 6, 0, 0.14), transparent 55%);
 }
 
 .ctrl-wheel-view,
@@ -50,56 +64,65 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
   overflow-y: auto;
+  touch-action: pan-y;
 }
 
 .ctrl-pair-card {
+  position: relative;
   width: 100%;
   max-width: 440px;
-  background: var(--c-card);
+  background: var(--c-surface);
   border: 1px solid var(--c-border);
-  border-radius: 20px;
+  border-top: 4px solid var(--c-red);
+  border-radius: 18px;
   padding: 1.35rem;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
 .ctrl-brand-row {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.85rem;
   margin-bottom: 1.15rem;
 }
 
 .ctrl-logo {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   border-radius: 12px;
+  border: 1px solid rgba(225, 6, 0, 0.45);
+  box-shadow: 0 0 18px rgba(225, 6, 0, 0.25);
 }
 
 .ctrl-brand-row h1 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.25rem;
   font-weight: 900;
-  color: #fde047;
+  letter-spacing: 0.06em;
+  color: #ffffff;
 }
 
 .ctrl-brand-row p {
-  margin: 0.15rem 0 0;
-  font-size: 0.82rem;
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
   color: var(--c-muted);
+  font-weight: 600;
 }
 
 .ctrl-section {
-  margin-bottom: 0.95rem;
+  margin-bottom: 0.9rem;
 }
 
 .ctrl-lbl {
   display: block;
   font-size: 0.78rem;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: #cbd5e1;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.42rem;
 }
 
 .ctrl-row {
@@ -109,45 +132,79 @@ html, body {
 
 .ctrl-input {
   flex: 1;
-  padding: 0.68rem 0.85rem;
-  border-radius: 12px;
-  background: #0f172a;
+  padding: 0.72rem 0.85rem;
+  border-radius: 11px;
+  background: #070b14;
   border: 1px solid var(--c-border);
   color: var(--c-text);
-  font-size: 1rem;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ctrl-input:focus {
+  outline: none;
+  border-color: var(--c-red);
+  box-shadow: 0 0 0 3px rgba(225, 6, 0, 0.18);
 }
 
 .ctrl-btn-primary, .ctrl-btn-secondary {
-  padding: 0.68rem 1rem;
-  border-radius: 12px;
+  padding: 0.72rem 1.05rem;
+  border-radius: 11px;
   border: none;
-  font-weight: 800;
-  font-size: 0.9rem;
+  font-family: var(--font-ui);
+  font-weight: 900;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
 .ctrl-btn-primary {
-  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  background: linear-gradient(135deg, #e10600, #b80500);
   color: #ffffff;
+  box-shadow: 0 6px 18px rgba(225, 6, 0, 0.3);
 }
 
 .ctrl-btn-secondary {
-  background: rgba(56, 189, 248, 0.18);
+  background: rgba(56, 189, 248, 0.16);
   border: 1px solid rgba(56, 189, 248, 0.45);
   color: #bae6fd;
 }
 
+.ctrl-tip-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0.1rem 0 0.85rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 11px;
+  background: rgba(250, 204, 21, 0.08);
+  border: 1px solid rgba(250, 204, 21, 0.32);
+  color: #fef08a;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.ctrl-tip-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--c-gold);
+}
+
 .ctrl-alt-pair {
-  margin-top: 0.85rem;
+  margin-top: 0.75rem;
   border-top: 1px solid rgba(148, 163, 184, 0.16);
   padding-top: 0.7rem;
 }
 
 .ctrl-alt-pair summary {
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: #93c5fd;
   list-style: none;
@@ -155,22 +212,6 @@ html, body {
 
 .ctrl-alt-pair summary::-webkit-details-marker {
   display: none;
-}
-
-.ctrl-hud-name {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #cbd5e1;
-  max-width: 115px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-@media (max-width: 460px) {
-  .ctrl-hud-name {
-    display: none;
-  }
 }
 
 .ctrl-players-list {
@@ -188,49 +229,124 @@ html, body {
   background: rgba(30, 41, 59, 0.85);
   border: 1px solid var(--c-border);
   color: var(--c-text);
+  font-family: var(--font-ui);
   font-weight: 700;
   cursor: pointer;
 }
 
 .ctrl-error {
-  margin-top: 0.65rem;
-  padding: 0.55rem 0.75rem;
+  margin-top: 0.7rem;
+  padding: 0.58rem 0.78rem;
   border-radius: 10px;
-  background: rgba(239, 68, 68, 0.16);
-  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: rgba(225, 6, 0, 0.18);
+  border: 1px solid rgba(225, 6, 0, 0.55);
   color: #fecaca;
   font-size: 0.84rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* --- WHEEL CONTROLLER VIEW --- */
 .ctrl-wheel-view {
+  position: relative;
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 0.5rem 0.75rem;
-  gap: 0.5rem;
-  background: radial-gradient(circle at center, #0f172a 0%, #050814 100%);
+  padding:
+    max(0.45rem, env(safe-area-inset-top))
+    max(0.7rem, env(safe-area-inset-right))
+    max(0.45rem, env(safe-area-inset-bottom))
+    max(0.7rem, env(safe-area-inset-left));
+  gap: 0.48rem;
+  background:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 7px),
+    radial-gradient(circle at 50% 45%, #11192c 0%, #05070d 100%);
+  overflow: hidden;
 }
 
+/* Rotate driving view +90° clockwise so Portrait Rotation Lock stays locked as landscape */
+.ctrl-wheel-view.is-rotated-right {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+  padding:
+    max(0.42rem, env(safe-area-inset-right))
+    max(0.65rem, env(safe-area-inset-bottom))
+    max(0.42rem, env(safe-area-inset-left))
+    max(0.65rem, env(safe-area-inset-top));
+}
+
+.ctrl-wheel-view.is-rotated-left {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  transform-origin: center center;
+  padding:
+    max(0.42rem, env(safe-area-inset-left))
+    max(0.65rem, env(safe-area-inset-top))
+    max(0.42rem, env(safe-area-inset-right))
+    max(0.65rem, env(safe-area-inset-bottom));
+}
+
+/* Telemetry HUD bar with integrated 10-LED RPM shift strip */
 .ctrl-hud-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.28rem 0.65rem 0.38rem;
+  border-radius: 12px;
+  background: rgba(11, 16, 28, 0.94);
+  border: 1px solid var(--c-border);
+  flex-shrink: 0;
+}
+
+.ctrl-rpm-strip {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+  padding: 0 2px;
+}
+
+.ctrl-rpm-led {
+  height: 4px;
+  border-radius: 999px;
+  opacity: 0.16;
+  transition: opacity 0.06s linear, box-shadow 0.06s linear;
+}
+
+.ctrl-rpm-led.is-g { background: #22c55e; }
+.ctrl-rpm-led.is-r { background: #ef4444; }
+.ctrl-rpm-led.is-p { background: #c084fc; }
+
+.ctrl-rpm-led.is-lit {
+  opacity: 1;
+}
+.ctrl-rpm-led.is-g.is-lit { box-shadow: 0 0 8px rgba(34, 197, 94, 0.85); }
+.ctrl-rpm-led.is-r.is-lit { box-shadow: 0 0 8px rgba(239, 68, 68, 0.85); }
+.ctrl-rpm-led.is-p.is-lit { box-shadow: 0 0 8px rgba(192, 132, 252, 0.85); }
+
+.ctrl-hud-main {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  flex-wrap: wrap;
-  padding: 0.42rem 0.7rem;
-  border-radius: 12px;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid var(--c-border);
 }
 
 .ctrl-hud-left, .ctrl-hud-right {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
+  gap: 0.42rem;
+  min-width: 0;
 }
 
 .ctrl-dot {
@@ -238,44 +354,78 @@ html, body {
   height: 11px;
   border-radius: 999px;
   background: #22c55e;
-  border: 1px solid #ffffff;
+  border: 1.5px solid #ffffff;
+  flex-shrink: 0;
 }
 
 .ctrl-stat-pill {
-  padding: 0.18rem 0.52rem;
-  border-radius: 999px;
-  background: rgba(30, 41, 59, 0.9);
+  padding: 0.14rem 0.52rem;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.92);
+  font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 800;
   color: #e2e8f0;
+  white-space: nowrap;
 }
 
 .ctrl-stat-pill.is-rank {
-  background: rgba(250, 204, 21, 0.2);
-  color: #fde047;
-  border: 1px solid rgba(250, 204, 21, 0.45);
+  background: var(--c-red);
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.ctrl-stat-pill.is-speed {
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+  min-width: 78px;
+  text-align: center;
+}
+
+.ctrl-hud-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 520px) {
+  .ctrl-hud-name {
+    display: none;
+  }
 }
 
 .ctrl-mini-btn {
-  padding: 0.34rem 0.62rem;
+  padding: 0.32rem 0.62rem;
   border-radius: 8px;
   border: 1px solid var(--c-border);
-  background: rgba(30, 41, 59, 0.85);
+  background: rgba(24, 32, 48, 0.92);
   color: #e2e8f0;
-  font-size: 0.75rem;
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
   font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
 }
 
 .ctrl-mini-btn.is-active {
-  background: rgba(16, 185, 129, 0.22);
-  border-color: rgba(52, 211, 153, 0.55);
-  color: #a7f3d0;
+  background: rgba(34, 197, 94, 0.2);
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #bbf7d0;
 }
 
 .ctrl-mini-btn.is-danger {
-  background: rgba(239, 68, 68, 0.2);
-  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(225, 6, 0, 0.2);
+  border-color: rgba(225, 6, 0, 0.55);
   color: #fecaca;
 }
 
@@ -284,13 +434,14 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding: 0.45rem 0.75rem;
+  padding: 0.4rem 0.7rem;
   border-radius: 10px;
-  background: rgba(245, 158, 11, 0.16);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  color: #fde68a;
-  font-size: 0.78rem;
-  font-weight: 600;
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  color: #fef08a;
+  font-size: 0.76rem;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .ctrl-cockpit {
@@ -298,26 +449,36 @@ html, body {
   min-height: 0;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  gap: 0.65rem;
+  grid-template-rows: 1fr;
+  gap: 0.58rem;
+}
+
+/* Always keep side-by-side horizontal layout when rotated into landscape */
+.ctrl-wheel-view.is-rotated-right .ctrl-cockpit,
+.ctrl-wheel-view.is-rotated-left .ctrl-cockpit {
+  grid-template-columns: 1.15fr 1fr;
+  grid-template-rows: 1fr;
 }
 
 @media (max-width: 680px) and (orientation: portrait) {
-  .ctrl-cockpit {
+  .ctrl-wheel-view:not(.is-rotated-right):not(.is-rotated-left) .ctrl-cockpit {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1.15fr;
   }
 }
 
 .ctrl-left-zone, .ctrl-right-zone {
-  background: rgba(15, 23, 42, 0.78);
+  background: rgba(12, 17, 28, 0.85);
   border: 1px solid var(--c-border);
   border-radius: 16px;
-  padding: 0.65rem;
+  padding: 0.6rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 0;
+  min-width: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .ctrl-gyro-wrap {
@@ -327,14 +488,16 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.55rem;
+  min-height: 0;
 }
 
 .ctrl-wheel-svg {
-  width: min(210px, 44vw);
+  width: min(260px, 78%);
+  max-height: 76%;
   height: auto;
-  max-height: 36vh;
   transition: transform 0.04s linear;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.6));
 }
 
 .ctrl-steer-meter {
@@ -342,26 +505,32 @@ html, body {
   width: 84%;
   height: 10px;
   border-radius: 999px;
-  background: rgba(51, 65, 85, 0.8);
+  background: rgba(30, 41, 59, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.25);
   overflow: hidden;
+  flex-shrink: 0;
 }
 
-.ctrl-steer-indicator {
+.ctrl-steer-center {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 50%;
-  width: 18px;
+  width: 2px;
   transform: translateX(-50%);
-  border-radius: 999px;
-  background: #facc15;
+  background: rgba(255, 255, 255, 0.35);
 }
 
-.ctrl-zone-sub {
-  font-size: 0.72rem;
-  color: var(--c-muted);
-  font-weight: 700;
-  text-align: center;
+.ctrl-steer-indicator {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 50%;
+  width: 20px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--c-gold);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
 }
 
 .ctrl-touch-pad {
@@ -371,7 +540,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
   touch-action: none;
 }
 
@@ -379,71 +548,68 @@ html, body {
   width: 100%;
   display: flex;
   justify-content: space-between;
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: #cbd5e1;
-  padding: 0 0.4rem;
+  color: #94a3b8;
+  padding: 0 0.6rem;
 }
 
 .ctrl-touch-track {
   position: relative;
   width: 92%;
-  height: 76px;
+  height: 78px;
   border-radius: 999px;
-  background: rgba(30, 41, 59, 0.95);
-  border: 2px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.96);
+  border: 2px solid rgba(56, 189, 248, 0.5);
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
 .ctrl-touch-knob {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 62px;
-  height: 62px;
+  width: 64px;
+  height: 64px;
   border-radius: 999px;
   transform: translate(-50%, -50%);
   background: linear-gradient(135deg, #38bdf8, #0284c7);
   border: 3px solid #ffffff;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 18px rgba(56, 189, 248, 0.5);
 }
 
 .ctrl-lookback-btn {
   flex: 0 0 auto;
   width: 68px;
   border-radius: 14px;
-  border: 1px solid var(--c-border);
-  background: rgba(30, 41, 59, 0.85);
+  border: 1.5px solid var(--c-border);
+  background: rgba(24, 32, 48, 0.92);
   color: #e2e8f0;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   touch-action: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  user-select: none;
 }
 
 .ctrl-lookback-btn.is-down {
   background: rgba(56, 189, 248, 0.25);
   border-color: #38bdf8;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
 }
 
 .ctrl-mini-icon {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   display: block;
 }
 
 .ctrl-chevron-icon {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   display: block;
 }
 
 .ctrl-pad-icon {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   display: block;
   pointer-events: none;
 }
@@ -456,7 +622,7 @@ html, body {
 }
 
 .ctrl-right-zone {
-  gap: 0.55rem;
+  gap: 0.5rem;
   align-items: stretch;
   justify-content: stretch;
 }
@@ -464,32 +630,54 @@ html, body {
 .ctrl-pedals-row {
   flex: 1;
   display: flex;
-  gap: 0.6rem;
+  gap: 0.55rem;
+  min-height: 0;
 }
 
 .ctrl-pad-btn {
   position: relative;
   flex: 1;
   border-radius: 16px;
-  border: 2px solid rgba(148, 163, 184, 0.3);
+  border: 2px solid rgba(148, 163, 184, 0.28);
   color: #ffffff;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.22rem;
   cursor: pointer;
   touch-action: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  user-select: none;
+  transition: transform 0.06s ease, box-shadow 0.08s ease;
 }
 
+.ctrl-pad-btn.is-brake {
+  background: linear-gradient(180deg, rgba(225, 6, 0, 0.28), rgba(153, 27, 27, 0.42));
+  border-color: rgba(239, 68, 68, 0.65);
+}
+
+.ctrl-pad-btn.is-gas {
+  background: linear-gradient(180deg, rgba(34, 197, 94, 0.26), rgba(21, 128, 61, 0.42));
+  border-color: rgba(34, 197, 94, 0.72);
+}
+
+.ctrl-pad-btn.is-down {
+  transform: scale(0.96);
+  filter: brightness(1.25);
+}
+
+.ctrl-pad-btn.is-brake.is-down {
+  box-shadow: 0 0 28px rgba(225, 6, 0, 0.55);
+}
+
+.ctrl-pad-btn.is-gas.is-down {
+  box-shadow: 0 0 28px rgba(34, 197, 94, 0.55);
+}
+
+/* Settings modal sits INSIDE #viewWheel so it stays upright when rotated */
 .ctrl-settings-modal {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 40;
-  background: rgba(2, 6, 23, 0.74);
+  background: rgba(2, 6, 15, 0.8);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -498,45 +686,33 @@ html, body {
 
 .ctrl-settings-card {
   width: 100%;
-  max-width: 320px;
-  background: #0f172a;
+  max-width: 340px;
+  background: #0d1322;
   border: 1px solid rgba(148, 163, 184, 0.28);
+  border-top: 3px solid var(--c-red);
   border-radius: 16px;
   padding: 1rem;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
 }
 
 .ctrl-settings-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.85rem;
-  font-size: 0.95rem;
+  margin-bottom: 0.8rem;
+  font-size: 0.96rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .ctrl-settings-list {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .ctrl-settings-list .ctrl-mini-btn {
-  padding: 0.62rem 0.85rem;
-  font-size: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.84rem;
 }
-
-.ctrl-pad-btn.is-brake {
-  background: rgba(239, 68, 68, 0.24);
-  border-color: rgba(239, 68, 68, 0.55);
-}
-
-.ctrl-pad-btn.is-gas {
-  background: rgba(34, 197, 94, 0.28);
-  border-color: rgba(34, 197, 94, 0.65);
-}
-
-.ctrl-pad-btn.is-down {
-  transform: scale(0.96);
-  filter: brightness(1.22);
-}
-

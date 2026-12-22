@@ -6,18 +6,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>F1 • Mobilratt</title>
   <link rel="icon" type="image/svg+xml" href="/assets/icons/f1.svg?v=1.0" />
-  <link rel="stylesheet" href="controller.css?v=1.3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Titillium+Web:wght@600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="controller.css?v=2.0" />
 </head>
 
 <body class="ctrl-body">
-  <!-- PAIRING VIEW -->
+  <!-- PAIRING VIEW (normal upright portrait for easy code entry) -->
   <main class="ctrl-pair-view" id="viewPair">
     <div class="ctrl-pair-card">
       <div class="ctrl-brand-row">
         <img src="/assets/icons/f1.svg?v=1.0" alt="F1" class="ctrl-logo" />
         <div>
-          <h1>F1 MOBILRATT</h1>
-          <p>Enkelt ratt og gass på telefonen</p>
+          <h1>F1 TELEMETRI-RATT</h1>
+          <p>Trådløst gyro- og touch-ratt for mobilen</p>
         </div>
       </div>
 
@@ -28,6 +31,14 @@
           <button type="submit" class="ctrl-btn-primary" id="btnPairCode">Koble til</button>
         </div>
       </form>
+
+      <div class="ctrl-tip-box">
+        <svg viewBox="0 0 24 24" class="ctrl-tip-icon" aria-hidden="true">
+          <rect x="6" y="11" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span>Tips: Slå på <strong>portrett-rotasjonslås</strong> på mobilen. Rattet roteres automatisk +90° til landskap så skjermen aldri flipper i skarpe svinger!</span>
+      </div>
 
       <details class="ctrl-alt-pair">
         <summary>Har du bare romkode?</summary>
@@ -49,25 +60,39 @@
     </div>
   </main>
 
-  <!-- WHEEL CONTROLLER VIEW -->
+  <!-- WHEEL CONTROLLER VIEW (rotates +90° in portrait-locked mode) -->
   <div class="ctrl-wheel-view hidden" id="viewWheel">
     <header class="ctrl-hud-bar">
-      <div class="ctrl-hud-left">
-        <span class="ctrl-dot" id="hudColorDot"></span>
-        <span class="ctrl-stat-pill is-rank" id="hudRank">1.</span>
-        <span class="ctrl-stat-pill" id="hudLap">R 1/3</span>
-        <span class="ctrl-stat-pill is-speed" id="hudSpeed">0 km/t</span>
-        <strong class="ctrl-hud-name" id="hudPlayerName">Spiller</strong>
+      <div class="ctrl-rpm-strip" id="ctrlRpmStrip" aria-hidden="true">
+        <span class="ctrl-rpm-led is-g"></span>
+        <span class="ctrl-rpm-led is-g"></span>
+        <span class="ctrl-rpm-led is-g"></span>
+        <span class="ctrl-rpm-led is-g"></span>
+        <span class="ctrl-rpm-led is-r"></span>
+        <span class="ctrl-rpm-led is-r"></span>
+        <span class="ctrl-rpm-led is-r"></span>
+        <span class="ctrl-rpm-led is-p"></span>
+        <span class="ctrl-rpm-led is-p"></span>
+        <span class="ctrl-rpm-led is-p"></span>
       </div>
+      <div class="ctrl-hud-main">
+        <div class="ctrl-hud-left">
+          <span class="ctrl-dot" id="hudColorDot"></span>
+          <span class="ctrl-stat-pill is-rank" id="hudRank">P1</span>
+          <span class="ctrl-stat-pill" id="hudLap">R 1/3</span>
+          <span class="ctrl-stat-pill is-speed" id="hudSpeed">0 km/t</span>
+          <strong class="ctrl-hud-name" id="hudPlayerName">Spiller</strong>
+        </div>
 
-      <div class="ctrl-hud-right">
-        <button type="button" class="ctrl-mini-btn is-active" id="btnModeToggle">Gyro</button>
-        <button type="button" class="ctrl-mini-btn" id="btnSettingsToggle" aria-label="Innstillinger">
-          <svg viewBox="0 0 24 24" class="ctrl-mini-icon" aria-hidden="true">
-            <path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.9 4.4-.1-2-2.2-.5a6.6 6.6 0 0 0-.7-1.6l1.2-1.9-1.4-1.4-1.9 1.2a6.6 6.6 0 0 0-1.6-.7L13 3.1h-2l-.5 2.2a6.6 6.6 0 0 0-1.6.7L7 4.8 5.6 6.2l1.2 1.9a6.6 6.6 0 0 0-.7 1.6l-2.2.5v2l2.2.5c.2.6.4 1.1.7 1.6l-1.2 1.9L7 17.6l1.9-1.2c.5.3 1 .5 1.6.7l.5 2.2h2l.5-2.2c.6-.2 1.1-.4 1.6-.7l1.9 1.2 1.4-1.4-1.2-1.9c.3-.5.5-1 .7-1.6l2-.5Z"
-                  fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-          </svg>
-        </button>
+        <div class="ctrl-hud-right">
+          <button type="button" class="ctrl-mini-btn is-active" id="btnModeToggle">Gyro</button>
+          <button type="button" class="ctrl-mini-btn" id="btnSettingsToggle" aria-label="Innstillinger">
+            <svg viewBox="0 0 24 24" class="ctrl-mini-icon" aria-hidden="true">
+              <path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.9 4.4-.1-2-2.2-.5a6.6 6.6 0 0 0-.7-1.6l1.2-1.9-1.4-1.4-1.9 1.2a6.6 6.6 0 0 0-1.6-.7L13 3.1h-2l-.5 2.2a6.6 6.6 0 0 0-1.6.7L7 4.8 5.6 6.2l1.2 1.9a6.6 6.6 0 0 0-.7 1.6l-2.2.5v2l2.2.5c.2.6.4 1.1.7 1.6l-1.2 1.9L7 17.6l1.9-1.2c.5.3 1 .5 1.6.7l.5 2.2h2l.5-2.2c.6-.2 1.1-.4 1.6-.7l1.9 1.2 1.4-1.4-1.2-1.9c.3-.5.5-1 .7-1.6l2-.5Z"
+                    fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -80,18 +105,16 @@
     </div>
 
     <div class="ctrl-cockpit">
-      <!-- Left: F1 Yoke Steering Wheel / Touch Steer Pad -->
+      <!-- Left: Carbon F1 Yoke Steering Wheel / Touch Steer Pad (icon-only, zero selectable text) -->
       <section class="ctrl-left-zone" id="steerZone">
         <div class="ctrl-gyro-wrap" id="gyroVisualWrap">
-          <svg viewBox="0 0 220 132" class="ctrl-wheel-svg" id="wheelSvg">
-            <!-- Carbon F1 Yoke Steering Wheel -->
+          <svg viewBox="0 0 220 132" class="ctrl-wheel-svg" id="wheelSvg" aria-hidden="true">
             <path d="M 26 30 L 68 12 L 152 12 L 194 30 L 204 72 L 188 118 L 148 118 L 138 92 L 82 92 L 72 118 L 32 118 L 16 72 Z"
-                  fill="#0f172a" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
-            <rect x="20" y="38" width="20" height="68" rx="9" fill="#1e293b" stroke="#64748b" stroke-width="2" />
-            <rect x="180" y="38" width="20" height="68" rx="9" fill="#1e293b" stroke="#64748b" stroke-width="2" />
-            <rect x="34" y="30" width="20" height="5" rx="2.5" fill="#ef4444" />
-            <rect x="166" y="30" width="20" height="5" rx="2.5" fill="#ef4444" />
-            <!-- Shift LEDs -->
+                  fill="#0b0f18" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
+            <rect x="20" y="38" width="20" height="68" rx="9" fill="#182032" stroke="#64748b" stroke-width="2" />
+            <rect x="180" y="38" width="20" height="68" rx="9" fill="#182032" stroke="#64748b" stroke-width="2" />
+            <rect x="34" y="30" width="20" height="5" rx="2.5" fill="#e10600" />
+            <rect x="166" y="30" width="20" height="5" rx="2.5" fill="#e10600" />
             <circle cx="72" cy="22" r="4" fill="#22c55e" />
             <circle cx="84" cy="22" r="4" fill="#22c55e" />
             <circle cx="96" cy="22" r="4" fill="#22c55e" />
@@ -99,12 +122,14 @@
             <circle cx="120" cy="22" r="4" fill="#ef4444" />
             <circle cx="132" cy="22" r="4" fill="#c084fc" />
             <circle cx="144" cy="22" r="4" fill="#c084fc" />
-            <!-- Center Dash Panel (non-text visual bars) -->
-            <rect x="74" y="38" width="72" height="44" rx="8" fill="#020617" stroke="#334155" stroke-width="2" />
-            <rect x="88" y="55" width="44" height="6" rx="3" fill="#fde047" />
-            <rect x="98" y="66" width="24" height="4" rx="2" fill="#38bdf8" opacity="0.7" />
+            <rect x="74" y="38" width="72" height="44" rx="8" fill="#02050b" stroke="#334155" stroke-width="2" />
+            <rect x="88" y="54" width="44" height="6" rx="3" fill="#facc15" />
+            <rect x="98" y="66" width="24" height="4" rx="2" fill="#38bdf8" opacity="0.8" />
+            <circle cx="60" cy="70" r="7" fill="#182032" stroke="#e10600" stroke-width="2" />
+            <circle cx="160" cy="70" r="7" fill="#182032" stroke="#38bdf8" stroke-width="2" />
           </svg>
           <div class="ctrl-steer-meter">
+            <div class="ctrl-steer-center"></div>
             <div class="ctrl-steer-indicator" id="gyroSteerFill"></div>
           </div>
         </div>
@@ -150,25 +175,25 @@
         </div>
       </section>
     </div>
-  </div>
 
-  <!-- COMPACT SETTINGS MODAL -->
-  <div class="ctrl-settings-modal hidden" id="ctrlSettingsModal" role="dialog" aria-modal="true" aria-label="Kontrollinnstillinger">
-    <div class="ctrl-settings-card">
-      <div class="ctrl-settings-head">
-        <strong>Kontrollinnstillinger</strong>
-        <button type="button" class="ctrl-mini-btn" id="btnCloseSettings">Ferdig</button>
-      </div>
-      <div class="ctrl-settings-list">
-        <button type="button" class="ctrl-mini-btn is-active" id="btnAutoGas">Auto-gass: PÅ</button>
-        <button type="button" class="ctrl-mini-btn" id="btnCalibrate">Kalibrer senter</button>
-        <button type="button" class="ctrl-mini-btn is-danger" id="btnDisconnect">Koble fra</button>
+    <!-- COMPACT SETTINGS MODAL (lives inside #viewWheel so it stays upright when rotated) -->
+    <div class="ctrl-settings-modal hidden" id="ctrlSettingsModal" role="dialog" aria-modal="true" aria-label="Kontrollinnstillinger">
+      <div class="ctrl-settings-card">
+        <div class="ctrl-settings-head">
+          <strong>Kontrollinnstillinger</strong>
+          <button type="button" class="ctrl-mini-btn" id="btnCloseSettings">Ferdig</button>
+        </div>
+        <div class="ctrl-settings-list">
+          <button type="button" class="ctrl-mini-btn is-active" id="btnRotateMode">Retning: +90° (Lås portrett)</button>
+          <button type="button" class="ctrl-mini-btn is-active" id="btnAutoGas">Auto-gass: PÅ</button>
+          <button type="button" class="ctrl-mini-btn" id="btnCalibrate">Kalibrer senter</button>
+          <button type="button" class="ctrl-mini-btn is-danger" id="btnDisconnect">Koble fra</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <script src="controller.js?v=1.4"></script>
+  <script src="controller.js?v=2.0"></script>
 </body>
 
 </html>
-

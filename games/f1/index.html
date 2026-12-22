@@ -7,10 +7,13 @@
   <title>F1 • Førstepersons 3D Racing &amp; Splitscreen</title>
 
   <link rel="icon" type="image/svg+xml" href="/assets/icons/f1.svg?v=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Titillium+Web:wght@600;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/hub.css" />
   <link rel="stylesheet" href="/game-lobby.css" />
   <link rel="stylesheet" href="/parallax-bg.css" />
-  <link rel="stylesheet" href="styles.css?v=1.1" />
+  <link rel="stylesheet" href="styles.css?v=2.0" />
 </head>
 
 <body class="f1-page">
@@ -30,16 +33,22 @@
       <div class="kk-header-left">
         <a href="/party/" class="kk-back-btn" id="btnHeaderBack">← Lounge</a>
         <div class="kk-brand">
-          <img src="/assets/icons/f1.svg?v=1.0" alt="F1" class="kk-brand-icon" />
+          <div class="f1-brand-badge">
+            <img src="/assets/icons/f1.svg?v=1.0" alt="F1" class="kk-brand-icon" />
+          </div>
           <div>
-            <h1 class="kk-brand-title">F1</h1>
-            <span class="kk-brand-sub">Førstepersons 3D F1-racing • Tastatur, Splitscreen &amp; Mobilratt</span>
+            <h1 class="kk-brand-title">FORMULA 1</h1>
+            <span class="kk-brand-sub">Førstepersons 3D Racing • Tastatur, Splitscreen &amp; Mobilratt</span>
           </div>
         </div>
       </div>
 
       <div class="kk-header-right">
         <button type="button" class="kk-phone-btn" id="btnLobbyPhone" title="Koble til telefon som trådløst ratt">
+          <svg viewBox="0 0 24 24" class="f1-btn-icon" aria-hidden="true">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="18.2" r="0.9" fill="currentColor" />
+          </svg>
           <span id="phoneLobbyStatus">Mobilratt</span>
         </button>
         <div class="kk-room-pill">
@@ -109,7 +118,7 @@
 
         <div class="kk-field-group">
           <div class="kk-panel-head" style="margin-bottom:0.45rem;">
-            <label class="kk-label" style="margin:0;">Kjørere (<span id="lobbyPlayerCount">1</span>)</label>
+            <label class="kk-label" style="margin:0;">Startfelt (<span id="lobbyPlayerCount">1</span>)</label>
           </div>
           <div class="kk-players-list" id="lobbyPlayersList"></div>
         </div>
@@ -120,17 +129,20 @@
         </div>
       </section>
 
-      <!-- Right column: Phone Wheel Hero + Controls + Items -->
+      <!-- Right column: Phone Wheel Hero + Controls + Features -->
       <section class="kk-panel kk-side-panel">
         <div class="kk-phone-hero">
           <div class="kk-phone-hero-head">
-            <span class="kk-phone-pill">Trådløst Ratt</span>
+            <span class="kk-phone-pill">Trådløst F1-ratt</span>
             <span class="kk-phone-state" id="phoneHeroState">Ikke tilkoblet</span>
           </div>
-          <h3>Styr F1-bilen med telefonen!</h3>
+          <h3>Styr F1-bilen med telefonen</h3>
           <p>
-            Vipp telefonen som et ekte F1-ratt (gyro) eller bruk touch-ratt — rett fra cockpiten i førsteperson!
+            Vipp telefonen som et ekte F1-ratt (gyro) eller bruk touch-ratt — rett fra cockpiten i førsteperson.
           </p>
+          <div class="f1-lock-tip">
+            Tips: Skru på portrett-rotasjonslås på mobilen — rattet låser seg i landskap (+90°) uten å flippe!
+          </div>
           <button type="button" class="kk-btn kk-btn-amber" id="btnOpenPhonePairSide">
             Koble til mobilratt (Spiller 1)
           </button>
@@ -142,20 +154,20 @@
         <div class="kk-info-card">
           <h4>Tastaturstyring</h4>
           <div class="kk-keys-grid">
-            <div><kbd>W A S D</kbd> Spiller 1 (eller piler i 1P)</div>
+            <div><kbd>W A S D</kbd> Spiller 1 (el. piler i 1P)</div>
             <div><kbd>C</kbd> Bakoverspeil (P1)</div>
-            <div><kbd>Piltaster</kbd> Spiller 2 (i Splitscreen)</div>
+            <div><kbd>Piltaster</kbd> Spiller 2 (Splitscreen)</div>
             <div><kbd>M</kbd> / <kbd>Enter</kbd> Bakoverspeil (P2)</div>
           </div>
         </div>
 
         <div class="kk-info-card">
-          <h4>F1-modus</h4>
+          <h4>F1-oppsett</h4>
           <div class="kk-items-legend">
             <span>Førstepersons cockpit</span>
             <span>Turbo Boost-plater</span>
             <span>2P Splitscreen</span>
-            <span>Grep uten drifting</span>
+            <span>Live Timing-tårn</span>
           </div>
         </div>
       </section>
@@ -168,24 +180,42 @@
     <div id="kkNametags" class="kk-nametags"></div>
 
     <div class="kk-hud" id="kkHud">
-      <!-- Top right utility buttons -->
+      <!-- Subtle Speed / Boost Vignette -->
+      <div class="f1-speed-vignette" id="hudSpeedVignette" aria-hidden="true"></div>
+
+      <!-- Top right utility telemetry buttons -->
       <div class="hud-utility-bar">
         <button type="button" class="hud-icon-btn" id="btnRacePhone" title="Koble til / status mobilratt P1">
+          <svg viewBox="0 0 24 24" class="f1-btn-icon" aria-hidden="true">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="18.2" r="0.9" fill="currentColor" />
+          </svg>
           <span id="hudPhoneState">P1 Mobil</span>
         </button>
         <button type="button" class="hud-icon-btn hidden" id="btnRacePhoneP2" title="Koble til / status mobilratt P2">
+          <svg viewBox="0 0 24 24" class="f1-btn-icon" aria-hidden="true">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="18.2" r="0.9" fill="currentColor" />
+          </svg>
           <span id="hudPhoneStateP2">P2 Mobil</span>
         </button>
         <button type="button" class="hud-icon-btn" id="btnSoundToggle" title="Lyd av/på">Lyd: På</button>
-        <button type="button" class="hud-icon-btn" id="btnPauseMenu" title="Pause / Meny">Meny</button>
+        <button type="button" class="hud-icon-btn is-accent" id="btnPauseMenu" title="Pause / Meny">
+          <svg viewBox="0 0 24 24" class="f1-btn-icon" aria-hidden="true">
+            <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
+            <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
+          </svg>
+          <span>Meny</span>
+        </button>
       </div>
 
-      <!-- Singleplayer F1 HUD -->
+      <!-- Singleplayer F1 Broadcast HUD -->
       <div class="hud-single-wrap" id="hudSingle">
         <div class="hud-top">
           <div class="hud-top-left">
             <div class="hud-rank-badge" id="hudRankBox">
-              <span class="hud-rank-num" id="hudRankNum">1</span><span class="hud-rank-suf">.</span>
+              <span class="hud-rank-prefix">P</span>
+              <span class="hud-rank-num" id="hudRankNum">1</span>
               <span class="hud-rank-tot" id="hudRankTotal">/ 4</span>
             </div>
             <div class="hud-meta-stack">
@@ -194,6 +224,9 @@
             </div>
           </div>
         </div>
+
+        <!-- Live F1 Broadcast Timing Tower -->
+        <aside class="f1-timing-tower" id="hudTimingTower" aria-label="Live plasseringer"></aside>
 
         <!-- First-person F1 Steering Wheel Cockpit HUD -->
         <div class="f1-cockpit-anchor">
@@ -233,11 +266,22 @@
 
       <!-- Shared Minimap -->
       <div class="hud-minimap-card" id="hudMinimapCard">
+        <div class="hud-minimap-label" id="hudMinimapLabel"></div>
         <canvas id="kkMinimap" width="164" height="164"></canvas>
       </div>
 
-      <!-- Center overlays -->
-      <div class="hud-center-banner hidden" id="hudCountdown">3</div>
+      <!-- F1 5-Red-Lights Starting Gantry -->
+      <div class="f1-start-gantry hidden" id="hudCountdown" aria-live="assertive">
+        <div class="f1-gantry-pods">
+          <div class="f1-start-pod" data-pod="0"><span class="f1-start-light"></span><span class="f1-start-light"></span></div>
+          <div class="f1-start-pod" data-pod="1"><span class="f1-start-light"></span><span class="f1-start-light"></span></div>
+          <div class="f1-start-pod" data-pod="2"><span class="f1-start-light"></span><span class="f1-start-light"></span></div>
+          <div class="f1-start-pod" data-pod="3"><span class="f1-start-light"></span><span class="f1-start-light"></span></div>
+          <div class="f1-start-pod" data-pod="4"><span class="f1-start-light"></span><span class="f1-start-light"></span></div>
+        </div>
+        <div class="f1-gantry-label" id="hudCountdownLabel">KLAR</div>
+      </div>
+
       <div class="hud-event-toast hidden" id="hudEventToast"></div>
     </div>
   </div>
@@ -245,7 +289,7 @@
   <!-- PAUSE MODAL -->
   <div class="kk-modal hidden" id="modalPause" role="dialog" aria-modal="true">
     <div class="kk-modal-card" style="max-width:360px;text-align:center;">
-      <h2 style="margin:0 0 0.5rem;">Pause</h2>
+      <h2 style="margin:0 0 0.45rem;">Pause</h2>
       <p class="kk-muted" style="margin:0 0 1.2rem;">Løpet kjører videre i sanntid for andre spillere.</p>
       <div style="display:flex;flex-direction:column;gap:0.65rem;">
         <button type="button" class="kk-btn kk-btn-primary" id="btnResumeRace">Fortsett løp</button>
@@ -258,7 +302,7 @@
 
   <!-- FINISH / PODIUM MODAL -->
   <div class="kk-modal hidden" id="modalFinish" role="dialog" aria-modal="true">
-    <div class="kk-modal-card" style="max-width:520px;">
+    <div class="kk-modal-card is-checkered" style="max-width:520px;">
       <div style="text-align:center;margin-bottom:1rem;">
         <h2 style="margin:0.2rem 0;" id="finishTitle">Løpet er ferdig!</h2>
         <p class="kk-muted" id="finishSub" style="margin:0;"></p>
@@ -278,7 +322,7 @@
         <h3>Koble til mobilratt</h3>
         <button type="button" class="kk-copy-btn" id="btnClosePhoneModal">Lukk</button>
       </div>
-      <p class="kk-muted" style="margin:0 0 0.85rem;font-size:0.84rem;line-height:1.45;">
+      <p class="kk-muted" style="margin:0 0 0.85rem;font-size:0.86rem;line-height:1.45;">
         Skann QR-koden med telefonen (samme Wi-Fi) eller åpne lenken og tast inn paringskoden for å bruke mobilen som trådløst ratt:
       </p>
       <div class="kk-qr-box" id="phoneQrWrap">Laster QR-kode…</div>
@@ -305,8 +349,7 @@
   <script src="/parallax-bg.js"></script>
   <script src="/qr.js?v=1.0"></script>
   <script src="renderer3d.js?v=2.2"></script>
-  <script src="app.js?v=2.4"></script>
+  <script src="app.js?v=3.0"></script>
 </body>
 
 </html>
-

@@ -1,11 +1,12 @@
 /**
- * F1 – Mobile F1 Steering Wheel Client
- * Supports pairing via ?pair=XXXX or roomCode + player lookup,
- * landscape gyro F1 steering wheel + analog touch-wheel fallback,
- * auto-gas toggle, clean brake/gas/look-back pedals, and haptic feedback.
+ * F1 – Mobile Telemetry Steering Wheel Client
+ * Portrait-lockable +90° rotated layout with gimbal-safe gyro steering,
+ * rotated touch-steering fallback, auto-gas toggle, live RPM strip & haptics.
  */
 (() => {
   "use strict";
+
+  const ROT_STORAGE_KEY = "f1_ctrl_rotation";
 
   const state = {
     controllerToken: null,
@@ -16,6 +17,8 @@
 
     seq: 0,
     steerMode: "gyro", // gyro | touch
+    rotatePref: localStorage.getItem(ROT_STORAGE_KEY) || "right", // right | left | auto
+    activeRotation: "none", // right | left | none
     autoGas: true,
     steer: 0,
     gasDown: false,
@@ -26,6 +29,7 @@
     gyroReady: false,
     gyroBlocked: false,
     rawTiltDeg: 0,
+    lastWheelTapAt: 0,
 
     lastHitSeq: 0,
     lastBoostSeq: 0,
@@ -45,6 +49,7 @@
     roomPlayersList: document.getElementById("roomPlayersList"),
     pairError: document.getElementById("pairError"),
 
+    ctrlRpmStrip: document.getElementById("ctrlRpmStrip"),
     hudColorDot: document.getElementById("hudColorDot"),
     hudPlayerName: document.getElementById("hudPlayerName"),
     hudRank: document.getElementById("hudRank"),
@@ -55,6 +60,7 @@
     btnSettingsToggle: document.getElementById("btnSettingsToggle"),
     ctrlSettingsModal: document.getElementById("ctrlSettingsModal"),
     btnCloseSettings: document.getElementById("btnCloseSettings"),
+    btnRotateMode: document.getElementById("btnRotateMode"),
     btnAutoGas: document.getElementById("btnAutoGas"),
     btnCalibrate: document.getElementById("btnCalibrate"),
     btnDisconnect: document.getElementById("btnDisconnect"),
@@ -98,6 +104,37 @@
   }
 
   // ---------------------------------------------------------------------------
+  // VIEWPORT ROTATION (+90° right / -90° left / auto)
+  // Lets players turn on OS Portrait Rotation Lock while holding phone sideways
+  // ---------------------------------------------------------------------------
+  function updateRotateButtonLabel() {
+    if (!el.btnRotateMode) return;
+    const labels = {
+      right: "Retning: +90° (Lås portrett)",
+      left: "Retning: -90° (Lås portrett)",
+      auto: "Retning: Auto",
+    };
+    el.btnRotateMode.textContent = labels[state.rotatePref] || labels.right;
+    el.btnRotateMode.classList.toggle("is-active", state.rotatePref !== "auto");
+  }
+
+  function applyViewportRotation() {
+    if (!el.viewWheel) return;
+    const visible = !el.viewWheel.classList.contains("hidden");
+    const isPortraitViewport = window.innerHeight >= window.innerWidth;
+
+    let active = "none";
+    if (visible && isPortraitViewport) {
+      if (state.rotatePref === "right") active = "right";
+      else if (state.rotatePref === "left") active = "left";
+    }
+    state.activeRotation = active;
+    el.viewWheel.classList.toggle("is-rotated-right", active === "right");
+    el.viewWheel.classList.toggle("is-rotated-left", active === "left");
+    updateRotateButtonLabel();
+  }
+
+  // ---------------------------------------------------------------------------
   // PAIRING
   // ---------------------------------------------------------------------------
   async function performPair(payload) {
@@ -132,7 +169,7 @@
       el.roomPlayersList.innerHTML = data.players.map((p) => `
         <button type="button" class="ctrl-pick-btn" data-pid="${esc(p.id)}">
           <span><span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${esc(p.color)};margin-right:8px;"></span>${esc(p.name)}${p.isHost ? " (Vert)" : ""}</span>
-          <span style="font-size:0.76rem;color:#fde047;">Velg ›</span>
+          <span style="font-size:0.78rem;color:#facc15;">Velg ›</span>
         </button>
       `).join("");
       el.roomPlayersWrap.classList.remove("hidden");
@@ -155,12 +192,12 @@
     if (data.hud) {
       state.lastHitSeq = Number(data.hud.hitSeq || 0);
       state.lastBoostSeq = Number(data.hud.boostSeq || 0);
-      state.lastPickupSeq = Number(data.hud.pickupSeq || 0);
       updateHud(data.hud);
     }
 
     el.viewPair.classList.add("hidden");
     el.viewWheel.classList.remove("hidden");
+    applyViewportRotation();
 
     if (navigator.wakeLock && navigator.wakeLock.request) {
       navigator.wakeLock.request("screen").catch(() => {});
@@ -174,7 +211,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // GYROSCOPE & TOUCH STEERING
+  // GIMBAL-SAFE GYROSCOPE & ROTATED TOUCH STEERING
   // ---------------------------------------------------------------------------
   function getScreenAngle() {
     if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === "number") {
@@ -183,21 +220,34 @@
     return typeof window.orientation === "number" ? window.orientation : 0;
   }
 
+  // Continuously folds beta across +/-90° so tilting past vertical never gimbal-flips
+  function foldBeta(deg) {
+    const rad = (Number(deg) || 0) * (Math.PI / 180);
+    return Math.asin(Math.max(-1, Math.min(1, Math.sin(rad)))) * (180 / Math.PI);
+  }
+
   function onDeviceOrientation(e) {
     if (e.beta == null && e.gamma == null) return;
     state.gyroReady = true;
     state.gyroBlocked = false;
     el.sensorWarn?.classList.add("hidden");
 
-    // Extract steering wheel tilt depending on screen orientation
-    const ang = ((getScreenAngle() % 360) + 360) % 360;
     let tilt = 0;
-    if (ang === 90) {
-      tilt = e.beta || 0;
-    } else if (ang === 270) {
-      tilt = -(e.beta || 0);
+    if (state.activeRotation === "right") {
+      // Phone portrait-locked, rotated +90° clockwise visually (top of phone in left hand)
+      tilt = foldBeta(e.beta);
+    } else if (state.activeRotation === "left") {
+      // Phone portrait-locked, rotated -90° counter-clockwise visually (top of phone in right hand)
+      tilt = -foldBeta(e.beta);
     } else {
-      tilt = e.gamma || 0;
+      const ang = ((getScreenAngle() % 360) + 360) % 360;
+      if (ang === 90) {
+        tilt = foldBeta(e.beta);
+      } else if (ang === 270) {
+        tilt = -foldBeta(e.beta);
+      } else {
+        tilt = e.gamma || 0;
+      }
     }
     state.rawTiltDeg = tilt;
 
@@ -246,6 +296,7 @@
     el.touchSteerPad?.classList.toggle("hidden", isGyro);
     if (el.btnModeToggle) {
       el.btnModeToggle.textContent = isGyro ? "Gyro" : "Touch";
+      el.btnModeToggle.classList.toggle("is-active", isGyro);
     }
     if (!isGyro) {
       state.steer = 0;
@@ -273,9 +324,16 @@
     if (!hud) return;
     if (el.hudPlayerName) el.hudPlayerName.textContent = hud.playerName || state.playerName || "Spiller";
     if (el.hudColorDot && hud.color) el.hudColorDot.style.background = hud.color;
-    if (el.hudRank) el.hudRank.textContent = `${hud.rank || 1}.`;
+    if (el.hudRank) el.hudRank.textContent = `P${hud.rank || 1}`;
     if (el.hudLap) el.hudLap.textContent = `R ${Math.min(hud.totalLaps || 3, hud.lap || 1)}/${hud.totalLaps || 3}`;
-    if (el.hudSpeed) el.hudSpeed.textContent = `${Number(hud.speedKmh || 0)} km/t`;
+    const kmh = Number(hud.speedKmh || 0);
+    if (el.hudSpeed) el.hudSpeed.textContent = `${kmh} km/t`;
+
+    if (el.ctrlRpmStrip) {
+      const leds = el.ctrlRpmStrip.querySelectorAll(".ctrl-rpm-led");
+      const lit = Math.round(Math.max(0, Math.min(1, kmh / 340)) * leds.length);
+      leds.forEach((led, idx) => led.classList.toggle("is-lit", idx < lit));
+    }
 
     if ((hud.hitSeq || 0) > state.lastHitSeq) {
       state.lastHitSeq = hud.hitSeq;
@@ -314,6 +372,8 @@
         clearInterval(state.sendTimer);
         state.sendTimer = null;
         state.controllerToken = null;
+        state.activeRotation = "none";
+        el.viewWheel.classList.remove("is-rotated-right", "is-rotated-left");
         el.viewWheel.classList.add("hidden");
         el.viewPair.classList.remove("hidden");
         showPairError(data.error || "Tilkoblingen ble avsluttet.");
@@ -348,6 +408,9 @@
   // ---------------------------------------------------------------------------
   // EVENT WIRING
   // ---------------------------------------------------------------------------
+  window.addEventListener("resize", applyViewportRotation);
+  window.addEventListener("orientationchange", applyViewportRotation);
+
   el.formPairCode?.addEventListener("submit", (e) => {
     e.preventDefault();
     const code = (el.inputPairCode?.value || "").trim().toUpperCase();
@@ -388,6 +451,7 @@
   });
 
   el.btnSettingsToggle?.addEventListener("click", () => {
+    updateRotateButtonLabel();
     el.ctrlSettingsModal?.classList.remove("hidden");
   });
   el.btnCloseSettings?.addEventListener("click", () => {
@@ -397,12 +461,38 @@
     if (e.target === el.ctrlSettingsModal) el.ctrlSettingsModal.classList.add("hidden");
   });
 
+  el.btnRotateMode?.addEventListener("click", () => {
+    const order = ["right", "left", "auto"];
+    const nextIdx = (order.indexOf(state.rotatePref) + 1) % order.length;
+    state.rotatePref = order[nextIdx];
+    try { localStorage.setItem(ROT_STORAGE_KEY, state.rotatePref); } catch (_) {}
+    applyViewportRotation();
+    state.gyroZero = state.rawTiltDeg;
+    state.steer = 0;
+    updateWheelVisual(0);
+    vibrate(20);
+  });
+
   el.btnCalibrate?.addEventListener("click", () => {
     state.gyroZero = state.rawTiltDeg;
     state.steer = 0;
     updateWheelVisual(0);
     vibrate(30);
     el.ctrlSettingsModal?.classList.add("hidden");
+  });
+
+  // Quick double-tap on wheel visual re-centers gyro without opening settings
+  el.gyroVisualWrap?.addEventListener("pointerdown", () => {
+    const now = performance.now();
+    if (now - state.lastWheelTapAt < 320) {
+      state.gyroZero = state.rawTiltDeg;
+      state.steer = 0;
+      updateWheelVisual(0);
+      vibrate([20, 30, 20]);
+      state.lastWheelTapAt = 0;
+    } else {
+      state.lastWheelTapAt = now;
+    }
   });
 
   el.btnAutoGas?.addEventListener("click", () => {
@@ -424,17 +514,30 @@
       body: JSON.stringify({ controllerToken: state.controllerToken }),
     }).catch(() => {});
     state.controllerToken = null;
+    state.activeRotation = "none";
+    el.viewWheel.classList.remove("is-rotated-right", "is-rotated-left");
     el.viewWheel.classList.add("hidden");
     el.viewPair.classList.remove("hidden");
   });
 
-  // Touch Steering Pad multitouch
+  // Touch Steering Pad multitouch (maps axes properly when rotated ±90°)
   if (el.touchSteerPad) {
-    const updateTouchSteer = (clientX) => {
+    const updateTouchSteer = (e) => {
       const rect = el.touchSteerPad.getBoundingClientRect();
-      const center = rect.left + rect.width * 0.5;
-      const half = Math.max(40, rect.width * 0.42);
-      const norm = Math.max(-1, Math.min(1, (clientX - center) / half));
+      let norm = 0;
+      if (state.activeRotation === "right") {
+        const center = rect.top + rect.height * 0.5;
+        const half = Math.max(40, rect.height * 0.42);
+        norm = Math.max(-1, Math.min(1, (e.clientY - center) / half));
+      } else if (state.activeRotation === "left") {
+        const center = rect.top + rect.height * 0.5;
+        const half = Math.max(40, rect.height * 0.42);
+        norm = Math.max(-1, Math.min(1, -((e.clientY - center) / half)));
+      } else {
+        const center = rect.left + rect.width * 0.5;
+        const half = Math.max(40, rect.width * 0.42);
+        norm = Math.max(-1, Math.min(1, (e.clientX - center) / half));
+      }
       state.steer = norm;
       updateWheelVisual(norm);
     };
@@ -442,11 +545,11 @@
       e.preventDefault();
       state.touchSteerPtrId = e.pointerId;
       try { el.touchSteerPad.setPointerCapture(e.pointerId); } catch (_) {}
-      updateTouchSteer(e.clientX);
+      updateTouchSteer(e);
     });
     el.touchSteerPad.addEventListener("pointermove", (e) => {
       if (state.touchSteerPtrId !== e.pointerId) return;
-      updateTouchSteer(e.clientX);
+      updateTouchSteer(e);
     });
     const releaseSteer = (e) => {
       if (state.touchSteerPtrId !== e.pointerId) return;
@@ -465,6 +568,8 @@
   el.viewWheel?.addEventListener("selectstart", (e) => e.preventDefault());
   el.viewWheel?.addEventListener("contextmenu", (e) => e.preventDefault());
 
+  updateRotateButtonLabel();
+
   // Auto-pair if ?pair=XXXX is in query string
   const params = new URLSearchParams(window.location.search);
   const autoPair = (params.get("pair") || "").trim().toUpperCase();
@@ -473,4 +578,3 @@
     performPair({ pairCode: autoPair });
   }
 })();
-
