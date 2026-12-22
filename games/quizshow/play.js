@@ -51,8 +51,11 @@
     lastKey: "",
     toastTimer: null,
     pollTimer: null,
+    pollInFlight: false,
+    actionInFlight: false,
+    lastVersion: 0,
     draftOrder: null,
-    draftOrderRound: 0,
+    draftOrderKey: "",
     zwapMySlot: null,
     zwapTargetPlayer: null,
     zwapTargetSlot: null,
@@ -95,7 +98,11 @@
   async function apiGet(url) {
     const res = await fetch(url, { cache: "no-store" });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(data.error || `HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
     return data;
   }
 
@@ -106,11 +113,25 @@
       body: JSON.stringify(body || {}),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(data.error || `HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
     return data;
   }
 
+  function applyPlayerState(st) {
+    if (!st) return;
+    if (typeof st.version === "number" && st.version < app.lastVersion) return;
+    app.lastVersion = st.version || app.lastVersion;
+    app.state = st;
+    render();
+  }
+
   async function sendAction(action, payload = {}) {
+    if (app.actionInFlight) return false;
+    app.actionInFlight = true;
     try {
       const res = await apiPost("/api/quizshow/action", {
         roomCode: app.roomCode,
@@ -118,12 +139,17 @@
         action,
         payload,
       });
-      app.state = res.state;
-      render();
+      applyPlayerState(res.state);
       return true;
     } catch (err) {
-      showToast(err.message);
+      if (action === "buzz" && String(err.message).includes("ikke åpen")) {
+        showToast("For sent! Noen andre buzzet inn først.");
+      } else {
+        showToast(err.message);
+      }
       return false;
+    } finally {
+      app.actionInFlight = false;
     }
   }
 
@@ -160,7 +186,11 @@
     el.hudAvatarWrap.innerHTML = avatarImg(me.avatar, me.color, 30);
     el.hudName.textContent = me.name || "Spiller";
     el.hudVip.classList.toggle("hidden", !me.isVip);
-    el.hudScore.textContent = `${me.score ?? 0} p`;
+    if (st.modeId === "bezzerwizzer" && st.game && typeof st.game.goalSpaces === "number" && st.status === "playing") {
+      el.hudScore.textContent = `Felt ${st.game.myPosition ?? 0}/${st.game.goalSpaces}`;
+    } else {
+      el.hudScore.textContent = `${me.score ?? 0} p`;
+    }
     el.hudRoom.textContent = st.roomCode || "----";
   }
 
@@ -230,6 +260,7 @@
         clearInterval(app.pollTimer);
         app.roomCode = "";
         app.playerId = "";
+        app.lastVersion = 0;
         app.lastKey = "";
         el.viewShell.classList.add("hidden");
         el.viewJoin.classList.remove("hidden");
@@ -260,9 +291,11 @@
         </div>
       `;
       el.qpMain.querySelectorAll("[data-choice]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           vibrate(25);
-          sendAction("submit_answer", { answer: btn.dataset.choice });
+          el.qpMain.querySelectorAll("[data-choice]").forEach((b) => (b.disabled = true));
+          const ok = await sendAction("submit_answer", { answer: btn.dataset.choice });
+          if (!ok) el.qpMain.querySelectorAll("[data-choice]").forEach((b) => (b.disabled = false));
         });
       });
       return;
@@ -333,9 +366,13 @@
     if (!g) return;
     updateTimerLine(g.timeLeft, g.phaseDuration);
 
-    const key = `j:${g.phase}:${g.isController}:${g.isBuzzed}:${g.canBuzz}:${g.hasAttempted}:${g.activeClue?.tileKey || ""}:${g.final?.hasWagered}:${g.final?.hasAnswered}:${g.reveal?.winnerId || ""}:${(g.board || []).map((c) => c.tiles.map((t) => (t.used ? 1 : 0)).join("")).join("|")}`;
+    const key = `j:${g.phase}:${g.isController}:${g.isBuzzed}:${g.canBuzz}:${g.hasAttempted}:${g.activeClue?.tileKey || ""}:${g.final?.hasWagered}:${g.final?.hasAnswered}:${g.reveal?.winnerId || ""}:${g.reveal?.correct}:${g.reveal?.delta}:${(g.board || []).map((c) => c.tiles.map((t) => (t.used ? 1 : 0)).join("")).join("|")}`;
     if (key === app.lastKey) return;
     app.lastKey = key;
+
+    if (g.phase !== "daily_double_wager" && g.phase !== "final_wager") {
+      app.wagerVal = null;
+    }
 
     if (g.phase === "board") {
       if (g.isController && (g.board || []).length) {
@@ -482,17 +519,24 @@
     if (!g) return;
     updateTimerLine(g.timeLeft, g.phaseDuration);
 
+    if (g.phase !== "zwap_phase") {
+      app.zwapMySlot = null;
+      app.zwapTargetPlayer = null;
+      app.zwapTargetSlot = null;
+    }
+
     if (g.phase === "round_order") {
       if (g.orderLocked) {
-        const key = `b:order_locked:${g.roundNum}`;
+        const key = `b:order_locked:${g.roundNum}:${g.myPosition}`;
         if (key === app.lastKey) return;
         app.lastKey = key;
-        el.qpMain.innerHTML = `<div class="qp-card"><div class="qp-kicker">Runde ${g.roundNum}/${g.totalRounds}</div><div class="qp-title">Rekkefølge låst!</div></div>`;
+        el.qpMain.innerHTML = `<div class="qp-card"><div class="qp-kicker">Runde ${g.roundNum} • Mål ${g.goalSpaces} felt</div><div class="qp-title">Rekkefølge låst!</div><div class="qp-subtitle">Du er på felt ${g.myPosition} av ${g.goalSpaces}</div></div>`;
         return;
       }
 
-      if (app.draftOrderRound !== g.roundNum || !app.draftOrder) {
-        app.draftOrderRound = g.roundNum;
+      const trackSig = `${g.roundNum}:${(g.myTrack || []).map((t) => t.id).sort().join(",")}`;
+      if (app.draftOrderKey !== trackSig || !app.draftOrder) {
+        app.draftOrderKey = trackSig;
         app.draftOrder = (g.myTrack || []).map((t) => t.id);
       }
 
@@ -503,9 +547,9 @@
       const byId = Object.fromEntries((g.myTrack || []).map((t) => [t.id, t]));
       el.qpMain.innerHTML = `
         <div class="qp-card">
-          <div class="qp-kicker">Runde ${g.roundNum}/${g.totalRounds}</div>
+          <div class="qp-kicker">Runde ${g.roundNum} • Mål ${g.goalSpaces} felt</div>
           <div class="qp-title">Ranger kategoriene</div>
-          <div class="qp-subtitle">Sett kategorien du kan BEST på <strong>4p</strong>.</div>
+          <div class="qp-subtitle">Sett kategorien du kan BEST på <strong>4 felt</strong>.</div>
           <div class="qp-timer-line"><div class="qp-timer-fill" style="width:100%"></div></div>
           <div class="qp-rank-list">
             ${app.draftOrder
@@ -639,7 +683,7 @@
 
     if (g.phase === "question") {
       const q = g.activeQuestion || {};
-      const key = `b:q:${g.roundNum}:${g.slotPoints}:${g.activePlayerName}:${g.isActivePlayer}:${g.hasPlayedBzw}:${g.canPlayBzw}:${g.bzwLeft}`;
+      const key = `b:q:${g.roundNum}:${g.slotPoints}:${g.activePlayerId || ""}:${q.id || ""}:${g.isActivePlayer}:${g.hasPlayedBzw}:${g.canPlayBzw}:${g.bzwLeft}`;
       if (key === app.lastKey) return;
       app.lastKey = key;
 
@@ -687,23 +731,24 @@
 
     if (g.phase === "turn_reveal" && g.reveal) {
       const rv = g.reveal;
-      const key = `b:rev:${rv.activePlayerId}:${rv.slotPoints}:${rv.correct}:${rv.myBzwResult?.correct}`;
+      const key = `b:rev:${rv.activePlayerId}:${rv.slotPoints}:${rv.correct}:${rv.delta}:${rv.reachedGoal}:${rv.myBzwResult?.correct}:${rv.myBzwResult?.blocked}`;
       if (key === app.lastKey) return;
       app.lastKey = key;
       let cls = "neutral", txt = `Fasit: ${rv.answer}`;
       if (rv.activePlayerId === st.me.id) {
         cls = rv.correct ? "good" : "bad";
-        txt = rv.correct ? `+${rv.delta} poeng!` : "0 poeng";
+        txt = rv.correct ? `+${rv.delta} felt!` : "0 felt";
       } else if (rv.myBzwResult) {
         cls = rv.myBzwResult.correct ? "good" : "bad";
-        txt = rv.myBzwResult.blocked ? "BZW blokkert" : (rv.myBzwResult.correct ? "BZW +2 poeng!" : "BZW bom");
+        txt = rv.myBzwResult.blocked ? "BZW blokkert" : (rv.myBzwResult.correct ? "BZW +2 felt!" : "BZW bom");
       }
       el.qpMain.innerHTML = `
         <div class="qp-card">
+          ${rv.reachedGoal ? `<div class="qp-kicker">MÅL! ${esc((rv.goalWinners || []).join(", "))} er i mål!</div>` : `<div class="qp-kicker">Felt ${g.myPosition} / ${g.goalSpaces}</div>`}
           <div class="qp-result-badge ${cls}">${esc(txt)}</div>
           <div class="qp-subtitle">Riktig svar</div>
           <div class="qp-title">${esc(rv.answer)}</div>
-          ${st.me.isVip ? `<button type="button" class="qp-btn-primary" id="btnBzwVipNext">Neste →</button>` : ""}
+          ${st.me.isVip ? `<button type="button" class="qp-btn-primary" id="btnBzwVipNext">${rv.reachedGoal ? "Vis vinneren! →" : "Neste →"}</button>` : ""}
         </div>
       `;
       const nBtn = document.getElementById("btnBzwVipNext");
@@ -714,7 +759,7 @@
   function renderFinished(st) {
     const lb = st.game?.leaderboard || [];
     const rank = lb.findIndex((r) => r.id === st.me.id) + 1;
-    const key = `fin:${rank}:${st.me.score}`;
+    const key = `fin:${rank}:${st.me.score}:${st.me.isVip}`;
     if (key === app.lastKey) return;
     app.lastKey = key;
     el.qpMain.innerHTML = `
@@ -727,8 +772,16 @@
         </div>
         <div class="qp-title">${rank > 0 ? `${rank}. plass!` : "Bra spilt!"}</div>
         <div class="qp-wager-val">${st.me.score} p</div>
+        ${st.me.isVip ? `
+          <button type="button" class="qp-btn-primary" id="btnVipPlayAgain">Spill igjen!</button>
+          <button type="button" class="qp-btn-secondary" id="btnVipReturnLobby">Tilbake til lobby</button>
+        ` : `<div class="qp-subtitle">Venter på verten eller VIP…</div>`}
       </div>
     `;
+    const pa = document.getElementById("btnVipPlayAgain");
+    if (pa) pa.addEventListener("click", () => sendAction("play_again"));
+    const rl = document.getElementById("btnVipReturnLobby");
+    if (rl) rl.addEventListener("click", () => sendAction("return_lobby"));
   }
 
   function render() {
@@ -740,7 +793,11 @@
 
     if (st.status === "lobby") {
       app.draftOrder = null;
-      app.draftOrderRound = 0;
+      app.draftOrderKey = "";
+      app.wagerVal = null;
+      app.zwapMySlot = null;
+      app.zwapTargetPlayer = null;
+      app.zwapTargetSlot = null;
       renderLobby(st);
     } else if (st.status === "finished") {
       renderFinished(st);
@@ -752,21 +809,25 @@
   }
 
   async function poll() {
-    if (!app.roomCode || !app.playerId) return;
+    if (!app.roomCode || !app.playerId || app.pollInFlight) return;
+    app.pollInFlight = true;
     try {
-      app.state = await apiGet(
+      const st = await apiGet(
         `/api/quizshow/player-state?room=${encodeURIComponent(app.roomCode)}&playerId=${encodeURIComponent(app.playerId)}`
       );
-      render();
+      applyPlayerState(st);
     } catch (err) {
-      if (String(err.message).includes("ikke funnet") || String(err.message).includes("finnes ikke")) {
+      if (err && err.status === 404) {
         clearInterval(app.pollTimer);
         sessionStorage.removeItem(SESSION_KEY);
+        app.lastVersion = 0;
         el.viewShell.classList.add("hidden");
         el.viewJoin.classList.remove("hidden");
         el.joinError.textContent = "Koblingen til rommet ble avsluttet. Bli med på nytt.";
         el.joinError.classList.remove("hidden");
       }
+    } finally {
+      app.pollInFlight = false;
     }
   }
 
@@ -799,6 +860,7 @@
       });
       app.roomCode = res.roomCode;
       app.playerId = res.playerId;
+      app.lastVersion = res.state?.version || 0;
       app.state = res.state;
       app.lastKey = "";
       saveSession();

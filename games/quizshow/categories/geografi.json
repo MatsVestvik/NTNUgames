@@ -81,7 +81,7 @@
     {
       "id": "geo_9",
       "difficulty": 5,
-      "question": "Hva er verdens høyeste ubestegne eller dypeste innsjø – mer spesifikt: hva heter verdens dypeste innsjø?",
+      "question": "Hva heter verdens dypeste innsjø?",
       "answer": "Bajkalsjøen",
       "accepted": ["Bajkalsjøen", "Baikal", "Bajkal", "Lake Baikal"],
       "choices": ["Bajkalsjøen", "Tanganyikasjøen", "Kaspihavet", "Viktoriasjøen"],

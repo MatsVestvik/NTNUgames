@@ -24,8 +24,8 @@ SLOT_POINTS = [1, 2, 3, 4]
 class BezzerwizzerMode(BaseQuizMode):
     mode_id = "bezzerwizzer"
     name = "Bezzerwizzer"
-    tagline = "Ranger, ZWAP og stjel med BZW"
-    description = "Ranger 4 kategorier fra 1 til 4 poeng, bytt motstanderes kategorier med ZWAP og stjel poeng med BZW-brikker."
+    tagline = "Brettspill, ZWAP og BZW-stjel"
+    description = "Ranger 4 kategorier fra 1 til 4 poeng, rykk fremover på spillbrettet og vær førstemann i mål!"
     min_players = 1
     recommended_players = "2–8"
     max_players = 12
@@ -42,7 +42,7 @@ class BezzerwizzerMode(BaseQuizMode):
         self.selected_categories: List[str] = []
 
         self.round_num: int = 1
-        self.total_rounds: int = 3
+        self.goal_spaces: int = 20
         self.phase: str = "round_order"
         # round_order | zwap_phase | zwap_banner | question | judging | bzw_steal | turn_reveal | finished
 
@@ -81,7 +81,7 @@ class BezzerwizzerMode(BaseQuizMode):
     @classmethod
     def default_settings(cls) -> Dict[str, Any]:
         return {
-            "rounds": 3,
+            "goalSpaces": 20,
             "answerMode": "choice",
             "tactics": True,
             "answerSeconds": 25,
@@ -91,13 +91,13 @@ class BezzerwizzerMode(BaseQuizMode):
     def settings_schema(cls) -> List[Dict[str, Any]]:
         return [
             {
-                "key": "rounds",
-                "label": "Antall runder",
+                "key": "goalSpaces",
+                "label": "Banelengde (førstemann i mål)",
                 "type": "select",
                 "options": [
-                    {"value": 2, "label": "2 runder (8 spm per spiller)"},
-                    {"value": 3, "label": "3 runder (12 spm per spiller)"},
-                    {"value": 4, "label": "4 runder (16 spm per spiller)"},
+                    {"value": 12, "label": "12 felt (Kort)"},
+                    {"value": 20, "label": "20 felt (Klassisk)"},
+                    {"value": 30, "label": "30 felt (Lang)"},
                 ],
             },
             {
@@ -131,8 +131,8 @@ class BezzerwizzerMode(BaseQuizMode):
         s = cls.default_settings()
         if not isinstance(raw, dict):
             return s
-        if raw.get("rounds") in (2, 3, 4, "2", "3", "4"):
-            s["rounds"] = int(raw["rounds"])
+        if raw.get("goalSpaces") in (12, 20, 30, "12", "20", "30"):
+            s["goalSpaces"] = int(raw["goalSpaces"])
         if raw.get("answerMode") in ("choice", "text"):
             s["answerMode"] = raw["answerMode"]
         if raw.get("answerSeconds") in (20, 25, 30, "20", "25", "30"):
@@ -208,7 +208,13 @@ class BezzerwizzerMode(BaseQuizMode):
         self.phase = "round_order"
         self._set_timer(now, 35.0)
         self._emit_sound("start")
-        self._emit_toast(f"Runde {self.round_num} av {self.total_rounds}: Ranger kategoriene dine fra 1p til 4p!")
+        self._emit_toast(f"Runde {self.round_num}: Ranger kategoriene dine (Mål: {self.goal_spaces} felt)!")
+
+    def _board_position(self, player_id: str) -> int:
+        return min(self.goal_spaces, max(0, int(self.scores.get(player_id, 0))))
+
+    def _goal_winners(self) -> List[str]:
+        return [p["name"] for p in self.players if self.scores.get(p["id"], 0) >= self.goal_spaces]
 
     def start(
         self,
@@ -226,7 +232,7 @@ class BezzerwizzerMode(BaseQuizMode):
         self.used_ids = used_ids
         self.selected_categories = list(selected_categories)
         self.round_num = 1
-        self.total_rounds = self.settings["rounds"]
+        self.goal_spaces = int(self.settings["goalSpaces"])
         self._deal_round(now)
 
     def _enter_zwap_or_questions(self, now: float) -> None:
@@ -249,12 +255,12 @@ class BezzerwizzerMode(BaseQuizMode):
             self._set_timer(now, 18.0)
 
     def _start_turn(self, now: float) -> None:
+        if self._goal_winners():
+            self.phase = "finished"
+            self._set_timer(now, 0.0)
+            self._emit_sound("finish")
+            return
         if self.slot_idx >= 4:
-            if self.round_num >= self.total_rounds:
-                self.phase = "finished"
-                self._set_timer(now, 0.0)
-                self._emit_sound("finish")
-                return
             self.round_num += 1
             self._deal_round(now)
             return
@@ -285,6 +291,11 @@ class BezzerwizzerMode(BaseQuizMode):
         self._emit_sound("tile_open")
 
     def _advance_turn(self, now: float) -> None:
+        if self._goal_winners():
+            self.phase = "finished"
+            self._set_timer(now, 0.0)
+            self._emit_sound("finish")
+            return
         self.player_turn_idx += 1
         if self.player_turn_idx >= len(self.turn_order):
             self.player_turn_idx = 0
@@ -320,6 +331,7 @@ class BezzerwizzerMode(BaseQuizMode):
             if self.slot_idx < len(track):
                 track[self.slot_idx]["status"] = "correct"
             self._consume_bzw_tiles()
+            winners = self._goal_winners()
             self.last_reveal = {
                 "activePlayerId": pid,
                 "activePlayerName": self.player_map[pid]["name"],
@@ -333,6 +345,8 @@ class BezzerwizzerMode(BaseQuizMode):
                 "correct": True,
                 "matchType": match_type,
                 "delta": pts,
+                "reachedGoal": bool(winners),
+                "goalWinners": winners,
                 "bzwResults": [
                     {
                         "playerId": bid,
@@ -347,8 +361,10 @@ class BezzerwizzerMode(BaseQuizMode):
                 "canOverride": self.settings["answerMode"] == "text",
             }
             self.phase = "turn_reveal"
-            self._set_timer(now, 6.5)
-            self._emit_sound("correct")
+            self._set_timer(now, 7.5 if winners else 6.5)
+            self._emit_sound("finish" if winners else "correct")
+            if winners:
+                self._emit_toast(f"MÅL! {', '.join(winners)} nådde målstreken!")
         else:
             self.active_delta = 0
             self.stats[pid]["wrong"] += 1
@@ -375,6 +391,8 @@ class BezzerwizzerMode(BaseQuizMode):
                     "correct": False,
                     "matchType": match_type,
                     "delta": 0,
+                    "reachedGoal": False,
+                    "goalWinners": [],
                     "bzwResults": [],
                     "canOverride": self.settings["answerMode"] == "text",
                 }
@@ -407,6 +425,7 @@ class BezzerwizzerMode(BaseQuizMode):
                 "blocked": False,
             })
 
+        winners = self._goal_winners()
         self.last_reveal = {
             "activePlayerId": pid,
             "activePlayerName": self.player_map.get(pid, {}).get("name", "Spiller"),
@@ -420,12 +439,16 @@ class BezzerwizzerMode(BaseQuizMode):
             "correct": False,
             "matchType": "wrong",
             "delta": 0,
+            "reachedGoal": bool(winners),
+            "goalWinners": winners,
             "bzwResults": bzw_results,
             "canOverride": self.settings["answerMode"] == "text",
         }
         self.phase = "turn_reveal"
         self._set_timer(now, 7.5)
-        self._emit_sound("correct" if any_steal else "wrong")
+        self._emit_sound("finish" if winners else ("correct" if any_steal else "wrong"))
+        if winners:
+            self._emit_toast(f"MÅL! {', '.join(winners)} nådde målstreken!")
 
     def tick(self, now: float) -> bool:
         if self.phase == "finished":
@@ -585,6 +608,7 @@ class BezzerwizzerMode(BaseQuizMode):
                         "playerName": self.player_map[player_id]["name"],
                         "submitted": text,
                         "expected": (self.current_question or {}).get("answer", ""),
+                        "hideExpected": bool(self.bzw_players),
                         "similarity": check["similarity"],
                     }
                     self.phase = "judging"
@@ -647,9 +671,23 @@ class BezzerwizzerMode(BaseQuizMode):
                 self.stats[pid]["correct"] += 1
                 self.last_reveal["correct"] = True
                 self.last_reveal["delta"] = pts
+                # Revoke any BZW steal points granted on this turn since active player was actually right
+                for bres in self.last_reveal.get("bzwResults") or []:
+                    if bres.get("correct") and bres.get("delta", 0) > 0:
+                        bid = bres["playerId"]
+                        self.scores[bid] = self.scores.get(bid, 0) - int(bres["delta"])
+                        if bid in self.stats:
+                            self.stats[bid]["steals"] = max(0, self.stats[bid]["steals"] - 1)
+                            self.stats[bid]["correct"] = max(0, self.stats[bid]["correct"] - 1)
+                    bres["correct"] = False
+                    bres["delta"] = 0
+                    bres["blocked"] = True
                 if self.slot_idx < len(self.player_tracks.get(pid, [])):
                     self.player_tracks[pid][self.slot_idx]["status"] = "correct"
                 self._emit_sound("correct")
+            winners = self._goal_winners()
+            self.last_reveal["reachedGoal"] = bool(winners)
+            self.last_reveal["goalWinners"] = winners
             self._set_timer(now, 6.0)
             return True, None
 
@@ -683,6 +721,7 @@ class BezzerwizzerMode(BaseQuizMode):
                 "color": p["color"],
                 "avatar": p.get("avatar"),
                 "score": self.scores.get(pid, 0),
+                "position": self._board_position(pid),
                 "correct": st.get("correct", 0),
                 "wrong": st.get("wrong", 0),
                 "steals": st.get("steals", 0),
@@ -702,6 +741,7 @@ class BezzerwizzerMode(BaseQuizMode):
                 "color": p["color"],
                 "avatar": p.get("avatar"),
                 "score": self.scores.get(pid, 0),
+                "position": self._board_position(pid),
                 "locked": pid in self.locked_order_ids,
                 "zwapLeft": self.zwap_left.get(pid, 0),
                 "bzwLeft": self.bzw_left.get(pid, 0),
@@ -736,12 +776,19 @@ class BezzerwizzerMode(BaseQuizMode):
                 "choices": q["choices"] if (self.settings["answerMode"] == "choice" and self.phase in ("question", "bzw_steal")) else [],
             }
 
+        pending_judging_pub = None
+        if self.phase == "judging" and self.pending_judging:
+            pending_judging_pub = dict(self.pending_judging)
+            if pending_judging_pub.get("hideExpected"):
+                pending_judging_pub["expected"] = None
+
         return {
             "modeId": self.mode_id,
             "phase": self.phase,
             "settings": self.settings,
             "roundNum": self.round_num,
-            "totalRounds": self.total_rounds,
+            "goalSpaces": self.goal_spaces,
+            "positions": {pid: self._board_position(pid) for pid in self.scores},
             "slotPoints": SLOT_POINTS[self.slot_idx] if self.slot_idx < 4 else 4,
             "tracks": self._serialize_tracks(hide_unrevealed_for_order=(self.phase == "round_order")),
             "lockedOrderIds": list(self.locked_order_ids),
@@ -758,7 +805,7 @@ class BezzerwizzerMode(BaseQuizMode):
                 {"id": bid, "name": self.player_map.get(bid, {}).get("name", "Spiller"), "answered": bid in self.bzw_answers}
                 for bid in self.bzw_players
             ],
-            "pendingJudging": self.pending_judging if self.phase == "judging" else None,
+            "pendingJudging": pending_judging_pub,
             "reveal": self.last_reveal if self.phase == "turn_reveal" else None,
             "timeLeft": max(0.0, round(self.phase_ends_at - now, 2)) if self.phase_ends_at > 0 else 0.0,
             "phaseDuration": self.phase_duration,
@@ -827,7 +874,8 @@ class BezzerwizzerMode(BaseQuizMode):
             "phase": self.phase,
             "answerMode": self.settings["answerMode"],
             "roundNum": self.round_num,
-            "totalRounds": self.total_rounds,
+            "goalSpaces": self.goal_spaces,
+            "myPosition": self._board_position(player_id),
             "slotPoints": SLOT_POINTS[self.slot_idx] if self.slot_idx < 4 else 4,
             "myTrack": my_track,
             "orderLocked": player_id in self.locked_order_ids,
@@ -838,8 +886,10 @@ class BezzerwizzerMode(BaseQuizMode):
             "opponentsTracks": opponents_tracks,
             "lastZwap": self.last_zwap_info if self.phase == "zwap_banner" else None,
             "isActivePlayer": is_active,
+            "activePlayerId": self.active_player_id,
             "activePlayerName": self.player_map.get(self.active_player_id or "", {}).get("name"),
             "activeQuestion": {
+                "id": q["id"],
                 "categoryName": q["categoryName"],
                 "categoryColor": q["categoryColor"],
                 "points": SLOT_POINTS[self.slot_idx],
@@ -864,6 +914,8 @@ class BezzerwizzerMode(BaseQuizMode):
                 "answer": self.last_reveal["answer"],
                 "correct": self.last_reveal["correct"],
                 "delta": self.last_reveal["delta"],
+                "reachedGoal": bool(self.last_reveal.get("reachedGoal")),
+                "goalWinners": list(self.last_reveal.get("goalWinners") or []),
                 "myBzwResult": my_bzw_res,
             } if (self.phase == "turn_reveal" and self.last_reveal) else None,
             "timeLeft": max(0.0, round(self.phase_ends_at - now, 2)) if self.phase_ends_at > 0 else 0.0,

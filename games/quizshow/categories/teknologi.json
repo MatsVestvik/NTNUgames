@@ -18,7 +18,7 @@
     {
       "id": "tek_2",
       "difficulty": 1,
-      "question": "Hvilket tallsystem bruker datamaskiner internt (kun sifferene 0 og 1)?",
+      "question": "Hvilket tallsystem bruker datamaskiner internt (kun sifrene 0 og 1)?",
       "answer": "Binært",
       "accepted": ["Binært", "Binært tallsystem", "Totallsystemet", "Binary", "Base 2"],
       "choices": ["Binært", "Heksadesimalt", "Oktalt", "Desimalt"],

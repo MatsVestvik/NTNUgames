@@ -207,6 +207,15 @@ class QuizshowRoom:
             if len(self.players) >= 12:
                 return None, "Rommet er fullt (maks 12 spillere)."
 
+            # Disambiguate duplicate names among active players
+            existing_lower = {op["name"].lower() for op in self.players.values()}
+            unique_name = clean_name
+            suffix = 2
+            while unique_name.lower() in existing_lower:
+                tag = f" {suffix}"
+                unique_name = clean_name[: max(1, 18 - len(tag))] + tag
+                suffix += 1
+
             taken_colors = {p["color"] for p in self.players.values()}
             pid = uuid.uuid4().hex[:12]
             preferred = color or (_extract_color_from_avatar(avatar, "") if avatar else None)
@@ -216,7 +225,7 @@ class QuizshowRoom:
                 chosen_color = _extract_color_from_avatar(chosen_avatar, chosen_color)
             self.players[pid] = {
                 "id": pid,
-                "name": clean_name,
+                "name": unique_name,
                 "color": chosen_color,
                 "avatar": chosen_avatar,
                 "lastSeen": now,
@@ -247,6 +256,8 @@ class QuizshowRoom:
     def kick_player(self, target_id: str) -> Tuple[bool, Optional[str]]:
         now = time.time()
         with self.lock:
+            if self.status == "playing":
+                return False, "Kan bare fjerne spillere i lobbyen."
             if target_id not in self.players:
                 return False, "Spilleren finnes ikke."
             self.players.pop(target_id, None)
@@ -341,6 +352,11 @@ class QuizshowRoom:
 
             if action == "start_game" and player_id == self.vip_id and self.status == "lobby":
                 return self.start_game()
+            if action == "play_again" and player_id == self.vip_id and self.status == "finished":
+                return self.start_game()
+            if action == "return_lobby" and player_id == self.vip_id and self.status in ("playing", "finished"):
+                self.return_lobby()
+                return True, None
             if action == "next" and player_id == self.vip_id and self.engine:
                 ok, err = self.engine.handle_host_action("next", payload, now)
                 if ok:

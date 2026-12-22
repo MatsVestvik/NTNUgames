@@ -72,6 +72,15 @@
     lastQrUrl: "",
     toastTimer: null,
     pollTimer: null,
+    pollInFlight: false,
+    actionInFlight: false,
+    lastVersion: 0,
+    recreatingRoom: false,
+    bzwBoardGoal: 0,
+    bzwBoardCoords: [],
+    bzwPawnPos: {},
+    bzwPawnTimers: {},
+    bzwPawnEls: {},
   };
 
   const el = {
@@ -118,6 +127,7 @@
     jeopardyScoreboard: document.getElementById("jeopardyScoreboard"),
 
     viewBezzerwizzer: document.getElementById("viewBezzerwizzer"),
+    bzwBoardWrap: document.getElementById("bzwBoardWrap"),
     bzwStage: document.getElementById("bzwStage"),
     bzwScoreboard: document.getElementById("bzwScoreboard"),
 
@@ -213,6 +223,14 @@
         playTone(740, 0.11, "triangle", 0.09, 0);
         playTone(987.77, 0.2, "triangle", 0.09, 0.09);
         break;
+      case "hop":
+        playTone(480, 0.07, "triangle", 0.06, 0);
+        playTone(620, 0.08, "triangle", 0.05, 0.04);
+        break;
+      case "judge":
+        playTone(523.25, 0.12, "sine", 0.08, 0);
+        playTone(698.46, 0.18, "sine", 0.08, 0.1);
+        break;
       case "finish":
         playTone(523.25, 0.16, "triangle", 0.1, 0);
         playTone(659.25, 0.16, "triangle", 0.1, 0.12);
@@ -274,7 +292,11 @@
   async function apiGet(url) {
     const res = await fetch(url, { cache: "no-store" });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(data.error || `HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
     return data;
   }
 
@@ -302,6 +324,7 @@
         app.roomCode = tryCode;
         app.hostToken = (saved && saved.roomCode === tryCode && saved.hostToken) || "";
         app.state = st;
+        app.lastVersion = st.version || 0;
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken }));
         if (urlRoom !== app.roomCode) {
           window.history.replaceState({}, "", `/quizshow/?room=${encodeURIComponent(app.roomCode)}`);
@@ -314,12 +337,28 @@
     app.roomCode = created.roomCode;
     app.hostToken = created.hostToken;
     app.state = created.state;
+    app.lastVersion = created.state?.version || 0;
+    app.lastLobbyKey = "";
+    app.lastDrawerKey = "";
+    app.lastStageKey = "";
+    app.lastFinishedKey = "";
+    app.lastToastSeq = 0;
+    app.lastSoundSeq = 0;
+    app.lastQrUrl = "";
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken }));
     window.history.replaceState({}, "", `/quizshow/?room=${encodeURIComponent(app.roomCode)}`);
   }
 
   function currentModeMeta(modeId) {
     return app.meta.modes.find((m) => m.id === modeId) || app.meta.modes[0] || null;
+  }
+
+  function applyHostState(st) {
+    if (!st) return;
+    if (typeof st.version === "number" && st.version < app.lastVersion) return;
+    app.lastVersion = st.version || app.lastVersion;
+    app.state = st;
+    render();
   }
 
   async function updateSettings(patch) {
@@ -329,8 +368,7 @@
         hostToken: app.hostToken,
         ...patch,
       });
-      app.state = res.state;
-      render();
+      applyHostState(res.state);
     } catch (err) {
       showToast(err.message);
     }
@@ -344,8 +382,7 @@
         action,
         payload,
       });
-      app.state = res.state;
-      render();
+      applyHostState(res.state);
     } catch (err) {
       showToast(err.message);
     }
@@ -503,7 +540,7 @@
       bits.push(`${ms.categoryCount || 5}×5 brett`);
       if (ms.dailyDouble) bits.push("Daily Double");
     } else if (st.modeId === "bezzerwizzer") {
-      bits.push(`${ms.rounds || 3} runder`);
+      bits.push(`Mål: ${ms.goalSpaces || 20} felt`);
       if (ms.tactics) bits.push("ZWAP & BZW");
     }
     return bits.join(" • ");
@@ -715,7 +752,7 @@
             <div class="qs-judge-box">
               <div class="qs-subtle">${esc(pj.playerName)} svarte:</div>
               <div class="qs-judge-quote">«${esc(pj.submitted)}»</div>
-              <div class="qs-subtle">Fasit: <strong>${esc(pj.expected)}</strong></div>
+              <div class="qs-subtle">${pj.expected ? `Fasit: <strong>${esc(pj.expected)}</strong>` : "Fasit skjult (andre kan fortsatt svare)"}</div>
               <div class="qs-host-actions">
                 <button type="button" class="qs-action-btn good" id="btnJudgeApprove">Godkjenn</button>
                 <button type="button" class="qs-action-btn bad" id="btnJudgeReject">Feil</button>
@@ -797,6 +834,16 @@
           ${g.phase === "final_answer" ? `
             <div class="qs-clue-meta">${esc(cat.name || "")}</div>
             <div class="qs-clue-text">${esc(f.question || "")}</div>
+            ${(f.choices || []).length === 4 ? `
+              <div class="qs-choices-preview">
+                ${f.choices.map((ch, i) => `
+                  <div class="qs-choice-chip">
+                    <span class="qs-choice-letter c${i}">${"ABCD"[i]}</span>
+                    <span>${esc(ch)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
             <div class="qs-progress-pills">
               ${players.map((p) => {
                 const done = (f.answeredIds || []).includes(p.id);
@@ -861,9 +908,188 @@
     `;
   }
 
+  function clearBzwBoard() {
+    Object.values(app.bzwPawnTimers).forEach((id) => clearTimeout(id));
+    app.bzwPawnTimers = {};
+    app.bzwPawnPos = {};
+    app.bzwPawnEls = {};
+    app.bzwBoardGoal = 0;
+    app.bzwBoardCoords = [];
+    if (el.bzwBoardWrap) el.bzwBoardWrap.innerHTML = "";
+  }
+
+  function computeSerpentineCoords(goalSpaces) {
+    // 2 rows for <= 20 spaces, 3 rows for > 20 spaces (normalized 0..100 coordinates)
+    const total = goalSpaces + 1; // spaces 0..goalSpaces
+    const rows = goalSpaces <= 20 ? 2 : 3;
+    const perRow = Math.ceil(total / rows);
+    const padX = 7.5;
+    const spanX = 100 - padX * 2;
+    const padY = rows === 2 ? 29 : 21;
+    const spanY = rows === 2 ? 42 : 58;
+    const coords = [];
+    for (let i = 0; i < total; i++) {
+      const row = Math.floor(i / perRow);
+      const colRaw = i % perRow;
+      const col = row % 2 === 0 ? colRaw : perRow - 1 - colRaw;
+      const denom = Math.max(1, perRow - 1);
+      const x = padX + (col / denom) * spanX;
+      const y = padY + (rows > 1 ? (row / (rows - 1)) * spanY : 0);
+      coords.push({ x, y, i, row });
+    }
+    return { coords, rows };
+  }
+
+  function buildSvgPath(coords) {
+    if (!coords.length) return "";
+    let d = `M ${coords[0].x.toFixed(2)} ${coords[0].y.toFixed(2)}`;
+    for (let i = 1; i < coords.length; i++) {
+      const prev = coords[i - 1];
+      const cur = coords[i];
+      if (prev.row !== cur.row) {
+        const bulge = prev.x > 50 ? 6 : -6;
+        const cx = prev.x + bulge;
+        d += ` C ${cx.toFixed(2)} ${prev.y.toFixed(2)}, ${cx.toFixed(2)} ${cur.y.toFixed(2)}, ${cur.x.toFixed(2)} ${cur.y.toFixed(2)}`;
+      } else {
+        d += ` L ${cur.x.toFixed(2)} ${cur.y.toFixed(2)}`;
+      }
+    }
+    return d;
+  }
+
+  function positionBzwPawns(players, highlightId) {
+    const field = el.bzwBoardWrap.querySelector(".qs-bzw-board-field");
+    if (!field || !app.bzwBoardCoords.length) return;
+    const maxIdx = app.bzwBoardCoords.length - 1;
+
+    // Group visual positions to fan overlapping pawns cleanly
+    const groups = {};
+    for (const p of players) {
+      const pos = Math.max(0, Math.min(maxIdx, app.bzwPawnPos[p.id] ?? 0));
+      (groups[pos] ||= []).push(p.id);
+    }
+
+    for (const p of players) {
+      const pawn = app.bzwPawnEls[p.id];
+      if (!pawn) continue;
+      const pos = Math.max(0, Math.min(maxIdx, app.bzwPawnPos[p.id] ?? 0));
+      const base = app.bzwBoardCoords[pos];
+      const grp = groups[pos] || [p.id];
+      const idx = grp.indexOf(p.id);
+      const count = grp.length;
+      const spreadX = count > 1 ? (idx - (count - 1) / 2) * 18 : 0;
+      const spreadY = count > 3 ? (idx % 2 === 0 ? -6 : 6) : 0;
+      pawn.style.left = `calc(${base.x.toFixed(2)}% + ${spreadX}px)`;
+      pawn.style.top = `calc(${base.y.toFixed(2)}% + ${spreadY}px)`;
+      pawn.classList.toggle("is-active", p.id === highlightId);
+    }
+  }
+
+  function schedulePawnStep(pid, targetPos, players, highlightId) {
+    clearTimeout(app.bzwPawnTimers[pid]);
+    const cur = app.bzwPawnPos[pid] ?? 0;
+    if (cur === targetPos) {
+      positionBzwPawns(players, highlightId);
+      return;
+    }
+    const step = cur < targetPos ? 1 : -1;
+    app.bzwPawnTimers[pid] = setTimeout(() => {
+      app.bzwPawnPos[pid] = (app.bzwPawnPos[pid] ?? 0) + step;
+      const pawn = app.bzwPawnEls[pid];
+      if (pawn) {
+        pawn.classList.remove("hopping");
+        void pawn.offsetWidth;
+        pawn.classList.add("hopping");
+      }
+      playSound("hop");
+      positionBzwPawns(app.state?.game?.tracks?.map((t) => ({ id: t.playerId })) || players, app.state?.game?.phase === "zwap_phase" ? app.state?.game?.zwapPlayerId : app.state?.game?.activePlayerId);
+      if (app.bzwPawnPos[pid] !== targetPos) {
+        schedulePawnStep(pid, targetPos, players, highlightId);
+      }
+    }, 240);
+  }
+
+  function renderBezzerwizzerBoard(st) {
+    const g = st.game;
+    if (!g || !el.bzwBoardWrap) return;
+    const goal = Number(g.goalSpaces || 20);
+    const tracks = g.tracks || [];
+    const highlightId = g.phase === "zwap_phase" ? g.zwapPlayerId : g.activePlayerId;
+
+    if (app.bzwBoardGoal !== goal) {
+      clearBzwBoard();
+      app.bzwBoardGoal = goal;
+      const { coords, rows } = computeSerpentineCoords(goal);
+      app.bzwBoardCoords = coords;
+      const fieldH = rows === 2 ? 152 : 204;
+      const pathD = buildSvgPath(coords);
+
+      el.bzwBoardWrap.innerHTML = `
+        <div class="qs-bzw-board-head">
+          <span>Spillbrett • Runde ${g.roundNum}</span>
+          <span class="qs-bzw-board-goal">MÅL: ${goal} FELT</span>
+        </div>
+        <div class="qs-bzw-board-field" style="height:${fieldH}px;">
+          <svg class="qs-bzw-board-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="${pathD}" fill="none" stroke="#14151a" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+            <path d="${pathD}" fill="none" stroke="#eee5d3" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+            <path d="${pathD}" fill="none" stroke="#14151a" stroke-width="0.6" stroke-dasharray="1.8 1.8" opacity="0.35" vector-effect="non-scaling-stroke" />
+          </svg>
+          ${coords
+            .map((pt) => {
+              const isStart = pt.i === 0;
+              const isGoal = pt.i === goal;
+              const isMile = !isStart && !isGoal && pt.i % 5 === 0;
+              const cls = isStart ? "is-start" : isGoal ? "is-goal" : isMile ? "is-milestone" : "";
+              const lbl = isStart ? "START" : isGoal ? "MÅL" : String(pt.i);
+              return `<div class="qs-bzw-space ${cls}" style="left:${pt.x.toFixed(2)}%;top:${pt.y.toFixed(2)}%;">${lbl}</div>`;
+            })
+            .join("")}
+        </div>
+      `;
+    } else {
+      const headSpan = el.bzwBoardWrap.querySelector(".qs-bzw-board-head span");
+      if (headSpan) headSpan.textContent = `Spillbrett • Runde ${g.roundNum}`;
+    }
+
+    const field = el.bzwBoardWrap.querySelector(".qs-bzw-board-field");
+    if (!field) return;
+
+    const playersList = tracks.map((t) => ({ id: t.playerId, name: t.name, color: t.color, avatar: t.avatar, position: t.position ?? 0 }));
+    for (const p of playersList) {
+      let pawn = app.bzwPawnEls[p.id];
+      if (!pawn) {
+        pawn = document.createElement("div");
+        pawn.className = "qs-bzw-pawn";
+        pawn.dataset.pawnId = p.id;
+        pawn.innerHTML = `
+          <div class="qs-bzw-pawn-token" style="--pawn-color:${esc(p.color)}">${avatarImg(p.avatar, p.color, 30)}</div>
+          <span class="qs-bzw-pawn-tag">${esc(p.name)}</span>
+        `;
+        field.appendChild(pawn);
+        app.bzwPawnEls[p.id] = pawn;
+        app.bzwPawnPos[p.id] = p.position;
+      } else {
+        const tok = pawn.querySelector(".qs-bzw-pawn-token");
+        if (tok) {
+          tok.style.setProperty("--pawn-color", p.color);
+          const img = tok.querySelector("img");
+          const newSrc = avatarSrc(p.avatar, p.color);
+          if (img && newSrc && img.getAttribute("src") !== newSrc) img.setAttribute("src", newSrc);
+        }
+      }
+
+      if (app.bzwPawnPos[p.id] !== p.position) {
+        schedulePawnStep(p.id, p.position, playersList, highlightId);
+      }
+    }
+    positionBzwPawns(playersList, highlightId);
+  }
+
   function renderBezzerwizzer(st) {
     const g = st.game;
     if (!g) return;
+    renderBezzerwizzerBoard(st);
     renderPodiumStrip(el.bzwScoreboard, g.leaderboard || st.players, g.phase === "zwap_phase" ? g.zwapPlayerId : g.activePlayerId);
 
     const timerFill = el.bzwStage.querySelector(".qs-timer-fill");
@@ -878,6 +1104,7 @@
     const stageKey = JSON.stringify({
       phase: g.phase,
       roundNum: g.roundNum,
+      goalSpaces: g.goalSpaces,
       tracks: g.tracks,
       zwapPlayerId: g.zwapPlayerId,
       lastZwap: g.lastZwap,
@@ -894,7 +1121,7 @@
       el.bzwStage.innerHTML = `
         <div class="qs-stage-bar">
           <div class="qs-stage-status">
-            <span class="qs-turn-pill">Runde ${g.roundNum}/${g.totalRounds}</span>
+            <span class="qs-turn-pill">Runde ${g.roundNum}</span>
             <span>Ranger kategoriene dine fra 1p til 4p på mobilen</span>
           </div>
           <div style="display:flex;align-items:center;gap:0.65rem;">
@@ -903,8 +1130,8 @@
           </div>
         </div>
         ${renderTimerBar(g.timeLeft, g.phaseDuration)}
-        <div class="qs-clue-card" style="min-height:220px;">
-          <div class="qs-clue-text" style="font-size:1.75rem;">Sett favorittkategorien din på <strong>4 poeng!</strong></div>
+        <div class="qs-clue-card" style="min-height:175px;padding:1.2rem 1.8rem;">
+          <div class="qs-clue-text" style="font-size:1.55rem;">Sett favorittkategorien din på <strong>4 felt!</strong></div>
           <div class="qs-progress-pills">
             ${(g.tracks || []).map((t) => `<span class="qs-progress-pill ${t.locked ? "done" : ""}">${esc(t.name)} ${t.locked ? "✓" : "…"}</span>`).join("")}
           </div>
@@ -930,8 +1157,8 @@
         </div>
         ${renderTimerBar(g.timeLeft, g.phaseDuration)}
         ${z ? `
-          <div class="qs-clue-card is-dd" style="min-height:110px;padding:1.1rem;">
-            <div class="qs-clue-text" style="font-size:1.4rem;">
+          <div class="qs-clue-card is-dd" style="min-height:95px;padding:0.9rem;">
+            <div class="qs-clue-text" style="font-size:1.3rem;">
               ${esc(z.fromPlayerName)} byttet <strong>${esc(z.gaveCategory)}</strong> ↔ ${esc(z.targetPlayerName)} sin <strong>${esc(z.receivedCategory)}</strong>
             </div>
           </div>
@@ -951,24 +1178,24 @@
       el.bzwStage.innerHTML = `
         <div class="qs-stage-bar">
           <div class="qs-stage-status">
-            <span class="qs-turn-pill">Runde ${g.roundNum}/${g.totalRounds}</span>
-            <span>${esc(g.activePlayerName || "Spiller")} • ${esc(q.categoryName || "")} (${q.points || 0}p)</span>
+            <span class="qs-turn-pill">Runde ${g.roundNum}</span>
+            <span>${esc(g.activePlayerName || "Spiller")} • ${esc(q.categoryName || "")} (${q.points || 0} felt)</span>
           </div>
           <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
         </div>
         ${renderTimerBar(g.timeLeft, g.phaseDuration)}
-        <div class="qs-clue-card ${g.phase === "bzw_steal" ? "is-dd" : ""}" style="min-height:260px;">
+        <div class="qs-clue-card ${g.phase === "bzw_steal" ? "is-dd" : ""}" style="min-height:210px;padding:1.35rem 1.8rem;">
           ${g.phase === "bzw_steal"
-            ? `<div class="qs-buzzer-banner locked">BZW-stjel! (+2p)</div><div class="qs-subtle">Feil gjett: «${esc(g.activeWrongAnswer || "-")}»</div>`
-            : `<div class="qs-clue-meta"><span>${esc(q.categoryName || "")}</span><span class="qs-clue-val">${q.points || 0}p</span></div>`}
-          <div class="qs-clue-text">${esc(q.question || "")}</div>
+            ? `<div class="qs-buzzer-banner locked">BZW-stjel! (+2 felt)</div><div class="qs-subtle">Feil gjett: «${esc(g.activeWrongAnswer || "-")}»</div>`
+            : `<div class="qs-clue-meta"><span>${esc(q.categoryName || "")}</span><span class="qs-clue-val">${q.points || 0} felt</span></div>`}
+          <div class="qs-clue-text" style="font-size:clamp(1.25rem, 2.3vw, 2rem);">${esc(q.question || "")}</div>
           ${bzwList.length ? `<div class="qs-bzw-steal-chips">${bzwList.map((b) => `<span class="qs-bzw-steal-pill">BZW: ${esc(b.name)}${b.answered ? " ✓" : ""}</span>`).join("")}</div>` : ""}
-          ${choices.length === 4 ? `<div class="qs-choices-preview">${choices.map((ch, i) => `<div class="qs-choice-chip"><span class="qs-choice-letter c${i}">${"ABCD"[i]}</span><span>${esc(ch)}</span></div>`).join("")}</div>` : ""}
+          ${choices.length === 4 ? `<div class="qs-choices-preview">${choices.map((ch, i) => `<div class="qs-choice-chip" style="padding:0.62rem 0.9rem;font-size:0.95rem;"><span class="qs-choice-letter c${i}">${"ABCD"[i]}</span><span>${esc(ch)}</span></div>`).join("")}</div>` : ""}
           ${pj ? `
             <div class="qs-judge-box">
               <div class="qs-subtle">${esc(pj.playerName)} svarte:</div>
               <div class="qs-judge-quote">«${esc(pj.submitted)}»</div>
-              <div class="qs-subtle">Fasit: <strong>${esc(pj.expected)}</strong></div>
+              <div class="qs-subtle">${pj.expected ? `Fasit: <strong>${esc(pj.expected)}</strong>` : "Fasit skjult (BZW-spiller venter)"}</div>
               <div class="qs-host-actions">
                 <button type="button" class="qs-action-btn good" id="btnBzwApprove">Godkjenn</button>
                 <button type="button" class="qs-action-btn bad" id="btnBzwReject">Feil</button>
@@ -990,21 +1217,22 @@
       const bzwRes = rv.bzwResults || [];
       el.bzwStage.innerHTML = `
         <div class="qs-stage-bar">
-          <div class="qs-stage-status"><span>${esc(rv.categoryName || "")} • ${rv.slotPoints || 0}p</span></div>
+          <div class="qs-stage-status"><span>${esc(rv.categoryName || "")} • ${rv.slotPoints || 0} felt</span></div>
           <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
         </div>
         ${renderTimerBar(g.timeLeft, g.phaseDuration)}
-        <div class="qs-clue-card" style="min-height:250px;">
-          <div class="qs-clue-text" style="font-size:1.4rem;">${esc(rv.question || "")}</div>
-          <div class="qs-answer-reveal">${esc(rv.answer || "")}</div>
-          ${rv.fact ? `<div class="qs-fact-box">${esc(rv.fact)}</div>` : ""}
+        <div class="qs-clue-card ${rv.reachedGoal ? "is-dd" : ""}" style="min-height:200px;padding:1.25rem 1.8rem;">
+          ${rv.reachedGoal ? `<div class="qs-dd-banner" style="font-size:2rem;">MÅL! ${esc((rv.goalWinners || []).join(", "))}!</div>` : ""}
+          <div class="qs-clue-text" style="font-size:1.25rem;">${esc(rv.question || "")}</div>
+          <div class="qs-answer-reveal" style="font-size:1.55rem;padding:0.6rem 1.35rem;">${esc(rv.answer || "")}</div>
+          ${rv.fact ? `<div class="qs-fact-box" style="padding:0.55rem 0.95rem;font-size:0.9rem;">${esc(rv.fact)}</div>` : ""}
           <div class="qs-attempts-row">
-            <span class="qs-attempt-pill ${rv.correct ? "ok" : "err"}">${esc(rv.activePlayerName)}: ${rv.correct ? `+${rv.delta}p` : "0p"}</span>
-            ${bzwRes.map((b) => `<span class="qs-attempt-pill ${b.correct ? "ok" : "err"}">BZW ${esc(b.playerName)}: ${b.blocked ? "Blokkert" : (b.correct ? `+${b.delta}p` : "0p")}</span>`).join("")}
+            <span class="qs-attempt-pill ${rv.correct ? "ok" : "err"}">${esc(rv.activePlayerName)}: ${rv.correct ? `+${rv.delta} felt` : "0 felt"}</span>
+            ${bzwRes.map((b) => `<span class="qs-attempt-pill ${b.correct ? "ok" : "err"}">BZW ${esc(b.playerName)}: ${b.blocked ? "Blokkert" : (b.correct ? `+${b.delta} felt` : "0 felt")}</span>`).join("")}
           </div>
           <div class="qs-host-actions">
             ${rv.canOverride ? `<button type="button" class="qs-action-btn" id="btnBzwOverride">${rv.correct ? "Overstyr → feil" : "Overstyr → riktig"}</button>` : ""}
-            <button type="button" class="qs-action-btn primary" id="btnBzwNextTurn">Neste →</button>
+            <button type="button" class="qs-action-btn primary" id="btnBzwNextTurn">${rv.reachedGoal ? "Vis vinneren! →" : "Neste →"}</button>
           </div>
         </div>
         ${renderBezzerwizzerTracks(g.tracks, rv.activePlayerId)}
@@ -1096,14 +1324,17 @@
     if (inLobby) {
       app.lastStageKey = "";
       app.lastFinishedKey = "";
+      clearBzwBoard();
       renderLobby(st);
       renderDrawer(st);
     } else if (isFinished) {
       app.lastLobbyKey = "";
       app.lastStageKey = "";
+      clearBzwBoard();
       renderFinished(st);
     } else if (st.modeId === "jeopardy") {
       app.lastLobbyKey = "";
+      clearBzwBoard();
       updateQrDisplays(st.roomCode, st.lanIp || app.meta.lanIp);
       renderJeopardy(st);
     } else if (st.modeId === "bezzerwizzer") {
@@ -1114,20 +1345,48 @@
   }
 
   async function poll() {
-    if (!app.roomCode) return;
+    if (!app.roomCode || app.pollInFlight || app.recreatingRoom) return;
+    app.pollInFlight = true;
     try {
-      app.state = await apiGet(`/api/quizshow/host-state?room=${encodeURIComponent(app.roomCode)}`);
-      render();
-    } catch (_) {}
+      const st = await apiGet(`/api/quizshow/host-state?room=${encodeURIComponent(app.roomCode)}`);
+      applyHostState(st);
+    } catch (err) {
+      if (err && err.status === 404 && !app.recreatingRoom) {
+        app.recreatingRoom = true;
+        try {
+          sessionStorage.removeItem(STORAGE_KEY);
+          app.roomCode = "";
+          app.lastVersion = 0;
+          await ensureRoom();
+          render();
+          showToast("Rommet utløp – opprettet nytt rom!");
+        } catch (_) {} finally {
+          app.recreatingRoom = false;
+        }
+      }
+    } finally {
+      app.pollInFlight = false;
+    }
   }
 
-  function copyText(text, btn) {
+  function copyText(text, btn, inputEl) {
+    const markCopied = () => {
+      const prev = btn.textContent;
+      btn.textContent = "Kopiert!";
+      setTimeout(() => (btn.textContent = prev), 1400);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
-        const prev = btn.textContent;
-        btn.textContent = "Kopiert!";
-        setTimeout(() => (btn.textContent = prev), 1400);
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => {
+        if (inputEl) {
+          inputEl.focus();
+          inputEl.select();
+          try { document.execCommand("copy"); markCopied(); } catch (_) {}
+        }
       });
+    } else if (inputEl) {
+      inputEl.focus();
+      inputEl.select();
+      try { document.execCommand("copy"); markCopied(); } catch (_) {}
     }
   }
 
@@ -1173,8 +1432,8 @@
   el.btnBackToLobby.addEventListener("click", () => hostAction("return_lobby"));
   el.btnFinishedLobby.addEventListener("click", () => hostAction("return_lobby"));
   el.btnPlayAgain.addEventListener("click", () => hostAction("play_again"));
-  el.btnCopyJoinUrl.addEventListener("click", () => copyText(el.lobbyJoinUrl.value, el.btnCopyJoinUrl));
-  el.btnCopyModalUrl.addEventListener("click", () => copyText(el.modalJoinUrl.value, el.btnCopyModalUrl));
+  el.btnCopyJoinUrl.addEventListener("click", () => copyText(el.lobbyJoinUrl.value, el.btnCopyJoinUrl, el.lobbyJoinUrl));
+  el.btnCopyModalUrl.addEventListener("click", () => copyText(el.modalJoinUrl.value, el.btnCopyModalUrl, el.modalJoinUrl));
   el.btnOpenQrModal.addEventListener("click", () => el.modalQr.classList.remove("hidden"));
   el.btnCloseQrModal.addEventListener("click", () => el.modalQr.classList.add("hidden"));
   el.modalQr.addEventListener("click", (e) => {

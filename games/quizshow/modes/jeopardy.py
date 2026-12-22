@@ -696,12 +696,17 @@ class JeopardyMode(BaseQuizMode):
             if check["correct"]:
                 self._apply_verdict(player_id, answer_text, True, check["matchType"], now)
             elif self.settings["answerMode"] == "text" and answer_text:
-                # Brief host-approval window before marking wrong
+                # Brief host-approval window before marking wrong; hide expected answer if rebounds remain
+                has_rebound = (not self.is_daily_double) and any(
+                    p["id"] not in self.attempted_ids and p["id"] != player_id
+                    for p in self.players
+                )
                 self.pending_judging = {
                     "playerId": player_id,
                     "playerName": self.player_map[player_id]["name"],
                     "submitted": answer_text,
                     "expected": tile["question"]["answer"],
+                    "hideExpected": has_rebound,
                     "similarity": check["similarity"],
                 }
                 self.phase = "judging"
@@ -764,6 +769,9 @@ class JeopardyMode(BaseQuizMode):
                 self.last_reveal["winnerId"] = None
                 self.last_reveal["winnerName"] = None
                 self.last_reveal["delta"] = new_delta
+                t = self.tiles.get(self.last_reveal.get("tileKey") or "")
+                if t and t.get("winnerId") == pid:
+                    t["winnerId"] = None
                 self._emit_sound("wrong")
             else:
                 new_delta = val
@@ -775,6 +783,9 @@ class JeopardyMode(BaseQuizMode):
                 self.last_reveal["winnerId"] = pid
                 self.last_reveal["winnerName"] = self.player_map.get(pid, {}).get("name", "Spiller")
                 self.last_reveal["delta"] = new_delta
+                t = self.tiles.get(self.last_reveal.get("tileKey") or "")
+                if t:
+                    t["winnerId"] = pid
                 self._emit_sound("correct")
             if self.last_reveal["attempts"]:
                 self.last_reveal["attempts"][-1]["correct"] = self.last_reveal["correct"]
@@ -872,12 +883,23 @@ class JeopardyMode(BaseQuizMode):
             final_data = {
                 "category": self.final_category,
                 "question": self.final_question["question"] if (self.final_question and self.phase in ("final_answer", "final_reveal")) else "",
+                "choices": (
+                    self.final_question["choices"]
+                    if (self.final_question and self.settings["answerMode"] == "choice" and self.phase == "final_answer")
+                    else []
+                ),
                 "answer": self.final_question["answer"] if (self.final_question and self.phase == "final_reveal") else None,
                 "fact": self.final_question["fact"] if (self.final_question and self.phase == "final_reveal") else None,
                 "wageredIds": list(self.final_wagers.keys()),
                 "answeredIds": list(self.final_answers.keys()),
                 "results": self.final_results if self.phase == "final_reveal" else [],
             }
+
+        pending_judging_pub = None
+        if self.phase == "judging" and self.pending_judging:
+            pending_judging_pub = dict(self.pending_judging)
+            if pending_judging_pub.get("hideExpected"):
+                pending_judging_pub["expected"] = None
 
         return {
             "modeId": self.mode_id,
@@ -893,7 +915,7 @@ class JeopardyMode(BaseQuizMode):
             "buzzedPlayerAvatar": self.player_map.get(self.buzzed_player_id or "", {}).get("avatar"),
             "attemptedIds": list(self.attempted_ids),
             "activeClue": active_clue,
-            "pendingJudging": self.pending_judging if self.phase == "judging" else None,
+            "pendingJudging": pending_judging_pub,
             "reveal": self.last_reveal if self.phase == "reveal" else None,
             "final": final_data,
             "timeLeft": max(0.0, round(self.phase_ends_at - now, 2)) if self.phase_ends_at > 0 else 0.0,

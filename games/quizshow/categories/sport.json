@@ -45,7 +45,7 @@
     {
       "id": "spo_5",
       "difficulty": 3,
-      "question": "Hvilken norsk utøver vant fem OL-gull og tok totalt åtte medaljer i løpet av karrieren i langrenn?",
+      "question": "Hvilken norsk utøver vant åtte OL-gull og tok totalt tolv OL-medaljer i løpet av karrieren i langrenn?",
       "answer": "Bjørn Dæhlie",
       "accepted": ["Bjørn Dæhlie", "Dæhlie"],
       "choices": ["Bjørn Dæhlie", "Petter Northug", "Vegard Ulvang", "Johannes Høsflot Klæbo"],

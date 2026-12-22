@@ -27,7 +27,7 @@
     {
       "id": "nat_3",
       "difficulty": 2,
-      "question": "Hvor mange hjerter har en blekksprut (eight-armed octopus)?",
+      "question": "Hvor mange hjerter har en åttearmet blekksprut?",
       "answer": "3",
       "accepted": ["3", "tre"],
       "choices": ["3", "1", "2", "4"],

@@ -54,10 +54,10 @@
     {
       "id": "mat_6",
       "difficulty": 3,
-      "question": "Hvilken ost står i sentrum i norsk brunost-tradisjon fra Gudbrandsdalen (G35)?",
-      "answer": "Geitost",
-      "accepted": ["Geitost", "Brunost", "Myse"],
-      "choices": ["Geitost", "Norvegia", "Jarlsberg", "Pultost"],
+      "question": "Hvilken type ost er Norges mest kjente brune myseost fra Gudbrandsdalen?",
+      "answer": "Brunost",
+      "accepted": ["Brunost", "Geitost", "Gudbrandsdalsost", "G35"],
+      "choices": ["Brunost", "Norvegia", "Jarlsberg", "Pultost"],
       "fact": "Anne Hov utviklet den moderne brunosten i Gudbrandsdalen i 1863 ved å tilsette fløte i myse."
     },
     {
