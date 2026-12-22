@@ -10,7 +10,7 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
-  <link rel="stylesheet" href="/hub.css?v=3.4" />
+  <link rel="stylesheet" href="/hub.css?v=3.6" />
 </head>
 
 <body class="hub-page">
@@ -34,72 +34,73 @@
 
     <main class="hub-main">
       <div class="hub-cards-grid" aria-label="Alle spill og aktiviteter">
-        <!-- Left 1/2: Studere (Eksamensøving – Serious Academic Surface, Zero Pixel Art) -->
+        <!-- Left Hero: Studere (Eksamensøving – Clean Academic Surface) -->
         <a href="/studere/" class="game-card card-type-study" id="cardStudere" data-category="study" data-min-players="1">
-          <div class="study-watermark" aria-hidden="true">
-            <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 28h32a12 12 0 0 1 12 12v56a9 9 0 0 0-9-9H18V28z"></path>
-              <path d="M102 28H70a12 12 0 0 0-12 12v56a9 9 0 0 1 9-9h35V28z"></path>
-              <line x1="28" y1="46" x2="46" y2="46"></line>
-              <line x1="28" y1="58" x2="46" y2="58"></line>
-              <line x1="28" y1="70" x2="42" y2="70"></line>
-              <line x1="74" y1="46" x2="92" y2="46"></line>
-              <line x1="74" y1="58" x2="92" y2="58"></line>
-              <line x1="74" y1="70" x2="88" y2="70"></line>
-            </svg>
-          </div>
           <div class="card-top">
             <div class="card-tags-group">
               <span class="card-tag tag-study-primary">Eksamensøving</span>
-              <span class="card-tag tag-study-subtle">EXPH0600, IDATT2101 &amp; IDATT2202</span>
               <span class="card-tag tag-study-subtle">Solo &amp; Party</span>
             </div>
           </div>
           <h2 class="card-title">Studere</h2>
-          <p class="card-subtitle">607 oppgaver – begrep, redegjørelse, kode og drøfting</p>
-          <p class="card-desc">
-            Øv effektivt på NTNU-pensum alene eller med kollokviegruppen. Velg modus etter hva du vil trene på:
-          </p>
+          <p class="card-subtitle">668 eksamensoppgaver på tvers av tre NTNU-emner</p>
+
+          <div class="study-subjects-grid" aria-label="Emner i Studere">
+            <div class="study-subject-tile">
+              <span class="study-subject-code">EXPH0600</span>
+              <span class="study-subject-name">Exphil</span>
+              <span class="study-subject-count">275 oppg.</span>
+            </div>
+            <div class="study-subject-tile">
+              <span class="study-subject-code">IDATT2101</span>
+              <span class="study-subject-name">Algdat</span>
+              <span class="study-subject-count">138 oppg.</span>
+            </div>
+            <div class="study-subject-tile">
+              <span class="study-subject-code">IDATT2202</span>
+              <span class="study-subject-name">Operativsystemer</span>
+              <span class="study-subject-count">255 oppg.</span>
+            </div>
+          </div>
 
           <ul class="study-modes-list" aria-hidden="true">
-            <li><strong>Quiz</strong> <span>KI-vurdert fritekst med poeng og detaljert tilbakemelding</span></li>
-            <li><strong>Skriverace</strong> <span>TypeRacer på ekte pensumtekster for fart og repetisjon</span></li>
-            <li><strong>Kombo</strong> <span>TypeRace fasiten først – deretter testes du fra minnet</span></li>
+            <li>
+              <span class="study-mode-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </span>
+              <div class="study-mode-text">
+                <strong>Quiz</strong>
+                <span>KI-vurdert fritekst, flervalg, grafer &amp; C-kode</span>
+              </div>
+            </li>
+            <li>
+              <span class="study-mode-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+              </span>
+              <div class="study-mode-text">
+                <strong>Skriverace</strong>
+                <span>TypeRacer på ekte pensumtekster for fart og repetisjon</span>
+              </div>
+            </li>
+            <li>
+              <span class="study-mode-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+              </span>
+              <div class="study-mode-text">
+                <strong>Kombo &amp; Tankekart</strong>
+                <span>Skriv fasit først, test fra minnet og slå opp i tankekart</span>
+              </div>
+            </li>
           </ul>
 
           <div class="card-footer">
-            <span class="card-status">1–16 spillere • 607 oppgaver</span>
+            <span class="card-status">3 emner • 668 oppgaver</span>
             <span class="card-btn card-btn-study">Start øving →</span>
           </div>
         </a>
 
-        <!-- Top-Center 1/6: Quizshow (Storskjerm + Mobil) -->
-        <a href="/quizshow/" class="game-card card-type-quizshow" id="cardQuizshow" data-category="quizshow" data-min-players="1">
-          <div class="card-bg-icon">
-            <img src="/assets/icons/quiz.svg" alt="" aria-hidden="true" />
-          </div>
-          <div class="card-top">
-            <div class="card-tags-group">
-              <span class="card-tag tag-quizshow">Storskjerm + Mobil</span>
-              <span class="card-tag tag-players">1–12 spillere</span>
-            </div>
-          </div>
-          <h2 class="card-title">Quizshow</h2>
-          <p class="card-subtitle">Jeopardy &amp; Bezzerwizzer</p>
-          <p class="card-desc">
-            Vert på storskjerm, spillere svarer på mobilen via QR-kode. Felles kategorier på tvers av spill.
-          </p>
-          <div class="card-footer">
-            <span class="card-status">14 kategorier • QR-kode</span>
-            <span class="card-btn card-btn-quizshow">Start show →</span>
-          </div>
-        </a>
-
-        <!-- Top-Right 1/6: Partyspill (Pause Lounge) -->
+        <!-- Top-Right Banner: Partyspill (Pause Lounge) -->
         <a href="/party/" class="game-card card-type-party" id="cardParty" data-category="party" data-min-players="1">
-          <div class="card-bg-icon">
-            <img src="/assets/icons/party.png" alt="" aria-hidden="true" />
-          </div>
           <div class="card-top">
             <div class="card-tags-group">
               <span class="card-tag tag-party-arcade">Pause Lounge</span>
@@ -110,11 +111,31 @@
           <h2 class="card-title">Partyspill</h2>
           <p class="card-subtitle">Flerspillerspill for vennegjengen</p>
           <p class="card-desc">
-            Opprett et eget party-rom eller bli med med romkode for å låse opp 9 pausespill.
+            Ta en pause! Opprett et eget party-rom eller bli med med romkode for å låse opp 9 pausespill.
           </p>
           <div class="card-footer">
-            <span class="card-status">9 pausespill</span>
+            <span class="card-status">Opprett eller bli med i party</span>
             <span class="card-btn card-btn-party">Åpne lounge →</span>
+          </div>
+        </a>
+
+        <!-- Middle-Right Banner: Quizshow (Storskjerm + Mobil) -->
+        <a href="/quizshow/" class="game-card card-type-quizshow" id="cardQuizshow" data-category="quizshow" data-min-players="1">
+          <div class="card-top">
+            <div class="card-tags-group">
+              <span class="card-tag tag-quizshow">Storskjerm + Mobil</span>
+              <span class="card-tag tag-players">1–12 spillere</span>
+              <span class="card-tag tag-quizshow-sub">Jeopardy &amp; Bezzerwizzer</span>
+            </div>
+          </div>
+          <h2 class="card-title">Quizshow</h2>
+          <p class="card-subtitle">Lag figur på mobilen &amp; bli med med QR-kode</p>
+          <p class="card-desc">
+            Vert på storskjerm, spillere svarer på mobilen. 14 felles kategorier på tvers av spillmoduser.
+          </p>
+          <div class="card-footer">
+            <span class="card-status">14 kategorier • QR-kode</span>
+            <span class="card-btn card-btn-quizshow">Start show →</span>
           </div>
         </a>
 
