@@ -1,0 +1,101 @@
+{
+  "id": "norge",
+  "name": "Norge",
+  "shortName": "Norge",
+  "icon": "flag",
+  "color": "#e11d48",
+  "description": "Norsk geografi, historie, kultur, byer og tradisjoner.",
+  "questions": [
+    {
+      "id": "nor_1",
+      "difficulty": 1,
+      "question": "Hva heter Norges høyeste fjell?",
+      "answer": "Galdhøpiggen",
+      "accepted": ["Galdhøpiggen"],
+      "choices": ["Galdhøpiggen", "Glittertind", "Snøhetta", "Store Skagastølstind"],
+      "fact": "Galdhøpiggen i Jotunheimen rager 2469 meter over havet."
+    },
+    {
+      "id": "nor_2",
+      "difficulty": 1,
+      "question": "Hva er Norges nest største by etter innbyggertall?",
+      "answer": "Bergen",
+      "accepted": ["Bergen"],
+      "choices": ["Bergen", "Trondheim", "Stavanger", "Tromsø"],
+      "fact": "Bergen ligger mellom de sju fjell på Vestlandet og har nærmere 300 000 innbyggere."
+    },
+    {
+      "id": "nor_3",
+      "difficulty": 2,
+      "question": "Hva heter Norges lengste elv?",
+      "answer": "Glomma",
+      "accepted": ["Glomma", "Glåma"],
+      "choices": ["Glomma", "Numedalslågen", "Drammenselva", "Nidelva"],
+      "fact": "Glomma er rundt 621 kilometer lang og renner fra Trøndelag helt ut i Oslofjorden ved Fredrikstad."
+    },
+    {
+      "id": "nor_4",
+      "difficulty": 2,
+      "question": "Hvilket år ble unionsoppløsningen mellom Norge og Sverige gjennomført?",
+      "answer": "1905",
+      "accepted": ["1905"],
+      "choices": ["1905", "1814", "1884", "1914"],
+      "fact": "Stortinget vedtok oppløsningen 7. juni 1905, og det ble senere bekreftet ved folkeavstemning."
+    },
+    {
+      "id": "nor_5",
+      "difficulty": 3,
+      "question": "Hva heter Norges lengste og dypeste fjord?",
+      "answer": "Sognefjorden",
+      "accepted": ["Sognefjorden", "Sognefjord"],
+      "choices": ["Sognefjorden", "Hardangerfjorden", "Geirangerfjorden", "Trondheimsfjorden"],
+      "fact": "Sognefjorden strekker seg hele 205 kilometer innover i landet og er over 1300 meter på sitt dypeste."
+    },
+    {
+      "id": "nor_6",
+      "difficulty": 3,
+      "question": "Hva heter Norges lengste veitunnel, som går mellom Aurland og Lærdal?",
+      "answer": "Lærdalstunnelen",
+      "accepted": ["Lærdalstunnelen", "Lærdalstunnel"],
+      "choices": ["Lærdalstunnelen", "Ryfast", "Rogfast", "Gudvangatunnelen"],
+      "fact": "Med sine 24,5 kilometer er Lærdalstunnelen verdens lengste veitunnel."
+    },
+    {
+      "id": "nor_7",
+      "difficulty": 4,
+      "question": "Hvilken norsk polarforsker ledet den første ekspedisjonen som nådde Sydpolen i desember 1911?",
+      "answer": "Roald Amundsen",
+      "accepted": ["Roald Amundsen", "Amundsen"],
+      "choices": ["Roald Amundsen", "Fridtjof Nansen", "Otto Sverdrup", "Thor Heyerdahl"],
+      "fact": "Amundsens lag nådde Sydpolen 14. desember 1911 – over en måned før britiske Robert Falcon Scott."
+    },
+    {
+      "id": "nor_8",
+      "difficulty": 4,
+      "question": "Hva het oljefeltet i Nordsjøen som ble funnet i 1969 og startet det norske oljeeventyret?",
+      "answer": "Ekofisk",
+      "accepted": ["Ekofisk", "Ekofiskfeltet", "Ekofisk-feltet"],
+      "choices": ["Ekofisk", "Troll", "Statfjord", "Johan Sverdrup"],
+      "fact": "Ekofisk-funnet ble gjort rett før jul i 1969 og satt i produksjon allerede i juni 1971."
+    },
+    {
+      "id": "nor_9",
+      "difficulty": 5,
+      "question": "Hva heter Norges og Europas dypeste innsjø?",
+      "answer": "Hornindalsvatnet",
+      "accepted": ["Hornindalsvatnet", "Hornindalsvannet"],
+      "choices": ["Hornindalsvatnet", "Mjøsa", "Salsvatnet", "Tinnsjå"],
+      "fact": "Hornindalsvatnet i Nordfjord har en maksimal dybde på hele 514 meter."
+    },
+    {
+      "id": "nor_10",
+      "difficulty": 5,
+      "question": "Hvilket år ble Kristiania offisielt omdøpt tilbake til Oslo?",
+      "answer": "1925",
+      "accepted": ["1925"],
+      "choices": ["1925", "1905", "1918", "1936"],
+      "fact": "Navneendringen trådte i kraft 1. januar 1925 for å hedre byens opprinnelige middelaldernavn."
+    }
+  ]
+}
+

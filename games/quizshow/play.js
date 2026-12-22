@@ -194,6 +194,11 @@
     el.hudRoom.textContent = st.roomCode || "----";
   }
 
+  function timerFillPct(g) {
+    if (!g || !g.phaseDuration || g.phaseDuration <= 0) return 100;
+    return Math.max(0, Math.min(100, (g.timeLeft / g.phaseDuration) * 100));
+  }
+
   function updateTimerLine(timeLeft, duration) {
     const fill = el.qpMain.querySelector(".qp-timer-fill");
     if (fill && duration > 0) {
@@ -240,9 +245,8 @@
                 playerId: app.playerId,
                 avatar: encoded,
               });
-              app.state = res.state;
               app.lastKey = "";
-              render();
+              applyPlayerState(res.state);
             } catch (err) {
               showToast(err.message);
             }
@@ -262,6 +266,7 @@
         app.playerId = "";
         app.lastVersion = 0;
         app.lastKey = "";
+        el.joinError.classList.add("hidden");
         el.viewShell.classList.add("hidden");
         el.viewJoin.classList.remove("hidden");
       });
@@ -270,12 +275,13 @@
 
   function renderAnswerPad(clue, answerMode, titleLabel) {
     const choices = clue.choices || [];
+    const pct = timerFillPct(app.state?.game).toFixed(1);
     if (answerMode === "choice" && choices.length === 4) {
       el.qpMain.innerHTML = `
         <div class="qp-card">
           <div class="qp-kicker">${esc(titleLabel)}</div>
           <div class="qp-subtitle" style="color:#14151a;font-weight:800;">${esc(clue.question || "")}</div>
-          <div class="qp-timer-line"><div class="qp-timer-fill" style="width:100%"></div></div>
+          <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${pct}%"></div></div>
           <div class="qp-choices">
             ${choices
               .map(
@@ -305,20 +311,29 @@
       <div class="qp-card">
         <div class="qp-kicker">${esc(titleLabel)}</div>
         <div class="qp-subtitle" style="color:#14151a;font-weight:800;">${esc(clue.question || "")}</div>
-        <div class="qp-timer-line"><div class="qp-timer-fill" style="width:100%"></div></div>
+        <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${pct}%"></div></div>
         <form id="answerForm" class="qp-form">
           <input type="text" id="inputAnswer" class="qp-input" placeholder="Skriv svaret ditt…" autocomplete="off" autofocus />
-          <button type="submit" class="qp-btn-primary">Send svar</button>
+          <button type="submit" id="btnSubmitAnswer" class="qp-btn-primary">Send svar</button>
         </form>
       </div>
     `;
     const form = document.getElementById("answerForm");
     const inp = document.getElementById("inputAnswer");
+    const subBtn = document.getElementById("btnSubmitAnswer");
     setTimeout(() => inp && inp.focus(), 60);
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const val = inp.value.trim();
+      if (!val) {
+        showToast("Skriv inn et svar først!");
+        inp.focus();
+        return;
+      }
       vibrate(25);
-      sendAction("submit_answer", { answer: inp.value.trim() });
+      subBtn.disabled = true;
+      const ok = await sendAction("submit_answer", { answer: val });
+      if (!ok) subBtn.disabled = false;
     });
   }
 
@@ -326,10 +341,12 @@
     if (app.wagerVal === null || app.wagerVal < minVal || app.wagerVal > maxVal) {
       app.wagerVal = Math.max(minVal, Math.min(maxVal, defaultVal));
     }
+    const pct = timerFillPct(app.state?.game).toFixed(1);
     el.qpMain.innerHTML = `
       <div class="qp-card">
         <div class="qp-kicker">${esc(kicker)}</div>
         <div class="qp-subtitle">${esc(subtitle)}</div>
+        <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${pct}%"></div></div>
         <div class="qp-wager-val" id="wagerDisplay">${app.wagerVal}</div>
         <input type="range" class="qp-slider" id="wagerSlider" min="${minVal}" max="${maxVal}" step="50" value="${app.wagerVal}" />
         <div class="qp-quick-bets">
@@ -427,7 +444,7 @@
         <div class="qp-card">
           <div class="qp-kicker">${esc(g.activeClue?.categoryName || "")} • ${g.activeClue?.value || 0}p</div>
           <div class="qp-title">Les spørsmålet på skjermen!</div>
-          <div class="qp-timer-line"><div class="qp-timer-fill" style="width:100%"></div></div>
+          <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
         </div>
       `;
       return;
@@ -437,11 +454,17 @@
       if (g.canBuzz) {
         el.qpMain.innerHTML = `
           <div class="qp-kicker">${esc(g.activeClue?.categoryName || "")} • ${g.activeClue?.value || 0}p</div>
+          <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
           <button type="button" class="qp-buzz-btn" id="btnBuzz">BUZZ!</button>
         `;
-        document.getElementById("btnBuzz").addEventListener("pointerdown", () => {
+        const buzzBtn = document.getElementById("btnBuzz");
+        buzzBtn.addEventListener("pointerdown", async (e) => {
+          e.preventDefault();
+          if (buzzBtn.disabled) return;
+          buzzBtn.disabled = true;
           vibrate(45);
-          sendAction("buzz");
+          const ok = await sendAction("buzz");
+          if (!ok) buzzBtn.disabled = false;
         });
       } else {
         el.qpMain.innerHTML = `<div class="qp-card"><div class="qp-kicker">Vent…</div><div class="qp-title">Du har allerede prøvd denne</div></div>`;
@@ -509,8 +532,11 @@
           <div class="qp-kicker">Final Jeopardy</div>
           <div class="qp-result-badge ${mr && mr.correct ? "good" : "bad"}">${mr ? `${mr.delta >= 0 ? "+" : ""}${mr.delta} poeng` : "Avslørt!"}</div>
           <div class="qp-subtitle">Fasit: <strong>${esc(g.final.answer || "")}</strong></div>
+          ${st.me.isVip ? `<button type="button" class="qp-btn-primary" id="btnVipFinalNext">Vis pallplasser →</button>` : ""}
         </div>
       `;
+      const btnFN = document.getElementById("btnVipFinalNext");
+      if (btnFN) btnFN.addEventListener("click", () => sendAction("next"));
     }
   }
 
@@ -550,7 +576,7 @@
           <div class="qp-kicker">Runde ${g.roundNum} • Mål ${g.goalSpaces} felt</div>
           <div class="qp-title">Ranger kategoriene</div>
           <div class="qp-subtitle">Sett kategorien du kan BEST på <strong>4 felt</strong>.</div>
-          <div class="qp-timer-line"><div class="qp-timer-fill" style="width:100%"></div></div>
+          <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
           <div class="qp-rank-list">
             ${app.draftOrder
               .map((cid, idx) => {
@@ -607,13 +633,16 @@
         return;
       }
 
-      const key = `b:zwap_me:${app.zwapMySlot}:${app.zwapTargetPlayer}:${app.zwapTargetSlot}`;
+      const mySig = (g.myTrack || []).map((s) => s.id).join(",");
+      const opSig = (g.opponentsTracks || []).map((op) => `${op.playerId}:${op.slots.map((s) => s.id).join(",")}`).join("|");
+      const key = `b:zwap_me:${g.roundNum}:${mySig}:${opSig}:${app.zwapMySlot}:${app.zwapTargetPlayer}:${app.zwapTargetSlot}`;
       if (key === app.lastKey) return;
       app.lastKey = key;
 
       el.qpMain.innerHTML = `
         <div class="qp-card">
           <div class="qp-kicker">Din ZWAP-tur!</div>
+          <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
           <div class="qp-subtitle">1. Velg din kategori som du vil gi bort:</div>
           <div class="qp-zwap-grid">
             ${(g.myTrack || []).map((s, i) => `<button type="button" class="qp-zwap-chip ${app.zwapMySlot === i ? "selected" : ""}" data-my-slot="${i}">${s.points}p: ${esc(s.shortName)}</button>`).join("")}
@@ -694,6 +723,7 @@
           <div class="qp-card">
             <div class="qp-kicker">${esc(g.activePlayerName || "Spiller")} svarer</div>
             <div class="qp-subtitle" style="color:#14151a;font-weight:800;">${esc(q.categoryName || "")} (${q.points || 0}p)</div>
+            <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
             ${g.hasPlayedBzw
               ? `<div class="qp-result-badge neutral">BZW lagt inn! Venter på svar…</div>`
               : g.canPlayBzw
@@ -716,7 +746,7 @@
 
     if (g.phase === "bzw_steal") {
       const q = g.activeQuestion || {};
-      const key = `b:steal:${g.hasPlayedBzw}:${g.hasAnsweredBzw}`;
+      const key = `b:steal:${g.roundNum}:${g.activePlayerId || ""}:${q.id || ""}:${g.hasPlayedBzw}:${g.hasAnsweredBzw}`;
       if (key === app.lastKey) return;
       app.lastKey = key;
       if (g.hasPlayedBzw && !g.hasAnsweredBzw) {
@@ -762,6 +792,7 @@
     const key = `fin:${rank}:${st.me.score}:${st.me.isVip}`;
     if (key === app.lastKey) return;
     app.lastKey = key;
+    const unit = st.modeId === "bezzerwizzer" ? "felt" : "p";
     el.qpMain.innerHTML = `
       <div class="qp-card">
         <div class="qp-kicker">Finale</div>
@@ -771,7 +802,7 @@
           </div>
         </div>
         <div class="qp-title">${rank > 0 ? `${rank}. plass!` : "Bra spilt!"}</div>
-        <div class="qp-wager-val">${st.me.score} p</div>
+        <div class="qp-wager-val">${st.me.score} ${unit}</div>
         ${st.me.isVip ? `
           <button type="button" class="qp-btn-primary" id="btnVipPlayAgain">Spill igjen!</button>
           <button type="button" class="qp-btn-secondary" id="btnVipReturnLobby">Tilbake til lobby</button>
@@ -891,8 +922,7 @@
         );
         app.roomCode = saved.roomCode;
         app.playerId = saved.playerId;
-        app.state = st;
-        render();
+        applyPlayerState(st);
         app.pollTimer = setInterval(poll, 350);
       } catch (_) {
         sessionStorage.removeItem(SESSION_KEY);

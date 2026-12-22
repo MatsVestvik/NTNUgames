@@ -156,7 +156,11 @@ class BezzerwizzerMode(BaseQuizMode):
     def _cat_pool(self) -> List[str]:
         all_ids = [c["id"] for c in list_categories()]
         valid = [cid for cid in self.selected_categories if get_category(cid)]
-        return valid if len(valid) >= 4 else all_ids
+        if len(valid) >= 4:
+            return valid
+        rest = [cid for cid in all_ids if cid not in valid]
+        random.shuffle(rest)
+        return valid + rest[: max(0, 4 - len(valid))]
 
     def _deal_round(self, now: float) -> None:
         pool = self._cat_pool()
@@ -423,6 +427,9 @@ class BezzerwizzerMode(BaseQuizMode):
                 "correct": ok,
                 "delta": delta,
                 "blocked": False,
+                "origCorrect": ok,
+                "origDelta": delta,
+                "origBlocked": False,
             })
 
         winners = self._goal_winners()
@@ -505,6 +512,8 @@ class BezzerwizzerMode(BaseQuizMode):
         if action == "submit_order":
             if self.phase != "round_order":
                 return False, "Kan ikke endre rekkefølge nå."
+            if player_id in self.locked_order_ids:
+                return False, "Rekkefølgen er allerede låst."
             order = payload.get("order") or []
             track = self.player_tracks.get(player_id, [])
             if isinstance(order, list) and len(order) == len(track):
@@ -549,6 +558,8 @@ class BezzerwizzerMode(BaseQuizMode):
                 return False, "Ugyldig kategori-plass."
             my_cat = my_track[my_idx]
             t_cat = t_track[t_idx]
+            if my_cat["id"] == t_cat["id"]:
+                return False, "Dere har allerede samme kategori på den plassen!"
             my_track[my_idx], t_track[t_idx] = t_cat, my_cat
             my_track[my_idx]["swapped"] = True
             t_track[t_idx]["swapped"] = True
@@ -621,6 +632,8 @@ class BezzerwizzerMode(BaseQuizMode):
             if self.phase == "bzw_steal":
                 if player_id not in self.bzw_players:
                     return False, "Du har ikke spilt BZW på denne runden."
+                if player_id in self.bzw_answers:
+                    return False, "Du har allerede sendt svar."
                 self.bzw_answers[player_id] = text
                 if len(self.bzw_answers) >= len(self.bzw_players):
                     self._finish_bzw_steal(now)
@@ -662,6 +675,20 @@ class BezzerwizzerMode(BaseQuizMode):
                 self.stats[pid]["wrong"] += 1
                 self.last_reveal["correct"] = False
                 self.last_reveal["delta"] = 0
+                # Restore any BZW steal points that were revoked when this turn was flipped to correct
+                for bres in self.last_reveal.get("bzwResults") or []:
+                    orig_delta = int(bres.get("origDelta", 0))
+                    if bres.get("origCorrect") and orig_delta > 0 and not bres.get("correct"):
+                        bid = bres["playerId"]
+                        self.scores[bid] = self.scores.get(bid, 0) + orig_delta
+                        if bid in self.stats:
+                            self.stats[bid]["steals"] = self.stats[bid].get("steals", 0) + 1
+                            self.stats[bid]["correct"] = self.stats[bid].get("correct", 0) + 1
+                        bres["correct"] = True
+                        bres["delta"] = orig_delta
+                        bres["blocked"] = bool(bres.get("origBlocked", False))
+                    elif "origBlocked" in bres:
+                        bres["blocked"] = bool(bres.get("origBlocked", False))
                 if self.slot_idx < len(self.player_tracks.get(pid, [])):
                     self.player_tracks[pid][self.slot_idx]["status"] = "wrong"
                 self._emit_sound("wrong")

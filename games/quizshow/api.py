@@ -202,6 +202,24 @@ class QuizshowRoom:
                 return player_id, None
 
             if self.status != "lobby":
+                # Allow a disconnected player to seamlessly reclaim their seat by exact name
+                for oid, op in self.players.items():
+                    if op["name"].lower() == clean_name.lower() and (now - op.get("lastSeen", 0.0)) > CONNECTED_TTL:
+                        op["lastSeen"] = now
+                        if avatar and isinstance(avatar, str) and avatar.strip().startswith("char:"):
+                            op["avatar"] = _sanitize_avatar(avatar, op["color"])
+                            op["color"] = _extract_color_from_avatar(op["avatar"], op["color"])
+                            if self.engine and hasattr(self.engine, "player_map") and oid in self.engine.player_map:
+                                self.engine.player_map[oid]["avatar"] = op["avatar"]
+                                self.engine.player_map[oid]["color"] = op["color"]
+                        elif color and color.startswith("#") and len(color) in (4, 7):
+                            taken = {xp["color"] for xid, xp in self.players.items() if xid != oid}
+                            if color.lower() not in {c.lower() for c in taken}:
+                                op["color"] = color.lower()
+                                if self.engine and hasattr(self.engine, "player_map") and oid in self.engine.player_map:
+                                    self.engine.player_map[oid]["color"] = op["color"]
+                        self._bump(now)
+                        return oid, None
                 return None, "Spillet er allerede i gang. Vent til neste runde!"
 
             if len(self.players) >= 12:
@@ -275,6 +293,8 @@ class QuizshowRoom:
     ) -> Tuple[bool, Optional[str]]:
         now = time.time()
         with self.lock:
+            if self.status != "lobby":
+                return False, "Innstillinger kan bare endres i lobbyen."
             if mode_id is not None:
                 cls = get_mode_class(mode_id)
                 if not cls:

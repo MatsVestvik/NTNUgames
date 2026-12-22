@@ -1,0 +1,101 @@
+{
+  "id": "ntnu",
+  "name": "NTNU",
+  "shortName": "NTNU",
+  "icon": "graduation_cap",
+  "color": "#3b82f6",
+  "description": "NTNU, Gløshaugen, Samfundet, UKA og studentlivet i Trondheim.",
+  "questions": [
+    {
+      "id": "ntnu_1",
+      "difficulty": 1,
+      "question": "Hva heter det ikoniske studenthuset med rund rød bygning i Trondheim?",
+      "answer": "Studentersamfundet",
+      "accepted": ["Studentersamfundet", "Samfundet", "Studentersamfundet i Trondhjem"],
+      "choices": ["Studentersamfundet", "Hovedbygget", "Nidarosdomen", "Sukkerhuset"],
+      "fact": "Det runde bygget ved Elgeseter bru ble innviet i 1929 og er et samlingspunkt for studenter i Trondheim."
+    },
+    {
+      "id": "ntnu_2",
+      "difficulty": 1,
+      "question": "Hva heter NTNUs mest kjente campus over Trondheim sentrum, der Hovedbygningen ligger?",
+      "answer": "Gløshaugen",
+      "accepted": ["Gløshaugen", "Gløs"],
+      "choices": ["Gløshaugen", "Dragvoll", "Kalvskinnet", "Moholt"],
+      "fact": "Hovedbygningen på Gløshaugen ble tegnet av Bredo Greve og sto ferdig til åpningen av NTH i 1910."
+    },
+    {
+      "id": "ntnu_3",
+      "difficulty": 2,
+      "question": "Hva står forkortelsen 'NTNU' for?",
+      "answer": "Norges teknisk-naturvitenskapelige universitet",
+      "accepted": ["Norges teknisk-naturvitenskapelige universitet", "Norges teknisk naturvitenskapelige universitet"],
+      "choices": ["Norges teknisk-naturvitenskapelige universitet", "Norges teknologiske og nasjonale universitet", "Nordisk teknisk-naturvitenskapelig universitet", "Norges teknikk- og naturuniversitet"],
+      "fact": "NTNU ble opprettet i 1996 da blant annet NTH og AVH ble slått sammen."
+    },
+    {
+      "id": "ntnu_4",
+      "difficulty": 2,
+      "question": "Hva heter Norges største kulturfestival drevet av studenter i Trondheim annenhvert år?",
+      "answer": "UKA",
+      "accepted": ["UKA", "Uka i Trondheim"],
+      "choices": ["UKA", "ISFiT", "Festspillene", "Øyafestivalen"],
+      "fact": "UKA har røtter tilbake til 1917 og arrangeres hver odde høst av studenter ved Samfundet."
+    },
+    {
+      "id": "ntnu_5",
+      "difficulty": 3,
+      "question": "Hva heter den internasjonale studentfestivalen i Trondheim som arrangeres annenhvert år i partallsår?",
+      "answer": "ISFiT",
+      "accepted": ["ISFiT", "International Student Festival in Trondheim"],
+      "choices": ["ISFiT", "UKA", "UKErevyen", "Sit Festival"],
+      "fact": "ISFiT samler studenter fra hele verden i Trondheim for debatt, kultur og workshops under et nytt tema hver gang."
+    },
+    {
+      "id": "ntnu_6",
+      "difficulty": 3,
+      "question": "Hva heter studentidrettslaget ved NTNU, som er Norges største idrettslag med over 60 grupper?",
+      "answer": "NTNUI",
+      "accepted": ["NTNUI", "NTNU Idrettsforening"],
+      "choices": ["NTNUI", "OSI", "BSI", "THI"],
+      "fact": "NTNUI har røtter tilbake til 1910 og omfatter alt fra fotball og langrenn til rumpeldunk og padling."
+    },
+    {
+      "id": "ntnu_7",
+      "difficulty": 4,
+      "question": "Hvilket år ble Norges tekniske høgskole (NTH) på Gløshaugen grunnlagt?",
+      "answer": "1910",
+      "accepted": ["1910"],
+      "choices": ["1910", "1996", "1898", "1925"],
+      "fact": "NTH åpnet dørene 15. september 1910 med 103 immatrikulerte studenter."
+    },
+    {
+      "id": "ntnu_8",
+      "difficulty": 4,
+      "question": "Hvilke to byer utenfor Trondheim har NTNU egne campuser i etter fusjonen i 2016?",
+      "answer": "Gjøvik og Ålesund",
+      "accepted": ["Gjøvik og Ålesund", "Ålesund og Gjøvik"],
+      "choices": ["Gjøvik og Ålesund", "Molde og Lillehammer", "Steinkjer og Gjøvik", "Bodø og Ålesund"],
+      "fact": "I 2016 fusjonerte NTNU med høgskolene i Sør-Trøndelag, Gjøvik og Ålesund og ble Norges største universitet."
+    },
+    {
+      "id": "ntnu_9",
+      "difficulty": 5,
+      "question": "Hvilket forskerpar ved NTNU vant Nobelprisen i fysiologi eller medisin i 2014 for oppdagelsen av 'gitterceller'?",
+      "answer": "May-Britt og Edvard Moser",
+      "accepted": ["May-Britt og Edvard Moser", "Moser", "Edvard og May-Britt Moser", "Moser-paret"],
+      "choices": ["May-Britt og Edvard Moser", "Lars Onsager", "Ivar Giæver", "Odd Hassel"],
+      "fact": "Moser-paret delte prisen med John O'Keefe for å kartlegge hjernens indre GPS-system."
+    },
+    {
+      "id": "ntnu_10",
+      "difficulty": 5,
+      "question": "Hvilken tidligere NTH-student vant Nobelprisen i kjemi i 1968?",
+      "answer": "Lars Onsager",
+      "accepted": ["Lars Onsager", "Onsager"],
+      "choices": ["Lars Onsager", "Ivar Giæver", "Odd Hassel", "Knut Hamsun"],
+      "fact": "Lars Onsager studerte kjemi ved NTH på 1920-tallet og fikk prisen for sine resiproke relasjoner i termodynamikk."
+    }
+  ]
+}
+

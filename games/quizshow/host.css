@@ -1421,12 +1421,31 @@ html, body {
 }
 
 .qs-attempt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   padding: 0.34rem 0.8rem;
   border-radius: 999px;
   font-size: 0.85rem;
   font-weight: 800;
   border: 2.5px solid var(--ink);
   background: #fff;
+}
+
+.qs-mini-override {
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.qs-mini-override:hover {
+  background: var(--yellow);
 }
 
 .qs-attempt-pill.ok { background: #a7f3d0; }
@@ -1471,7 +1490,7 @@ html, body {
   background: #145340;
   border: 3px solid var(--ink);
   border-radius: 14px;
-  overflow: hidden;
+  overflow: visible;
   background-image: radial-gradient(rgba(255, 240, 200, 0.07) 1.5px, transparent 1.5px);
   background-size: 16px 16px;
 }
@@ -1481,6 +1500,7 @@ html, body {
   inset: 0;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   pointer-events: none;
 }
 

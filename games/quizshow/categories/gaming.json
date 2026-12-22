@@ -1,0 +1,101 @@
+{
+  "id": "gaming",
+  "name": "Gaming",
+  "shortName": "Gaming",
+  "icon": "gamepad",
+  "color": "#8b5cf6",
+  "description": "Videospill, konsoller, e-sport, klassikere og ikoniske karakterer.",
+  "questions": [
+    {
+      "id": "gam_1",
+      "difficulty": 1,
+      "question": "Hva heter den grønnkledde broren til Mario i Nintendos Super Mario-spill?",
+      "answer": "Luigi",
+      "accepted": ["Luigi"],
+      "choices": ["Luigi", "Wario", "Waluigi", "Toad"],
+      "fact": "Luigi dukket første gang opp i arkadespillet Mario Bros. i 1983 og er kjent for å hoppe høyere enn Mario."
+    },
+    {
+      "id": "gam_2",
+      "difficulty": 1,
+      "question": "Hvilket battle royale-spill fra Epic Games er kjent for Battle Bus, emotes og bygging?",
+      "answer": "Fortnite",
+      "accepted": ["Fortnite", "Fortnite Battle Royale"],
+      "choices": ["Fortnite", "PUBG", "Apex Legends", "Warzone"],
+      "fact": "Fortnite Battle Royale ble lansert gratis i 2017 og ble raskt et globalt kulturfenomen."
+    },
+    {
+      "id": "gam_3",
+      "difficulty": 2,
+      "question": "Hvilket spillstudio står bak seriene 'Grand Theft Auto' og 'Red Dead Redemption'?",
+      "answer": "Rockstar Games",
+      "accepted": ["Rockstar Games", "Rockstar", "Rockstar North"],
+      "choices": ["Rockstar Games", "Ubisoft", "Bethesda", "Electronic Arts"],
+      "fact": "Rockstar Games ble grunnlagt i 1998, og Grand Theft Auto V er blant verdens mest solgte spill gjennom tidene."
+    },
+    {
+      "id": "gam_4",
+      "difficulty": 2,
+      "question": "Hvilket taktisk skytespill fra Valve setter Terrorists mot Counter-Terrorists på kart som Dust II og Mirage?",
+      "answer": "Counter-Strike",
+      "accepted": ["Counter-Strike", "CS", "CS:GO", "CS2", "Counter Strike"],
+      "choices": ["Counter-Strike", "Valorant", "Overwatch", "Rainbow Six Siege"],
+      "fact": "Counter-Strike startet som en gratis Half-Life-mod i 1999 før Valve tok over serien og senere ga ut CS:GO og CS2."
+    },
+    {
+      "id": "gam_5",
+      "difficulty": 3,
+      "question": "Hva heter hovedpersonen og supersoldaten du spiller som i de fleste 'Halo'-spillene?",
+      "answer": "Master Chief",
+      "accepted": ["Master Chief", "John-117", "John 117", "Spartan 117"],
+      "choices": ["Master Chief", "Commander Shepard", "Marcus Fenix", "Doom Slayer"],
+      "fact": "Master Chief (John-117) debuterte på den første Xbox-konsollen i Halo: Combat Evolved i 2001."
+    },
+    {
+      "id": "gam_6",
+      "difficulty": 3,
+      "question": "Hva heter PC-spillplattformen og nettbutikken som ble lansert av Valve i 2003?",
+      "answer": "Steam",
+      "accepted": ["Steam"],
+      "choices": ["Steam", "Epic Games Store", "GOG", "Origin"],
+      "fact": "Mange PC-spillere installerte Steam første gang fordi det var nødvendig for å spille Half-Life 2 i 2004."
+    },
+    {
+      "id": "gam_7",
+      "difficulty": 4,
+      "question": "Hvilket japansk spillstudio står bak 'Dark Souls', 'Bloodborne' og 'Elden Ring'?",
+      "answer": "FromSoftware",
+      "accepted": ["FromSoftware", "From Software"],
+      "choices": ["FromSoftware", "Capcom", "Square Enix", "Kojima Productions"],
+      "fact": "Under regissør Hidetaka Miyazaki gjorde FromSoftware sjangeren 'soulslike' til en av verdens mest innflytelsesrike."
+    },
+    {
+      "id": "gam_8",
+      "difficulty": 4,
+      "question": "Hva heter monsterjegeren som er hovedpersonen i 'The Witcher'-spillserien?",
+      "answer": "Geralt av Rivia",
+      "accepted": ["Geralt av Rivia", "Geralt of Rivia", "Geralt"],
+      "choices": ["Geralt av Rivia", "Arthas", "Ezio Auditore", "Cloud Strife"],
+      "fact": "Spillene fra polske CD Projekt Red er basert på fantasybøkene av Andrzej Sapkowski."
+    },
+    {
+      "id": "gam_9",
+      "difficulty": 5,
+      "question": "Hva heter den skurkaktige kunstige intelligensen som tester deg gjennom 'Portal'-spillene?",
+      "answer": "GLaDOS",
+      "accepted": ["GLaDOS", "Glados"],
+      "choices": ["GLaDOS", "SHODAN", "Cortana", "HAL 9000"],
+      "fact": "GLaDOS står for 'Genetic Lifeform and Disk Operating System' og er kjent for sin sarkastiske humor i Aperture Science."
+    },
+    {
+      "id": "gam_10",
+      "difficulty": 5,
+      "question": "Hva heter det norske spillstudioet i Oslo som utviklet 'Den lengste reisen', 'Anarchy Online' og 'Conan Exiles'?",
+      "answer": "Funcom",
+      "accepted": ["Funcom"],
+      "choices": ["Funcom", "Red Thread Games", "Rain Games", "Krillbite Studio"],
+      "fact": "Funcom ble grunnlagt i Oslo i 1993 og er Norges mest kjente internasjonale spillutvikler."
+    }
+  ]
+}
+

@@ -305,6 +305,10 @@ class JeopardyMode(BaseQuizMode):
         return True, None
 
     def _open_final_jeopardy(self, now: float) -> None:
+        self.active_tile_key = None
+        self.buzzed_player_id = None
+        self.pending_judging = None
+        self.is_daily_double = False
         all_cats = [c["id"] for c in list_categories()]
         pool = [cid for cid in self.selected_categories if get_category(cid) and cid not in self.board_category_ids]
         if not pool:
@@ -375,6 +379,7 @@ class JeopardyMode(BaseQuizMode):
         delta = 0
         if correct:
             delta = value
+            prev_controller_id = self.controller_id
             self.scores[player_id] = self.scores.get(player_id, 0) + delta
             self.stats[player_id]["correct"] += 1
             self.controller_id = player_id
@@ -396,6 +401,7 @@ class JeopardyMode(BaseQuizMode):
                 "matchType": match_type,
                 "delta": delta,
                 "lastPlayerId": player_id,
+                "prevControllerId": prev_controller_id,
                 "canOverride": self.settings["answerMode"] == "text",
                 "attempts": list(self.last_reveal["attempts"]) + [{
                     "playerId": player_id,
@@ -649,6 +655,8 @@ class JeopardyMode(BaseQuizMode):
                 self._emit_sound("buzz")
                 return True, None
             if self.phase == "final_wager":
+                if player_id in self.final_wagers:
+                    return False, "Du har allerede låst innsatsen."
                 max_w = self._max_wager_for(player_id)
                 try:
                     w = int(payload.get("wager", 0))
@@ -679,6 +687,8 @@ class JeopardyMode(BaseQuizMode):
         if action == "submit_answer":
             answer_text = str(payload.get("answer") or "").strip()
             if self.phase == "final_answer":
+                if player_id in self.final_answers:
+                    return False, "Du har allerede sendt svar."
                 self.final_answers[player_id] = answer_text
                 if len(self.final_answers) >= len(self.players):
                     self._finish_final_answers(now)
@@ -772,6 +782,9 @@ class JeopardyMode(BaseQuizMode):
                 t = self.tiles.get(self.last_reveal.get("tileKey") or "")
                 if t and t.get("winnerId") == pid:
                     t["winnerId"] = None
+                prev_ctrl = self.last_reveal.get("prevControllerId")
+                if prev_ctrl in self.player_map:
+                    self.controller_id = prev_ctrl
                 self._emit_sound("wrong")
             else:
                 new_delta = val
@@ -791,6 +804,34 @@ class JeopardyMode(BaseQuizMode):
                 self.last_reveal["attempts"][-1]["correct"] = self.last_reveal["correct"]
                 self.last_reveal["attempts"][-1]["delta"] = self.last_reveal["delta"]
             self._set_timer(now, 6.0)
+            return True, None
+
+        if action == "override_final":
+            if self.phase != "final_reveal" or self.settings["answerMode"] != "text":
+                return False, "Kan ikke overstyre finalesvar nå."
+            target_id = str(payload.get("playerId") or "")
+            row = next((r for r in self.final_results if r["playerId"] == target_id), None)
+            if not row or target_id not in self.scores:
+                return False, "Fant ikke spilleren i finaleresultatet."
+            wager = int(row.get("wager", 0))
+            old_delta = int(row.get("delta", 0))
+            if row["correct"]:
+                new_delta = -wager
+                row["correct"] = False
+                self.stats[target_id]["correct"] = max(0, self.stats[target_id]["correct"] - 1)
+                self.stats[target_id]["wrong"] += 1
+                self._emit_sound("wrong")
+            else:
+                new_delta = wager
+                row["correct"] = True
+                self.stats[target_id]["wrong"] = max(0, self.stats[target_id]["wrong"] - 1)
+                self.stats[target_id]["correct"] += 1
+                self._emit_sound("correct")
+            self.scores[target_id] = self.scores.get(target_id, 0) + (new_delta - old_delta)
+            row["delta"] = new_delta
+            row["newScore"] = self.scores[target_id]
+            self.final_results.sort(key=lambda r: r["newScore"], reverse=True)
+            self._set_timer(now, 8.0)
             return True, None
 
         if action == "next":
@@ -893,6 +934,7 @@ class JeopardyMode(BaseQuizMode):
                 "wageredIds": list(self.final_wagers.keys()),
                 "answeredIds": list(self.final_answers.keys()),
                 "results": self.final_results if self.phase == "final_reveal" else [],
+                "canOverride": self.settings["answerMode"] == "text" if self.phase == "final_reveal" else False,
             }
 
         pending_judging_pub = None

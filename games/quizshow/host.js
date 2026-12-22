@@ -19,6 +19,8 @@
     lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
     pokeball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><line x1="2.5" y1="12" x2="8.8" y2="12"/><line x1="15.2" y1="12" x2="21.5" y2="12"/><circle cx="12" cy="12" r="3.2"/></svg>',
     star_mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0V6A3.5 3.5 0 0 0 12 2.5z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="18" x2="12" y2="21.5"/><line x1="8.5" y1="21.5" x2="15.5" y2="21.5"/></svg>',
+    graduation_cap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/><path d="M22 10v6"/></svg>',
+    gamepad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="18" cy="13" r=".8" fill="currentColor"/></svg>',
   };
 
   function iconSvg(name) {
@@ -79,6 +81,7 @@
     bzwBoardGoal: 0,
     bzwBoardCoords: [],
     bzwPawnPos: {},
+    bzwPawnTarget: {},
     bzwPawnTimers: {},
     bzwPawnEls: {},
   };
@@ -375,6 +378,8 @@
   }
 
   async function hostAction(action, payload = {}) {
+    if (app.actionInFlight) return;
+    app.actionInFlight = true;
     try {
       const res = await apiPost("/api/quizshow/host-action", {
         roomCode: app.roomCode,
@@ -385,6 +390,8 @@
       applyHostState(res.state);
     } catch (err) {
       showToast(err.message);
+    } finally {
+      app.actionInFlight = false;
     }
   }
 
@@ -601,21 +608,26 @@
     el.btnStartGame.disabled = players.length === 0;
   }
 
-  function renderPodiumStrip(target, players, highlightId) {
+  function renderPodiumStrip(target, players, highlightId, goalSpaces = null) {
     const sorted = [...(players || [])].sort((a, b) => b.score - a.score);
     target.innerHTML = sorted
       .map(
-        (p) => `
+        (p) => {
+          const scoreTxt = goalSpaces !== null
+            ? `${p.position ?? Math.max(0, p.score)}/${goalSpaces} felt`
+            : `${p.score} p`;
+          return `
         <div class="qs-desk ${p.id === highlightId ? "highlight" : ""}">
           <div class="qs-desk-avatar" style="--desk-color:${esc(p.color)}">
             ${avatarImg(p.avatar, p.color, 38)}
           </div>
           <div class="qs-desk-info">
             <span class="qs-desk-name">${esc(p.name)}</span>
-            <span class="qs-desk-score ${p.score < 0 ? "neg" : ""}">${p.score} p</span>
+            <span class="qs-desk-score ${p.score < 0 ? "neg" : ""}">${scoreTxt}</span>
           </div>
         </div>
-      `
+      `;
+        }
       )
       .join("");
   }
@@ -857,13 +869,19 @@
             ${f.fact ? `<div class="qs-fact-box">${esc(f.fact)}</div>` : ""}
             <div class="qs-attempts-row">
               ${(f.results || []).map((r) => `
-                <span class="qs-attempt-pill ${r.correct ? "ok" : "err"}">${esc(r.name)}: ${r.delta >= 0 ? "+" : ""}${r.delta}p</span>
+                <span class="qs-attempt-pill ${r.correct ? "ok" : "err"}">
+                  ${esc(r.name)}: «${esc(r.submitted || "—")}» (${r.delta >= 0 ? "+" : ""}${r.delta}p)
+                  ${f.canOverride ? `<button type="button" class="qs-mini-override" data-override-final="${esc(r.playerId)}" title="Bytt riktig/feil">${r.correct ? "→ feil" : "→ riktig"}</button>` : ""}
+                </span>
               `).join("")}
             </div>
             <button type="button" class="qs-action-btn primary" id="btnNextFinal">Vis pallplasser →</button>
           ` : ""}
         </div>
       `;
+      el.jeopardyStage.querySelectorAll("[data-override-final]").forEach((btn) => {
+        btn.addEventListener("click", () => hostAction("override_final", { playerId: btn.dataset.overrideFinal }));
+      });
       const btnNextF = document.getElementById("btnNextFinal");
       if (btnNextF) btnNextF.addEventListener("click", () => hostAction("next"));
     }
@@ -912,6 +930,7 @@
     Object.values(app.bzwPawnTimers).forEach((id) => clearTimeout(id));
     app.bzwPawnTimers = {};
     app.bzwPawnPos = {};
+    app.bzwPawnTarget = {};
     app.bzwPawnEls = {};
     app.bzwBoardGoal = 0;
     app.bzwBoardCoords = [];
@@ -925,8 +944,8 @@
     const perRow = Math.ceil(total / rows);
     const padX = 7.5;
     const spanX = 100 - padX * 2;
-    const padY = rows === 2 ? 29 : 21;
-    const spanY = rows === 2 ? 42 : 58;
+    const padY = rows === 2 ? 32 : 24;
+    const spanY = rows === 2 ? 42 : 56;
     const coords = [];
     for (let i = 0; i < total; i++) {
       const row = Math.floor(i / perRow);
@@ -1021,7 +1040,7 @@
       app.bzwBoardGoal = goal;
       const { coords, rows } = computeSerpentineCoords(goal);
       app.bzwBoardCoords = coords;
-      const fieldH = rows === 2 ? 152 : 204;
+      const fieldH = rows === 2 ? 168 : 226;
       const pathD = buildSvgPath(coords);
 
       el.bzwBoardWrap.innerHTML = `
@@ -1069,17 +1088,23 @@
         field.appendChild(pawn);
         app.bzwPawnEls[p.id] = pawn;
         app.bzwPawnPos[p.id] = p.position;
+        app.bzwPawnTarget[p.id] = p.position;
       } else {
         const tok = pawn.querySelector(".qs-bzw-pawn-token");
         if (tok) {
           tok.style.setProperty("--pawn-color", p.color);
           const img = tok.querySelector("img");
           const newSrc = avatarSrc(p.avatar, p.color);
-          if (img && newSrc && img.getAttribute("src") !== newSrc) img.setAttribute("src", newSrc);
+          if (img && newSrc && img.getAttribute("src") !== newSrc) {
+            img.setAttribute("src", newSrc);
+          } else if (!img && newSrc) {
+            tok.innerHTML = avatarImg(p.avatar, p.color, 30);
+          }
         }
       }
 
-      if (app.bzwPawnPos[p.id] !== p.position) {
+      if (app.bzwPawnTarget[p.id] !== p.position) {
+        app.bzwPawnTarget[p.id] = p.position;
         schedulePawnStep(p.id, p.position, playersList, highlightId);
       }
     }
@@ -1090,7 +1115,7 @@
     const g = st.game;
     if (!g) return;
     renderBezzerwizzerBoard(st);
-    renderPodiumStrip(el.bzwScoreboard, g.leaderboard || st.players, g.phase === "zwap_phase" ? g.zwapPlayerId : g.activePlayerId);
+    renderPodiumStrip(el.bzwScoreboard, g.leaderboard || st.players, g.phase === "zwap_phase" ? g.zwapPlayerId : g.activePlayerId, Number(g.goalSpaces || 20));
 
     const timerFill = el.bzwStage.querySelector(".qs-timer-fill");
     const timerNum = el.bzwStage.querySelector(".qs-timer-num");
@@ -1252,6 +1277,7 @@
     app.lastFinishedKey = key;
 
     const winner = rows[0];
+    const unit = st.modeId === "bezzerwizzer" ? "felt" : "p";
     el.finishedTitle.textContent = winner ? `Gratulerer, ${winner.name}!` : "Resultatliste";
 
     const podiumOrder = [rows[1], rows[0], rows[2]].filter(Boolean);
@@ -1262,7 +1288,7 @@
           <div class="qs-podium-col">
             <div class="qs-podium-avatar">${avatarImg(p.avatar, p.color, rank === 1 ? 94 : 76)}</div>
             <div class="qs-podium-name">${esc(p.name)}</div>
-            <div class="qs-podium-score">${p.score} p</div>
+            <div class="qs-podium-score">${p.score} ${unit}</div>
             <div class="qs-podium-bar rank-${rank}">${rank}</div>
           </div>
         `;
@@ -1281,7 +1307,7 @@
             <div class="qs-desk-avatar" style="width:36px;height:36px;--desk-color:${esc(r.color)}">${avatarImg(r.avatar, r.color, 30)}</div>
             <strong>${esc(r.name)}</strong>
             <span class="qs-lb-stats">${esc(extra.join(" • "))}</span>
-            <span class="qs-lb-score">${r.score} p</span>
+            <span class="qs-lb-score">${r.score} ${unit}</span>
           </div>
         `;
       })
@@ -1311,9 +1337,15 @@
 
     const g = st.game;
     if (g) {
+      if (typeof g.toastSeq === "number" && g.toastSeq < app.lastToastSeq) {
+        app.lastToastSeq = 0;
+      }
       if (g.toastSeq && g.toastSeq > app.lastToastSeq) {
         app.lastToastSeq = g.toastSeq;
         showToast(g.toast);
+      }
+      if (g.soundEvent && typeof g.soundEvent.seq === "number" && g.soundEvent.seq < app.lastSoundSeq) {
+        app.lastSoundSeq = 0;
       }
       if (g.soundEvent && g.soundEvent.seq > app.lastSoundSeq) {
         app.lastSoundSeq = g.soundEvent.seq;
@@ -1324,6 +1356,8 @@
     if (inLobby) {
       app.lastStageKey = "";
       app.lastFinishedKey = "";
+      app.lastToastSeq = 0;
+      app.lastSoundSeq = 0;
       clearBzwBoard();
       renderLobby(st);
       renderDrawer(st);
@@ -1417,15 +1451,20 @@
   });
 
   el.btnStartGame.addEventListener("click", async () => {
+    if (app.actionInFlight) return;
+    app.actionInFlight = true;
+    el.btnStartGame.disabled = true;
     el.lobbyStartError.classList.add("hidden");
     closeDrawer();
     try {
       const res = await apiPost("/api/quizshow/start", { roomCode: app.roomCode, hostToken: app.hostToken });
-      app.state = res.state;
-      render();
+      applyHostState(res.state);
     } catch (err) {
       el.lobbyStartError.textContent = err.message;
       el.lobbyStartError.classList.remove("hidden");
+      if (app.state && (app.state.players || []).length > 0) el.btnStartGame.disabled = false;
+    } finally {
+      app.actionInFlight = false;
     }
   });
 
