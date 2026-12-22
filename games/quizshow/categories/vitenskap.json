@@ -1,0 +1,101 @@
+{
+  "id": "vitenskap",
+  "name": "Vitenskap",
+  "shortName": "Vitenskap",
+  "icon": "atom",
+  "color": "#38bdf8",
+  "description": "Fysikk, kjemi, biologi og verdensrommet.",
+  "questions": [
+    {
+      "id": "vit_1",
+      "difficulty": 1,
+      "question": "Hvilket kjemisk symbol har grunnstoffet gull?",
+      "answer": "Au",
+      "accepted": ["Au", "AU"],
+      "choices": ["Au", "Ag", "Gd", "Gu"],
+      "fact": "Symbolet Au kommer fra det latinske ordet 'aurum', som betyr skinnende daggry eller gull."
+    },
+    {
+      "id": "vit_2",
+      "difficulty": 1,
+      "question": "Hvilken planet i solsystemet er kjent som den røde planeten?",
+      "answer": "Mars",
+      "accepted": ["Mars"],
+      "choices": ["Mars", "Venus", "Jupiter", "Merkur"],
+      "fact": "Mars får sin rustrøde farge fra jernoksid (rust) i støvet på overflaten."
+    },
+    {
+      "id": "vit_3",
+      "difficulty": 2,
+      "question": "Hva kalles cellens 'kraftverk' som produserer ATP?",
+      "answer": "Mitokondrie",
+      "accepted": ["Mitokondrie", "Mitokondrier", "Mitokondrium"],
+      "choices": ["Mitokondrie", "Ribosom", "Kloroplast", "Golgiapparat"],
+      "fact": "Mitokondriene har sitt eget lille DNA og er avgjørende for celleåndingen."
+    },
+    {
+      "id": "vit_4",
+      "difficulty": 2,
+      "question": "Hvilken gass utgjør omtrent 78 prosent av jordens atmosfære?",
+      "answer": "Nitrogen",
+      "accepted": ["Nitrogen", "N2"],
+      "choices": ["Nitrogen", "Oksygen", "Argon", "Karbondioksid"],
+      "fact": "Oksygen utgjør bare rundt 21 prosent, mens resten i hovedsak er argon og CO₂."
+    },
+    {
+      "id": "vit_5",
+      "difficulty": 3,
+      "question": "Hva er den omtrentlige lyshastigheten i vakuum i km/s?",
+      "answer": "300 000",
+      "accepted": ["300000", "300 000", "299792", "299 792", "300000 km/s", "300 000 km/s"],
+      "choices": ["300 000", "150 000", "1 000 000", "30 000"],
+      "fact": "Nøyaktig verdi er 299 792,458 km/s – lyset bruker drøyt 8 minutter fra sola til jorda."
+    },
+    {
+      "id": "vit_6",
+      "difficulty": 3,
+      "question": "Hvilket grunnstoff har atomnummer 6?",
+      "answer": "Karbon",
+      "accepted": ["Karbon", "C", "Carbon"],
+      "choices": ["Karbon", "Oksygen", "Nitrogen", "Bor"],
+      "fact": "Karbon er grunnlaget for all kjent organisk kjemi og alt liv på jorda."
+    },
+    {
+      "id": "vit_7",
+      "difficulty": 4,
+      "question": "Hva kalles fenomenet der lys skifter bølgelengde når lyskilden beveger seg mot eller bort fra observatøren?",
+      "answer": "Dopplereffekten",
+      "accepted": ["Dopplereffekten", "Dopplereffekt", "Doppler"],
+      "choices": ["Dopplereffekten", "Fotoelektrisk effekt", "Tyndall-effekten", "Corioliskraften"],
+      "fact": "Rødforskyvning fra fjerne galakser er dopplereffekt i kosmisk skala og viser at universet utvider seg."
+    },
+    {
+      "id": "vit_8",
+      "difficulty": 4,
+      "question": "Hvilken måne i solsystemet er kjent for sine tykke skyer og flytende metansjøer?",
+      "answer": "Titan",
+      "accepted": ["Titan"],
+      "choices": ["Titan", "Europa", "Ganymedes", "Enceladus"],
+      "fact": "Saturns største måne Titan er den eneste månen med en tett atmosfære."
+    },
+    {
+      "id": "vit_9",
+      "difficulty": 5,
+      "question": "Hva kalles grensen rundt et svart hull der ikke engang lyset kan unnslippe?",
+      "answer": "Hendelseshorisont",
+      "accepted": ["Hendelseshorisont", "Hendelseshorisonten", "Event horizon"],
+      "choices": ["Hendelseshorisont", "Singularitet", "Schwarzschild-bue", "Roche-grense"],
+      "fact": "Radiusen til hendelseshorisonten for et ikke-roterende svart hull kalles Schwarzschild-radiusen."
+    },
+    {
+      "id": "vit_10",
+      "difficulty": 5,
+      "question": "Hvilken subatomær partikkel bærer den elektromagnetiske kraften?",
+      "answer": "Foton",
+      "accepted": ["Foton", "Fotonet", "Photon"],
+      "choices": ["Foton", "Gluon", "Higgs-boson", "Nøytrino"],
+      "fact": "Fotonet har ingen hvilemasse og beveger seg alltid med lyshastighet i vakuum."
+    }
+  ]
+}
+

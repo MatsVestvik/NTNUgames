@@ -1,0 +1,101 @@
+{
+  "id": "norge_og_ntnu",
+  "name": "Norge & NTNU",
+  "shortName": "Norge/NTNU",
+  "icon": "flag",
+  "color": "#3b82f6",
+  "description": "Norsk kultur, byer, studentliv og NTNU i Trondheim.",
+  "questions": [
+    {
+      "id": "nor_1",
+      "difficulty": 1,
+      "question": "Hva heter det ikoniske studenthuset med rund rød bygning i Trondheim?",
+      "answer": "Studentersamfundet",
+      "accepted": ["Studentersamfundet", "Samfundet", "Studentersamfundet i Trondhjem"],
+      "choices": ["Studentersamfundet", "Hovedbygget", "Nidarosdomen", "Sukkerhuset"],
+      "fact": "Det runde bygget ved Elgeseter bru ble innviet i 1929 og er et samlingspunkt for studenter i Trondheim."
+    },
+    {
+      "id": "nor_2",
+      "difficulty": 1,
+      "question": "Hvilken elv renner gjennom Trondheim sentrum?",
+      "answer": "Nidelva",
+      "accepted": ["Nidelva", "Nidelven"],
+      "choices": ["Nidelva", "Glomma", "Akerselva", "Drammenselva"],
+      "fact": "Nidelva svinger seg rundt Midtbyen før den munner ut i Trondheimsfjorden."
+    },
+    {
+      "id": "nor_3",
+      "difficulty": 2,
+      "question": "Hva står forkortelsen 'NTNU' for?",
+      "answer": "Norges teknisk-naturvitenskapelige universitet",
+      "accepted": ["Norges teknisk-naturvitenskapelige universitet", "Norges teknisk naturvitenskapelige universitet"],
+      "choices": ["Norges teknisk-naturvitenskapelige universitet", "Norges teknologiske og nasjonale universitet", "Nordisk teknisk-naturvitenskapelig universitet", "Norges teknikk- og naturuniversitet"],
+      "fact": "NTNU ble opprettet i 1996 da blant annet NTH og AVH ble slått sammen."
+    },
+    {
+      "id": "nor_4",
+      "difficulty": 2,
+      "question": "Hvilket år ble Norges tekniske høgskole (NTH) på Gløshaugen grunnlagt?",
+      "answer": "1910",
+      "accepted": ["1910"],
+      "choices": ["1910", "1996", "1898", "1925"],
+      "fact": "NTH åpnet dørene 15. september 1910 med 103 immatrikulerte studenter."
+    },
+    {
+      "id": "nor_5",
+      "difficulty": 3,
+      "question": "Hva heter Norges høyeste fjell?",
+      "answer": "Galdhøpiggen",
+      "accepted": ["Galdhøpiggen"],
+      "choices": ["Galdhøpiggen", "Glittertind", "Snøhetta", "Store Skagastølstind"],
+      "fact": "Galdhøpiggen i Jotunheimen rager 2469 meter over havet."
+    },
+    {
+      "id": "nor_6",
+      "difficulty": 3,
+      "question": "Hva heter Norges største kulturfestival drevet av studenter i Trondheim annenhvert år?",
+      "answer": "UKA",
+      "accepted": ["UKA", "Uka i Trondheim"],
+      "choices": ["UKA", "ISFiT", "Festspillene", "Øyafestivalen"],
+      "fact": "UKA har røtter tilbake til 1917 og arrangeres hver odde høst av studenter ved Samfundet."
+    },
+    {
+      "id": "nor_7",
+      "difficulty": 4,
+      "question": "Hvilket år ble unionsoppløsningen mellom Norge og Sverige gjennomført?",
+      "answer": "1905",
+      "accepted": ["1905"],
+      "choices": ["1905", "1814", "1884", "1914"],
+      "fact": "Stortinget vedtok oppløsningen 7. juni 1905, og det ble senere bekreftet ved folkeavstemning."
+    },
+    {
+      "id": "nor_8",
+      "difficulty": 4,
+      "question": "Hvilket norsk universitetssykehus ligger på Øya i Trondheim og er oppkalt etter Norges helgenkonge?",
+      "answer": "St. Olavs hospital",
+      "accepted": ["St. Olavs hospital", "St Olavs hospital", "St. Olavs", "St Olavs"],
+      "choices": ["St. Olavs hospital", "Ullevål sykehus", "Haukeland sykehus", "Rikshospitalet"],
+      "fact": "St. Olavs hospital fungerer både som lokalsykehus og universitetssykehus tett integrert med NTNU."
+    },
+    {
+      "id": "nor_9",
+      "difficulty": 5,
+      "question": "Hvilket par ved NTNU vant Nobelprisen i fysiologi eller medisin i 2014 for oppdagelsen av 'gitterceller'?",
+      "answer": "May-Britt og Edvard Moser",
+      "accepted": ["May-Britt og Edvard Moser", "Moser", "Edvard og May-Britt Moser", "Moser-paret"],
+      "choices": ["May-Britt og Edvard Moser", "Lars Onsager", "Ivar Giæver", "Odd Hassel"],
+      "fact": "Moser-paret delte prisen med John O'Keefe for å kartlegge hjernens indre GPS-system."
+    },
+    {
+      "id": "nor_10",
+      "difficulty": 5,
+      "question": "Hva heter Norges lengste veitunnel, som går mellom Aurland og Lærdal?",
+      "answer": "Lærdalstunnelen",
+      "accepted": ["Lærdalstunnelen", "Lærdalstunnel"],
+      "choices": ["Lærdalstunnelen", "Ryfast", "Rogfast", "Gudvangatunnelen"],
+      "fact": "Med sine 24,5 kilometer er Lærdalstunnelen verdens lengste veitunnel."
+    }
+  ]
+}
+

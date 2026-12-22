@@ -1,0 +1,101 @@
+{
+  "id": "teknologi",
+  "name": "Teknologi",
+  "shortName": "Teknologi",
+  "icon": "cpu",
+  "color": "#06b6d4",
+  "description": "Data, programmering, internett og oppfinnelser.",
+  "questions": [
+    {
+      "id": "tek_1",
+      "difficulty": 1,
+      "question": "Hva står forkortelsen 'HTML' for?",
+      "answer": "HyperText Markup Language",
+      "accepted": ["HyperText Markup Language", "Hypertext Markup Language"],
+      "choices": ["HyperText Markup Language", "High Transfer Machine Language", "Hyperlink Text Model Logic", "Home Tool Markup Language"],
+      "fact": "Tim Berners-Lee laget første versjon av HTML i begynnelsen av 1990-tallet ved CERN."
+    },
+    {
+      "id": "tek_2",
+      "difficulty": 1,
+      "question": "Hvilket tallsystem bruker datamaskiner internt (kun sifferene 0 og 1)?",
+      "answer": "Binært",
+      "accepted": ["Binært", "Binært tallsystem", "Totallsystemet", "Binary", "Base 2"],
+      "choices": ["Binært", "Heksadesimalt", "Oktalt", "Desimalt"],
+      "fact": "Hvert enkelt 0 eller 1 kalles en bit, og åtte bits danner en byte."
+    },
+    {
+      "id": "tek_3",
+      "difficulty": 2,
+      "question": "Hvem regnes som skaperen av Linux-kjernen?",
+      "answer": "Linus Torvalds",
+      "accepted": ["Linus Torvalds", "Torvalds"],
+      "choices": ["Linus Torvalds", "Richard Stallman", "Ken Thompson", "Dennis Ritchie"],
+      "fact": "Linus Torvalds startet Linux som et hobbyprosjekt i 1991 mens han studerte i Helsingfors."
+    },
+    {
+      "id": "tek_4",
+      "difficulty": 2,
+      "question": "Hvilket programmeringsspråk ble skapt av Guido van Rossum og har navn etter en britisk humorgruppe?",
+      "answer": "Python",
+      "accepted": ["Python"],
+      "choices": ["Python", "Ruby", "Perl", "Java"],
+      "fact": "Navnet kommer fra Monty Python's Flying Circus, ikke fra slangearten."
+    },
+    {
+      "id": "tek_5",
+      "difficulty": 3,
+      "question": "Hva står forkortelsen 'CPU' for?",
+      "answer": "Central Processing Unit",
+      "accepted": ["Central Processing Unit", "Sentral prosesseringsenhet", "Sentralenhet"],
+      "choices": ["Central Processing Unit", "Computer Power Unit", "Core Performance Utility", "Central Program User"],
+      "fact": "CPU-en henter, dekoder og utfører maskininstruksjoner milliarder av ganger i sekundet."
+    },
+    {
+      "id": "tek_6",
+      "difficulty": 3,
+      "question": "Hvilken datatekniker og matematiker regnes ofte som verdens første programmerer på 1800-tallet?",
+      "answer": "Ada Lovelace",
+      "accepted": ["Ada Lovelace", "Lovelace", "Augusta Ada King"],
+      "choices": ["Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson"],
+      "fact": "Hun skrev en algoritme for Charles Babbages mekaniske 'Analytical Engine' allerede i 1843."
+    },
+    {
+      "id": "tek_7",
+      "difficulty": 4,
+      "question": "Hvilken standard port bruker HTTPS-trafikk som standard?",
+      "answer": "443",
+      "accepted": ["443"],
+      "choices": ["443", "80", "22", "8080"],
+      "fact": "Usikret HTTP bruker port 80, SSH bruker port 22, og kryptert HTTPS bruker port 443."
+    },
+    {
+      "id": "tek_8",
+      "difficulty": 4,
+      "question": "Hva er den gjennomsnittlige tidskompleksiteten for binærsøk på en sortert tabell med n elementer?",
+      "answer": "O(log n)",
+      "accepted": ["O(log n)", "log n", "O(logn)", "log(n)"],
+      "choices": ["O(log n)", "O(n)", "O(n log n)", "O(1)"],
+      "fact": "Ved å halvere søkeområdet i hvert steg finner du et element i én million rader på maks 20 steg."
+    },
+    {
+      "id": "tek_9",
+      "difficulty": 5,
+      "question": "Hvilket navn fikk Norges første moderne datamaskin som ble tatt i bruk ved UiO/Forsvaret i 1954?",
+      "answer": "NUSSE",
+      "accepted": ["NUSSE"],
+      "choices": ["NUSSE", "ENIAC", "NORD-1", "ALF"],
+      "fact": "NUSSE sto for 'Norsk Universell Siffermaskin, Selvstyrt, Elektronisk'."
+    },
+    {
+      "id": "tek_10",
+      "difficulty": 5,
+      "question": "Hvilken arkitektur beskriver et minne delt mellom programinstruksjoner og data, oppkalt etter en ungarsk-amerikansk matematiker?",
+      "answer": "Von Neumann-arkitektur",
+      "accepted": ["Von Neumann", "Von Neumann-arkitektur", "Von Neumann arkitektur"],
+      "choices": ["Von Neumann-arkitektur", "Harvard-arkitektur", "RISC-arkitektur", "Turing-arkitektur"],
+      "fact": "I motsetning til Harvard-arkitekturen deler instruksjoner og data samme buss og minne i von Neumann-modellen."
+    }
+  ]
+}
+

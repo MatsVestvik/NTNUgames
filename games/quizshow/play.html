@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="no" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Quizshow – Mobil | NTNU Games</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/quiz.svg" />
+  <link rel="stylesheet" href="/character/character-creator.css?v=1.0" />
+  <link rel="stylesheet" href="/quizshow/play.css?v=3.0" />
+</head>
+
+<body class="qp-body">
+  <!-- JOIN VIEW WITH LIVE CHARACTER CREATOR -->
+  <main class="qp-join-view" id="viewJoin">
+    <div class="qp-join-card">
+      <div class="qp-brand-row">
+        <div class="qp-logo-sticker">QUIZSHOW</div>
+        <span class="qp-join-sub">Lag figur &amp; hopp inn!</span>
+      </div>
+
+      <form id="joinForm" class="qp-form">
+        <!-- Embedded Character Creator (reuses Party Games avatar system) -->
+        <div class="qp-char-wrap" id="joinCharCreator"></div>
+
+        <div class="qp-field-row">
+          <div class="qp-field qp-field-code">
+            <label for="inputRoom">Romkode</label>
+            <input type="text" id="inputRoom" class="qp-input is-code" maxlength="6" placeholder="QUIZ" autocomplete="off" autocapitalize="characters" required />
+          </div>
+          <div class="qp-field qp-field-name">
+            <label for="inputName">Ditt navn</label>
+            <input type="text" id="inputName" class="qp-input" maxlength="18" placeholder="Ola" autocomplete="name" required />
+          </div>
+        </div>
+
+        <button type="submit" class="qp-btn-primary" id="btnJoin">Hopp inn på scenen!</button>
+        <div class="qp-error hidden" id="joinError"></div>
+      </form>
+    </div>
+  </main>
+
+  <!-- CONNECTED VIEW -->
+  <div class="qp-shell hidden" id="viewShell">
+    <header class="qp-hud">
+      <div class="qp-hud-left">
+        <div class="qp-hud-avatar" id="hudAvatarWrap"></div>
+        <strong id="hudName">Spiller</strong>
+        <span class="qp-vip hidden" id="hudVip">VIP</span>
+      </div>
+      <div class="qp-hud-right">
+        <span class="qp-score-pill" id="hudScore">0 p</span>
+        <span class="qp-code-pill" id="hudRoom">----</span>
+      </div>
+    </header>
+
+    <div class="qp-toast hidden" id="qpToast"></div>
+
+    <main class="qp-main" id="qpMain"></main>
+  </div>
+
+  <script src="/character/character-creator.js?v=1.0"></script>
+  <script src="/quizshow/play.js?v=3.0"></script>
+</body>
+
+</html>

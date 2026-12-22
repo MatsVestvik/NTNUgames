@@ -1,0 +1,101 @@
+{
+  "id": "natur_og_dyr",
+  "name": "Natur & Dyr",
+  "shortName": "Natur & Dyr",
+  "icon": "leaf",
+  "color": "#84cc16",
+  "description": "Dyreriket, økosystemer, planter og ekstreme naturfenomener.",
+  "questions": [
+    {
+      "id": "nat_1",
+      "difficulty": 1,
+      "question": "Hva er verdens største nålevende dyr?",
+      "answer": "Blåhval",
+      "accepted": ["Blåhval", "Blåhvalen"],
+      "choices": ["Blåhval", "Afrikansk elefant", "Finnhval", "Hvalhai"],
+      "fact": "En blåhval kan bli over 30 meter lang og veie mer enn 150 tonn."
+    },
+    {
+      "id": "nat_2",
+      "difficulty": 1,
+      "question": "Hvilket landdyr er kjent som verdens raskeste sprinter?",
+      "answer": "Gepard",
+      "accepted": ["Gepard", "Cheetah"],
+      "choices": ["Gepard", "Løve", "Gaselle", "Leopard"],
+      "fact": "En gepard kan nå over 100 km/t på bare noen få sekunder."
+    },
+    {
+      "id": "nat_3",
+      "difficulty": 2,
+      "question": "Hvor mange hjerter har en blekksprut (eight-armed octopus)?",
+      "answer": "3",
+      "accepted": ["3", "tre"],
+      "choices": ["3", "1", "2", "4"],
+      "fact": "To hjerter pumper blod gjennom gjellene, og ett pumper blod til resten av kroppen."
+    },
+    {
+      "id": "nat_4",
+      "difficulty": 2,
+      "question": "Hvilket pattedyr er det eneste som faktisk kan fly aktivt?",
+      "answer": "Flaggermus",
+      "accepted": ["Flaggermus", "Flaggermusen"],
+      "choices": ["Flaggermus", "Flygeekorn", "Kaguang", "Pingvin"],
+      "fact": "Flygeekorn kan bare glide – flaggermus er de eneste pattedyrene med ekte flukt."
+    },
+    {
+      "id": "nat_5",
+      "difficulty": 3,
+      "question": "Hvilken farge har huden til en isbjørn under den hvite pelsen?",
+      "answer": "Svart",
+      "accepted": ["Svart", "Sort", "Mørk"],
+      "choices": ["Svart", "Rosa", "Hvit", "Grå"],
+      "fact": "Den svarte huden absorberer varme fra sola, mens selve pelshårene er gjennomsiktige og hule."
+    },
+    {
+      "id": "nat_6",
+      "difficulty": 3,
+      "question": "Hva kalles prosessen der planter bruker sollys til å omdanne CO₂ og vann til sukker og oksygen?",
+      "answer": "Fotosyntese",
+      "accepted": ["Fotosyntese", "Fotosyntesen"],
+      "choices": ["Fotosyntese", "Celleånding", "Transpirasjon", "Osmose"],
+      "fact": "Fotosyntesen foregår i plantecellenes kloroplaster ved hjelp av det grønne fargestoffet klorofyll."
+    },
+    {
+      "id": "nat_7",
+      "difficulty": 4,
+      "question": "Hva heter verdens største korallrevsystem, som ligger utenfor kysten av Australia?",
+      "answer": "Great Barrier Reef",
+      "accepted": ["Great Barrier Reef", "Det store barriererevet"],
+      "choices": ["Great Barrier Reef", "Belize-revet", "Mesoamerikanske rev", "Rødehavsrevet"],
+      "fact": "Revet er over 2300 kilometer langt og kan ses fra verdensrommet."
+    },
+    {
+      "id": "nat_8",
+      "difficulty": 4,
+      "question": "Hvilken norsk fugleart er kjent for å reise lenger enn noe annet dyr i årlig migrasjon (mellom Arktis og Antarktis)?",
+      "answer": "Rødnebbterne",
+      "accepted": ["Rødnebbterne", "Arctic tern"],
+      "choices": ["Rødnebbterne", "Albatross", "Havhest", "Lunde"],
+      "fact": "Rødnebbterna kan fly over 70 000 kilometer i året og opplever to somre hvert eneste år."
+    },
+    {
+      "id": "nat_9",
+      "difficulty": 5,
+      "question": "Hva kalles et av verdens mest hardføre mikroskopiske dyr som kan overleve både vakuum og ekstrem stråling?",
+      "answer": "Bjørnedyr",
+      "accepted": ["Bjørnedyr", "Tardigrad", "Tardigrader", "Vannbjørn"],
+      "choices": ["Bjørnedyr", "Amøbe", "Planarie", "Hjuldyr"],
+      "fact": "Bjørnedyret kan tørke ut i en dvaletilstand kalt kryptobiose og overleve i flere tiår."
+    },
+    {
+      "id": "nat_10",
+      "difficulty": 5,
+      "question": "Hvilken øygruppe i Stillehavet inspirerte Charles Darwin til å formulere evolusjonsteorien?",
+      "answer": "Galápagosøyene",
+      "accepted": ["Galápagosøyene", "Galapagosøyene", "Galapagos", "Galápagos"],
+      "choices": ["Galápagosøyene", "Azorene", "Maldivene", "Svalbard"],
+      "fact": "Darwin studerte blant annet nebbformene på ulike finkearter under reisen med HMS Beagle i 1835."
+    }
+  ]
+}
+

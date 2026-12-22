@@ -1,0 +1,101 @@
+{
+  "id": "musikk",
+  "name": "Musikk",
+  "shortName": "Musikk",
+  "icon": "music",
+  "color": "#a855f7",
+  "description": "Klassikere, popstjerner, instrumenter og norsk musikk.",
+  "questions": [
+    {
+      "id": "mus_1",
+      "difficulty": 1,
+      "question": "Hvilket norsk band fikk verdenskjent hit med 'Take On Me' i 1985?",
+      "answer": "a-ha",
+      "accepted": ["a-ha", "aha", "a ha"],
+      "choices": ["a-ha", "Madrugada", "Röyksopp", "deLillos"],
+      "fact": "Musikkvideoen til 'Take On Me' med blyantanimasjon ble en global sensasjon på MTV."
+    },
+    {
+      "id": "mus_2",
+      "difficulty": 1,
+      "question": "Hvor mange strenger har en vanlig akustisk gitar?",
+      "answer": "6",
+      "accepted": ["6", "seks"],
+      "choices": ["6", "4", "5", "8"],
+      "fact": "Standardstemmingen på en sekstrengs gitar er E–A–D–G–H–E (eller B på engelsk)."
+    },
+    {
+      "id": "mus_3",
+      "difficulty": 2,
+      "question": "Hvilket rockeband ga ut albumet 'Abbey Road' i 1969?",
+      "answer": "The Beatles",
+      "accepted": ["The Beatles", "Beatles"],
+      "choices": ["The Beatles", "The Rolling Stones", "Queen", "Pink Floyd"],
+      "fact": "Omslagsbildet der de fire bandmedlemmene krysser fotgjengerfeltet i London er et av musikkhistoriens mest kjente."
+    },
+    {
+      "id": "mus_4",
+      "difficulty": 2,
+      "question": "Hvem komponerte 'I Dovregubbens hall' til Henrik Ibsens 'Peer Gynt'?",
+      "answer": "Edvard Grieg",
+      "accepted": ["Edvard Grieg", "Grieg"],
+      "choices": ["Edvard Grieg", "Johan Svendsen", "Rikard Nordraak", "Ole Bull"],
+      "fact": "Grieg skrev scenemusikken i 1875, og den regnes som et av Norges mest kjente klassiske verk."
+    },
+    {
+      "id": "mus_5",
+      "difficulty": 3,
+      "question": "Hvilken artist kalles 'Queen of Pop' og står bak hits som 'Like a Virgin' og 'Material Girl'?",
+      "answer": "Madonna",
+      "accepted": ["Madonna"],
+      "choices": ["Madonna", "Cher", "Whitney Houston", "Lady Gaga"],
+      "fact": "Madonna har solgt over 300 millioner plater og er blant historiens mestselgende kvinnelige artister."
+    },
+    {
+      "id": "mus_6",
+      "difficulty": 3,
+      "question": "Hvilken rapduo fra Oslo består av Magdi Omar Ytreeide Abdelmaguid og Chirag Rashmikant Patel?",
+      "answer": "Karpe",
+      "accepted": ["Karpe", "Karpe Diem"],
+      "choices": ["Karpe", "Klovner i Kamp", "Arif & Unge Ferrari", "Madcon"],
+      "fact": "Karpe solgte ut hele ti kvelder på rad i Oslo Spektrum i 2022."
+    },
+    {
+      "id": "mus_7",
+      "difficulty": 4,
+      "question": "Hvilken berømt gitarist spilte 'The Star-Spangled Banner' på Woodstock-festivalen i 1969?",
+      "answer": "Jimi Hendrix",
+      "accepted": ["Jimi Hendrix", "Hendrix"],
+      "choices": ["Jimi Hendrix", "Eric Clapton", "Jimmy Page", "Carlos Santana"],
+      "fact": "Hendrix avsluttet hele Woodstock-festivalen mandag morgen foran et utmattet, men trollbundet publikum."
+    },
+    {
+      "id": "mus_8",
+      "difficulty": 4,
+      "question": "Hvilket italiensk musikkuttrykk betyr 'gradvis sterkere'?",
+      "answer": "Crescendo",
+      "accepted": ["Crescendo"],
+      "choices": ["Crescendo", "Diminuendo", "Staccato", "Andante"],
+      "fact": "Motsetningen til crescendo er decrescendo eller diminuendo, som betyr gradvis svakere."
+    },
+    {
+      "id": "mus_9",
+      "difficulty": 5,
+      "question": "Hvilken albumtittel av Pink Floyd fra 1973 inneholder låtene 'Time' og 'Money'?",
+      "answer": "The Dark Side of the Moon",
+      "accepted": ["The Dark Side of the Moon", "Dark Side of the Moon"],
+      "choices": ["The Dark Side of the Moon", "The Wall", "Wish You Were Here", "Animals"],
+      "fact": "Albumet lå inne på Billboard 200-lista i over 900 uker."
+    },
+    {
+      "id": "mus_10",
+      "difficulty": 5,
+      "question": "Hvor mange tangenter har et standard fullstendig flygel eller piano?",
+      "answer": "88",
+      "accepted": ["88", "åttiåtte"],
+      "choices": ["88", "76", "96", "61"],
+      "fact": "De 88 tangentene består av 52 hvite og 36 svarte tangenter som dekker drøyt sju oktaver."
+    }
+  ]
+}
+

@@ -1,0 +1,101 @@
+{
+  "id": "historie",
+  "name": "Historie",
+  "shortName": "Historie",
+  "icon": "landmark",
+  "color": "#f59e0b",
+  "description": "Verdenshistorie, kriger, imperier og vendepunkter.",
+  "questions": [
+    {
+      "id": "hist_1",
+      "difficulty": 1,
+      "question": "I hvilket år ble Grunnloven signert på Eidsvoll?",
+      "answer": "1814",
+      "accepted": ["1814"],
+      "choices": ["1814", "1905", "1848", "1789"],
+      "fact": "Grunnloven ble vedtatt 17. mai 1814 av Riksforsamlingen på Eidsvoll."
+    },
+    {
+      "id": "hist_2",
+      "difficulty": 1,
+      "question": "Hvilket gammelt rike bygde pyramidene ved Giza?",
+      "answer": "Egypt",
+      "accepted": ["Det gamle Egypt", "Oldtidens Egypt", "Egypt"],
+      "choices": ["Egypt", "Mesopotamia", "Romerriket", "Hellas"],
+      "fact": "Kheopspyramiden ble reist rundt 2560 f.Kr. og var verdens høyeste byggverk i over 3800 år."
+    },
+    {
+      "id": "hist_3",
+      "difficulty": 2,
+      "question": "Hvilket år falt Berlinmuren?",
+      "answer": "1989",
+      "accepted": ["1989"],
+      "choices": ["1989", "1991", "1985", "1979"],
+      "fact": "Berlinmuren falt 9. november 1989 etter måneder med folkelige protester i Øst-Tyskland."
+    },
+    {
+      "id": "hist_4",
+      "difficulty": 2,
+      "question": "Hvem var den første kvinnen til å vinne en Nobelpris?",
+      "answer": "Marie Curie",
+      "accepted": ["Marie Curie", "Maria Sklodowska", "Curie"],
+      "choices": ["Marie Curie", "Rosalind Franklin", "Ada Lovelace", "Bertha von Suttner"],
+      "fact": "Marie Curie vant Nobelprisen i fysikk i 1903 og i kjemi i 1911."
+    },
+    {
+      "id": "hist_5",
+      "difficulty": 3,
+      "question": "Hvilken by ble begravet av vulkanen Vesuv i år 79 e.Kr.?",
+      "answer": "Pompeii",
+      "accepted": ["Pompeii", "Pompei"],
+      "choices": ["Pompeii", "Ostia", "Karthago", "Syrakus"],
+      "fact": "Vulkanutbruddet dekket Pompeii og Herculaneum i aske og pimpstein, og bevarte byene for ettertiden."
+    },
+    {
+      "id": "hist_6",
+      "difficulty": 3,
+      "question": "Hva het skipet som brakte pilegrimene til Nord-Amerika i 1620?",
+      "answer": "Mayflower",
+      "accepted": ["Mayflower"],
+      "choices": ["Mayflower", "Santa Maria", "HMS Endeavour", "Fram"],
+      "fact": "Mayflower la ut fra Plymouth i England og kom frem til Cape Cod i november 1620."
+    },
+    {
+      "id": "hist_7",
+      "difficulty": 4,
+      "question": "Hvilken fredsavtale i 1648 avsluttet trettiårskrigen i Europa?",
+      "answer": "Freden i Westfalen",
+      "accepted": ["Westfalen", "Freden i Westfalen", "Westfalenske fred"],
+      "choices": ["Freden i Westfalen", "Freden i Utrecht", "Wienerkongressen", "Freden i Versailles"],
+      "fact": "Freden i Westfalen la grunnlaget for moderne suverene nasjonalstater i Europa."
+    },
+    {
+      "id": "hist_8",
+      "difficulty": 4,
+      "question": "Hvilket århundre begynte svartedauden i Norge (1349)?",
+      "answer": "1300-tallet",
+      "accepted": ["1300-tallet", "1300 tallet", "14. århundre", "14 århundre"],
+      "choices": ["1300-tallet", "1200-tallet", "1400-tallet", "1100-tallet"],
+      "fact": "Pesten kom til Bergen med et engelsk handelsskip i 1349 og tok livet av rundt halvparten av befolkningen."
+    },
+    {
+      "id": "hist_9",
+      "difficulty": 5,
+      "question": "Hvilken keiser grunnla det mongolske Yuan-dynastiet i Kina?",
+      "answer": "Kublai Khan",
+      "accepted": ["Kublai Khan", "Kublai", "Kubilai Khan"],
+      "choices": ["Kublai Khan", "Djengis Khan", "Tamerlan", "Ogedei Khan"],
+      "fact": "Kublai Khan, barnebarn av Djengis Khan, utropte Yuan-dynastiet i 1271 og tok også imot Marco Polo."
+    },
+    {
+      "id": "hist_10",
+      "difficulty": 5,
+      "question": "Hva het den hemmelige allierte kryptoanalyse-basen nord for London under andre verdenskrig?",
+      "answer": "Bletchley Park",
+      "accepted": ["Bletchley Park", "Bletchley"],
+      "choices": ["Bletchley Park", "Whitehall", "Los Alamos", "Peenemünde"],
+      "fact": "Ved Bletchley Park knekte Alan Turing og kolleger koder fra den tyske Enigma-maskinen."
+    }
+  ]
+}
+

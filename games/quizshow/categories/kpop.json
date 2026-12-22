@@ -1,0 +1,101 @@
+{
+  "id": "kpop",
+  "name": "K-pop",
+  "shortName": "K-pop",
+  "icon": "star_mic",
+  "color": "#f472b6",
+  "description": "Grupper, hits, fandoms, selskaper og koreansk popkultur.",
+  "questions": [
+    {
+      "id": "kpo_1",
+      "difficulty": 1,
+      "question": "Hvilken sørkoreansk guttegruppe står bak megahitene 'Dynamite' og 'Butter'?",
+      "answer": "BTS",
+      "accepted": ["BTS", "Bangtan Sonyeondan", "Bangtan Boys"],
+      "choices": ["BTS", "EXO", "Stray Kids", "SEVENTEEN"],
+      "fact": "BTS debuterte i 2013 og ble den første koreanske gruppen til å toppe Billboard Hot 100."
+    },
+    {
+      "id": "kpo_2",
+      "difficulty": 1,
+      "question": "Hva heter jentegruppen med medlemmene Jisoo, Jennie, Rosé og Lisa?",
+      "answer": "BLACKPINK",
+      "accepted": ["BLACKPINK", "Blackpink", "Black Pink"],
+      "choices": ["BLACKPINK", "TWICE", "aespa", "NewJeans"],
+      "fact": "BLACKPINK debuterte under YG Entertainment i 2016 med 'Whistle' og 'Boombayah'."
+    },
+    {
+      "id": "kpo_3",
+      "difficulty": 2,
+      "question": "Hva kalles fandommen (fansen) til BTS?",
+      "answer": "ARMY",
+      "accepted": ["ARMY", "Army"],
+      "choices": ["ARMY", "BLINK", "ONCE", "STAY"],
+      "fact": "ARMY står for 'Adorable Representative M.C. for Youth'."
+    },
+    {
+      "id": "kpo_4",
+      "difficulty": 2,
+      "question": "Hvilken soloartist fikk verdens største virale K-pop-hit i 2012 med 'Gangnam Style'?",
+      "answer": "PSY",
+      "accepted": ["PSY", "Psy", "Park Jae-sang"],
+      "choices": ["PSY", "Rain", "G-Dragon", "Taeyang"],
+      "fact": "'Gangnam Style' ble den første videoen i YouTubes historie som passerte én milliard visninger."
+    },
+    {
+      "id": "kpo_5",
+      "difficulty": 3,
+      "question": "Hvilken K-pop-gruppe består av ni medlemmer og står bak hitene 'TT', 'Cheer Up' og 'Fancy'?",
+      "answer": "TWICE",
+      "accepted": ["TWICE", "Twice"],
+      "choices": ["TWICE", "Red Velvet", "ITZY", "IVE"],
+      "fact": "TWICE ble satt sammen gjennom overlevelsesshowet Sixteen under JYP Entertainment i 2015."
+    },
+    {
+      "id": "kpo_6",
+      "difficulty": 3,
+      "question": "Hva heter den kjente guttegruppen fra JYP Entertainment som har fandommen STAY?",
+      "answer": "Stray Kids",
+      "accepted": ["Stray Kids", "SKZ"],
+      "choices": ["Stray Kids", "ATEEZ", "ENHYPEN", "TXT"],
+      "fact": "Stray Kids er kjent for sin selvproduserte musikk gjennom produsenttrioen 3RACHA."
+    },
+    {
+      "id": "kpo_7",
+      "difficulty": 4,
+      "question": "Hvilket underholdningsselskap står bak gruppene EXO, Red Velvet, NCT og aespa?",
+      "answer": "SM Entertainment",
+      "accepted": ["SM Entertainment", "SM"],
+      "choices": ["SM Entertainment", "YG Entertainment", "JYP Entertainment", "HYBE"],
+      "fact": "SM Entertainment ble grunnlagt av Lee Soo-man i 1995 og regnes som en pioner i moderne K-pop."
+    },
+    {
+      "id": "kpo_8",
+      "difficulty": 4,
+      "question": "Hvilken sang av BLACKPINK fra 2018 satte tidlig rekord som mest sette K-pop-gruppevideo på YouTube?",
+      "answer": "DDU-DU DDU-DU",
+      "accepted": ["DDU-DU DDU-DU", "Ddu-du ddu-du", "Ddu du ddu du"],
+      "choices": ["DDU-DU DDU-DU", "Kill This Love", "How You Like That", "Pink Venom"],
+      "fact": "Musikkvideoen til 'DDU-DU DDU-DU' ble den første av en K-pop-gruppe til å nå to milliarder visninger."
+    },
+    {
+      "id": "kpo_9",
+      "difficulty": 5,
+      "question": "Hvor mange medlemmer har faktisk guttegruppen SEVENTEEN?",
+      "answer": "13",
+      "accepted": ["13", "tretten"],
+      "choices": ["13", "17", "11", "9"],
+      "fact": "Navnet kommer fra formelen: 13 medlemmer + 3 undergrupper + 1 samlet lag = 17."
+    },
+    {
+      "id": "kpo_10",
+      "difficulty": 5,
+      "question": "Hva het guttegruppen fra 1990-tallet som ofte omtales som 'pionerene' som startet moderne K-pop i 1992?",
+      "answer": "Seo Taiji and Boys",
+      "accepted": ["Seo Taiji and Boys", "Seo Taiji", "Seo Taiji & Boys"],
+      "choices": ["Seo Taiji and Boys", "H.O.T.", "SHINHWA", "BIGBANG"],
+      "fact": "Debutopptredenen deres med 'Nan Arayo' (I Know) i 1992 blandet hiphop, rap og pop i koreansk TV."
+    }
+  ]
+}
+

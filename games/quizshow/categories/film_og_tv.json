@@ -1,0 +1,101 @@
+{
+  "id": "film_og_tv",
+  "name": "Film & TV",
+  "shortName": "Film & TV",
+  "icon": "film",
+  "color": "#ef4444",
+  "description": "Klassiske filmer, serier, regissører og sitater.",
+  "questions": [
+    {
+      "id": "fil_1",
+      "difficulty": 1,
+      "question": "Hva heter løvekongen-ungen som er hovedperson i Disneys 'Løvenes konge'?",
+      "answer": "Simba",
+      "accepted": ["Simba"],
+      "choices": ["Simba", "Mufasa", "Scar", "Nala"],
+      "fact": "Navnet 'Simba' betyr rett og slett 'løve' på swahili."
+    },
+    {
+      "id": "fil_2",
+      "difficulty": 1,
+      "question": "Hvilken norsk TV-serie følger elevene ved Hartvig Nissen videregående skole i Oslo?",
+      "answer": "Skam",
+      "accepted": ["Skam"],
+      "choices": ["Skam", "Exit", "Rådebank", "Pørni"],
+      "fact": "Skam ble et internasjonalt fenomen og fikk egne nyinnspillinger i en rekke land."
+    },
+    {
+      "id": "fil_3",
+      "difficulty": 2,
+      "question": "Hvem regisserte filmene 'Inception', 'Interstellar' og 'Oppenheimer'?",
+      "answer": "Christopher Nolan",
+      "accepted": ["Christopher Nolan", "Nolan"],
+      "choices": ["Christopher Nolan", "Denis Villeneuve", "Steven Spielberg", "James Cameron"],
+      "fact": "Nolan er kjent for praktiske effekter og intrikate tidsstrukturer i filmene sine."
+    },
+    {
+      "id": "fil_4",
+      "difficulty": 2,
+      "question": "Hvilken kjemilærer blir metamfetaminprodusent i TV-serien 'Breaking Bad'?",
+      "answer": "Walter White",
+      "accepted": ["Walter White", "Heisenberg", "Walt"],
+      "choices": ["Walter White", "Jesse Pinkman", "Saul Goodman", "Hank Schrader"],
+      "fact": "Walter White spilles av Bryan Cranston og bruker aliaset Heisenberg etter fysikeren Werner Heisenberg."
+    },
+    {
+      "id": "fil_5",
+      "difficulty": 3,
+      "question": "Hvilken film ble den første ikke-engelskspråklige vinneren av Oscar for beste film i 2020?",
+      "answer": "Parasitt",
+      "accepted": ["Parasitt", "Parasite"],
+      "choices": ["Parasitt", "Roma", "Amour", "Crouching Tiger, Hidden Dragon"],
+      "fact": "Den sørkoreanske filmen 'Parasitt', regissert av Bong Joon-ho, vant totalt fire Oscar-priser."
+    },
+    {
+      "id": "fil_6",
+      "difficulty": 3,
+      "question": "Hva heter skipet i 'Alien'-filmen fra 1979?",
+      "answer": "Nostromo",
+      "accepted": ["Nostromo", "USCSS Nostromo"],
+      "choices": ["Nostromo", "Sulaco", "Serenity", "Enterprise"],
+      "fact": "Navnet er hentet fra Joseph Conrads roman 'Nostromo'."
+    },
+    {
+      "id": "fil_7",
+      "difficulty": 4,
+      "question": "Hvilken norsk animasjonsfilm av Ivo Caprino fra 1975 er en av Norges mest sette filmer gjennom tidene?",
+      "answer": "Flåklypa Grand Prix",
+      "accepted": ["Flåklypa Grand Prix", "Flåklypa"],
+      "choices": ["Flåklypa Grand Prix", "Solan og Ludvig", "Karius og Baktus", "Dyrene i Hakkebakkeskogen"],
+      "fact": "Filmen bygget på Kjell Aukrusts figurer og tok rundt tre og et halvt år å animere med stop-motion."
+    },
+    {
+      "id": "fil_8",
+      "difficulty": 4,
+      "question": "Hvem komponerte filmmusikken til både 'Star Wars', 'Jurassic Park' og 'Harry Potter'?",
+      "answer": "John Williams",
+      "accepted": ["John Williams", "Williams"],
+      "choices": ["John Williams", "Hans Zimmer", "Howard Shore", "Ennio Morricone"],
+      "fact": "John Williams er blitt nominert til over 50 Oscar-priser gjennom sin lange karriere."
+    },
+    {
+      "id": "fil_9",
+      "difficulty": 5,
+      "question": "Hvilket ord hvisker Charles Foster Kane i åpningsscenen av 'Citizen Kane'?",
+      "answer": "Rosebud",
+      "accepted": ["Rosebud"],
+      "choices": ["Rosebud", "Xanadu", "Snowflake", "Liberty"],
+      "fact": "Det viser seg på slutten at Rosebud var navnet på Kanes gamle kjelke fra barndommen."
+    },
+    {
+      "id": "fil_10",
+      "difficulty": 5,
+      "question": "Hvilken japansk animasjonsregissør står bak 'Chihiro og heksene' (Spirited Away) og 'Min nabo Totoro'?",
+      "answer": "Hayao Miyazaki",
+      "accepted": ["Hayao Miyazaki", "Miyazaki"],
+      "choices": ["Hayao Miyazaki", "Makoto Shinkai", "Isao Takahata", "Akira Kurosawa"],
+      "fact": "Miyazaki er medgründer av Studio Ghibli og har vunnet to Oscar-priser for beste animasjonsfilm."
+    }
+  ]
+}
+

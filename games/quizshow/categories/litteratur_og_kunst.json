@@ -1,0 +1,101 @@
+{
+  "id": "litteratur_og_kunst",
+  "name": "Litteratur & Kunst",
+  "shortName": "Litteratur",
+  "icon": "book",
+  "color": "#eab308",
+  "description": "Verdenslitteratur, norske forfattere, malerier og arkitektur.",
+  "questions": [
+    {
+      "id": "lit_1",
+      "difficulty": 1,
+      "question": "Hvem malte det verdenskjente bildet 'Skrik'?",
+      "answer": "Edvard Munch",
+      "accepted": ["Edvard Munch", "Munch"],
+      "choices": ["Edvard Munch", "Vincent van Gogh", "Pablo Picasso", "Gustav Vigeland"],
+      "fact": "Munch laget fire versjoner av 'Skrik' mellom 1893 og 1910 – inspirert av en rød himmel over Ekeberg."
+    },
+    {
+      "id": "lit_2",
+      "difficulty": 1,
+      "question": "Hvem skrev bokserien om 'Harry Potter'?",
+      "answer": "J.K. Rowling",
+      "accepted": ["J.K. Rowling", "JK Rowling", "Rowling", "Joanne Rowling"],
+      "choices": ["J.K. Rowling", "J.R.R. Tolkien", "C.S. Lewis", "Roald Dahl"],
+      "fact": "Den første boka kom ut i 1997 og ble senere oversatt til over 80 språk."
+    },
+    {
+      "id": "lit_3",
+      "difficulty": 2,
+      "question": "Hvilken norsk dramatiker skrev skuespillene 'Et dukkehjem' og 'Peer Gynt'?",
+      "answer": "Henrik Ibsen",
+      "accepted": ["Henrik Ibsen", "Ibsen"],
+      "choices": ["Henrik Ibsen", "Bjørnstjerne Bjørnson", "Jonas Lie", "Knut Hamsun"],
+      "fact": "Ibsen regnes som en av verdens mest spilte dramatikere, bare slått av Shakespeare."
+    },
+    {
+      "id": "lit_4",
+      "difficulty": 2,
+      "question": "I hvilket museum i Paris henger Leonardo da Vincis maleri 'Mona Lisa'?",
+      "answer": "Louvre",
+      "accepted": ["Louvre", "Musée du Louvre"],
+      "choices": ["Louvre", "Musée d'Orsay", "Centre Pompidou", "Uffizi"],
+      "fact": "Mona Lisa ble malt tidlig på 1500-tallet og befinner seg bak skuddsikkert glass i Louvre."
+    },
+    {
+      "id": "lit_5",
+      "difficulty": 3,
+      "question": "Hvem skrev romanen '1984' og 'Kamerat Napoleon' (Animal Farm)?",
+      "answer": "George Orwell",
+      "accepted": ["George Orwell", "Orwell", "Eric Arthur Blair"],
+      "choices": ["George Orwell", "Aldous Huxley", "Ray Bradbury", "Franz Kafka"],
+      "fact": "Orwells dystopiske roman '1984' introduserte uttrykk som 'Storebror' og 'dobbelttenkning'."
+    },
+    {
+      "id": "lit_6",
+      "difficulty": 3,
+      "question": "Hvilken kunstner er kjent for å ha malt 'Stjernenatt' (The Starry Night) i 1889?",
+      "answer": "Vincent van Gogh",
+      "accepted": ["Vincent van Gogh", "van Gogh"],
+      "choices": ["Vincent van Gogh", "Claude Monet", "Paul Cézanne", "Rembrandt"],
+      "fact": "Han malte bildet fra utsikten i et sykehusrom i Saint-Rémy-de-Provence i Frankrike."
+    },
+    {
+      "id": "lit_7",
+      "difficulty": 4,
+      "question": "Hvilken norsk forfatter fikk Nobelprisen i litteratur i 1920 for blant annet 'Markens grøde'?",
+      "answer": "Knut Hamsun",
+      "accepted": ["Knut Hamsun", "Hamsun"],
+      "choices": ["Knut Hamsun", "Sigrid Undset", "Bjørnstjerne Bjørnson", "Jon Fosse"],
+      "fact": "Norge har fire Nobelprisvinnere i litteratur: Bjørnson, Hamsun, Undset og Fosse."
+    },
+    {
+      "id": "lit_8",
+      "difficulty": 4,
+      "question": "Hva heter romanen av Fjodor Dostojevskij som handler om studenten Raskolnikov som begår et mord i St. Petersburg?",
+      "answer": "Forbrytelse og straff",
+      "accepted": ["Forbrytelse og straff", "Crime and Punishment"],
+      "choices": ["Forbrytelse og straff", "Brødrene Karamasov", "Idioten", "Krig og fred"],
+      "fact": "Romanen utkom som føljetong i 1866 og regnes som et mesterverk i psykologisk realisme."
+    },
+    {
+      "id": "lit_9",
+      "difficulty": 5,
+      "question": "Hvilken norsk forfatter mottok Nobelprisen i litteratur i 2023?",
+      "answer": "Jon Fosse",
+      "accepted": ["Jon Fosse", "Fosse"],
+      "choices": ["Jon Fosse", "Karl Ove Knausgård", "Dag Solstad", "Per Petterson"],
+      "fact": "Svenska Akademien fremhevet Fosses nyskapende dramatikk og prosa på nynorsk."
+    },
+    {
+      "id": "lit_10",
+      "difficulty": 5,
+      "question": "Hvilken kunstretning fra tidlig 1900-tall er nært knyttet til Pablo Picasso og Georges Braque, der motiver brytes ned i geometriske former?",
+      "answer": "Kubisme",
+      "accepted": ["Kubisme", "Kubismen", "Cubism"],
+      "choices": ["Kubisme", "Surrealisme", "Ekspresjonisme", "Impresjonisme"],
+      "fact": "Navnet oppsto etter at en kritiker beskrev bildene som laget av 'små kuber'."
+    }
+  ]
+}
+

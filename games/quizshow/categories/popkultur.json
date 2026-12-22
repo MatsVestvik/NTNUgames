@@ -1,0 +1,101 @@
+{
+  "id": "popkultur",
+  "name": "Popkultur",
+  "shortName": "Popkultur",
+  "icon": "sparkles",
+  "color": "#ec4899",
+  "description": "Trender, spill, internettkultur og kjente fenomener.",
+  "questions": [
+    {
+      "id": "pop_1",
+      "difficulty": 1,
+      "question": "Hvilket videospill lar deg bygge verdener av firkantede blokker og møte Creepers?",
+      "answer": "Minecraft",
+      "accepted": ["Minecraft"],
+      "choices": ["Minecraft", "Roblox", "Terraria", "Fortnite"],
+      "fact": "Minecraft ble opprinnelig utviklet av svenske Markus 'Notch' Persson i 2009."
+    },
+    {
+      "id": "pop_2",
+      "difficulty": 1,
+      "question": "Hvilket sosialt medium har en svart-hvit note som logo?",
+      "answer": "TikTok",
+      "accepted": ["TikTok", "Tik Tok"],
+      "choices": ["TikTok", "Snapchat", "Instagram", "Twitch"],
+      "fact": "TikTok oppsto da ByteDance slo sammen sin internasjonale app med Musical.ly i 2018."
+    },
+    {
+      "id": "pop_3",
+      "difficulty": 2,
+      "question": "Hva heter hovedpersonen i spillserien 'The Legend of Zelda'?",
+      "answer": "Link",
+      "accepted": ["Link"],
+      "choices": ["Link", "Zelda", "Ganon", "Mario"],
+      "fact": "Prinsesse Zelda gir serien navn, men det er helten Link spilleren styrer."
+    },
+    {
+      "id": "pop_4",
+      "difficulty": 2,
+      "question": "Hvilket land har vunnet Eurovision Song Contest flest ganger (sammen med Sverige per 2024)?",
+      "answer": "Irland",
+      "accepted": ["Irland", "Ireland"],
+      "choices": ["Irland", "Frankrike", "Norge", "Storbritannia"],
+      "fact": "Både Irland og Sverige står med sju seire hver i Eurovision Song Contest."
+    },
+    {
+      "id": "pop_5",
+      "difficulty": 3,
+      "question": "Hvilket år ble den aller første iPhone-modellen lansert?",
+      "answer": "2007",
+      "accepted": ["2007"],
+      "choices": ["2007", "2008", "2006", "2009"],
+      "fact": "Steve Jobs presenterte iPhone i januar 2007, og salget startet i USA i juni samme år."
+    },
+    {
+      "id": "pop_6",
+      "difficulty": 3,
+      "question": "Hva het hunden i tegneserien 'Tintin' på norsk?",
+      "answer": "Terry",
+      "accepted": ["Terry", "Milou"],
+      "choices": ["Terry", "Snøgg", "Idefix", "Rantanplan"],
+      "fact": "På fransk heter hunden Milou, men i de norske utgavene ble den hetende Terry."
+    },
+    {
+      "id": "pop_7",
+      "difficulty": 4,
+      "question": "Hva var det første spillet som noen gang ble spilt i verdensrommet (på en Game Boy)?",
+      "answer": "Tetris",
+      "accepted": ["Tetris"],
+      "choices": ["Tetris", "Pong", "Super Mario Land", "Pac-Man"],
+      "fact": "Den russiske kosmonauten Aleksandr Serebrov tok med en Game Boy og Tetris til romstasjonen Mir i 1993."
+    },
+    {
+      "id": "pop_8",
+      "difficulty": 4,
+      "question": "Hvilken animasjonsserie har byen Springfield som ramme og verdens lengstlevende sitcom-status?",
+      "answer": "The Simpsons",
+      "accepted": ["The Simpsons", "Simpsons"],
+      "choices": ["The Simpsons", "Family Guy", "South Park", "Futurama"],
+      "fact": "Skaperen Matt Groening valgte navnet Springfield fordi det finnes byer med det navnet i nesten alle amerikanske delstater."
+    },
+    {
+      "id": "pop_9",
+      "difficulty": 5,
+      "question": "Hva heter det fiktive kontinentet der mesteparten av 'Game of Thrones' foregår?",
+      "answer": "Westeros",
+      "accepted": ["Westeros"],
+      "choices": ["Westeros", "Essos", "Tamriel", "Midgard"],
+      "fact": "Kontinentet øst for Det smale hav heter Essos, mens Westeros huser de sju kongedømmene."
+    },
+    {
+      "id": "pop_10",
+      "difficulty": 5,
+      "question": "Hvilken norsk YouTube-kanal og produsentduo sto bak viralhiten 'The Fox' (What Does the Fox Say?) i 2013?",
+      "answer": "Ylvis",
+      "accepted": ["Ylvis", "Bård og Vegard Ylvisåker", "Ylvisåker"],
+      "choices": ["Ylvis", "Stargate", "Karpe", "Raske Menn"],
+      "fact": "Musikkvideoen ble laget som reklame for talkshowet 'I kveld med Ylvis' og fikk over en milliard visninger."
+    }
+  ]
+}
+

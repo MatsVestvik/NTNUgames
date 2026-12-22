@@ -1,0 +1,101 @@
+{
+  "id": "sport",
+  "name": "Sport",
+  "shortName": "Sport",
+  "icon": "trophy",
+  "color": "#22c55e",
+  "description": "Fotball, vinteridrett, OL og store idrettsøyeblikk.",
+  "questions": [
+    {
+      "id": "spo_1",
+      "difficulty": 1,
+      "question": "Hvor mange spillere har ett fotballag på banen samtidig?",
+      "answer": "11",
+      "accepted": ["11", "elleve"],
+      "choices": ["11", "10", "12", "9"],
+      "fact": "Et lag består av ti utespillere og én keeper."
+    },
+    {
+      "id": "spo_2",
+      "difficulty": 1,
+      "question": "Hvilken norsk by arrangerte vinter-OL i 1994?",
+      "answer": "Lillehammer",
+      "accepted": ["Lillehammer"],
+      "choices": ["Lillehammer", "Oslo", "Trondheim", "Tromsø"],
+      "fact": "Lillehammer-OL i 1994 ble kalt 'the best Olympic Winter Games ever' av IOC-president Samaranch."
+    },
+    {
+      "id": "spo_3",
+      "difficulty": 2,
+      "question": "Hvor langt er et standard maratonløp (i km)?",
+      "answer": "42,195 km",
+      "accepted": ["42,195", "42.195", "42,195 km", "42.195 km", "42,2", "42.2", "42"],
+      "choices": ["42,195 km", "40 km", "45 km", "38,5 km"],
+      "fact": "Den eksakte distansen stammer fra OL i London i 1908, der løypa gikk fra Windsor Castle til kongeboksen."
+    },
+    {
+      "id": "spo_4",
+      "difficulty": 2,
+      "question": "Hvilken farge har ledertrøya i Tour de France?",
+      "answer": "Gul",
+      "accepted": ["Gul", "Gul trøye", "Maillot jaune"],
+      "choices": ["Gul", "Rosa", "Grønn", "Hvit"],
+      "fact": "Trøya var opprinnelig gul fordi avisen L'Auto, som startet rittet, ble trykt på gult papir."
+    },
+    {
+      "id": "spo_5",
+      "difficulty": 3,
+      "question": "Hvilken norsk utøver vant fem OL-gull og tok totalt åtte medaljer i løpet av karrieren i langrenn?",
+      "answer": "Bjørn Dæhlie",
+      "accepted": ["Bjørn Dæhlie", "Dæhlie"],
+      "choices": ["Bjørn Dæhlie", "Petter Northug", "Vegard Ulvang", "Johannes Høsflot Klæbo"],
+      "fact": "Bjørn Dæhlie tok åtte OL-gull og fire sølv – totalt tolv OL-medaljer på 1990-tallet."
+    },
+    {
+      "id": "spo_6",
+      "difficulty": 3,
+      "question": "I tennis, hva heter poengstillingen når begge spillerne har 40?",
+      "answer": "Deuce",
+      "accepted": ["Deuce", "Likestilling", "40-40"],
+      "choices": ["Deuce", "Love", "Ace", "Let"],
+      "fact": "Fra deuce må en spiller vinne to poeng på rad for å vinne gamet."
+    },
+    {
+      "id": "spo_7",
+      "difficulty": 4,
+      "question": "Hvilken nasjon vant det aller første VM i fotball for herrer i 1930?",
+      "answer": "Uruguay",
+      "accepted": ["Uruguay"],
+      "choices": ["Uruguay", "Argentina", "Brasil", "Italia"],
+      "fact": "Uruguay var også vertsnasjon og slo nabolandet Argentina 4–2 i finalen i Montevideo."
+    },
+    {
+      "id": "spo_8",
+      "difficulty": 4,
+      "question": "Hvem satte verdensrekorden på 100 meter (9,58 sek) i Berlin i 2009?",
+      "answer": "Usain Bolt",
+      "accepted": ["Usain Bolt", "Bolt"],
+      "choices": ["Usain Bolt", "Tyson Gay", "Yohan Blake", "Carl Lewis"],
+      "fact": "Usain Bolt hadde en toppfart på nærmere 44,7 km/t under rekordløpet."
+    },
+    {
+      "id": "spo_9",
+      "difficulty": 5,
+      "question": "Hva kalles en skåring som er tre slag under par på ett enkelt hull i golf?",
+      "answer": "Albatross",
+      "accepted": ["Albatross", "Double eagle", "Dobbel eagle"],
+      "choices": ["Albatross", "Eagle", "Birdie", "Condor"],
+      "fact": "En albatross er ekstremt sjelden og kalles også 'double eagle' i USA."
+    },
+    {
+      "id": "spo_10",
+      "difficulty": 5,
+      "question": "Hvilken klubb vant flest strake seriemesterskap i norsk herrefotball (13 på rad, 1992–2004)?",
+      "answer": "Rosenborg",
+      "accepted": ["Rosenborg", "RBK", "Rosenborg BK"],
+      "choices": ["Rosenborg", "Vålerenga", "Molde", "Bodø/Glimt"],
+      "fact": "Trondheims-klubben Rosenborg dominerte Eliteserien på 1990- og tidlig 2000-tall."
+    }
+  ]
+}
+

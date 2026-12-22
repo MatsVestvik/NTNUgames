@@ -1,0 +1,1198 @@
+(() => {
+  "use strict";
+
+  const ICON_SVGS = {
+    landmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><polygon points="12 2 20 7 4 7"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    atom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>',
+    sparkles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10.7l-5.8 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+    music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.2"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>',
+    cpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+    utensils: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+    leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    pokeball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><line x1="2.5" y1="12" x2="8.8" y2="12"/><line x1="15.2" y1="12" x2="21.5" y2="12"/><circle cx="12" cy="12" r="3.2"/></svg>',
+    star_mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0V6A3.5 3.5 0 0 0 12 2.5z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><line x1="12" y1="18" x2="12" y2="21.5"/><line x1="8.5" y1="21.5" x2="15.5" y2="21.5"/></svg>',
+  };
+
+  function iconSvg(name) {
+    return ICON_SVGS[name] || ICON_SVGS.sparkles;
+  }
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function avatarSrc(avatar, fallbackColor) {
+    const av = avatar || `char:h1:c_${String(fallbackColor || "#ffd13b").replace("#", "")}:r1:e1:m1`;
+    if (window.CharacterCreator && typeof window.CharacterCreator.getAvatarImgSrc === "function") {
+      try {
+        return window.CharacterCreator.getAvatarImgSrc(av);
+      } catch (_) {}
+    }
+    return "";
+  }
+
+  function avatarImg(avatar, fallbackColor, size = 72) {
+    const src = avatarSrc(avatar, fallbackColor);
+    if (!src) {
+      return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${esc(fallbackColor || "#ffd13b")};border:3px solid #14151a;"></div>`;
+    }
+    return `<img src="${esc(src)}" alt="" class="qs-pixel-avatar" width="${size}" height="${size}" style="width:${size}px;height:${size}px;" />`;
+  }
+
+  const STORAGE_KEY = "quizshow_host_session_v1";
+  const params = new URLSearchParams(window.location.search);
+
+  const app = {
+    meta: { modes: [], categories: [], lanIp: null },
+    roomCode: "",
+    hostToken: "",
+    state: null,
+    soundOn: true,
+    audioCtx: null,
+    lastToastSeq: 0,
+    lastSoundSeq: 0,
+    lastPlayerCount: 0,
+    lastLobbyKey: "",
+    lastDrawerKey: "",
+    lastStageKey: "",
+    lastFinishedKey: "",
+    lastQrUrl: "",
+    toastTimer: null,
+    pollTimer: null,
+  };
+
+  const el = {
+    topbarModeTabs: document.getElementById("topbarModeTabs"),
+    settingsCountTag: document.getElementById("settingsCountTag"),
+    btnOpenSettings: document.getElementById("btnOpenSettings"),
+    btnSummaryOpenSettings: document.getElementById("btnSummaryOpenSettings"),
+    topbarRoomCode: document.getElementById("topbarRoomCode"),
+    btnOpenQrModal: document.getElementById("btnOpenQrModal"),
+    btnToggleSound: document.getElementById("btnToggleSound"),
+    soundIconOn: document.getElementById("soundIconOn"),
+    soundIconOff: document.getElementById("soundIconOff"),
+    btnBackToLobby: document.getElementById("btnBackToLobby"),
+    qsToast: document.getElementById("qsToast"),
+
+    viewLobby: document.getElementById("viewLobby"),
+    lobbyHeroTitle: document.getElementById("lobbyHeroTitle"),
+    lobbyHeroSub: document.getElementById("lobbyHeroSub"),
+    lobbySummaryText: document.getElementById("lobbySummaryText"),
+    lobbyQrWrap: document.getElementById("lobbyQrWrap"),
+    lobbyRoomCode: document.getElementById("lobbyRoomCode"),
+    lobbyJoinUrl: document.getElementById("lobbyJoinUrl"),
+    btnCopyJoinUrl: document.getElementById("btnCopyJoinUrl"),
+    lanHint: document.getElementById("lanHint"),
+    lobbyPlayerCount: document.getElementById("lobbyPlayerCount"),
+    lobbyPlayersList: document.getElementById("lobbyPlayersList"),
+    btnStartGame: document.getElementById("btnStartGame"),
+    lobbyStartError: document.getElementById("lobbyStartError"),
+
+    drawerSettings: document.getElementById("drawerSettings"),
+    btnCloseSettings: document.getElementById("btnCloseSettings"),
+    btnSettingsDone: document.getElementById("btnSettingsDone"),
+    modeGrid: document.getElementById("modeGrid"),
+    settingsModeLabel: document.getElementById("settingsModeLabel"),
+    modeSettingsGrid: document.getElementById("modeSettingsGrid"),
+    categoryCountNote: document.getElementById("categoryCountNote"),
+    categoryGrid: document.getElementById("categoryGrid"),
+    btnCatsAll: document.getElementById("btnCatsAll"),
+    btnCatsRandom: document.getElementById("btnCatsRandom"),
+    btnCatsClear: document.getElementById("btnCatsClear"),
+
+    viewJeopardy: document.getElementById("viewJeopardy"),
+    jeopardyStage: document.getElementById("jeopardyStage"),
+    jeopardyScoreboard: document.getElementById("jeopardyScoreboard"),
+
+    viewBezzerwizzer: document.getElementById("viewBezzerwizzer"),
+    bzwStage: document.getElementById("bzwStage"),
+    bzwScoreboard: document.getElementById("bzwScoreboard"),
+
+    viewFinished: document.getElementById("viewFinished"),
+    finishedTitle: document.getElementById("finishedTitle"),
+    finishedPodium: document.getElementById("finishedPodium"),
+    finishedTable: document.getElementById("finishedTable"),
+    btnPlayAgain: document.getElementById("btnPlayAgain"),
+    btnFinishedLobby: document.getElementById("btnFinishedLobby"),
+
+    modalQr: document.getElementById("modalQr"),
+    btnCloseQrModal: document.getElementById("btnCloseQrModal"),
+    modalQrWrap: document.getElementById("modalQrWrap"),
+    modalRoomCode: document.getElementById("modalRoomCode"),
+    modalJoinUrl: document.getElementById("modalJoinUrl"),
+    btnCopyModalUrl: document.getElementById("btnCopyModalUrl"),
+  };
+
+  function getAudioCtx() {
+    if (!app.soundOn) return null;
+    if (!app.audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) app.audioCtx = new AC();
+    }
+    if (app.audioCtx && app.audioCtx.state === "suspended") {
+      app.audioCtx.resume().catch(() => {});
+    }
+    return app.audioCtx;
+  }
+
+  function playTone(freq, dur, type = "sine", vol = 0.09, delay = 0) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  function playSound(kind) {
+    if (!app.soundOn) return;
+    switch (kind) {
+      case "join":
+        playTone(523.25, 0.14, "triangle", 0.08, 0);
+        playTone(659.25, 0.18, "triangle", 0.08, 0.08);
+        break;
+      case "start":
+        playTone(392, 0.14, "triangle", 0.09, 0);
+        playTone(523.25, 0.14, "triangle", 0.09, 0.1);
+        playTone(659.25, 0.25, "triangle", 0.1, 0.2);
+        break;
+      case "tile_open":
+        playTone(440, 0.1, "sine", 0.07, 0);
+        playTone(554.37, 0.14, "sine", 0.07, 0.06);
+        break;
+      case "buzzer_open":
+        playTone(587.33, 0.12, "triangle", 0.08, 0);
+        break;
+      case "buzz":
+        playTone(880, 0.18, "square", 0.06, 0);
+        break;
+      case "correct":
+        playTone(523.25, 0.12, "triangle", 0.1, 0);
+        playTone(659.25, 0.12, "triangle", 0.1, 0.09);
+        playTone(783.99, 0.26, "triangle", 0.1, 0.18);
+        break;
+      case "wrong":
+      case "timeout":
+        playTone(220, 0.22, "sawtooth", 0.07, 0);
+        playTone(174.6, 0.28, "sawtooth", 0.07, 0.14);
+        break;
+      case "daily_double":
+      case "final":
+        playTone(523.25, 0.13, "triangle", 0.1, 0);
+        playTone(659.25, 0.13, "triangle", 0.1, 0.1);
+        playTone(783.99, 0.13, "triangle", 0.1, 0.2);
+        playTone(1046.5, 0.34, "triangle", 0.11, 0.3);
+        break;
+      case "zwap":
+        playTone(440, 0.1, "sine", 0.09, 0);
+        playTone(660, 0.1, "sine", 0.09, 0.08);
+        playTone(440, 0.15, "sine", 0.09, 0.16);
+        break;
+      case "bzw":
+        playTone(740, 0.11, "triangle", 0.09, 0);
+        playTone(987.77, 0.2, "triangle", 0.09, 0.09);
+        break;
+      case "finish":
+        playTone(523.25, 0.16, "triangle", 0.1, 0);
+        playTone(659.25, 0.16, "triangle", 0.1, 0.12);
+        playTone(783.99, 0.16, "triangle", 0.1, 0.24);
+        playTone(1046.5, 0.48, "triangle", 0.11, 0.36);
+        break;
+      default:
+        break;
+    }
+  }
+
+  function showToast(msg) {
+    if (!msg) return;
+    el.qsToast.textContent = msg;
+    el.qsToast.classList.remove("hidden");
+    clearTimeout(app.toastTimer);
+    app.toastTimer = setTimeout(() => el.qsToast.classList.add("hidden"), 3200);
+  }
+
+  function buildJoinUrl(roomCode, lanIp) {
+    const loc = window.location;
+    const isLocal = loc.hostname === "localhost" || loc.hostname === "127.0.0.1";
+    let origin = loc.origin;
+    if (isLocal && lanIp) {
+      const port = loc.port ? `:${loc.port}` : "";
+      origin = `${loc.protocol}//${lanIp}${port}`;
+    }
+    return `${origin}/quizshow/play?room=${encodeURIComponent(roomCode)}`;
+  }
+
+  function updateQrDisplays(roomCode, lanIp) {
+    const url = buildJoinUrl(roomCode, lanIp);
+    el.topbarRoomCode.textContent = roomCode || "----";
+    el.lobbyRoomCode.textContent = roomCode || "----";
+    el.modalRoomCode.textContent = roomCode || "----";
+    el.lobbyJoinUrl.value = url;
+    el.modalJoinUrl.value = url;
+
+    const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    if (isLocal && lanIp) {
+      el.lanHint.textContent = `Wi-Fi IP: ${lanIp} (klar for mobilskanning)`;
+      el.lanHint.classList.remove("hidden");
+    } else if (isLocal) {
+      el.lanHint.textContent = "Bruk PC-ens lokale IP hvis mobiler ikke når localhost.";
+      el.lanHint.classList.remove("hidden");
+    } else {
+      el.lanHint.classList.add("hidden");
+    }
+
+    if (url !== app.lastQrUrl && window.NTNUGamesQR) {
+      app.lastQrUrl = url;
+      try {
+        el.lobbyQrWrap.innerHTML = window.NTNUGamesQR.renderSvg(url, 176);
+        el.modalQrWrap.innerHTML = window.NTNUGamesQR.renderSvg(url, 240);
+      } catch (_) {}
+    }
+  }
+
+  async function apiGet(url) {
+    const res = await fetch(url, { cache: "no-store" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  async function apiPost(url, body) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {}),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  async function ensureRoom() {
+    app.meta = await apiGet("/api/quizshow/meta");
+    const urlRoom = (params.get("room") || "").trim().toUpperCase();
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null"); } catch (_) {}
+
+    const tryCode = urlRoom || (saved && saved.roomCode) || "";
+    if (tryCode) {
+      try {
+        const st = await apiGet(`/api/quizshow/host-state?room=${encodeURIComponent(tryCode)}`);
+        app.roomCode = tryCode;
+        app.hostToken = (saved && saved.roomCode === tryCode && saved.hostToken) || "";
+        app.state = st;
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken }));
+        if (urlRoom !== app.roomCode) {
+          window.history.replaceState({}, "", `/quizshow/?room=${encodeURIComponent(app.roomCode)}`);
+        }
+        return;
+      } catch (_) {}
+    }
+
+    const created = await apiPost("/api/quizshow/create", { modeId: "jeopardy" });
+    app.roomCode = created.roomCode;
+    app.hostToken = created.hostToken;
+    app.state = created.state;
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ roomCode: app.roomCode, hostToken: app.hostToken }));
+    window.history.replaceState({}, "", `/quizshow/?room=${encodeURIComponent(app.roomCode)}`);
+  }
+
+  function currentModeMeta(modeId) {
+    return app.meta.modes.find((m) => m.id === modeId) || app.meta.modes[0] || null;
+  }
+
+  async function updateSettings(patch) {
+    try {
+      const res = await apiPost("/api/quizshow/settings", {
+        roomCode: app.roomCode,
+        hostToken: app.hostToken,
+        ...patch,
+      });
+      app.state = res.state;
+      render();
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
+  async function hostAction(action, payload = {}) {
+    try {
+      const res = await apiPost("/api/quizshow/host-action", {
+        roomCode: app.roomCode,
+        hostToken: app.hostToken,
+        action,
+        payload,
+      });
+      app.state = res.state;
+      render();
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
+  function openDrawer() {
+    el.drawerSettings.classList.remove("hidden");
+    app.lastDrawerKey = "";
+    if (app.state) renderDrawer(app.state);
+  }
+
+  function closeDrawer() {
+    el.drawerSettings.classList.add("hidden");
+  }
+
+  function renderTopbarModes(st) {
+    const inLobby = st.status === "lobby";
+    el.topbarModeTabs.classList.toggle("hidden", !inLobby);
+    el.btnOpenSettings.classList.toggle("hidden", !inLobby);
+    el.settingsCountTag.textContent = String((st.selectedCategories || []).length);
+    if (!inLobby) return;
+
+    el.topbarModeTabs.innerHTML = app.meta.modes
+      .map(
+        (m) => `<button type="button" class="qs-mode-tab ${m.id === st.modeId ? "active" : ""}" data-tab-mode="${esc(m.id)}">${esc(m.name)}</button>`
+      )
+      .join("");
+    el.topbarModeTabs.querySelectorAll("[data-tab-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => updateSettings({ modeId: btn.dataset.tabMode }));
+    });
+  }
+
+  function renderDrawer(st) {
+    if (el.drawerSettings.classList.contains("hidden")) return;
+    const key = JSON.stringify({
+      modeId: st.modeId,
+      selectedCategories: st.selectedCategories,
+      modeSettings: st.modeSettings,
+    });
+    if (key === app.lastDrawerKey) return;
+    app.lastDrawerKey = key;
+
+    const modeMeta = currentModeMeta(st.modeId);
+    el.modeGrid.innerHTML = app.meta.modes
+      .map(
+        (m) => `
+        <button type="button" class="qs-mode-card ${m.id === st.modeId ? "active" : ""}" data-mode-id="${esc(m.id)}" style="--mode-accent:${esc(m.accentColor)}">
+          <div class="qs-mode-card-top">
+            <span class="qs-mode-icon">${iconSvg(m.icon)}</span>
+            <span class="qs-mode-players">${esc(m.recommendedPlayers)}</span>
+          </div>
+          <div class="qs-mode-name">${esc(m.name)}</div>
+          <div class="qs-mode-tagline">${esc(m.tagline)}</div>
+        </button>
+      `
+      )
+      .join("");
+    el.modeGrid.querySelectorAll("[data-mode-id]").forEach((btn) => {
+      btn.addEventListener("click", () => updateSettings({ modeId: btn.dataset.modeId }));
+    });
+
+    // Chunky clickable pill rules (zero native <select>)
+    el.settingsModeLabel.textContent = modeMeta ? modeMeta.name : st.modeId;
+    const schema = (modeMeta && modeMeta.settingsSchema) || [];
+    const cur = st.modeSettings || {};
+    el.modeSettingsGrid.innerHTML = schema
+      .map((f) => {
+        const val = cur[f.key];
+        if (f.type === "toggle") {
+          return `
+            <div class="qs-setting-row">
+              <span class="qs-setting-lbl">${esc(f.label)}</span>
+              <div class="qs-seg-group">
+                <button type="button" class="qs-seg-btn ${val ? "toggle-on" : ""}" data-toggle-key="${esc(f.key)}">${val ? "PÅ" : "AV"}</button>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="qs-setting-row">
+            <span class="qs-setting-lbl">${esc(f.label)}</span>
+            <div class="qs-seg-group">
+              ${(f.options || [])
+                .map((o) => {
+                  const active = String(o.value) === String(val);
+                  const shortLbl = String(o.label).replace(/\s*\(.*?\)\s*/g, "");
+                  return `<button type="button" class="qs-seg-btn ${active ? "active" : ""}" data-set-key="${esc(f.key)}" data-set-val="${esc(o.value)}">${esc(shortLbl)}</button>`;
+                })
+                .join("")}
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    el.modeSettingsGrid.querySelectorAll("[data-toggle-key]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.toggleKey;
+        updateSettings({ modeSettings: { [k]: !cur[k] } });
+      });
+    });
+    el.modeSettingsGrid.querySelectorAll("[data-set-key]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.setKey;
+        const raw = btn.dataset.setVal;
+        const num = Number(raw);
+        updateSettings({ modeSettings: { [k]: !Number.isNaN(num) && raw !== "" ? num : raw } });
+      });
+    });
+
+    // Shared categories
+    const selectedSet = new Set(st.selectedCategories || []);
+    const totalQ = app.meta.categories
+      .filter((c) => selectedSet.has(c.id))
+      .reduce((acc, c) => acc + c.questionCount, 0);
+    el.categoryCountNote.textContent = `${selectedSet.size}/${app.meta.categories.length} valgt • ${totalQ} spm`;
+
+    el.categoryGrid.innerHTML = app.meta.categories
+      .map(
+        (c) => `
+        <button type="button" class="qs-cat-pill ${selectedSet.has(c.id) ? "selected" : ""}" data-cat-id="${esc(c.id)}" style="--cat-color:${esc(c.color)}">
+          <span class="qs-cat-icon">${iconSvg(c.icon)}</span>
+          <span class="qs-cat-meta">
+            <span class="qs-cat-name">${esc(c.name)}</span>
+            <span class="qs-cat-count">${c.questionCount} spm</span>
+          </span>
+        </button>
+      `
+      )
+      .join("");
+
+    el.categoryGrid.querySelectorAll("[data-cat-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.catId;
+        const next = new Set(st.selectedCategories || []);
+        if (next.has(id)) {
+          if (next.size <= 1) {
+            showToast("Minst én kategori må være valgt!");
+            return;
+          }
+          next.delete(id);
+        } else {
+          next.add(id);
+        }
+        updateSettings({ selectedCategories: Array.from(next) });
+      });
+    });
+  }
+
+  function buildSummaryText(st) {
+    const bits = [`${(st.selectedCategories || []).length} kategorier`];
+    const ms = st.modeSettings || {};
+    bits.push(ms.answerMode === "text" ? "Fritekst" : "Flervalg");
+    if (st.modeId === "jeopardy") {
+      bits.push(`${ms.categoryCount || 5}×5 brett`);
+      if (ms.dailyDouble) bits.push("Daily Double");
+    } else if (st.modeId === "bezzerwizzer") {
+      bits.push(`${ms.rounds || 3} runder`);
+      if (ms.tactics) bits.push("ZWAP & BZW");
+    }
+    return bits.join(" • ");
+  }
+
+  function renderLobby(st) {
+    updateQrDisplays(st.roomCode, st.lanIp || app.meta.lanIp);
+    const modeMeta = currentModeMeta(st.modeId);
+    const key = JSON.stringify({
+      modeId: st.modeId,
+      selectedCategories: st.selectedCategories,
+      modeSettings: st.modeSettings,
+      players: st.players,
+    });
+    if (key === app.lastLobbyKey) return;
+    app.lastLobbyKey = key;
+
+    el.lobbyHeroTitle.textContent = modeMeta ? modeMeta.name.toUpperCase() : "QUIZSHOW";
+    el.lobbyHeroSub.textContent = modeMeta ? modeMeta.description : "";
+    el.lobbySummaryText.textContent = buildSummaryText(st);
+
+    const players = st.players || [];
+    el.lobbyPlayerCount.textContent = String(players.length);
+
+    const cardsHtml = players
+      .map(
+        (p) => `
+        <div class="qs-contestant-card">
+          ${p.isVip ? '<span class="qs-vip-crown">VIP</span>' : ""}
+          <button type="button" class="qs-kick-x" data-kick-id="${esc(p.id)}" title="Fjern spiller">×</button>
+          <div class="qs-contestant-avatar-wrap" style="background:${esc(p.color)}">
+            ${avatarImg(p.avatar, p.color, 84)}
+          </div>
+          <div class="qs-contestant-plate" style="background:${esc(p.color)}">${esc(p.name)}</div>
+        </div>
+      `
+      )
+      .join("");
+
+    // Show inviting empty podium slots up to min 4 visible slots
+    const emptyCount = Math.max(0, 4 - players.length);
+    const emptyHtml = Array.from({ length: emptyCount })
+      .map(
+        (_, i) => `
+        <div class="qs-contestant-empty">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.8 3.2-6 7-6s7 2.2 7 6"/></svg>
+          <span>Ledig plass ${players.length + i + 1}</span>
+        </div>
+      `
+      )
+      .join("");
+
+    el.lobbyPlayersList.innerHTML = cardsHtml + emptyHtml;
+    el.lobbyPlayersList.querySelectorAll("[data-kick-id]").forEach((btn) => {
+      btn.addEventListener("click", () => hostAction("kick_player", { playerId: btn.dataset.kickId }));
+    });
+
+    el.btnStartGame.disabled = players.length === 0;
+  }
+
+  function renderPodiumStrip(target, players, highlightId) {
+    const sorted = [...(players || [])].sort((a, b) => b.score - a.score);
+    target.innerHTML = sorted
+      .map(
+        (p) => `
+        <div class="qs-desk ${p.id === highlightId ? "highlight" : ""}">
+          <div class="qs-desk-avatar" style="--desk-color:${esc(p.color)}">
+            ${avatarImg(p.avatar, p.color, 38)}
+          </div>
+          <div class="qs-desk-info">
+            <span class="qs-desk-name">${esc(p.name)}</span>
+            <span class="qs-desk-score ${p.score < 0 ? "neg" : ""}">${p.score} p</span>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function renderTimerBar(timeLeft, duration) {
+    if (!duration || duration <= 0) return "";
+    const pct = Math.max(0, Math.min(100, (timeLeft / duration) * 100));
+    const urgent = timeLeft <= 5 && timeLeft > 0;
+    return `<div class="qs-timer-wrap"><div class="qs-timer-fill ${urgent ? "urgent" : ""}" style="width:${pct.toFixed(1)}%"></div></div>`;
+  }
+
+  function renderJeopardy(st) {
+    const g = st.game;
+    if (!g) return;
+    renderPodiumStrip(el.jeopardyScoreboard, g.leaderboard || st.players, g.buzzedPlayerId || g.controllerId);
+
+    const timerFill = el.jeopardyStage.querySelector(".qs-timer-fill");
+    const timerNum = el.jeopardyStage.querySelector(".qs-timer-num");
+    if (timerFill && g.phaseDuration > 0) {
+      const pct = Math.max(0, Math.min(100, (g.timeLeft / g.phaseDuration) * 100));
+      timerFill.style.width = `${pct.toFixed(1)}%`;
+      timerFill.classList.toggle("urgent", g.timeLeft <= 5 && g.timeLeft > 0);
+    }
+    if (timerNum) timerNum.textContent = g.timeLeft > 0 ? `${Math.ceil(g.timeLeft)}s` : "";
+
+    const stageKey = JSON.stringify({
+      phase: g.phase,
+      controllerId: g.controllerId,
+      buzzedPlayerId: g.buzzedPlayerId,
+      activeClue: g.activeClue,
+      reveal: g.reveal,
+      pendingJudging: g.pendingJudging,
+      final: g.final,
+      used: (g.board || []).map((c) => c.tiles.map((t) => (t.used ? 1 : 0)).join("")).join("|"),
+    });
+    if (stageKey === app.lastStageKey) return;
+    app.lastStageKey = stageKey;
+
+    if (g.phase === "board") {
+      const cols = g.board || [];
+      el.jeopardyStage.innerHTML = `
+        <div class="qs-stage-bar">
+          <div class="qs-stage-status">
+            <span>Velg rute:</span>
+            <span class="qs-turn-pill">${esc(g.controllerName || "Spiller")}</span>
+            <span class="qs-subtle">(${g.remainingTiles} igjen)</span>
+          </div>
+          <div class="qs-host-actions">
+            ${g.settings.finalJeopardy ? '<button type="button" class="qs-action-btn primary" id="btnSkipFinal">Gå til Final Jeopardy</button>' : ""}
+          </div>
+        </div>
+        <div class="qs-j-board" style="grid-template-columns: repeat(${cols.length || 5}, minmax(0, 1fr))">
+          ${cols
+            .map(
+              (col) => `
+              <div class="qs-j-col">
+                <div class="qs-j-header" style="--cat-color:${esc(col.color)}">
+                  <span class="qs-j-header-icon">${iconSvg(col.icon)}</span>
+                  <span class="qs-j-header-name">${esc(col.shortName || col.name)}</span>
+                </div>
+                ${col.tiles
+                  .map(
+                    (t) => `<button type="button" class="qs-j-tile ${t.used ? "used" : ""}" data-tile-key="${esc(t.key)}" ${t.used ? "disabled" : ""}>${t.used ? "" : t.value}</button>`
+                  )
+                  .join("")}
+              </div>
+            `
+            )
+            .join("")}
+        </div>
+      `;
+      el.jeopardyStage.querySelectorAll("[data-tile-key]").forEach((btn) => {
+        btn.addEventListener("click", () => hostAction("pick_tile", { tileKey: btn.dataset.tileKey }));
+      });
+      const skipBtn = document.getElementById("btnSkipFinal");
+      if (skipBtn) skipBtn.addEventListener("click", () => hostAction("skip_to_final"));
+      return;
+    }
+
+    if (g.phase === "daily_double_wager") {
+      const clue = g.activeClue || {};
+      el.jeopardyStage.innerHTML = `
+        <div class="qs-clue-card is-dd">
+          <div class="qs-dd-banner">Daily Double!</div>
+          <div class="qs-spotlight-avatar">
+            ${avatarImg(g.buzzedPlayerAvatar, "#ffd13b", 96)}
+            <strong>${esc(g.buzzedPlayerName || "Spiller")} setter innsats…</strong>
+          </div>
+          <div class="qs-clue-meta">${esc(clue.categoryName || "")}</div>
+          <div class="qs-timer-num">${Math.ceil(g.timeLeft)}s</div>
+          ${renderTimerBar(g.timeLeft, g.phaseDuration)}
+        </div>
+      `;
+      return;
+    }
+
+    if (g.phase === "clue_reading" || g.phase === "buzzing" || g.phase === "answering" || g.phase === "judging") {
+      const clue = g.activeClue || {};
+      const choices = clue.choices || [];
+      let banner = "";
+      if (g.phase === "clue_reading") banner = `<div class="qs-buzzer-banner locked">Les spørsmålet!</div>`;
+      else if (g.phase === "buzzing") banner = `<div class="qs-buzzer-banner">Buzzer åpen! Trykk nå!</div>`;
+      else if (g.phase === "answering") banner = `<div class="qs-buzzer-banner locked">${esc(g.buzzedPlayerName || "Spiller")} svarer…</div>`;
+      else if (g.phase === "judging") banner = `<div class="qs-buzzer-banner locked">Vurder svar</div>`;
+      const pj = g.pendingJudging;
+
+      el.jeopardyStage.innerHTML = `
+        <div class="qs-stage-bar">
+          <div class="qs-stage-status">
+            <span>${esc(clue.categoryName || "")}</span>
+            <span class="qs-turn-pill">${clue.value || 0} p</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.65rem;">
+            <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
+            ${g.phase === "clue_reading" ? '<button type="button" class="qs-action-btn primary" id="btnOpenBuzzer">Åpne buzzer</button>' : ""}
+          </div>
+        </div>
+        ${renderTimerBar(g.timeLeft, g.phaseDuration)}
+        <div class="qs-clue-card ${clue.dailyDouble ? "is-dd" : ""}">
+          ${banner}
+          ${g.phase === "answering" && g.buzzedPlayerAvatar ? avatarImg(g.buzzedPlayerAvatar, "#ffd13b", 76) : ""}
+          <div class="qs-clue-text">${esc(clue.question || "")}</div>
+          ${choices.length === 4 ? `
+            <div class="qs-choices-preview">
+              ${choices.map((ch, i) => `
+                <div class="qs-choice-chip">
+                  <span class="qs-choice-letter c${i}">${"ABCD"[i]}</span>
+                  <span>${esc(ch)}</span>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+          ${pj ? `
+            <div class="qs-judge-box">
+              <div class="qs-subtle">${esc(pj.playerName)} svarte:</div>
+              <div class="qs-judge-quote">«${esc(pj.submitted)}»</div>
+              <div class="qs-subtle">Fasit: <strong>${esc(pj.expected)}</strong></div>
+              <div class="qs-host-actions">
+                <button type="button" class="qs-action-btn good" id="btnJudgeApprove">Godkjenn</button>
+                <button type="button" class="qs-action-btn bad" id="btnJudgeReject">Feil</button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+      const btnOpen = document.getElementById("btnOpenBuzzer");
+      if (btnOpen) btnOpen.addEventListener("click", () => hostAction("open_buzzer"));
+      const btnApp = document.getElementById("btnJudgeApprove");
+      if (btnApp) btnApp.addEventListener("click", () => hostAction("judge", { approve: true }));
+      const btnRej = document.getElementById("btnJudgeReject");
+      if (btnRej) btnRej.addEventListener("click", () => hostAction("judge", { approve: false }));
+      return;
+    }
+
+    if (g.phase === "reveal") {
+      const rv = g.reveal || {};
+      const attempts = rv.attempts || [];
+      el.jeopardyStage.innerHTML = `
+        <div class="qs-stage-bar">
+          <div class="qs-stage-status">
+            <span>${esc(rv.categoryName || "")}</span>
+            <span class="qs-turn-pill">${rv.value || 0} p</span>
+          </div>
+          <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
+        </div>
+        ${renderTimerBar(g.timeLeft, g.phaseDuration)}
+        <div class="qs-clue-card">
+          <div class="qs-clue-text" style="font-size:1.45rem;">${esc(rv.question || "")}</div>
+          <div class="qs-answer-reveal">${esc(rv.answer || "")}</div>
+          ${rv.fact ? `<div class="qs-fact-box">${esc(rv.fact)}</div>` : ""}
+          ${attempts.length ? `
+            <div class="qs-attempts-row">
+              ${attempts.map((a) => `
+                <span class="qs-attempt-pill ${a.correct ? "ok" : "err"}">${esc(a.playerName)}: ${a.delta >= 0 ? "+" : ""}${a.delta}p</span>
+              `).join("")}
+            </div>
+          ` : '<div class="qs-subtle">Ingen klarte den!</div>'}
+          <div class="qs-host-actions">
+            ${rv.canOverride ? `<button type="button" class="qs-action-btn" id="btnOverride">${rv.correct ? "Overstyr → feil" : "Overstyr → riktig"}</button>` : ""}
+            <button type="button" class="qs-action-btn primary" id="btnNextClue">Neste →</button>
+          </div>
+        </div>
+      `;
+      const btnNext = document.getElementById("btnNextClue");
+      if (btnNext) btnNext.addEventListener("click", () => hostAction("next"));
+      const btnOv = document.getElementById("btnOverride");
+      if (btnOv) btnOv.addEventListener("click", () => hostAction("override_reveal"));
+      return;
+    }
+
+    if (g.phase === "final_wager" || g.phase === "final_answer" || g.phase === "final_reveal") {
+      const f = g.final || {};
+      const cat = f.category || {};
+      const players = st.players || [];
+      el.jeopardyStage.innerHTML = `
+        <div class="qs-stage-bar">
+          <div class="qs-stage-status">
+            <span class="qs-turn-pill">FINAL JEOPARDY</span>
+            <span>${esc(cat.name || "")}</span>
+          </div>
+          <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
+        </div>
+        ${renderTimerBar(g.timeLeft, g.phaseDuration)}
+        <div class="qs-clue-card is-dd">
+          ${g.phase === "final_wager" ? `
+            <div class="qs-dd-banner">Final Jeopardy</div>
+            <div class="qs-clue-meta">${esc(cat.name || "")}</div>
+            <div class="qs-clue-text" style="font-size:1.45rem;">Sett hemmelig innsats på mobilen!</div>
+            <div class="qs-progress-pills">
+              ${players.map((p) => {
+                const done = (f.wageredIds || []).includes(p.id);
+                return `<span class="qs-progress-pill ${done ? "done" : ""}">${esc(p.name)} ${done ? "✓" : "…"}</span>`;
+              }).join("")}
+            </div>
+          ` : ""}
+          ${g.phase === "final_answer" ? `
+            <div class="qs-clue-meta">${esc(cat.name || "")}</div>
+            <div class="qs-clue-text">${esc(f.question || "")}</div>
+            <div class="qs-progress-pills">
+              ${players.map((p) => {
+                const done = (f.answeredIds || []).includes(p.id);
+                return `<span class="qs-progress-pill ${done ? "done" : ""}">${esc(p.name)} ${done ? "✓" : "…"}</span>`;
+              }).join("")}
+            </div>
+          ` : ""}
+          ${g.phase === "final_reveal" ? `
+            <div class="qs-clue-text" style="font-size:1.35rem;">${esc(f.question || "")}</div>
+            <div class="qs-answer-reveal">${esc(f.answer || "")}</div>
+            ${f.fact ? `<div class="qs-fact-box">${esc(f.fact)}</div>` : ""}
+            <div class="qs-attempts-row">
+              ${(f.results || []).map((r) => `
+                <span class="qs-attempt-pill ${r.correct ? "ok" : "err"}">${esc(r.name)}: ${r.delta >= 0 ? "+" : ""}${r.delta}p</span>
+              `).join("")}
+            </div>
+            <button type="button" class="qs-action-btn primary" id="btnNextFinal">Vis pallplasser →</button>
+          ` : ""}
+        </div>
+      `;
+      const btnNextF = document.getElementById("btnNextFinal");
+      if (btnNextF) btnNextF.addEventListener("click", () => hostAction("next"));
+    }
+  }
+
+  function renderBezzerwizzerTracks(tracks, highlightId) {
+    return `
+      <div class="qs-bzw-tracks">
+        ${(tracks || [])
+          .map(
+            (t) => `
+            <div class="qs-bzw-card ${t.playerId === highlightId ? "active" : ""}">
+              <div class="qs-bzw-card-head">
+                <div class="qs-bzw-player-left">
+                  <div class="qs-desk-avatar" style="width:36px;height:36px;--desk-color:${esc(t.color)}">
+                    ${avatarImg(t.avatar, t.color, 30)}
+                  </div>
+                  <strong class="qs-desk-name">${esc(t.name)}</strong>
+                </div>
+                <div class="qs-bzw-chips">
+                  ${t.zwapLeft > 0 ? `<span class="qs-tactic-badge zwap">ZWAP ${t.zwapLeft}</span>` : ""}
+                  ${t.bzwLeft > 0 ? `<span class="qs-tactic-badge">BZW ${t.bzwLeft}</span>` : ""}
+                </div>
+              </div>
+              <div class="qs-bzw-slots">
+                ${(t.slots || [])
+                  .map(
+                    (s) => `
+                    <div class="qs-bzw-slot ${esc(s.status)}" style="--slot-color:${esc(s.color)}">
+                      <span class="qs-bzw-slot-pts">${s.points}p</span>
+                      <span class="qs-bzw-slot-name" title="${esc(s.name)}">${esc(s.shortName)}</span>
+                    </div>
+                  `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderBezzerwizzer(st) {
+    const g = st.game;
+    if (!g) return;
+    renderPodiumStrip(el.bzwScoreboard, g.leaderboard || st.players, g.phase === "zwap_phase" ? g.zwapPlayerId : g.activePlayerId);
+
+    const timerFill = el.bzwStage.querySelector(".qs-timer-fill");
+    const timerNum = el.bzwStage.querySelector(".qs-timer-num");
+    if (timerFill && g.phaseDuration > 0) {
+      const pct = Math.max(0, Math.min(100, (g.timeLeft / g.phaseDuration) * 100));
+      timerFill.style.width = `${pct.toFixed(1)}%`;
+      timerFill.classList.toggle("urgent", g.timeLeft <= 5 && g.timeLeft > 0);
+    }
+    if (timerNum) timerNum.textContent = g.timeLeft > 0 ? `${Math.ceil(g.timeLeft)}s` : "";
+
+    const stageKey = JSON.stringify({
+      phase: g.phase,
+      roundNum: g.roundNum,
+      tracks: g.tracks,
+      zwapPlayerId: g.zwapPlayerId,
+      lastZwap: g.lastZwap,
+      activePlayerId: g.activePlayerId,
+      activeQuestion: g.activeQuestion,
+      bzwPlayers: g.bzwPlayers,
+      pendingJudging: g.pendingJudging,
+      reveal: g.reveal,
+    });
+    if (stageKey === app.lastStageKey) return;
+    app.lastStageKey = stageKey;
+
+    if (g.phase === "round_order") {
+      el.bzwStage.innerHTML = `
+        <div class="qs-stage-bar">
+          <div class="qs-stage-status">
+            <span class="qs-turn-pill">Runde ${g.roundNum}/${g.totalRounds}</span>
+            <span>Ranger kategoriene dine fra 1p til 4p på mobilen</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.65rem;">
+            <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
+            <button type="button" class="qs-action-btn primary" id="btnBzwNext">Lås alle</button>
+          </div>
+        </div>
+        ${renderTimerBar(g.timeLeft, g.phaseDuration)}
+        <div class="qs-clue-card" style="min-height:220px;">
+          <div class="qs-clue-text" style="font-size:1.75rem;">Sett favorittkategorien din på <strong>4 poeng!</strong></div>
+          <div class="qs-progress-pills">
+            ${(g.tracks || []).map((t) => `<span class="qs-progress-pill ${t.locked ? "done" : ""}">${esc(t.name)} ${t.locked ? "✓" : "…"}</span>`).join("")}
+          </div>
+        </div>
+      `;
+      const btn = document.getElementById("btnBzwNext");
+      if (btn) btn.addEventListener("click", () => hostAction("next"));
+      return;
+    }
+
+    if (g.phase === "zwap_phase" || g.phase === "zwap_banner") {
+      const z = g.lastZwap;
+      el.bzwStage.innerHTML = `
+        <div class="qs-stage-bar">
+          <div class="qs-stage-status">
+            <span class="qs-turn-pill" style="background:#ff4d6d;color:#fff;">ZWAP</span>
+            <span>${g.phase === "zwap_phase" ? `${esc(g.zwapPlayerName || "Spiller")} kan bytte én kategori` : "Bytte utført!"}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.65rem;">
+            <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
+            <button type="button" class="qs-action-btn" id="btnZwapSkip">Hopp over</button>
+          </div>
+        </div>
+        ${renderTimerBar(g.timeLeft, g.phaseDuration)}
+        ${z ? `
+          <div class="qs-clue-card is-dd" style="min-height:110px;padding:1.1rem;">
+            <div class="qs-clue-text" style="font-size:1.4rem;">
+              ${esc(z.fromPlayerName)} byttet <strong>${esc(z.gaveCategory)}</strong> ↔ ${esc(z.targetPlayerName)} sin <strong>${esc(z.receivedCategory)}</strong>
+            </div>
+          </div>
+        ` : ""}
+        ${renderBezzerwizzerTracks(g.tracks, g.zwapPlayerId)}
+      `;
+      const btn = document.getElementById("btnZwapSkip");
+      if (btn) btn.addEventListener("click", () => hostAction("next"));
+      return;
+    }
+
+    if (g.phase === "question" || g.phase === "judging" || g.phase === "bzw_steal") {
+      const q = g.activeQuestion || {};
+      const choices = q.choices || [];
+      const bzwList = g.bzwPlayers || [];
+      const pj = g.pendingJudging;
+      el.bzwStage.innerHTML = `
+        <div class="qs-stage-bar">
+          <div class="qs-stage-status">
+            <span class="qs-turn-pill">Runde ${g.roundNum}/${g.totalRounds}</span>
+            <span>${esc(g.activePlayerName || "Spiller")} • ${esc(q.categoryName || "")} (${q.points || 0}p)</span>
+          </div>
+          <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
+        </div>
+        ${renderTimerBar(g.timeLeft, g.phaseDuration)}
+        <div class="qs-clue-card ${g.phase === "bzw_steal" ? "is-dd" : ""}" style="min-height:260px;">
+          ${g.phase === "bzw_steal"
+            ? `<div class="qs-buzzer-banner locked">BZW-stjel! (+2p)</div><div class="qs-subtle">Feil gjett: «${esc(g.activeWrongAnswer || "-")}»</div>`
+            : `<div class="qs-clue-meta"><span>${esc(q.categoryName || "")}</span><span class="qs-clue-val">${q.points || 0}p</span></div>`}
+          <div class="qs-clue-text">${esc(q.question || "")}</div>
+          ${bzwList.length ? `<div class="qs-bzw-steal-chips">${bzwList.map((b) => `<span class="qs-bzw-steal-pill">BZW: ${esc(b.name)}${b.answered ? " ✓" : ""}</span>`).join("")}</div>` : ""}
+          ${choices.length === 4 ? `<div class="qs-choices-preview">${choices.map((ch, i) => `<div class="qs-choice-chip"><span class="qs-choice-letter c${i}">${"ABCD"[i]}</span><span>${esc(ch)}</span></div>`).join("")}</div>` : ""}
+          ${pj ? `
+            <div class="qs-judge-box">
+              <div class="qs-subtle">${esc(pj.playerName)} svarte:</div>
+              <div class="qs-judge-quote">«${esc(pj.submitted)}»</div>
+              <div class="qs-subtle">Fasit: <strong>${esc(pj.expected)}</strong></div>
+              <div class="qs-host-actions">
+                <button type="button" class="qs-action-btn good" id="btnBzwApprove">Godkjenn</button>
+                <button type="button" class="qs-action-btn bad" id="btnBzwReject">Feil</button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+        ${renderBezzerwizzerTracks(g.tracks, g.activePlayerId)}
+      `;
+      const btnApp = document.getElementById("btnBzwApprove");
+      if (btnApp) btnApp.addEventListener("click", () => hostAction("judge", { approve: true }));
+      const btnRej = document.getElementById("btnBzwReject");
+      if (btnRej) btnRej.addEventListener("click", () => hostAction("judge", { approve: false }));
+      return;
+    }
+
+    if (g.phase === "turn_reveal") {
+      const rv = g.reveal || {};
+      const bzwRes = rv.bzwResults || [];
+      el.bzwStage.innerHTML = `
+        <div class="qs-stage-bar">
+          <div class="qs-stage-status"><span>${esc(rv.categoryName || "")} • ${rv.slotPoints || 0}p</span></div>
+          <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
+        </div>
+        ${renderTimerBar(g.timeLeft, g.phaseDuration)}
+        <div class="qs-clue-card" style="min-height:250px;">
+          <div class="qs-clue-text" style="font-size:1.4rem;">${esc(rv.question || "")}</div>
+          <div class="qs-answer-reveal">${esc(rv.answer || "")}</div>
+          ${rv.fact ? `<div class="qs-fact-box">${esc(rv.fact)}</div>` : ""}
+          <div class="qs-attempts-row">
+            <span class="qs-attempt-pill ${rv.correct ? "ok" : "err"}">${esc(rv.activePlayerName)}: ${rv.correct ? `+${rv.delta}p` : "0p"}</span>
+            ${bzwRes.map((b) => `<span class="qs-attempt-pill ${b.correct ? "ok" : "err"}">BZW ${esc(b.playerName)}: ${b.blocked ? "Blokkert" : (b.correct ? `+${b.delta}p` : "0p")}</span>`).join("")}
+          </div>
+          <div class="qs-host-actions">
+            ${rv.canOverride ? `<button type="button" class="qs-action-btn" id="btnBzwOverride">${rv.correct ? "Overstyr → feil" : "Overstyr → riktig"}</button>` : ""}
+            <button type="button" class="qs-action-btn primary" id="btnBzwNextTurn">Neste →</button>
+          </div>
+        </div>
+        ${renderBezzerwizzerTracks(g.tracks, rv.activePlayerId)}
+      `;
+      const btnNext = document.getElementById("btnBzwNextTurn");
+      if (btnNext) btnNext.addEventListener("click", () => hostAction("next"));
+      const btnOv = document.getElementById("btnBzwOverride");
+      if (btnOv) btnOv.addEventListener("click", () => hostAction("override_reveal"));
+    }
+  }
+
+  function renderFinished(st) {
+    const g = st.game || {};
+    const rows = g.leaderboard || [...(st.players || [])].sort((a, b) => b.score - a.score);
+    const key = JSON.stringify(rows);
+    if (key === app.lastFinishedKey) return;
+    app.lastFinishedKey = key;
+
+    const winner = rows[0];
+    el.finishedTitle.textContent = winner ? `Gratulerer, ${winner.name}!` : "Resultatliste";
+
+    const podiumOrder = [rows[1], rows[0], rows[2]].filter(Boolean);
+    el.finishedPodium.innerHTML = podiumOrder
+      .map((p) => {
+        const rank = rows.findIndex((r) => r.id === p.id) + 1;
+        return `
+          <div class="qs-podium-col">
+            <div class="qs-podium-avatar">${avatarImg(p.avatar, p.color, rank === 1 ? 94 : 76)}</div>
+            <div class="qs-podium-name">${esc(p.name)}</div>
+            <div class="qs-podium-score">${p.score} p</div>
+            <div class="qs-podium-bar rank-${rank}">${rank}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    el.finishedTable.innerHTML = rows
+      .map((r, i) => {
+        const extra = [];
+        if (typeof r.correct === "number") extra.push(`${r.correct} riktige`);
+        if (typeof r.steals === "number" && r.steals > 0) extra.push(`${r.steals} BZW-stjel`);
+        if (typeof r.buzzWins === "number" && r.buzzWins > 0) extra.push(`${r.buzzWins} buzz`);
+        return `
+          <div class="qs-lb-row">
+            <span class="qs-lb-rank">${i + 1}.</span>
+            <div class="qs-desk-avatar" style="width:36px;height:36px;--desk-color:${esc(r.color)}">${avatarImg(r.avatar, r.color, 30)}</div>
+            <strong>${esc(r.name)}</strong>
+            <span class="qs-lb-stats">${esc(extra.join(" • "))}</span>
+            <span class="qs-lb-score">${r.score} p</span>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function render() {
+    const st = app.state;
+    if (!st) return;
+    const inLobby = st.status === "lobby";
+    const isFinished = st.status === "finished";
+
+    document.body.classList.toggle("mode-jeopardy", st.modeId === "jeopardy");
+    document.body.classList.toggle("mode-bezzerwizzer", st.modeId === "bezzerwizzer");
+    document.body.classList.toggle("in-game", !inLobby);
+
+    renderTopbarModes(st);
+    el.btnBackToLobby.classList.toggle("hidden", inLobby);
+    el.viewLobby.classList.toggle("hidden", !inLobby);
+    el.viewJeopardy.classList.toggle("hidden", inLobby || isFinished || st.modeId !== "jeopardy");
+    el.viewBezzerwizzer.classList.toggle("hidden", inLobby || isFinished || st.modeId !== "bezzerwizzer");
+    el.viewFinished.classList.toggle("hidden", !isFinished);
+
+    const pc = (st.players || []).length;
+    if (inLobby && pc > app.lastPlayerCount && app.lastLobbyKey) playSound("join");
+    app.lastPlayerCount = pc;
+
+    const g = st.game;
+    if (g) {
+      if (g.toastSeq && g.toastSeq > app.lastToastSeq) {
+        app.lastToastSeq = g.toastSeq;
+        showToast(g.toast);
+      }
+      if (g.soundEvent && g.soundEvent.seq > app.lastSoundSeq) {
+        app.lastSoundSeq = g.soundEvent.seq;
+        playSound(g.soundEvent.kind);
+      }
+    }
+
+    if (inLobby) {
+      app.lastStageKey = "";
+      app.lastFinishedKey = "";
+      renderLobby(st);
+      renderDrawer(st);
+    } else if (isFinished) {
+      app.lastLobbyKey = "";
+      app.lastStageKey = "";
+      renderFinished(st);
+    } else if (st.modeId === "jeopardy") {
+      app.lastLobbyKey = "";
+      updateQrDisplays(st.roomCode, st.lanIp || app.meta.lanIp);
+      renderJeopardy(st);
+    } else if (st.modeId === "bezzerwizzer") {
+      app.lastLobbyKey = "";
+      updateQrDisplays(st.roomCode, st.lanIp || app.meta.lanIp);
+      renderBezzerwizzer(st);
+    }
+  }
+
+  async function poll() {
+    if (!app.roomCode) return;
+    try {
+      app.state = await apiGet(`/api/quizshow/host-state?room=${encodeURIComponent(app.roomCode)}`);
+      render();
+    } catch (_) {}
+  }
+
+  function copyText(text, btn) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "Kopiert!";
+        setTimeout(() => (btn.textContent = prev), 1400);
+      });
+    }
+  }
+
+  // Re-render avatars once pixel PNG layers finish preloading
+  window.addEventListener("character-creator-ready", () => {
+    app.lastLobbyKey = "";
+    app.lastStageKey = "";
+    app.lastFinishedKey = "";
+    render();
+  });
+
+  // Wire controls
+  el.btnOpenSettings.addEventListener("click", openDrawer);
+  el.btnSummaryOpenSettings.addEventListener("click", openDrawer);
+  el.btnCloseSettings.addEventListener("click", closeDrawer);
+  el.btnSettingsDone.addEventListener("click", closeDrawer);
+  el.drawerSettings.addEventListener("click", (e) => {
+    if (e.target === el.drawerSettings) closeDrawer();
+  });
+
+  el.btnCatsAll.addEventListener("click", () => updateSettings({ selectedCategories: app.meta.categories.map((c) => c.id) }));
+  el.btnCatsRandom.addEventListener("click", () => {
+    const ids = app.meta.categories.map((c) => c.id).sort(() => Math.random() - 0.5).slice(0, 6);
+    updateSettings({ selectedCategories: ids });
+  });
+  el.btnCatsClear.addEventListener("click", () => {
+    if (app.meta.categories.length) updateSettings({ selectedCategories: [app.meta.categories[0].id] });
+  });
+
+  el.btnStartGame.addEventListener("click", async () => {
+    el.lobbyStartError.classList.add("hidden");
+    closeDrawer();
+    try {
+      const res = await apiPost("/api/quizshow/start", { roomCode: app.roomCode, hostToken: app.hostToken });
+      app.state = res.state;
+      render();
+    } catch (err) {
+      el.lobbyStartError.textContent = err.message;
+      el.lobbyStartError.classList.remove("hidden");
+    }
+  });
+
+  el.btnBackToLobby.addEventListener("click", () => hostAction("return_lobby"));
+  el.btnFinishedLobby.addEventListener("click", () => hostAction("return_lobby"));
+  el.btnPlayAgain.addEventListener("click", () => hostAction("play_again"));
+  el.btnCopyJoinUrl.addEventListener("click", () => copyText(el.lobbyJoinUrl.value, el.btnCopyJoinUrl));
+  el.btnCopyModalUrl.addEventListener("click", () => copyText(el.modalJoinUrl.value, el.btnCopyModalUrl));
+  el.btnOpenQrModal.addEventListener("click", () => el.modalQr.classList.remove("hidden"));
+  el.btnCloseQrModal.addEventListener("click", () => el.modalQr.classList.add("hidden"));
+  el.modalQr.addEventListener("click", (e) => {
+    if (e.target === el.modalQr) el.modalQr.classList.add("hidden");
+  });
+  el.btnToggleSound.addEventListener("click", () => {
+    app.soundOn = !app.soundOn;
+    el.soundIconOn.classList.toggle("hidden", !app.soundOn);
+    el.soundIconOff.classList.toggle("hidden", app.soundOn);
+  });
+
+  (async () => {
+    try {
+      await ensureRoom();
+      render();
+      app.pollTimer = setInterval(poll, 350);
+    } catch (err) {
+      showToast(`Kunne ikke opprette rom: ${err.message}`);
+    }
+  })();
+})();

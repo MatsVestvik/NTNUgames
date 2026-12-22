@@ -1,0 +1,101 @@
+{
+  "id": "geografi",
+  "name": "Geografi",
+  "shortName": "Geografi",
+  "icon": "globe",
+  "color": "#10b981",
+  "description": "Hovedsteder, fjell, elver og verdensdeler.",
+  "questions": [
+    {
+      "id": "geo_1",
+      "difficulty": 1,
+      "question": "Hva er hovedstaden i Australia?",
+      "answer": "Canberra",
+      "accepted": ["Canberra"],
+      "choices": ["Canberra", "Sydney", "Melbourne", "Brisbane"],
+      "fact": "Canberra ble valgt som hovedstad i 1908 som et kompromiss mellom rivalene Sydney og Melbourne."
+    },
+    {
+      "id": "geo_2",
+      "difficulty": 1,
+      "question": "Hvilken verdensdel har flest innbyggere?",
+      "answer": "Asia",
+      "accepted": ["Asia"],
+      "choices": ["Asia", "Afrika", "Europa", "Nord-Amerika"],
+      "fact": "Rundt 60 prosent av verdens befolkning bor i Asia."
+    },
+    {
+      "id": "geo_3",
+      "difficulty": 2,
+      "question": "Hvilket land har verdens lengste kystlinje?",
+      "answer": "Canada",
+      "accepted": ["Canada", "Kanada"],
+      "choices": ["Canada", "Norge", "Indonesia", "Russland"],
+      "fact": "Med over 202 000 kilometer kystlinje ligger Canada langt foran Norge på andreplass."
+    },
+    {
+      "id": "geo_4",
+      "difficulty": 2,
+      "question": "Hva heter verdens største varme ørken?",
+      "answer": "Sahara",
+      "accepted": ["Sahara", "Saharaørkenen"],
+      "choices": ["Sahara", "Gobi", "Kalahari", "Atacama"],
+      "fact": "Sahara dekker over 9 millioner kvadratkilometer i Nord-Afrika – nesten like stort som USA."
+    },
+    {
+      "id": "geo_5",
+      "difficulty": 3,
+      "question": "Hva er hovedstaden i Canada?",
+      "answer": "Ottawa",
+      "accepted": ["Ottawa"],
+      "choices": ["Ottawa", "Toronto", "Montreal", "Vancouver"],
+      "fact": "Ottawa ligger ved elva med samme navn på grensen mellom provinsene Ontario og Quebec."
+    },
+    {
+      "id": "geo_6",
+      "difficulty": 3,
+      "question": "Hvilken elv renner gjennom både Wien, Budapest og Beograd?",
+      "answer": "Donau",
+      "accepted": ["Donau", "Danube"],
+      "choices": ["Donau", "Rhinen", "Elben", "Volga"],
+      "fact": "Donau renner gjennom ti land og fire hovedsteder på veien mot Svartehavet."
+    },
+    {
+      "id": "geo_7",
+      "difficulty": 4,
+      "question": "Hvilket afrikansk land har tre hovedsteder: Pretoria, Cape Town og Bloemfontein?",
+      "answer": "Sør-Afrika",
+      "accepted": ["Sør-Afrika", "Sør Afrika", "South Africa"],
+      "choices": ["Sør-Afrika", "Nigeria", "Kenya", "Marokko"],
+      "fact": "Maktfordelingen gjenspeiles i hovedstedene: utøvende (Pretoria), lovgivende (Cape Town) og dømmende (Bloemfontein)."
+    },
+    {
+      "id": "geo_8",
+      "difficulty": 4,
+      "question": "Hva heter sundet som skiller Asia og Nord-Amerika?",
+      "answer": "Beringstredet",
+      "accepted": ["Beringstredet", "Bering-stredet", "Bering Strait"],
+      "choices": ["Beringstredet", "Gibraltarstredet", "Bosporosstredet", "Malakkastredet"],
+      "fact": "På sitt smaleste er Beringstredet bare rundt 82 kilometer bredt mellom Russland og Alaska."
+    },
+    {
+      "id": "geo_9",
+      "difficulty": 5,
+      "question": "Hva er verdens høyeste ubestegne eller dypeste innsjø – mer spesifikt: hva heter verdens dypeste innsjø?",
+      "answer": "Bajkalsjøen",
+      "accepted": ["Bajkalsjøen", "Baikal", "Bajkal", "Lake Baikal"],
+      "choices": ["Bajkalsjøen", "Tanganyikasjøen", "Kaspihavet", "Viktoriasjøen"],
+      "fact": "Bajkalsjøen i Sibir er 1642 meter dyp og inneholder rundt en femtedel av verdens ufrusne ferskvann."
+    },
+    {
+      "id": "geo_10",
+      "difficulty": 5,
+      "question": "Hvilket land har verdens høyeste hovedstad målt over havet (administrativt sete)?",
+      "answer": "Bolivia",
+      "accepted": ["Bolivia", "La Paz"],
+      "choices": ["Bolivia", "Ecuador", "Colombia", "Nepal"],
+      "fact": "La Paz ligger rundt 3650 meter over havet, selv om Sucre er den grunnlovfestede hovedstaden."
+    }
+  ]
+}
+

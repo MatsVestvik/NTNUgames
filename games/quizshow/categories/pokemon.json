@@ -1,0 +1,101 @@
+{
+  "id": "pokemon",
+  "name": "Pokémon",
+  "shortName": "Pokémon",
+  "icon": "pokeball",
+  "color": "#ef4444",
+  "description": "Startere, typer, evolusjoner, regioner og legendariske Pokémon.",
+  "questions": [
+    {
+      "id": "pok_1",
+      "difficulty": 1,
+      "question": "Hvilken type er Pokémonen Pikachu?",
+      "answer": "Electric",
+      "accepted": ["Electric", "Elektrisk", "Elektro", "Lyn"],
+      "choices": ["Electric", "Fire", "Normal", "Fairy"],
+      "fact": "Pikachu er den mest kjente Pokémonen og maskoten for hele franchisen siden 1996."
+    },
+    {
+      "id": "pok_2",
+      "difficulty": 1,
+      "question": "Hva utvikler Charmander seg til først?",
+      "answer": "Charmeleon",
+      "accepted": ["Charmeleon"],
+      "choices": ["Charmeleon", "Charizard", "Ivysaur", "Wartortle"],
+      "fact": "Charmander utvikler seg til Charmeleon på level 16, og videre til Charizard på level 36."
+    },
+    {
+      "id": "pok_3",
+      "difficulty": 2,
+      "question": "Hvilken Pokémon-region introduserte de aller første 151 Pokémonene (Red/Blue/Yellow)?",
+      "answer": "Kanto",
+      "accepted": ["Kanto"],
+      "choices": ["Kanto", "Johto", "Hoenn", "Sinnoh"],
+      "fact": "Kanto er inspirert av Kantō-regionen i Japan, der blant annet Tokyo ligger."
+    },
+    {
+      "id": "pok_4",
+      "difficulty": 2,
+      "question": "Hvilken type har overtaket mot både Water- og Flying-typer?",
+      "answer": "Electric",
+      "accepted": ["Electric", "Elektrisk", "Elektro"],
+      "choices": ["Electric", "Fire", "Grass", "Bug"],
+      "fact": "Electric-angrep er super effective mot Water og Flying, men har ingen effekt på Ground."
+    },
+    {
+      "id": "pok_5",
+      "difficulty": 3,
+      "question": "Hvor mange ulike evolusjoner (Eeveelutions) finnes det totalt for Eevee?",
+      "answer": "8",
+      "accepted": ["8", "åtte"],
+      "choices": ["8", "6", "7", "9"],
+      "fact": "De åtte er Vaporeon, Jolteon, Flareon, Espeon, Umbreon, Leafeon, Glaceon og Sylveon."
+    },
+    {
+      "id": "pok_6",
+      "difficulty": 3,
+      "question": "Hva heter det beryktede skurketeamet i de originale Kanto-spillene?",
+      "answer": "Team Rocket",
+      "accepted": ["Team Rocket", "Rocket"],
+      "choices": ["Team Rocket", "Team Aqua", "Team Galactic", "Team Flare"],
+      "fact": "Team Rocket ledes av Giovanni, som også er Gym Leader i Viridian City."
+    },
+    {
+      "id": "pok_7",
+      "difficulty": 4,
+      "question": "Hvilken Poké Ball fanger enhver vill Pokémon med 100 % suksessrate?",
+      "answer": "Master Ball",
+      "accepted": ["Master Ball", "Masterball", "Mesterball"],
+      "choices": ["Master Ball", "Ultra Ball", "Timer Ball", "Quick Ball"],
+      "fact": "Du får vanligvis bare én Master Ball i hvert hovedspill, så mange sparer den til en legendarisk Pokémon."
+    },
+    {
+      "id": "pok_8",
+      "difficulty": 4,
+      "question": "Hvilken region foregår Pokémon Scarlet og Violet i?",
+      "answer": "Paldea",
+      "accepted": ["Paldea"],
+      "choices": ["Paldea", "Galar", "Alola", "Kalos"],
+      "fact": "Paldea er den niende hovedregionen og er tydelig inspirert av Spania og Portugal."
+    },
+    {
+      "id": "pok_9",
+      "difficulty": 5,
+      "question": "Hvilken legendarisk Pokémon har Pokédex-nummer #150 og ble skapt ut fra DNA-et til Mew?",
+      "answer": "Mewtwo",
+      "accepted": ["Mewtwo", "Mewto"],
+      "choices": ["Mewtwo", "Lugia", "Rayquaza", "Deoxys"],
+      "fact": "Mewtwo er en Psychic-type som først ble kjent fra Cerulean Cave i Pokémon Red og Blue."
+    },
+    {
+      "id": "pok_10",
+      "difficulty": 5,
+      "question": "Hvilken Pokémon regnes som 'skaperen' av Pokémon-universet i Sinnoh-mytologien?",
+      "answer": "Arceus",
+      "accepted": ["Arceus"],
+      "choices": ["Arceus", "Giratina", "Dialga", "Palkia"],
+      "fact": "Arceus kalles 'The Original One' og har en total base stat på hele 720."
+    }
+  ]
+}
+

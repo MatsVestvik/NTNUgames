@@ -1,0 +1,699 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@700;800&family=Outfit:wght@500;600;700;800&display=swap');
+
+:root {
+  --font-display: "Bricolage Grotesque", "Outfit", sans-serif;
+  --font-ui: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --ink: #14151a;
+  --bg: #1c1e26;
+  --cream: #fbf7ef;
+  --cream-dark: #eee5d3;
+  --yellow: #ffd13b;
+  --orange: #ff7a2f;
+  --coral: #ff4d6d;
+  --teal: #18c29c;
+  --cobalt: #1648c4;
+  --border: 3px solid #14151a;
+  --shadow-sm: 3px 3px 0 #14151a;
+  --shadow-md: 5px 5px 0 #14151a;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hidden { display: none !important; }
+
+html, body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  overscroll-behavior: none;
+}
+
+.qp-body {
+  background-color: #1c1e26;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.05) 1.5px, transparent 1.5px),
+    linear-gradient(155deg, transparent 0%, transparent 56%, #242834 56%, #242834 100%);
+  background-size: 22px 22px, 100% 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Join View */
+.qp-join-view {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem;
+}
+
+.qp-join-card {
+  width: 100%;
+  max-width: 430px;
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  padding: 1.05rem;
+  box-shadow: 7px 7px 0 #0d0e12;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.qp-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.qp-logo-sticker {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  background: var(--yellow);
+  border: var(--border);
+  border-radius: 10px;
+  padding: 0.22rem 0.68rem;
+  transform: rotate(-1.5deg);
+  box-shadow: var(--shadow-sm);
+}
+
+.qp-join-sub {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #3f424f;
+}
+
+.qp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+/* Make CharacterCreator widget fit cleanly inside the cream Jackbox card */
+.qp-char-wrap {
+  width: 100%;
+}
+
+.qp-char-wrap .skribbl-customizer-card {
+  max-width: 100%;
+  gap: 0.65rem;
+}
+
+.qp-char-wrap .skribbl-stage-box {
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  padding: 0.85rem 0.65rem 0.7rem;
+  gap: 0.55rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.qp-char-wrap .skribbl-arrows-col {
+  height: 118px;
+  width: 38px;
+}
+
+.qp-char-wrap .skribbl-nav-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  background: var(--cream);
+  border: 2.5px solid var(--ink);
+  color: var(--ink);
+  border-radius: 10px;
+  font-size: 1.35rem;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.qp-char-wrap .skribbl-canvas-bubble,
+.qp-char-wrap .skribbl-canvas {
+  width: 120px;
+  height: 120px;
+}
+
+.qp-char-wrap .skribbl-randomize-btn {
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-weight: 800;
+}
+
+.qp-char-wrap .skribbl-color-section {
+  background: var(--cream-dark);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 0.55rem;
+}
+
+.qp-char-wrap .skribbl-color-label {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.qp-field-row {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.qp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.qp-field label {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.qp-input {
+  width: 100%;
+  padding: 0.72rem 0.85rem;
+  border-radius: 12px;
+  border: var(--border);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.qp-input:focus {
+  outline: none;
+  background: #fffbeb;
+}
+
+.qp-input.is-code {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0.72rem 0.35rem;
+}
+
+.qp-btn-primary {
+  width: 100%;
+  padding: 0.92rem 1.1rem;
+  border-radius: 14px;
+  border: var(--border);
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.16rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+}
+
+.qp-btn-primary:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.qp-btn-primary:disabled {
+  background: #d7d2c6;
+  color: #6b6e7d;
+}
+
+.qp-btn-secondary {
+  width: 100%;
+  padding: 0.78rem 1rem;
+  border-radius: 13px;
+  border: var(--border);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.qp-error {
+  background: var(--coral);
+  color: #fff;
+  border: 2.5px solid var(--ink);
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* Connected Shell */
+.qp-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.qp-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.58rem 0.85rem;
+  padding-top: max(0.58rem, env(safe-area-inset-top));
+  background: var(--cream);
+  color: var(--ink);
+  border-bottom: 4px solid var(--ink);
+}
+
+.qp-hud-left, .qp-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.qp-hud-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 2.5px solid var(--ink);
+  background: var(--cream-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.qp-pixel-avatar {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  object-fit: contain;
+  display: block;
+}
+
+.qp-vip {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  padding: 0.08rem 0.32rem;
+  border-radius: 5px;
+}
+
+.qp-score-pill {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.88rem;
+  background: var(--yellow);
+  border: 2.5px solid var(--ink);
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+}
+
+.qp-code-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--ink);
+  color: var(--cream);
+  padding: 0.22rem 0.48rem;
+  border-radius: 7px;
+}
+
+.qp-toast {
+  margin: 0.55rem 0.9rem 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: 11px;
+  background: var(--coral);
+  color: #fff;
+  border: var(--border);
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.qp-main {
+  flex: 1;
+  padding: 0.95rem 0.9rem max(1.2rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.qp-card {
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  box-shadow: 6px 6px 0 #0d0e12;
+}
+
+.qp-kicker {
+  display: inline-block;
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--yellow);
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+}
+
+.qp-title {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.16;
+}
+
+.qp-subtitle {
+  font-size: 0.9rem;
+  color: #3f424f;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.qp-lobby-avatar-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qp-lobby-avatar-box {
+  width: 120px;
+  height: 120px;
+  border-radius: 18px;
+  border: 3.5px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Giant Physical Red BUZZ! Button */
+.qp-buzz-btn {
+  flex: 1;
+  min-height: 290px;
+  width: 100%;
+  border-radius: 28px;
+  border: 5px solid var(--ink);
+  background: var(--coral);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 3.3rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 0 12px 0 #7a1026, 0 18px 34px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.qp-buzz-btn:active {
+  transform: translateY(9px);
+  box-shadow: 0 3px 0 #7a1026;
+}
+
+/* Chunky BZW Steal Token Button */
+.qp-bzw-btn {
+  width: 100%;
+  padding: 1.45rem 1.1rem;
+  border-radius: 20px;
+  border: 4px solid var(--ink);
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  box-shadow: 0 8px 0 var(--ink);
+  cursor: pointer;
+}
+
+.qp-bzw-btn:active {
+  transform: translateY(5px);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+/* Bold Color-Blocked Choice Buttons */
+.qp-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.qp-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  width: 100%;
+  padding: 0.92rem 0.95rem;
+  border-radius: 14px;
+  border: var(--border);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 1.02rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.qp-choice-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.qp-choice-btn.c0 { background: #38bdf8; }
+.qp-choice-btn.c1 { background: #ffd13b; }
+.qp-choice-btn.c2 { background: #ff7aa2; }
+.qp-choice-btn.c3 { background: #2dd4a0; }
+
+.qp-choice-letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 2.5px solid var(--ink);
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* Jeopardy Board Picker */
+.qp-picker-cat {
+  background: var(--cream);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: 14px;
+  padding: 0.68rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.qp-picker-cat-head {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.96rem;
+}
+
+.qp-picker-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.qp-picker-tile {
+  padding: 0.66rem 0.15rem;
+  border-radius: 9px;
+  border: 2.5px solid var(--ink);
+  background: var(--cobalt);
+  color: var(--yellow);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.qp-picker-tile.used {
+  background: var(--cream-dark);
+  border-color: rgba(20, 21, 26, 0.25);
+  color: transparent;
+  cursor: default;
+}
+
+/* Wager */
+.qp-wager-val {
+  font-family: var(--font-mono);
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: center;
+}
+
+.qp-slider {
+  width: 100%;
+  accent-color: var(--ink);
+}
+
+.qp-quick-bets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.qp-chip-btn {
+  padding: 0.55rem;
+  border-radius: 10px;
+  border: 2.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Bezzerwizzer Ranker */
+.qp-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.qp-rank-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.72rem;
+  border-radius: 13px;
+  background: #ffffff;
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.qp-rank-pts {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 2.5px solid var(--ink);
+  background: var(--slot-color, var(--yellow));
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.98rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.qp-rank-name {
+  flex: 1;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.qp-rank-arrows {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.qp-arrow-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 2.5px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.qp-arrow-btn:disabled { opacity: 0.3; }
+
+/* ZWAP Picker */
+.qp-zwap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+.qp-zwap-chip {
+  padding: 0.62rem 0.48rem;
+  border-radius: 10px;
+  border: 2.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+.qp-zwap-chip.selected {
+  background: var(--coral);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Feedback Banner */
+.qp-result-badge {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  text-align: center;
+  padding: 0.85rem;
+  border-radius: 14px;
+  border: var(--border);
+}
+
+.qp-result-badge.good { background: var(--teal); color: var(--ink); }
+.qp-result-badge.bad { background: var(--coral); color: #fff; }
+.qp-result-badge.neutral { background: var(--cream-dark); color: var(--ink); }
+
+.qp-timer-line {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--cream-dark);
+  border: 2.5px solid var(--ink);
+  overflow: hidden;
+}
+
+.qp-timer-fill {
+  height: 100%;
+  background: var(--teal);
+  transition: width 0.25s linear;
+}

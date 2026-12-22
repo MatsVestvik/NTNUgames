@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="no" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quizshow – Storskjerm | NTNU Games</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/quiz.svg" />
+  <link rel="stylesheet" href="/quizshow/host.css?v=3.0" />
+</head>
+
+<body class="qs-body mode-jeopardy">
+  <div class="qs-backdrop" aria-hidden="true"></div>
+
+  <!-- Compact Broadcast Top Bar -->
+  <header class="qs-topbar">
+    <div class="qs-topbar-left">
+      <a href="/" class="qs-pill-btn qs-home-link" title="Tilbake til NTNU Games">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Hjem</span>
+      </a>
+      <div class="qs-logo-sticker">
+        <span>QUIZSHOW</span>
+      </div>
+      <div class="qs-topbar-modes" id="topbarModeTabs" aria-label="Velg spillmodus"></div>
+    </div>
+
+    <div class="qs-topbar-right">
+      <button type="button" class="qs-pill-btn qs-settings-trigger" id="btnOpenSettings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+        <span>Regler &amp; kategorier</span>
+        <span class="qs-count-tag" id="settingsCountTag">14</span>
+      </button>
+      <button type="button" class="qs-code-ticket" id="btnOpenQrModal" title="Vis stor QR-kode">
+        <span class="qs-code-ticket-lbl">ROM</span>
+        <strong id="topbarRoomCode">----</strong>
+      </button>
+      <button type="button" class="qs-icon-btn" id="btnToggleSound" title="Lyd på/av" aria-label="Lyd på eller av">
+        <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="soundIconOff" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+      <button type="button" class="qs-pill-btn hidden" id="btnBackToLobby">Lobby</button>
+    </div>
+  </header>
+
+  <!-- Toast Ribbon -->
+  <div class="qs-toast hidden" id="qsToast" role="status" aria-live="polite"></div>
+
+  <!-- Main Stage -->
+  <main class="qs-stage">
+    <!-- ========== 1. FULL-SCREEN JACKBOX LOBBY STAGE ========== -->
+    <section class="qs-lobby" id="viewLobby">
+      <div class="qs-lobby-stage">
+        <!-- Show Hero Banner -->
+        <div class="qs-show-hero" id="lobbyHero">
+          <div class="qs-hero-kicker" id="lobbyHeroKicker">STORSKJERM + MOBIL</div>
+          <h1 class="qs-hero-title" id="lobbyHeroTitle">JEOPARDY</h1>
+          <p class="qs-hero-sub" id="lobbyHeroSub">Velg rute, sleng deg på buzzeren og sats alt i finalen.</p>
+          <button type="button" class="qs-hero-summary" id="btnSummaryOpenSettings" title="Endre regler og kategorier">
+            <span id="lobbySummaryText">14 kategorier • Flervalg • Daily Double</span>
+            <span class="qs-hero-edit">Endre →</span>
+          </button>
+        </div>
+
+        <!-- Live Contestant Podium Stage -->
+        <div class="qs-floor-wrap">
+          <div class="qs-floor-head">
+            <span class="qs-floor-label">DELTAKERE PÅ SCENEN</span>
+            <span class="qs-floor-count"><strong id="lobbyPlayerCount">0</strong> / 12</span>
+          </div>
+          <div class="qs-contestant-grid" id="lobbyPlayersList"></div>
+        </div>
+      </div>
+
+      <!-- Right: Studio Pass QR Ticket + Start Button -->
+      <aside class="qs-join-sidebar">
+        <div class="qs-pass-ticket">
+          <div class="qs-pass-top">
+            <span class="qs-pass-badge">STUDIO PASS</span>
+            <span class="qs-pass-sub">Skann med mobilen &amp; lag figur</span>
+          </div>
+
+          <div class="qs-qr-frame" id="lobbyQrWrap" aria-label="QR-kode for å bli med"></div>
+
+          <div class="qs-pass-perf" aria-hidden="true"></div>
+
+          <div class="qs-pass-code-wrap">
+            <span class="qs-pass-code-lbl">ROMKODE</span>
+            <div class="qs-pass-code" id="lobbyRoomCode">----</div>
+          </div>
+
+          <div class="qs-link-row">
+            <input type="text" class="qs-link-input" id="lobbyJoinUrl" readonly aria-label="Lenke for å bli med" />
+            <button type="button" class="qs-copy-btn" id="btnCopyJoinUrl">Kopier</button>
+          </div>
+          <div class="qs-lan-hint hidden" id="lanHint"></div>
+        </div>
+
+        <button type="button" class="qs-start-btn" id="btnStartGame" disabled>
+          START SHOW!
+        </button>
+        <div class="qs-start-error hidden" id="lobbyStartError"></div>
+      </aside>
+    </section>
+
+    <!-- ========== 2. JEOPARDY VIEW ========== -->
+    <section class="qs-game-view hidden" id="viewJeopardy">
+      <div class="qs-jeopardy-stage" id="jeopardyStage"></div>
+      <div class="qs-podium-strip" id="jeopardyScoreboard"></div>
+    </section>
+
+    <!-- ========== 3. BEZZERWIZZER VIEW ========== -->
+    <section class="qs-game-view hidden" id="viewBezzerwizzer">
+      <div class="qs-bzw-stage" id="bzwStage"></div>
+      <div class="qs-podium-strip" id="bzwScoreboard"></div>
+    </section>
+
+    <!-- ========== 4. VICTORY PODIUM VIEW ========== -->
+    <section class="qs-finished hidden" id="viewFinished">
+      <div class="qs-finished-head">
+        <span class="qs-pass-badge">FINALE</span>
+        <h2 id="finishedTitle">Resultatliste</h2>
+      </div>
+      <div class="qs-podium" id="finishedPodium"></div>
+      <div class="qs-leaderboard-table" id="finishedTable"></div>
+      <div class="qs-finished-actions">
+        <button type="button" class="qs-start-btn" id="btnPlayAgain">Spill igjen!</button>
+        <button type="button" class="qs-secondary-btn" id="btnFinishedLobby">Tilbake til lobby</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-Over Drawer: Mode, Rules & Shared Categories -->
+  <div class="qs-drawer-backdrop hidden" id="drawerSettings">
+    <div class="qs-drawer" role="dialog" aria-modal="true" aria-label="Regler og kategorier">
+      <div class="qs-drawer-head">
+        <div>
+          <span class="qs-drawer-kicker">PRODUSENTPANEL</span>
+          <h2>Regler &amp; felles kategorier</h2>
+        </div>
+        <button type="button" class="qs-drawer-close" id="btnCloseSettings" aria-label="Lukk">×</button>
+      </div>
+
+      <div class="qs-drawer-body">
+        <section class="qs-drawer-section">
+          <h3>Spillmodus</h3>
+          <div class="qs-mode-grid" id="modeGrid"></div>
+        </section>
+
+        <section class="qs-drawer-section">
+          <div class="qs-drawer-subhead">
+            <h3>Regler for <span id="settingsModeLabel">Jeopardy</span></h3>
+          </div>
+          <div class="qs-settings-list" id="modeSettingsGrid"></div>
+        </section>
+
+        <section class="qs-drawer-section">
+          <div class="qs-drawer-subhead">
+            <div>
+              <h3>Felles kategorier</h3>
+              <span class="qs-drawer-note" id="categoryCountNote">Deles på tvers av alle spill</span>
+            </div>
+            <div class="qs-drawer-actions">
+              <button type="button" class="qs-mini-pill" id="btnCatsAll">Alle</button>
+              <button type="button" class="qs-mini-pill" id="btnCatsRandom">Tilfeldig 6</button>
+              <button type="button" class="qs-mini-pill" id="btnCatsClear">Nullstill</button>
+            </div>
+          </div>
+          <div class="qs-category-grid" id="categoryGrid"></div>
+        </section>
+      </div>
+
+      <div class="qs-drawer-foot">
+        <button type="button" class="qs-start-btn" id="btnSettingsDone">Ferdig</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Big QR Modal -->
+  <div class="qs-modal hidden" id="modalQr" role="dialog" aria-modal="true" aria-label="Bli med med telefonen">
+    <div class="qs-modal-card">
+      <button type="button" class="qs-drawer-close qs-modal-x" id="btnCloseQrModal" aria-label="Lukk">×</button>
+      <span class="qs-pass-badge">SKANN FOR Å BLI MED</span>
+      <div class="qs-qr-frame qs-qr-large" id="modalQrWrap"></div>
+      <div class="qs-pass-code" id="modalRoomCode">----</div>
+      <div class="qs-link-row">
+        <input type="text" class="qs-link-input" id="modalJoinUrl" readonly />
+        <button type="button" class="qs-copy-btn" id="btnCopyModalUrl">Kopier</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/qr.js?v=1.0"></script>
+  <script src="/character/character-creator.js?v=1.0"></script>
+  <script src="/quizshow/host.js?v=3.0"></script>
+</body>
+
+</html>

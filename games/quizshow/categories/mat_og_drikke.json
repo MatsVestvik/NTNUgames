@@ -1,0 +1,101 @@
+{
+  "id": "mat_og_drikke",
+  "name": "Mat & Drikke",
+  "shortName": "Mat & Drikke",
+  "icon": "utensils",
+  "color": "#f97316",
+  "description": "Verdenskjøkken, ingredienser, kaffe, ost og tradisjonsmat.",
+  "questions": [
+    {
+      "id": "mat_1",
+      "difficulty": 1,
+      "question": "Hvilken hovedingrediens brukes til å lage tradisjonell meksikansk guacamole?",
+      "answer": "Avokado",
+      "accepted": ["Avokado", "Avocado"],
+      "choices": ["Avokado", "Lime", "Koriander", "Tomat"],
+      "fact": "Ordet guacamole kommer fra aztekernes språk nahuatl og betyr omtrent 'avokadosaus'."
+    },
+    {
+      "id": "mat_2",
+      "difficulty": 1,
+      "question": "Hvilket land kommer matretten sushi opprinnelig fra?",
+      "answer": "Japan",
+      "accepted": ["Japan"],
+      "choices": ["Japan", "Kina", "Sør-Korea", "Thailand"],
+      "fact": "Ordet sushi refererer faktisk til den eddiksmaksatte risen – ikke til rå fisk."
+    },
+    {
+      "id": "mat_3",
+      "difficulty": 2,
+      "question": "Hvilket krydder er verdens dyreste målt per vekt?",
+      "answer": "Safran",
+      "accepted": ["Safran", "Saffron"],
+      "choices": ["Safran", "Vanilje", "Kardemomme", "Trøffel"],
+      "fact": "Safran høstes for hånd fra blomsten Crocus sativus, og det kreves rundt 150 000 blomster for ett kilo."
+    },
+    {
+      "id": "mat_4",
+      "difficulty": 2,
+      "question": "Hvilken kaffedrikk består av espresso og varmt vann?",
+      "answer": "Americano",
+      "accepted": ["Americano", "Caffè americano", "Cafe americano"],
+      "choices": ["Americano", "Cappuccino", "Cortado", "Flat white"],
+      "fact": "Navnet skal ha oppstått under andre verdenskrig da amerikanske soldater i Italia tynnet ut espressoen."
+    },
+    {
+      "id": "mat_5",
+      "difficulty": 3,
+      "question": "Hvilken italiensk ost brukes tradisjonelt i ekte pesto alla genovese sammen med basilikum og pinjekjerner?",
+      "answer": "Parmesan",
+      "accepted": ["Parmesan", "Parmigiano-Reggiano", "Parmigiano", "Pecorino"],
+      "choices": ["Parmesan", "Mozzarella", "Gorgonzola", "Ricotta"],
+      "fact": "Tradisjonell genovesisk pesto bruker ofte både Parmigiano-Reggiano og litt Pecorino."
+    },
+    {
+      "id": "mat_6",
+      "difficulty": 3,
+      "question": "Hvilken ost står i sentrum i norsk brunost-tradisjon fra Gudbrandsdalen (G35)?",
+      "answer": "Geitost",
+      "accepted": ["Geitost", "Brunost", "Myse"],
+      "choices": ["Geitost", "Norvegia", "Jarlsberg", "Pultost"],
+      "fact": "Anne Hov utviklet den moderne brunosten i Gudbrandsdalen i 1863 ved å tilsette fløte i myse."
+    },
+    {
+      "id": "mat_7",
+      "difficulty": 4,
+      "question": "Hva heter den ungarske suppen laget med paprika, storfekjøtt og grønnsaker?",
+      "answer": "Gulasj",
+      "accepted": ["Gulasj", "Goulash", "Gulyás"],
+      "choices": ["Gulasj", "Borsjtsj", "Minestrone", "Bouillabaisse"],
+      "fact": "Ordet gulasj betyr egentlig 'gjeter' og stammer fra tradisjonell mat laget av ungarske kveggjetere."
+    },
+    {
+      "id": "mat_8",
+      "difficulty": 4,
+      "question": "Hvilken av de fem grunnsmakene oppdaget en japansk forsker i tangkraft i 1908?",
+      "answer": "Umami",
+      "accepted": ["Umami"],
+      "choices": ["Umami", "Bitter", "Sur", "Salmiakk"],
+      "fact": "Umami betyr 'behagelig velsmakende' på japansk og kommer blant annet fra glutamat."
+    },
+    {
+      "id": "mat_9",
+      "difficulty": 5,
+      "question": "Hvilken kjemisk reaksjon gir brødskorpe og stekt kjøtt sin brune farge og rike aroma ved høy varme?",
+      "answer": "Maillard-reaksjonen",
+      "accepted": ["Maillard-reaksjonen", "Maillard", "Maillard reaksjon"],
+      "choices": ["Maillard-reaksjonen", "Karamellisering", "Fermentering", "Emulsjon"],
+      "fact": "Reaksjonen skjer mellom aminosyrer og reduserende sukkerarter, vanligvis over rundt 140 °C."
+    },
+    {
+      "id": "mat_10",
+      "difficulty": 5,
+      "question": "Hvilket land står for verdens største produksjon av kaffebønner?",
+      "answer": "Brasil",
+      "accepted": ["Brasil", "Brazil"],
+      "choices": ["Brasil", "Colombia", "Vietnam", "Etiopia"],
+      "fact": "Brasil produserer rundt en tredjedel av all kaffe i verden."
+    }
+  ]
+}
+

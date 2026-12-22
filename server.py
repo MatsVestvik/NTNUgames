@@ -29,6 +29,7 @@ from games.kuleregn import KuleregnAPI
 from games.f1 import F1API
 from games.verdenskart import VerdenskartAPI
 from games.Quiz import QuizAPI
+from games.quizshow import QuizshowAPI
 from games.skriverace import SkriveraceAPI
 
 PORT = int(os.environ.get("PORT", "3000"))
@@ -192,6 +193,12 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
                 if res:
                     return self._send_json(res[1], status=res[0])
 
+            # 12b. Check Quizshow API (Big-screen + phone quiz)
+            if path.startswith("/api/quizshow/"):
+                res = QuizshowAPI.handle_get(path, query)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
             # 13. Check Skriverace API
             if path.startswith("/api/skriverace/"):
                 res = SkriveraceAPI.handle_get(path, query)
@@ -303,6 +310,12 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
                 if res:
                     return self._send_json(res[1], status=res[0])
 
+            # 12b. Check Quizshow API (Big-screen + phone quiz)
+            if path.startswith("/api/quizshow/"):
+                res = QuizshowAPI.handle_post(path, body)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
             # 13. Check Skriverace API
             if path.startswith("/api/skriverace/"):
                 res = SkriveraceAPI.handle_post(path, body)
@@ -327,6 +340,8 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
         lower_parts = [p.lower() for p in parts]
         # Block direct access to Quiz question banks, PDFs, and server data folders
         if len(lower_parts) >= 2 and lower_parts[0] == "quiz" and lower_parts[1] in ("info", "data"):
+            return True
+        if len(lower_parts) >= 2 and lower_parts[0] == "quizshow" and lower_parts[1] in ("categories", "modes", "data"):
             return True
         if lower_parts[0] in ("data", "scratch"):
             return True
@@ -374,6 +389,11 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
             sub_after = safe_rel[len("studere"):].lstrip("/\\")
             safe_rel = f"Quiz/{sub_after}" if sub_after else "Quiz"
             req_path = f"/quiz/{sub_after}" if sub_after else "/quiz/"
+
+        # Clean phone-join route: /quizshow/play -> games/quizshow/play.html
+        if clean_lower == "quizshow/play":
+            safe_rel = "quizshow/play.html"
+            req_path = "/quizshow/play.html"
 
         # Redirect disabled games to hub
         for disabled in DISABLED_GAMES:
@@ -590,6 +610,7 @@ def main() -> None:
     print(f"   • F1:           http://{HOST}:{PORT}/f1/ (Førstepersons 3D F1 + Mobilratt)")
     print(f"   • Verdenskart:  http://{HOST}:{PORT}/verdenskart/ (1-16 spillere)")
     print(f"   • Studere:      http://{HOST}:{PORT}/studere/ (Quiz, Skriverace & Kombo)")
+    print(f"   • Quizshow:     http://{HOST}:{PORT}/quizshow/ (Jeopardy & Bezzerwizzer + Mobil)")
     print(f"   • NTNU guesser: http://{HOST}:{PORT}/geoguesser/ (under utvikling)\n")
 
     try:

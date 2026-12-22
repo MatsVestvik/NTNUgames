@@ -970,14 +970,14 @@ body.hub-page {
   font-weight: 700;
 }
 
-/* Bento Rectangle Grid: Studere (1/2 left) | Partyspill (1/4 top-right) | 2x Dagsspill (1/8 + 1/8 bottom-right) */
+/* Bento Rectangle Grid: Studere (left col) | Quizshow + Partyspill (top right) | Kattfisking + Mer eller Mindre (bottom right) */
 .hub-cards-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 1.35fr 1fr 1fr;
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: clamp(0.85rem, 1.8vh, 1.25rem);
   width: 100%;
-  height: clamp(450px, 68vh, 620px);
+  height: clamp(470px, 70vh, 640px);
 }
 
 .hub-cards-grid .game-card {
@@ -992,10 +992,16 @@ body.hub-page {
   padding-left: clamp(1.75rem, 2.9vw, 2.4rem);
 }
 
-.hub-cards-grid #cardParty {
-  grid-column: 2 / 4;
+.hub-cards-grid #cardQuizshow {
+  grid-column: 2 / 3;
   grid-row: 1 / 2;
-  padding: clamp(1.05rem, 2.2vh, 1.55rem) clamp(1.2rem, 2.1vw, 1.65rem);
+  padding: clamp(0.9rem, 1.8vh, 1.25rem) clamp(0.95rem, 1.4vw, 1.25rem);
+}
+
+.hub-cards-grid #cardParty {
+  grid-column: 3 / 4;
+  grid-row: 1 / 2;
+  padding: clamp(0.9rem, 1.8vh, 1.25rem) clamp(0.95rem, 1.4vw, 1.25rem);
 }
 
 .hub-cards-grid #cardKattfisking {
@@ -1006,6 +1012,65 @@ body.hub-page {
 .hub-cards-grid #cardMerMindre {
   grid-column: 3 / 4;
   grid-row: 2 / 3;
+}
+
+.hub-cards-grid #cardQuizshow .card-top,
+.hub-cards-grid #cardParty .card-top {
+  margin-bottom: clamp(0.35rem, 0.85vh, 0.65rem);
+}
+
+.hub-cards-grid #cardQuizshow .card-tag,
+.hub-cards-grid #cardParty .card-tag {
+  font-size: 0.7rem;
+  padding: 0.18rem 0.48rem;
+}
+
+.hub-cards-grid #cardQuizshow .card-title,
+.hub-cards-grid #cardParty .card-title {
+  font-size: clamp(1.08rem, 1.55vw, 1.32rem);
+  line-height: 1.18;
+}
+
+.hub-cards-grid #cardQuizshow .card-subtitle,
+.hub-cards-grid #cardParty .card-subtitle {
+  font-size: 0.76rem;
+  margin-bottom: clamp(0.28rem, 0.65vh, 0.5rem);
+}
+
+.hub-cards-grid #cardQuizshow .card-desc,
+.hub-cards-grid #cardParty .card-desc {
+  font-size: clamp(0.76rem, 1.2vh, 0.84rem);
+  line-height: 1.36;
+  margin-bottom: clamp(0.45rem, 1vh, 0.75rem);
+}
+
+.hub-cards-grid #cardQuizshow .card-footer,
+.hub-cards-grid #cardParty .card-footer {
+  padding-top: clamp(0.4rem, 0.85vh, 0.65rem);
+  gap: 0.35rem;
+}
+
+.hub-cards-grid #cardQuizshow .card-status,
+.hub-cards-grid #cardParty .card-status {
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-cards-grid #cardQuizshow .card-btn,
+.hub-cards-grid #cardParty .card-btn {
+  font-size: 0.78rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hub-cards-grid #cardQuizshow .card-bg-icon,
+.hub-cards-grid #cardParty .card-bg-icon {
+  width: clamp(84px, 12vh, 124px);
+  height: clamp(84px, 12vh, 124px);
+  right: -6px;
+  bottom: -8px;
 }
 
 /* Hero sizing for 1/2 Studere card */
@@ -1124,7 +1189,7 @@ body.hub-page {
 }
 
 /* Tablet & Mobile Responsive Fallback */
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .hub-cards-grid {
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: auto;
@@ -1141,16 +1206,13 @@ body.hub-page {
     grid-row: auto;
   }
 
-  .hub-cards-grid #cardParty {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-
+  .hub-cards-grid #cardQuizshow,
+  .hub-cards-grid #cardParty,
   .hub-cards-grid #cardKattfisking,
   .hub-cards-grid #cardMerMindre {
     grid-column: auto;
     grid-row: auto;
-    min-height: 190px;
+    min-height: 195px;
   }
 }
 
@@ -1410,6 +1472,94 @@ body.hub-page {
 .game-card.card-type-party:hover .card-btn-party {
   filter: brightness(1.08);
   box-shadow: 0 4px 0 rgba(154, 52, 18, 0.9), 0 8px 22px rgba(251, 133, 0, 0.45);
+}
+
+/* 4. Quizshow Card (TV-show / Big-screen + Phone) – Jackbox Cream Paper, Ink Outline & Marigold */
+.game-card.card-type-quizshow {
+  border-radius: 16px;
+  border: 3px solid #14151a;
+  background-color: #fbf7ef;
+  background-image:
+    radial-gradient(rgba(20, 21, 26, 0.055) 1.5px, transparent 1.5px),
+    linear-gradient(155deg, #fbf7ef 0%, #f5ecda 100%);
+  background-size: 16px 16px, 100% 100%;
+  box-shadow: 5px 5px 0 #14151a, 0 16px 32px rgba(0, 0, 0, 0.45);
+}
+
+.game-card.card-type-quizshow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, #ffd13b 0px, #ffd13b 24px, #ff4d6d 24px, #ff4d6d 48px, #1648c4 48px, #1648c4 72px, #18c29c 72px, #18c29c 96px);
+  z-index: 3;
+}
+
+.game-card.card-type-quizshow:hover {
+  transform: translate(-2px, -4px);
+  border-color: #14151a;
+  box-shadow: 8px 9px 0 #14151a, 0 22px 42px rgba(0, 0, 0, 0.52);
+}
+
+.game-card.card-type-quizshow .card-title {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  color: #14151a;
+  text-shadow: none;
+  letter-spacing: -0.025em;
+}
+
+.game-card.card-type-quizshow .card-subtitle {
+  color: #1648c4;
+  font-weight: 800;
+}
+
+.game-card.card-type-quizshow .card-desc {
+  color: #363945;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.game-card.card-type-quizshow .card-footer {
+  border-top: 2px dashed rgba(20, 21, 26, 0.22);
+}
+
+.game-card.card-type-quizshow .card-status {
+  color: #363945;
+}
+
+.game-card.card-type-quizshow .card-bg-icon {
+  opacity: 0.16;
+}
+
+.game-card.card-type-quizshow:hover .card-bg-icon {
+  opacity: 0.28;
+  transform: scale(1.08) translate(-4px, -4px);
+}
+
+.tag-quizshow {
+  background: #14151a;
+  color: #ffd13b;
+  border: 2px solid #14151a;
+}
+
+.game-card.card-type-quizshow .tag-players {
+  background: #ffffff;
+  color: #14151a;
+  border: 2px solid #14151a;
+}
+
+.card-btn-quizshow {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  color: #14151a;
+  background: #ffd13b;
+  border: 2.5px solid #14151a;
+  padding: 0.28rem 0.72rem;
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 #14151a;
 }
 
 /* Footer */
