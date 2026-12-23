@@ -656,7 +656,9 @@
     const stageKey = JSON.stringify({
       phase: g.phase,
       controllerId: g.controllerId,
+      nextControllerId: g.nextControllerId,
       buzzedPlayerId: g.buzzedPlayerId,
+      isPickerTurn: g.isPickerTurn,
       activeClue: g.activeClue,
       reveal: g.reveal,
       pendingJudging: g.pendingJudging,
@@ -673,6 +675,7 @@
           <div class="qs-stage-status">
             <span>Velg rute:</span>
             <span class="qs-turn-pill">${esc(g.controllerName || "Spiller")}</span>
+            ${g.nextControllerName ? `<span class="qs-subtle">Neste: <strong>${esc(g.nextControllerName)}</strong></span>` : ""}
             <span class="qs-subtle">(${g.remainingTiles} igjen)</span>
           </div>
           <div class="qs-host-actions">
@@ -728,9 +731,9 @@
       const clue = g.activeClue || {};
       const choices = clue.choices || [];
       let banner = "";
-      if (g.phase === "clue_reading") banner = `<div class="qs-buzzer-banner locked">Les spørsmålet!</div>`;
-      else if (g.phase === "buzzing") banner = `<div class="qs-buzzer-banner">Buzzer åpen! Trykk nå!</div>`;
-      else if (g.phase === "answering") banner = `<div class="qs-buzzer-banner locked">${esc(g.buzzedPlayerName || "Spiller")} svarer…</div>`;
+      if (g.phase === "clue_reading") banner = `<div class="qs-buzzer-banner locked">Les spørsmålet! ${esc(g.controllerName || "Spiller")} svarer først</div>`;
+      else if (g.phase === "buzzing") banner = `<div class="qs-buzzer-banner">STJEL! Buzzeren er åpen – trykk nå!</div>`;
+      else if (g.phase === "answering") banner = `<div class="qs-buzzer-banner locked">${esc(g.buzzedPlayerName || "Spiller")} ${g.isPickerTurn ? "svarer først…" : "stjeler…"}</div>`;
       else if (g.phase === "judging") banner = `<div class="qs-buzzer-banner locked">Vurder svar</div>`;
       const pj = g.pendingJudging;
 
@@ -742,7 +745,7 @@
           </div>
           <div style="display:flex;align-items:center;gap:0.65rem;">
             <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
-            ${g.phase === "clue_reading" ? '<button type="button" class="qs-action-btn primary" id="btnOpenBuzzer">Åpne buzzer</button>' : ""}
+            ${g.phase === "clue_reading" ? '<button type="button" class="qs-action-btn primary" id="btnOpenBuzzer">Start svar nå →</button>' : ""}
           </div>
         </div>
         ${renderTimerBar(g.timeLeft, g.phaseDuration)}
@@ -774,7 +777,7 @@
         </div>
       `;
       const btnOpen = document.getElementById("btnOpenBuzzer");
-      if (btnOpen) btnOpen.addEventListener("click", () => hostAction("open_buzzer"));
+      if (btnOpen) btnOpen.addEventListener("click", () => hostAction("next"));
       const btnApp = document.getElementById("btnJudgeApprove");
       if (btnApp) btnApp.addEventListener("click", () => hostAction("judge", { approve: true }));
       const btnRej = document.getElementById("btnJudgeReject");
@@ -805,6 +808,7 @@
               `).join("")}
             </div>
           ` : '<div class="qs-subtle">Ingen klarte den!</div>'}
+          ${g.remainingTiles > 0 && g.nextControllerName ? `<div class="qs-subtle">Neste tur: <strong>${esc(g.nextControllerName)}</strong></div>` : ""}
           <div class="qs-host-actions">
             ${rv.canOverride ? `<button type="button" class="qs-action-btn" id="btnOverride">${rv.correct ? "Overstyr → feil" : "Overstyr → riktig"}</button>` : ""}
             <button type="button" class="qs-action-btn primary" id="btnNextClue">Neste →</button>

@@ -25,8 +25,8 @@ ROW_VALUES = [100, 200, 300, 400, 500]
 class JeopardyMode(BaseQuizMode):
     mode_id = "jeopardy"
     name = "Jeopardy"
-    tagline = "Buzzer-duell og poengbrett"
-    description = "Velg rute på brettet, vær raskest på buzzeren og sats stort på Daily Double og Final Jeopardy."
+    tagline = "Turbasert poengbrett og stjele-buzzer"
+    description = "Fast turrekkefølge på brettet: den som velger rute svarer først, og bommer de åpnes buzzeren for de andre!"
     min_players = 1
     recommended_players = "2–12"
     max_players = 12
@@ -45,6 +45,9 @@ class JeopardyMode(BaseQuizMode):
         self.columns: List[Dict[str, Any]] = []
         self.tiles: Dict[str, Dict[str, Any]] = {}  # key: f"{col}_{row}"
         self.controller_id: Optional[str] = None
+        self.turn_order: List[str] = []
+        self.turn_idx: int = 0
+        self.is_picker_turn: bool = False
         self.active_tile_key: Optional[str] = None
         self.buzzed_player_id: Optional[str] = None
         self.attempted_ids: List[str] = []
@@ -79,7 +82,7 @@ class JeopardyMode(BaseQuizMode):
             "wrongPenalty": "minus",
             "dailyDouble": True,
             "finalJeopardy": True,
-            "answerSeconds": 20,
+            "answerSeconds": 25,
         }
 
     @classmethod
@@ -118,9 +121,9 @@ class JeopardyMode(BaseQuizMode):
                 "label": "Svartid",
                 "type": "select",
                 "options": [
-                    {"value": 15, "label": "15 sek"},
                     {"value": 20, "label": "20 sek"},
-                    {"value": 30, "label": "30 sek"},
+                    {"value": 25, "label": "25 sek"},
+                    {"value": 35, "label": "35 sek"},
                 ],
             },
             {
@@ -146,7 +149,7 @@ class JeopardyMode(BaseQuizMode):
             s["answerMode"] = raw["answerMode"]
         if raw.get("wrongPenalty") in ("minus", "zero"):
             s["wrongPenalty"] = raw["wrongPenalty"]
-        if raw.get("answerSeconds") in (15, 20, 30, "15", "20", "30"):
+        if raw.get("answerSeconds") in (15, 20, 25, 30, 35, "15", "20", "25", "30", "35"):
             s["answerSeconds"] = int(raw["answerSeconds"])
         if "dailyDouble" in raw:
             s["dailyDouble"] = bool(raw["dailyDouble"])
@@ -244,10 +247,11 @@ class JeopardyMode(BaseQuizMode):
             dd_key = random.choice(dd_candidates)
             self.tiles[dd_key]["dailyDouble"] = True
 
-        # Controller starts as random player (or VIP if single)
-        self.controller_id = self.players[0]["id"] if self.players else None
-        if len(self.players) > 1:
-            self.controller_id = random.choice(self.players)["id"]
+        # Predictable round-robin turn order based on player join/podium order
+        self.turn_order = [p["id"] for p in self.players]
+        self.turn_idx = 0
+        self.controller_id = self.turn_order[0] if self.turn_order else None
+        self.is_picker_turn = False
 
         self.phase = "board"
         self.active_tile_key = None
@@ -273,6 +277,19 @@ class JeopardyMode(BaseQuizMode):
     def _remaining_tiles(self) -> int:
         return sum(1 for t in self.tiles.values() if not t["used"])
 
+    def _next_controller_id(self) -> Optional[str]:
+        if len(self.turn_order) <= 1:
+            return None
+        return self.turn_order[(self.turn_idx + 1) % len(self.turn_order)]
+
+    def _start_picker_answering(self, now: float) -> None:
+        picker_id = self.controller_id or (self.players[0]["id"] if self.players else None)
+        self.buzzed_player_id = picker_id
+        self.is_picker_turn = True
+        self.phase = "answering"
+        self._set_timer(now, float(self.settings["answerSeconds"]))
+        self._emit_sound("buzzer_open")
+
     def _max_wager_for(self, player_id: str) -> int:
         return max(500, self.scores.get(player_id, 0))
 
@@ -291,16 +308,19 @@ class JeopardyMode(BaseQuizMode):
 
         if self.is_daily_double:
             self.buzzed_player_id = self.controller_id or (self.players[0]["id"] if self.players else None)
+            self.is_picker_turn = True
             self.current_wager = min(tile["value"], self._max_wager_for(self.buzzed_player_id or ""))
             self.phase = "daily_double_wager"
-            self._set_timer(now, 18.0)
+            self._set_timer(now, 25.0)
             self._emit_sound("daily_double")
             pname = self.player_map.get(self.buzzed_player_id or "", {}).get("name", "Spiller")
             self._emit_toast(f"Daily Double til {pname}!")
         else:
+            self.buzzed_player_id = self.controller_id or (self.players[0]["id"] if self.players else None)
+            self.is_picker_turn = True
             self.current_wager = tile["value"]
             self.phase = "clue_reading"
-            self._set_timer(now, 2.2)
+            self._set_timer(now, 5.5)
             self._emit_sound("tile_open")
         return True, None
 
@@ -341,7 +361,7 @@ class JeopardyMode(BaseQuizMode):
         self.final_answers = {}
         self.final_results = []
         self.phase = "final_wager"
-        self._set_timer(now, 25.0)
+        self._set_timer(now, 30.0)
         self._emit_sound("final")
         self._emit_toast("Final Jeopardy! Sett innsatsen din.")
 
@@ -351,6 +371,7 @@ class JeopardyMode(BaseQuizMode):
             tile["used"] = True
         self.active_tile_key = None
         self.buzzed_player_id = None
+        self.is_picker_turn = False
         self.pending_judging = None
         self.is_daily_double = False
         if self._remaining_tiles() <= 0:
@@ -361,6 +382,9 @@ class JeopardyMode(BaseQuizMode):
                 self._set_timer(now, 0.0)
                 self._emit_sound("finish")
         else:
+            if self.turn_order:
+                self.turn_idx = (self.turn_idx + 1) % len(self.turn_order)
+                self.controller_id = self.turn_order[self.turn_idx]
             self.phase = "board"
             self._set_timer(now, 0.0)
 
@@ -379,10 +403,8 @@ class JeopardyMode(BaseQuizMode):
         delta = 0
         if correct:
             delta = value
-            prev_controller_id = self.controller_id
             self.scores[player_id] = self.scores.get(player_id, 0) + delta
             self.stats[player_id]["correct"] += 1
-            self.controller_id = player_id
             tile["used"] = True
             tile["winnerId"] = player_id
             self.last_reveal = {
@@ -401,7 +423,6 @@ class JeopardyMode(BaseQuizMode):
                 "matchType": match_type,
                 "delta": delta,
                 "lastPlayerId": player_id,
-                "prevControllerId": prev_controller_id,
                 "canOverride": self.settings["answerMode"] == "text",
                 "attempts": list(self.last_reveal["attempts"]) + [{
                     "playerId": player_id,
@@ -419,7 +440,7 @@ class JeopardyMode(BaseQuizMode):
             }
             self.phase = "reveal"
             self.pending_judging = None
-            self._set_timer(now, 7.0)
+            self._set_timer(now, 10.0)
             self._emit_sound("correct")
         else:
             if self.settings["wrongPenalty"] == "minus" or self.is_daily_double:
@@ -467,12 +488,13 @@ class JeopardyMode(BaseQuizMode):
                     "canOverride": False,
                     "attempts": prev_attempts,
                 }
+                self.is_picker_turn = False
                 self.buzzed_player_id = None
                 self.phase = "buzzing"
-                self._set_timer(now, 8.0)
+                self._set_timer(now, 12.0)
                 pname = self.player_map.get(player_id, {}).get("name", "Spiller")
                 penalty_txt = f" ({delta}p)" if delta < 0 else ""
-                self._emit_toast(f"Feil av {pname}{penalty_txt}! Buzzeren er åpen igjen.")
+                self._emit_toast(f"Feil av {pname}{penalty_txt}! Buzzeren er åpen – første som buzzer kan stjele!")
             else:
                 tile["used"] = True
                 self.last_reveal = {
@@ -495,7 +517,7 @@ class JeopardyMode(BaseQuizMode):
                     "attempts": prev_attempts,
                 }
                 self.phase = "reveal"
-                self._set_timer(now, 7.5)
+                self._set_timer(now, 10.0)
 
     def _finish_final_answers(self, now: float) -> None:
         if not self.final_question:
@@ -528,7 +550,7 @@ class JeopardyMode(BaseQuizMode):
         results.sort(key=lambda r: r["newScore"], reverse=True)
         self.final_results = results
         self.phase = "final_reveal"
-        self._set_timer(now, 14.0)
+        self._set_timer(now, 18.0)
         self._emit_sound("finish")
 
     def tick(self, now: float) -> bool:
@@ -538,15 +560,13 @@ class JeopardyMode(BaseQuizMode):
             return False
 
         if self.phase == "daily_double_wager":
-            self.phase = "answering"
-            self._set_timer(now, float(self.settings["answerSeconds"]))
-            self._emit_sound("buzz")
+            self.phase = "clue_reading"
+            self._set_timer(now, 4.5)
+            self._emit_sound("tile_open")
             return True
 
         if self.phase == "clue_reading":
-            self.phase = "buzzing"
-            self._set_timer(now, 12.0)
-            self._emit_sound("buzzer_open")
+            self._start_picker_answering(now)
             return True
 
         if self.phase == "buzzing":
@@ -578,7 +598,7 @@ class JeopardyMode(BaseQuizMode):
                     "attempts": prev_attempts,
                 }
             self.phase = "reveal"
-            self._set_timer(now, 6.5)
+            self._set_timer(now, 10.0)
             self._emit_sound("timeout")
             return True
 
@@ -607,7 +627,7 @@ class JeopardyMode(BaseQuizMode):
                 if p["id"] not in self.final_wagers:
                     self.final_wagers[p["id"]] = 0
             self.phase = "final_answer"
-            self._set_timer(now, 30.0)
+            self._set_timer(now, 40.0)
             self._emit_sound("buzzer_open")
             return True
 
@@ -650,9 +670,9 @@ class JeopardyMode(BaseQuizMode):
                 except (TypeError, ValueError):
                     w = 100
                 self.current_wager = max(100, min(max_w, w))
-                self.phase = "answering"
-                self._set_timer(now, float(self.settings["answerSeconds"]))
-                self._emit_sound("buzz")
+                self.phase = "clue_reading"
+                self._set_timer(now, 4.5)
+                self._emit_sound("tile_open")
                 return True, None
             if self.phase == "final_wager":
                 if player_id in self.final_wagers:
@@ -665,7 +685,7 @@ class JeopardyMode(BaseQuizMode):
                 self.final_wagers[player_id] = max(0, min(max_w, w))
                 if len(self.final_wagers) >= len(self.players):
                     self.phase = "final_answer"
-                    self._set_timer(now, 30.0)
+                    self._set_timer(now, 40.0)
                     self._emit_sound("buzzer_open")
                 return True, None
             return False, "Kan ikke satse nå."
@@ -675,13 +695,14 @@ class JeopardyMode(BaseQuizMode):
                 return False, "Buzzeren er ikke åpen."
             if player_id in self.attempted_ids:
                 return False, "Du har allerede prøvd denne ruten."
+            self.is_picker_turn = False
             self.buzzed_player_id = player_id
             self.stats[player_id]["buzzWins"] += 1
             self.phase = "answering"
             self._set_timer(now, float(self.settings["answerSeconds"]))
             self._emit_sound("buzz")
             pname = self.player_map[player_id]["name"]
-            self._emit_toast(f"{pname} buzzet inn!")
+            self._emit_toast(f"{pname} buzzet inn for å stjele!")
             return True, None
 
         if action == "submit_answer":
@@ -720,7 +741,7 @@ class JeopardyMode(BaseQuizMode):
                     "similarity": check["similarity"],
                 }
                 self.phase = "judging"
-                self._set_timer(now, 6.0)
+                self._set_timer(now, 10.0)
                 self._emit_sound("judge")
             else:
                 self._apply_verdict(player_id, answer_text, False, check["matchType"], now)
@@ -741,9 +762,7 @@ class JeopardyMode(BaseQuizMode):
 
         if action == "open_buzzer":
             if self.phase == "clue_reading":
-                self.phase = "buzzing"
-                self._set_timer(now, 12.0)
-                self._emit_sound("buzzer_open")
+                self._start_picker_answering(now)
                 return True, None
             return False, "Ikke i lesefase."
 
@@ -782,16 +801,12 @@ class JeopardyMode(BaseQuizMode):
                 t = self.tiles.get(self.last_reveal.get("tileKey") or "")
                 if t and t.get("winnerId") == pid:
                     t["winnerId"] = None
-                prev_ctrl = self.last_reveal.get("prevControllerId")
-                if prev_ctrl in self.player_map:
-                    self.controller_id = prev_ctrl
                 self._emit_sound("wrong")
             else:
                 new_delta = val
                 self.scores[pid] += (new_delta - old_delta)
                 self.stats[pid]["wrong"] = max(0, self.stats[pid]["wrong"] - 1)
                 self.stats[pid]["correct"] += 1
-                self.controller_id = pid
                 self.last_reveal["correct"] = True
                 self.last_reveal["winnerId"] = pid
                 self.last_reveal["winnerName"] = self.player_map.get(pid, {}).get("name", "Spiller")
@@ -803,7 +818,7 @@ class JeopardyMode(BaseQuizMode):
             if self.last_reveal["attempts"]:
                 self.last_reveal["attempts"][-1]["correct"] = self.last_reveal["correct"]
                 self.last_reveal["attempts"][-1]["delta"] = self.last_reveal["delta"]
-            self._set_timer(now, 6.0)
+            self._set_timer(now, 8.0)
             return True, None
 
         if action == "override_final":
@@ -831,7 +846,7 @@ class JeopardyMode(BaseQuizMode):
             row["delta"] = new_delta
             row["newScore"] = self.scores[target_id]
             self.final_results.sort(key=lambda r: r["newScore"], reverse=True)
-            self._set_timer(now, 8.0)
+            self._set_timer(now, 10.0)
             return True, None
 
         if action == "next":
@@ -839,9 +854,7 @@ class JeopardyMode(BaseQuizMode):
                 self._advance_from_reveal(now)
                 return True, None
             if self.phase == "clue_reading":
-                self.phase = "buzzing"
-                self._set_timer(now, 12.0)
-                self._emit_sound("buzzer_open")
+                self._start_picker_answering(now)
                 return True, None
             if self.phase == "final_reveal":
                 self.phase = "finished"
@@ -914,7 +927,7 @@ class JeopardyMode(BaseQuizMode):
                 "question": "" if self.phase == "daily_double_wager" else tile["question"]["question"],
                 "choices": (
                     tile["question"]["choices"]
-                    if (self.settings["answerMode"] == "choice" and self.phase in ("clue_reading", "buzzing", "answering"))
+                    if (self.settings["answerMode"] == "choice" and self.phase in ("buzzing", "answering"))
                     else []
                 ),
             }
@@ -952,9 +965,22 @@ class JeopardyMode(BaseQuizMode):
             "controllerId": self.controller_id,
             "controllerName": self.player_map.get(self.controller_id or "", {}).get("name"),
             "controllerAvatar": self.player_map.get(self.controller_id or "", {}).get("avatar"),
+            "nextControllerId": self._next_controller_id(),
+            "nextControllerName": self.player_map.get(self._next_controller_id() or "", {}).get("name"),
+            "turnOrder": [
+                {
+                    "id": pid,
+                    "name": self.player_map[pid]["name"],
+                    "color": self.player_map[pid]["color"],
+                    "isCurrent": pid == self.controller_id,
+                }
+                for pid in self.turn_order
+                if pid in self.player_map
+            ],
             "buzzedPlayerId": self.buzzed_player_id,
             "buzzedPlayerName": self.player_map.get(self.buzzed_player_id or "", {}).get("name"),
             "buzzedPlayerAvatar": self.player_map.get(self.buzzed_player_id or "", {}).get("avatar"),
+            "isPickerTurn": self.is_picker_turn,
             "attemptedIds": list(self.attempted_ids),
             "activeClue": active_clue,
             "pendingJudging": pending_judging_pub,
@@ -1015,9 +1041,13 @@ class JeopardyMode(BaseQuizMode):
             "controllerId": self.controller_id,
             "controllerName": self.player_map.get(self.controller_id or "", {}).get("name"),
             "isController": self.controller_id == player_id,
+            "nextControllerId": self._next_controller_id(),
+            "nextControllerName": self.player_map.get(self._next_controller_id() or "", {}).get("name"),
+            "remainingTiles": self._remaining_tiles(),
             "buzzedPlayerId": self.buzzed_player_id,
             "buzzedPlayerName": self.player_map.get(self.buzzed_player_id or "", {}).get("name"),
             "isBuzzed": self.buzzed_player_id == player_id,
+            "isPickerTurn": self.is_picker_turn,
             "hasAttempted": player_id in self.attempted_ids,
             "canBuzz": self.phase == "buzzing" and (player_id not in self.attempted_ids),
             "maxWager": self._max_wager_for(player_id),

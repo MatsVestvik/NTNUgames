@@ -461,6 +461,11 @@ class TurbosladdRoom:
             p["vy"] = float(data.get("vy", p["vy"]))
             p["speed"] = float(data.get("speed", p["speed"]))
             p["isDrifting"] = bool(data.get("isDrifting", False))
+            if "driftCharge" in data:
+                try:
+                    p["driftCharge"] = max(0, min(100, int(round(float(data["driftCharge"])))))
+                except (TypeError, ValueError):
+                    pass
 
             # Progression
             if "lap" in data:

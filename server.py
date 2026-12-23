@@ -395,6 +395,14 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
             safe_rel = "quizshow/play.html"
             req_path = "/quizshow/play.html"
 
+        # Clean unified party mobile controller routes -> /f1/controller.html
+        if clean_lower in ("party/controller", "controller"):
+            qs = f"?{self.path.split('?', 1)[1]}" if "?" in self.path else ""
+            self.send_response(302)
+            self.send_header("Location", f"/f1/controller.html{qs}")
+            self.end_headers()
+            return
+
         # Redirect disabled games to hub
         for disabled in DISABLED_GAMES:
             disabled_slug = disabled.replace("_", "-")

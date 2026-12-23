@@ -1,12 +1,14 @@
 /**
- * F1 – Mobile Telemetry Steering Wheel Client
- * Portrait-lockable +90° rotated layout with gimbal-safe gyro steering,
- * rotated touch-steering fallback, auto-gas toggle, live RPM strip & haptics.
+ * Unified Party Mobile Controller Client
+ * Pairs once to a Party Lounge room (or standalone game) and automatically switches
+ * layout as the host moves between Pause Lounge, F1, Turbosladd, and Stridsvogn.
+ * Portrait-lockable +90° rotation with gimbal-safe gyro & rotated twin-stick math.
  */
 (() => {
   "use strict";
 
   const ROT_STORAGE_KEY = "f1_ctrl_rotation";
+  const GAME_MODES_ROTATABLE = new Set(["f1", "turbosladd", "kuleregn"]);
 
   const state = {
     controllerToken: null,
@@ -15,19 +17,31 @@
     playerId: null,
     playerName: null,
 
+    activeGame: "lounge", // lounge | other | f1 | turbosladd | kuleregn
     seq: 0,
     steerMode: "gyro", // gyro | touch
     rotatePref: localStorage.getItem(ROT_STORAGE_KEY) || "right", // right | left | auto
     activeRotation: "none", // right | left | none
     autoGas: true,
+
+    // Driving (F1 & Turbosladd)
     steer: 0,
     gasDown: false,
     brakeDown: false,
     lookBackDown: false,
 
+    // Stridsvogn (twin-stick)
+    moveX: 0,
+    moveY: 0,
+    aimX: 0,
+    aimY: 0,
+    shootDown: false,
+    alignDown: false,
+    movePtrId: null,
+    aimPtrId: null,
+
     gyroZero: 0,
     gyroReady: false,
-    gyroBlocked: false,
     rawTiltDeg: 0,
     lastWheelTapAt: 0,
 
@@ -35,6 +49,7 @@
     lastBoostSeq: 0,
     sending: false,
     sendTimer: null,
+    pollIntervalMs: 350,
     touchSteerPtrId: null,
   };
 
@@ -49,12 +64,23 @@
     roomPlayersList: document.getElementById("roomPlayersList"),
     pairError: document.getElementById("pairError"),
 
+    ctrlStandbyView: document.getElementById("ctrlStandbyView"),
+    standbyColorDot: document.getElementById("standbyColorDot"),
+    standbyPlayerName: document.getElementById("standbyPlayerName"),
+    standbyRoomCode: document.getElementById("standbyRoomCode"),
+    standbyTitle: document.getElementById("standbyTitle"),
+    standbyDesc: document.getElementById("standbyDesc"),
+    btnStandbySettings: document.getElementById("btnStandbySettings"),
+    btnStandbyDisconnect: document.getElementById("btnStandbyDisconnect"),
+
+    ctrlGameHudBar: document.getElementById("ctrlGameHudBar"),
     ctrlRpmStrip: document.getElementById("ctrlRpmStrip"),
     hudColorDot: document.getElementById("hudColorDot"),
+    hudGameTag: document.getElementById("hudGameTag"),
+    hudStatPrimary: document.getElementById("hudStatPrimary"),
+    hudStatSecondary: document.getElementById("hudStatSecondary"),
+    hudStatTertiary: document.getElementById("hudStatTertiary"),
     hudPlayerName: document.getElementById("hudPlayerName"),
-    hudRank: document.getElementById("hudRank"),
-    hudLap: document.getElementById("hudLap"),
-    hudSpeed: document.getElementById("hudSpeed"),
 
     btnModeToggle: document.getElementById("btnModeToggle"),
     btnSettingsToggle: document.getElementById("btnSettingsToggle"),
@@ -70,16 +96,25 @@
     btnEnableGyro: document.getElementById("btnEnableGyro"),
     btnSwitchTouch: document.getElementById("btnSwitchTouch"),
 
+    ctrlDrivingCockpit: document.getElementById("ctrlDrivingCockpit"),
     gyroVisualWrap: document.getElementById("gyroVisualWrap"),
     wheelSvg: document.getElementById("wheelSvg"),
+    wheelStripeL: document.getElementById("wheelStripeL"),
+    wheelStripeR: document.getElementById("wheelStripeR"),
     gyroSteerFill: document.getElementById("gyroSteerFill"),
-
     touchSteerPad: document.getElementById("touchSteerPad"),
     touchSteerKnob: document.getElementById("touchSteerKnob"),
-
     btnLookBack: document.getElementById("btnLookBack"),
     btnActBrake: document.getElementById("btnActBrake"),
     btnActGas: document.getElementById("btnActGas"),
+
+    ctrlTankCockpit: document.getElementById("ctrlTankCockpit"),
+    tankMovePad: document.getElementById("tankMovePad"),
+    tankMoveKnob: document.getElementById("tankMoveKnob"),
+    tankAimPad: document.getElementById("tankAimPad"),
+    tankAimKnob: document.getElementById("tankAimKnob"),
+    btnTankFire: document.getElementById("btnTankFire"),
+    btnTankAlign: document.getElementById("btnTankAlign"),
   };
 
   function vibrate(pattern) {
@@ -105,7 +140,7 @@
 
   // ---------------------------------------------------------------------------
   // VIEWPORT ROTATION (+90° right / -90° left / auto)
-  // Lets players turn on OS Portrait Rotation Lock while holding phone sideways
+  // Rotates ONLY when inside F1, Turbosladd, or Stridsvogn on a portrait viewport
   // ---------------------------------------------------------------------------
   function updateRotateButtonLabel() {
     if (!el.btnRotateMode) return;
@@ -122,9 +157,10 @@
     if (!el.viewWheel) return;
     const visible = !el.viewWheel.classList.contains("hidden");
     const isPortraitViewport = window.innerHeight >= window.innerWidth;
+    const wantsRotate = visible && isPortraitViewport && GAME_MODES_ROTATABLE.has(state.activeGame);
 
     let active = "none";
-    if (visible && isPortraitViewport) {
+    if (wantsRotate) {
       if (state.rotatePref === "right") active = "right";
       else if (state.rotatePref === "left") active = "left";
     }
@@ -132,6 +168,18 @@
     el.viewWheel.classList.toggle("is-rotated-right", active === "right");
     el.viewWheel.classList.toggle("is-rotated-left", active === "left");
     updateRotateButtonLabel();
+  }
+
+  // Convert physical pointer vector (dx, dy) into rotated visual joystick vector (vx, vy)
+  // where vx: -1 left..+1 right, vy: -1 up..+1 down in the player's held orientation
+  function mapJoystickVec(activeRotation, dx, dy) {
+    if (activeRotation === "right") {
+      return { vx: dy, vy: -dx };
+    }
+    if (activeRotation === "left") {
+      return { vx: -dy, vy: dx };
+    }
+    return { vx: dx, vy: dy };
   }
 
   // ---------------------------------------------------------------------------
@@ -150,7 +198,7 @@
         showPairError(data.error || "Kunne ikke koble til.");
         return;
       }
-      enterWheelView(data);
+      enterConnectedView(data);
     } catch (_) {
       showPairError("Nettverksfeil mot serveren.");
     }
@@ -181,7 +229,14 @@
     }
   }
 
-  function enterWheelView(data) {
+  function setPollingRate(ms) {
+    if (state.sendTimer && state.pollIntervalMs === ms) return;
+    if (state.sendTimer) clearInterval(state.sendTimer);
+    state.pollIntervalMs = ms;
+    state.sendTimer = setInterval(sendControllerInput, ms);
+  }
+
+  function enterConnectedView(data) {
     state.controllerToken = data.controllerToken;
     state.sessionId = data.sessionId;
     state.roomCode = data.roomCode;
@@ -189,25 +244,106 @@
     state.playerName = data.playerName;
     state.seq = 0;
 
+    el.viewPair.classList.add("hidden");
+    el.viewWheel.classList.remove("hidden");
+
     if (data.hud) {
       state.lastHitSeq = Number(data.hud.hitSeq || 0);
       state.lastBoostSeq = Number(data.hud.boostSeq || 0);
+      applyActiveGameMode(data.hud.activeGame || "lounge", data.hud);
       updateHud(data.hud);
+    } else {
+      applyActiveGameMode("lounge", null);
     }
-
-    el.viewPair.classList.add("hidden");
-    el.viewWheel.classList.remove("hidden");
-    applyViewportRotation();
 
     if (navigator.wakeLock && navigator.wakeLock.request) {
       navigator.wakeLock.request("screen").catch(() => {});
     }
 
     initGyro();
-    if (!state.sendTimer) {
-      state.sendTimer = setInterval(sendControllerInput, 33);
-    }
     vibrate(40);
+  }
+
+  function applyActiveGameMode(game, hud) {
+    const mode = game || "lounge";
+    const changed = state.activeGame !== mode;
+    state.activeGame = mode;
+
+    const isStandby = !GAME_MODES_ROTATABLE.has(mode);
+    const isTank = mode === "kuleregn";
+    const isDriving = mode === "f1" || mode === "turbosladd";
+
+    el.ctrlStandbyView?.classList.toggle("hidden", !isStandby);
+    el.ctrlGameHudBar?.classList.toggle("hidden", isStandby);
+    el.ctrlDrivingCockpit?.classList.toggle("hidden", !isDriving);
+    el.ctrlTankCockpit?.classList.toggle("hidden", !isTank);
+
+    if (isStandby || isTank) {
+      el.sensorWarn?.classList.add("hidden");
+    }
+
+    el.btnModeToggle?.classList.toggle("hidden", !isDriving);
+    el.btnAutoGas?.classList.toggle("hidden", !isDriving);
+    el.btnCalibrate?.classList.toggle("hidden", !isDriving);
+    el.btnLookBack?.classList.toggle("hidden", mode !== "f1");
+
+    if (el.hudGameTag) {
+      el.hudGameTag.classList.remove("is-ts", "is-kr");
+      if (mode === "turbosladd") {
+        el.hudGameTag.textContent = "TURBOSLADD";
+        el.hudGameTag.classList.add("is-ts");
+      } else if (mode === "kuleregn") {
+        el.hudGameTag.textContent = "STRIDSVOGN";
+        el.hudGameTag.classList.add("is-kr");
+      } else {
+        el.hudGameTag.textContent = "F1";
+      }
+    }
+
+    if (el.wheelStripeL && el.wheelStripeR) {
+      const stripe = mode === "turbosladd" ? "#f97316" : "#e10600";
+      el.wheelStripeL.setAttribute("fill", stripe);
+      el.wheelStripeR.setAttribute("fill", stripe);
+    }
+
+    if (changed) {
+      // Reset transient button states when switching between games
+      state.brakeDown = false;
+      state.gasDown = false;
+      state.lookBackDown = false;
+      state.shootDown = false;
+      state.alignDown = false;
+      state.moveX = 0;
+      state.moveY = 0;
+      state.aimX = 0;
+      state.aimY = 0;
+      updateJoystickKnob(el.tankMoveKnob, 0, 0);
+      updateJoystickKnob(el.tankAimKnob, 0, 0);
+      if (isDriving) {
+        state.gyroZero = state.rawTiltDeg;
+        state.steer = 0;
+        updateWheelVisual(0);
+      }
+      if (!isStandby) vibrate([35, 35, 50]);
+    }
+
+    applyViewportRotation();
+    setPollingRate(isStandby ? 350 : 33);
+    if (hud && isStandby) updateStandbyCard(hud);
+  }
+
+  function updateStandbyCard(hud) {
+    if (el.standbyPlayerName) el.standbyPlayerName.textContent = hud.playerName || state.playerName || "Spiller";
+    if (el.standbyColorDot && hud.color) el.standbyColorDot.style.background = hud.color;
+    if (el.standbyRoomCode) el.standbyRoomCode.textContent = hud.roomCode || state.roomCode || "----";
+    if (hud.activeGame === "other") {
+      if (el.standbyTitle) el.standbyTitle.textContent = hud.gameTitle || "Pågående spill";
+      if (el.standbyDesc) el.standbyDesc.textContent = "Dette spillet spilles på skjermen. Kontrolleren aktiveres automatisk i F1, Turbosladd og Stridsvogn.";
+    } else {
+      const cnt = hud.playerCount ? `${hud.playerCount} spiller(e) i rommet` : "Klar i rommet";
+      if (el.standbyTitle) el.standbyTitle.textContent = "Pause Lounge";
+      if (el.standbyDesc) el.standbyDesc.textContent = `${cnt}. Venter på at verten starter neste spill.`;
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -220,7 +356,6 @@
     return typeof window.orientation === "number" ? window.orientation : 0;
   }
 
-  // Continuously folds beta across +/-90° so tilting past vertical never gimbal-flips
   function foldBeta(deg) {
     const rad = (Number(deg) || 0) * (Math.PI / 180);
     return Math.asin(Math.max(-1, Math.min(1, Math.sin(rad)))) * (180 / Math.PI);
@@ -229,29 +364,23 @@
   function onDeviceOrientation(e) {
     if (e.beta == null && e.gamma == null) return;
     state.gyroReady = true;
-    state.gyroBlocked = false;
     el.sensorWarn?.classList.add("hidden");
 
     let tilt = 0;
     if (state.activeRotation === "right") {
-      // Phone portrait-locked, rotated +90° clockwise visually (top of phone in left hand)
       tilt = foldBeta(e.beta);
     } else if (state.activeRotation === "left") {
-      // Phone portrait-locked, rotated -90° counter-clockwise visually (top of phone in right hand)
       tilt = -foldBeta(e.beta);
     } else {
       const ang = ((getScreenAngle() % 360) + 360) % 360;
-      if (ang === 90) {
-        tilt = foldBeta(e.beta);
-      } else if (ang === 270) {
-        tilt = -foldBeta(e.beta);
-      } else {
-        tilt = e.gamma || 0;
-      }
+      if (ang === 90) tilt = foldBeta(e.beta);
+      else if (ang === 270) tilt = -foldBeta(e.beta);
+      else tilt = e.gamma || 0;
     }
     state.rawTiltDeg = tilt;
 
     if (state.steerMode !== "gyro") return;
+    if (state.activeGame !== "f1" && state.activeGame !== "turbosladd") return;
     const rel = tilt - state.gyroZero;
     const deadzone = 4.0;
     const maxTilt = 36.0;
@@ -267,19 +396,23 @@
   function initGyro() {
     if (typeof DeviceOrientationEvent === "undefined") {
       setSteerMode("touch");
-      el.sensorWarn?.classList.remove("hidden");
-      if (el.sensorWarnText) el.sensorWarnText.textContent = "Nettleseren mangler gyrosensor – Touch-ratt er aktivert.";
+      if (state.activeGame === "f1" || state.activeGame === "turbosladd") {
+        el.sensorWarn?.classList.remove("hidden");
+        if (el.sensorWarnText) el.sensorWarnText.textContent = "Nettleseren mangler gyrosensor – Touch-ratt er aktivert.";
+      }
       return;
     }
 
     if (typeof DeviceOrientationEvent.requestPermission === "function") {
-      el.sensorWarn?.classList.remove("hidden");
-      el.btnEnableGyro?.classList.remove("hidden");
-      if (el.sensorWarnText) el.sensorWarnText.textContent = "iOS krever tillatelse for Gyro-ratt:";
+      if (state.activeGame === "f1" || state.activeGame === "turbosladd") {
+        el.sensorWarn?.classList.remove("hidden");
+        el.btnEnableGyro?.classList.remove("hidden");
+        if (el.sensorWarnText) el.sensorWarnText.textContent = "iOS krever tillatelse for Gyro-ratt:";
+      }
     } else {
       window.addEventListener("deviceorientation", onDeviceOrientation);
       setTimeout(() => {
-        if (!state.gyroReady && state.steerMode === "gyro") {
+        if (!state.gyroReady && state.steerMode === "gyro" && (state.activeGame === "f1" || state.activeGame === "turbosladd")) {
           el.sensorWarn?.classList.remove("hidden");
           if (el.sensorWarnText) {
             el.sensorWarnText.textContent = "Mottok ingen gyrosensor (krever HTTPS på noen telefoner). Bruk Touch-ratt eller kalibrer.";
@@ -306,15 +439,15 @@
 
   function updateWheelVisual(norm) {
     const deg = Math.round(norm * 55);
-    if (el.wheelSvg) {
-      el.wheelSvg.style.transform = `rotate(${deg}deg)`;
-    }
-    if (el.gyroSteerFill) {
-      el.gyroSteerFill.style.left = `${50 + norm * 42}%`;
-    }
-    if (el.touchSteerKnob) {
-      el.touchSteerKnob.style.left = `${50 + norm * 42}%`;
-    }
+    if (el.wheelSvg) el.wheelSvg.style.transform = `rotate(${deg}deg)`;
+    if (el.gyroSteerFill) el.gyroSteerFill.style.left = `${50 + norm * 42}%`;
+    if (el.touchSteerKnob) el.touchSteerKnob.style.left = `${50 + norm * 42}%`;
+  }
+
+  function updateJoystickKnob(knobEl, vx, vy) {
+    if (!knobEl) return;
+    knobEl.style.left = `${50 + vx * 34}%`;
+    knobEl.style.top = `${50 + vy * 34}%`;
   }
 
   // ---------------------------------------------------------------------------
@@ -322,16 +455,46 @@
   // ---------------------------------------------------------------------------
   function updateHud(hud) {
     if (!hud) return;
+    const g = hud.activeGame || state.activeGame || "lounge";
+    if (g !== state.activeGame) {
+      applyActiveGameMode(g, hud);
+    }
+
+    if (g === "lounge" || g === "other") {
+      updateStandbyCard(hud);
+      return;
+    }
+
     if (el.hudPlayerName) el.hudPlayerName.textContent = hud.playerName || state.playerName || "Spiller";
     if (el.hudColorDot && hud.color) el.hudColorDot.style.background = hud.color;
-    if (el.hudRank) el.hudRank.textContent = `P${hud.rank || 1}`;
-    if (el.hudLap) el.hudLap.textContent = `R ${Math.min(hud.totalLaps || 3, hud.lap || 1)}/${hud.totalLaps || 3}`;
+
+    if (g === "kuleregn") {
+      const hp = Number(hud.health ?? 100);
+      const maxHp = Math.max(1, Number(hud.maxHealth ?? 100));
+      const tankMap = { light: "LETT", medium: "MIDDELS", heavy: "TUNG" };
+      if (el.hudStatPrimary) el.hudStatPrimary.textContent = `HP ${hp}`;
+      if (el.hudStatSecondary) el.hudStatSecondary.textContent = `K: ${Number(hud.kills || 0)}`;
+      if (el.hudStatTertiary) el.hudStatTertiary.textContent = tankMap[hud.tank] || "TANK";
+      if (el.ctrlRpmStrip) {
+        const leds = el.ctrlRpmStrip.querySelectorAll(".ctrl-rpm-led");
+        const lit = Math.round(Math.max(0, Math.min(1, hp / maxHp)) * leds.length);
+        leds.forEach((led, idx) => led.classList.toggle("is-lit", idx < lit));
+      }
+      return;
+    }
+
+    // F1 or Turbosladd
+    if (el.hudStatPrimary) el.hudStatPrimary.textContent = `P${hud.rank || 1}`;
+    if (el.hudStatSecondary) el.hudStatSecondary.textContent = `R ${Math.min(hud.totalLaps || 3, hud.lap || 1)}/${hud.totalLaps || 3}`;
     const kmh = Number(hud.speedKmh || 0);
-    if (el.hudSpeed) el.hudSpeed.textContent = `${kmh} km/t`;
+    if (el.hudStatTertiary) el.hudStatTertiary.textContent = `${kmh} km/t`;
 
     if (el.ctrlRpmStrip) {
       const leds = el.ctrlRpmStrip.querySelectorAll(".ctrl-rpm-led");
-      const lit = Math.round(Math.max(0, Math.min(1, kmh / 340)) * leds.length);
+      const ratio = g === "turbosladd"
+        ? Math.max(0, Math.min(1, Number(hud.driftCharge || 0) / 100))
+        : Math.max(0, Math.min(1, kmh / 340));
+      const lit = Math.round(ratio * leds.length);
       leds.forEach((led, idx) => led.classList.toggle("is-lit", idx < lit));
     }
 
@@ -365,17 +528,17 @@
           brake,
           lookBack: state.lookBackDown,
           steerMode: state.steerMode,
+          moveX: Number(state.moveX.toFixed(3)),
+          moveY: Number(state.moveY.toFixed(3)),
+          aimX: Number(state.aimX.toFixed(3)),
+          aimY: Number(state.aimY.toFixed(3)),
+          shoot: state.shootDown,
+          alignTurret: state.alignDown,
         }),
       });
       const data = await resp.json();
       if (resp.status === 401 || data.disconnected) {
-        clearInterval(state.sendTimer);
-        state.sendTimer = null;
-        state.controllerToken = null;
-        state.activeRotation = "none";
-        el.viewWheel.classList.remove("is-rotated-right", "is-rotated-left");
-        el.viewWheel.classList.add("hidden");
-        el.viewPair.classList.remove("hidden");
+        disconnectLocal();
         showPairError(data.error || "Tilkoblingen ble avsluttet.");
         return;
       }
@@ -386,6 +549,18 @@
     } finally {
       state.sending = false;
     }
+  }
+
+  function disconnectLocal() {
+    if (state.sendTimer) {
+      clearInterval(state.sendTimer);
+      state.sendTimer = null;
+    }
+    state.controllerToken = null;
+    state.activeRotation = "none";
+    el.viewWheel.classList.remove("is-rotated-right", "is-rotated-left");
+    el.viewWheel.classList.add("hidden");
+    el.viewPair.classList.remove("hidden");
   }
 
   function bindHoldButton(btn, onChange) {
@@ -403,6 +578,44 @@
     };
     btn.addEventListener("pointerup", up);
     btn.addEventListener("pointercancel", up);
+  }
+
+  function bindJoystick(padEl, knobEl, ptrKey, onVec) {
+    if (!padEl) return;
+    const calc = (e) => {
+      const rect = padEl.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const radius = Math.max(36, Math.min(rect.width, rect.height) * 0.42);
+      const rawDx = (e.clientX - cx) / radius;
+      const rawDy = (e.clientY - cy) / radius;
+      let { vx, vy } = mapJoystickVec(state.activeRotation, rawDx, rawDy);
+      const mag = Math.hypot(vx, vy);
+      if (mag > 1) {
+        vx /= mag;
+        vy /= mag;
+      }
+      updateJoystickKnob(knobEl, vx, vy);
+      onVec(vx, vy);
+    };
+    padEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      state[ptrKey] = e.pointerId;
+      try { padEl.setPointerCapture(e.pointerId); } catch (_) {}
+      calc(e);
+    });
+    padEl.addEventListener("pointermove", (e) => {
+      if (state[ptrKey] !== e.pointerId) return;
+      calc(e);
+    });
+    const release = (e) => {
+      if (state[ptrKey] !== e.pointerId) return;
+      state[ptrKey] = null;
+      updateJoystickKnob(knobEl, 0, 0);
+      onVec(0, 0);
+    };
+    padEl.addEventListener("pointerup", release);
+    padEl.addEventListener("pointercancel", release);
   }
 
   // ---------------------------------------------------------------------------
@@ -450,21 +663,20 @@
     }
   });
 
-  el.btnSettingsToggle?.addEventListener("click", () => {
+  const openSettings = () => {
     updateRotateButtonLabel();
     el.ctrlSettingsModal?.classList.remove("hidden");
-  });
-  el.btnCloseSettings?.addEventListener("click", () => {
-    el.ctrlSettingsModal?.classList.add("hidden");
-  });
+  };
+  el.btnSettingsToggle?.addEventListener("click", openSettings);
+  el.btnStandbySettings?.addEventListener("click", openSettings);
+  el.btnCloseSettings?.addEventListener("click", () => el.ctrlSettingsModal?.classList.add("hidden"));
   el.ctrlSettingsModal?.addEventListener("click", (e) => {
     if (e.target === el.ctrlSettingsModal) el.ctrlSettingsModal.classList.add("hidden");
   });
 
   el.btnRotateMode?.addEventListener("click", () => {
     const order = ["right", "left", "auto"];
-    const nextIdx = (order.indexOf(state.rotatePref) + 1) % order.length;
-    state.rotatePref = order[nextIdx];
+    state.rotatePref = order[(order.indexOf(state.rotatePref) + 1) % order.length];
     try { localStorage.setItem(ROT_STORAGE_KEY, state.rotatePref); } catch (_) {}
     applyViewportRotation();
     state.gyroZero = state.rawTiltDeg;
@@ -481,7 +693,6 @@
     el.ctrlSettingsModal?.classList.add("hidden");
   });
 
-  // Quick double-tap on wheel visual re-centers gyro without opening settings
   el.gyroVisualWrap?.addEventListener("pointerdown", () => {
     const now = performance.now();
     if (now - state.lastWheelTapAt < 320) {
@@ -502,41 +713,30 @@
     el.btnActGas?.classList.toggle("hidden", state.autoGas);
   });
 
-  el.btnDisconnect?.addEventListener("click", async () => {
+  const doDisconnect = async () => {
     el.ctrlSettingsModal?.classList.add("hidden");
-    if (state.sendTimer) {
-      clearInterval(state.sendTimer);
-      state.sendTimer = null;
-    }
+    const tok = state.controllerToken;
+    disconnectLocal();
     await fetch("/api/f1/controller/disconnect", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ controllerToken: state.controllerToken }),
+      body: JSON.stringify({ controllerToken: tok }),
     }).catch(() => {});
-    state.controllerToken = null;
-    state.activeRotation = "none";
-    el.viewWheel.classList.remove("is-rotated-right", "is-rotated-left");
-    el.viewWheel.classList.add("hidden");
-    el.viewPair.classList.remove("hidden");
-  });
+  };
+  el.btnDisconnect?.addEventListener("click", doDisconnect);
+  el.btnStandbyDisconnect?.addEventListener("click", doDisconnect);
 
-  // Touch Steering Pad multitouch (maps axes properly when rotated ±90°)
+  // Touch Steering Pad (F1 & Turbosladd)
   if (el.touchSteerPad) {
     const updateTouchSteer = (e) => {
       const rect = el.touchSteerPad.getBoundingClientRect();
       let norm = 0;
       if (state.activeRotation === "right") {
-        const center = rect.top + rect.height * 0.5;
-        const half = Math.max(40, rect.height * 0.42);
-        norm = Math.max(-1, Math.min(1, (e.clientY - center) / half));
+        norm = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height * 0.5)) / Math.max(40, rect.height * 0.42)));
       } else if (state.activeRotation === "left") {
-        const center = rect.top + rect.height * 0.5;
-        const half = Math.max(40, rect.height * 0.42);
-        norm = Math.max(-1, Math.min(1, -((e.clientY - center) / half)));
+        norm = Math.max(-1, Math.min(1, -((e.clientY - (rect.top + rect.height * 0.5)) / Math.max(40, rect.height * 0.42))));
       } else {
-        const center = rect.left + rect.width * 0.5;
-        const half = Math.max(40, rect.width * 0.42);
-        norm = Math.max(-1, Math.min(1, (e.clientX - center) / half));
+        norm = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width * 0.5)) / Math.max(40, rect.width * 0.42)));
       }
       state.steer = norm;
       updateWheelVisual(norm);
@@ -561,9 +761,22 @@
     el.touchSteerPad.addEventListener("pointercancel", releaseSteer);
   }
 
+  // Twin-stick tank controls (Stridsvogn)
+  bindJoystick(el.tankMovePad, el.tankMoveKnob, "movePtrId", (vx, vy) => {
+    state.moveX = vx;
+    // Pushing joystick UP gives negative visual vy -> positive forward throttle (+1)
+    state.moveY = -vy;
+  });
+  bindJoystick(el.tankAimPad, el.tankAimKnob, "aimPtrId", (vx, vy) => {
+    state.aimX = vx;
+    state.aimY = vy;
+  });
+
   bindHoldButton(el.btnActBrake, (down) => { state.brakeDown = down; });
   bindHoldButton(el.btnActGas, (down) => { state.gasDown = down; });
   bindHoldButton(el.btnLookBack, (down) => { state.lookBackDown = down; });
+  bindHoldButton(el.btnTankFire, (down) => { state.shootDown = down; if (down) vibrate(20); });
+  bindHoldButton(el.btnTankAlign, (down) => { state.alignDown = down; });
 
   el.viewWheel?.addEventListener("selectstart", (e) => e.preventDefault());
   el.viewWheel?.addEventListener("contextmenu", (e) => e.preventDefault());

@@ -895,6 +895,9 @@
 
     // Networking
     syncTimerId: null,
+    phoneConnected: false,
+    phoneInput: null,
+    phonePollTimer: null,
     animFrameId: null,
     lastTime: 0,
     killFeed: [],
@@ -3372,13 +3375,14 @@
 
     if (p.fireTimer > 0) p.fireTimer = Math.max(0, p.fireTimer - dt);
 
-    // 1. Vehicle Steering & Throttle with WASD
+    // 1. Vehicle Steering & Throttle (WASD + optional twin-stick phone controller)
     const tConf = TANK_CONFIGS[p.tank || state.selectedTank] || TANK_CONFIGS.medium;
-    const isDrivingForward = !!state.keys.w;
-    const isDrivingReverse = !!state.keys.s;
-    const isSteeringLeft = !!state.keys.a;
-    const isSteeringRight = !!state.keys.d;
-    const steerDir = (isSteeringRight ? 1 : 0) - (isSteeringLeft ? 1 : 0);
+    const ph = (state.phoneConnected && state.phoneInput) ? state.phoneInput : null;
+    const phMoveX = ph && Math.abs(Number(ph.moveX || 0)) > 0.15 ? Number(ph.moveX) : 0;
+    const phMoveY = ph && Math.abs(Number(ph.moveY || 0)) > 0.15 ? Number(ph.moveY) : 0;
+
+    const kbSteer = (state.keys.d ? 1 : 0) - (state.keys.a ? 1 : 0);
+    const steerDir = kbSteer !== 0 ? kbSteer : phMoveX;
 
     // Classic Tracked Tank Physics (Light, Medium, Heavy)
     const hullTurnSpeed = tConf.hullTurnSpeed;
@@ -3394,9 +3398,11 @@
       while (p.angle < -Math.PI) p.angle += Math.PI * 2;
     }
 
+    const kbThrottle = (state.keys.w ? 1 : 0) - (state.keys.s ? 1 : 0);
+    const throttleNorm = kbThrottle !== 0 ? kbThrottle : phMoveY;
     let forwardThrottle = 0;
-    if (isDrivingForward) forwardThrottle += tConf.forwardSpeed;
-    if (isDrivingReverse) forwardThrottle -= tConf.reverseSpeed;
+    if (throttleNorm > 0) forwardThrottle = tConf.forwardSpeed * throttleNorm;
+    else if (throttleNorm < 0) forwardThrottle = tConf.reverseSpeed * throttleNorm;
 
     // Tracked tank direct propulsion with momentum decay
     const targetVx = Math.cos(p.hullAngle) * forwardThrottle;
@@ -3407,14 +3413,17 @@
     // Apply movement & obstacle collisions
     applyCombatantMovement(p, map, dt);
 
-    // 2. Turret Aiming with Arrow Keys (Pure Keyboard Aiming - No Mouse Aiming)
+    // 2. Turret Aiming with Arrow Keys or phone right stick
     const turretTurnSpeed = tConf.turretTurnSpeed;
+    const phAimX = ph ? Number(ph.aimX || 0) : 0;
+    const phAimY = ph ? Number(ph.aimY || 0) : 0;
+    const phAimMag = Math.hypot(phAimX, phAimY);
     if (state.keys.arrowLeft || state.keys.arrowRight) {
       const panDir = (state.keys.arrowRight ? 1 : 0) - (state.keys.arrowLeft ? 1 : 0);
       p.angle = (p.angle !== undefined ? p.angle : p.hullAngle) + panDir * turretTurnSpeed * dt;
       while (p.angle > Math.PI) p.angle -= Math.PI * 2;
       while (p.angle < -Math.PI) p.angle += Math.PI * 2;
-    } else if (state.keys.arrowUp) {
+    } else if (state.keys.arrowUp || (ph && ph.alignTurret)) {
       // Re-align turret with the tank hull direction
       let diff = p.hullAngle - (p.angle !== undefined ? p.angle : p.hullAngle);
       while (diff < -Math.PI) diff += Math.PI * 2;
@@ -3425,12 +3434,19 @@
       } else {
         p.angle += Math.sign(diff) * snapSpeed;
       }
+    } else if (phAimMag > 0.22) {
+      const targetAngle = Math.atan2(phAimY, phAimX);
+      let diff = targetAngle - (p.angle !== undefined ? p.angle : p.hullAngle);
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      const maxStep = turretTurnSpeed * 2.2 * dt;
+      p.angle = (p.angle !== undefined ? p.angle : p.hullAngle) + Math.max(-maxStep, Math.min(maxStep, diff));
     } else if (p.angle === undefined) {
       p.angle = p.hullAngle;
     }
 
-    // 3. Continuous weapon firing when holding mouse or space
-    const isShooting = (state.mouse.down || state.keys.shoot) && state.roomStatus === "playing";
+    // 3. Continuous weapon firing when holding mouse, space, or phone fire button
+    const isShooting = (state.mouse.down || state.keys.shoot || Boolean(ph && ph.shoot)) && state.roomStatus === "playing";
     if (isShooting) {
       if (p.fireTimer <= 0) {
         firePlayerWeapon();
@@ -5082,11 +5098,13 @@
 
           // If room is in lobby, show waiting room!
           if (data.status === "lobby") {
+            startKrPhonePolling();
             showView("waiting");
             renderWaitingRoomState(data);
             return;
           }
 
+          startKrPhonePolling();
           launchOnlineMatch(data);
           return;
         } else {
@@ -5127,6 +5145,89 @@
     const div = document.createElement("div");
     div.textContent = str || "";
     return div.innerHTML;
+  }
+
+  function updateKrPhoneUi(connected) {
+    state.phoneConnected = Boolean(connected);
+    const btn = document.getElementById("btnKrPhonePair");
+    const statusEl = document.getElementById("krPhoneModalStatus");
+    if (btn) {
+      btn.classList.toggle("hidden", !(state.roomCode && state.playerId));
+      btn.textContent = state.phoneConnected ? "Mobil klar" : "Mobil";
+      btn.style.background = state.phoneConnected ? "rgba(16,185,129,0.22)" : "rgba(245,158,11,0.18)";
+      btn.style.borderColor = state.phoneConnected ? "rgba(52,211,153,0.6)" : "rgba(251,191,36,0.5)";
+      btn.style.color = state.phoneConnected ? "#6ee7b7" : "#fde68a";
+    }
+    if (statusEl) {
+      statusEl.textContent = state.phoneConnected ? "Tilkoblet!" : "Venter på telefon…";
+      statusEl.style.color = state.phoneConnected ? "#34d399" : "#fbbf24";
+    }
+  }
+
+  function startKrPhonePolling() {
+    if (state.phonePollTimer || !state.roomCode || !state.playerId) return;
+    updateKrPhoneUi(state.phoneConnected);
+    let inFlight = false;
+    state.phonePollTimer = setInterval(async () => {
+      if (inFlight || !state.roomCode || !state.playerId) return;
+      inFlight = true;
+      try {
+        const r = await fetch(`/api/f1/controller/poll?room=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.playerId)}`, { cache: "no-store" });
+        const d = await r.json();
+        if (d && d.ok) {
+          state.phoneInput = d.input || null;
+          if (Boolean(d.connected) !== state.phoneConnected) updateKrPhoneUi(Boolean(d.connected));
+        }
+      } catch (_) {} finally {
+        inFlight = false;
+      }
+    }, 45);
+  }
+
+  function stopKrPhonePolling() {
+    if (state.phonePollTimer) {
+      clearInterval(state.phonePollTimer);
+      state.phonePollTimer = null;
+    }
+  }
+
+  function initKrPhoneModal() {
+    const btn = document.getElementById("btnKrPhonePair");
+    const modal = document.getElementById("modalKrPhonePair");
+    if (!btn || !modal) return;
+    btn.addEventListener("click", async () => {
+      if (!state.roomCode || !state.playerId) return;
+      modal.classList.remove("hidden");
+      const qrWrap = document.getElementById("krPhoneQrWrap");
+      const codeEl = document.getElementById("krPhonePairCode");
+      const urlEl = document.getElementById("krPhonePairUrl");
+      if (qrWrap) qrWrap.textContent = "Laster QR…";
+      try {
+        const r = await fetch("/api/f1/controller/create-pair", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId, playerName: state.playerName || "Soldat" }),
+        });
+        const d = await r.json();
+        if (d && d.ok) {
+          const loc = window.location;
+          const isLocal = loc.hostname === "localhost" || loc.hostname === "127.0.0.1" || loc.hostname === "0.0.0.0";
+          const host = (isLocal && d.lanIp) ? d.lanIp : loc.hostname;
+          const portPart = loc.port ? `:${loc.port}` : "";
+          const url = `${loc.protocol}//${host}${portPart}/f1/controller.html?pair=${encodeURIComponent(d.pairCode)}`;
+          if (codeEl) codeEl.textContent = d.pairCode;
+          if (urlEl) urlEl.value = url;
+          if (qrWrap && window.NTNUGamesQR) qrWrap.innerHTML = window.NTNUGamesQR.renderSvg(url, 180);
+          updateKrPhoneUi(Boolean(d.connected));
+        }
+      } catch (_) {}
+    });
+    document.getElementById("btnCloseKrPhone")?.addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+    document.getElementById("btnCopyKrPhoneUrl")?.addEventListener("click", () => {
+      const val = document.getElementById("krPhonePairUrl")?.value;
+      if (val) navigator.clipboard?.writeText(val).catch(() => {});
+    });
   }
 
   function initUI() {
@@ -5265,8 +5366,11 @@
 
     // Header Leave button
     el.btnHeaderLeave?.addEventListener("click", () => {
+      stopKrPhonePolling();
       handleForfeitAndLeave();
     });
+
+    initKrPhoneModal();
 
     // Party Lobby Hub Button
     el.btnPartyHub?.addEventListener("click", () => {

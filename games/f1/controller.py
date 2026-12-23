@@ -1,7 +1,8 @@
 """
-Controller Hub - Wireless mobile steering wheel bridge for F1.
-Links phones to a player's active Party Lounge / F1 room session via
-short pairing codes (QR / manual) or direct roomCode + player selection.
+Unified Party Mobile Controller Hub.
+Links phones once to a player's Party Lounge room (or standalone F1 / Turbosladd /
+Stridsvogn room) via short pairing code / QR, automatically follows the active
+game as the host switches between Pause Lounge, F1, Turbosladd, and Stridsvogn.
 """
 
 from __future__ import annotations
@@ -43,126 +44,277 @@ def detect_lan_ip() -> Optional[str]:
     return None
 
 
+def _resolve_f1_ctx(code: str, pid: str) -> Optional[Dict[str, Any]]:
+    try:
+        from games.f1.api import _rooms as kk_rooms, _rooms_lock as kk_lock
+        with kk_lock:
+            k_room = kk_rooms.get(code)
+            if not k_room:
+                return None
+            with k_room.lock:
+                p = k_room.players.get(pid)
+                if not p or p.get("left"):
+                    return None
+                return {
+                    "activeGame": "f1",
+                    "gameTitle": "F1",
+                    "location": k_room.status,
+                    "status": k_room.status,
+                    "roomCode": code,
+                    "playerId": pid,
+                    "playerName": p.get("name", "Spiller"),
+                    "color": p.get("color", "#e10600"),
+                    "isHost": bool(p.get("isHost")),
+                    "rank": int(p.get("rank", 1)),
+                    "totalRacers": max(1, len([x for x in k_room.players.values() if not x.get("left")])),
+                    "lap": int(p.get("lap", 1)),
+                    "totalLaps": int(k_room.laps),
+                    "speedKmh": int(p.get("speedKmh", 0)),
+                    "hitSeq": int(p.get("hitSeq", 0)),
+                    "boostSeq": int(p.get("boostSeq", 0)),
+                    "pickupSeq": int(p.get("pickupSeq", 0)),
+                    "trackId": k_room.track_id,
+                    "ccClass": k_room.cc_class,
+                }
+    except Exception:
+        return None
+
+
+def _resolve_turbosladd_ctx(code: str, pid: str) -> Optional[Dict[str, Any]]:
+    try:
+        from games.turbosladd.api import _rooms as ts_rooms, _rooms_lock as ts_lock
+        with ts_lock:
+            t_room = ts_rooms.get(code)
+            if not t_room:
+                return None
+            with t_room.lock:
+                p = t_room.players.get(pid)
+                if not p or p.get("left"):
+                    return None
+                active = [x for x in t_room.players.values() if not x.get("left")]
+                ranked = sorted(
+                    active,
+                    key=lambda r: (
+                        0 if r.get("finished") else 1,
+                        float(r.get("finishTime") or 99999.0) if r.get("finished") else 99999.0,
+                        -int(r.get("lap", 1)),
+                        -int(r.get("checkpoint", 0)),
+                    ),
+                )
+                rank = next((i + 1 for i, r in enumerate(ranked) if r.get("id") == pid), 1)
+                return {
+                    "activeGame": "turbosladd",
+                    "gameTitle": "Turbosladd",
+                    "location": t_room.status,
+                    "status": t_room.status,
+                    "roomCode": code,
+                    "playerId": pid,
+                    "playerName": p.get("name", "Sjåfør"),
+                    "color": p.get("color", "#f97316"),
+                    "isHost": bool(p.get("isHost")),
+                    "rank": rank,
+                    "totalRacers": max(1, len(active)),
+                    "lap": int(p.get("lap", 1)),
+                    "totalLaps": int(t_room.laps),
+                    "speedKmh": int(round(abs(float(p.get("speed", 0.0))) * 0.48)),
+                    "isDrifting": bool(p.get("isDrifting", False)),
+                    "driftCharge": max(0, min(100, int(p.get("driftCharge", 0)))),
+                    "trackId": t_room.track_id,
+                }
+    except Exception:
+        return None
+
+
+def _resolve_kuleregn_ctx(code: str, pid: str) -> Optional[Dict[str, Any]]:
+    try:
+        from games.kuleregn.api import _rooms as kr_rooms, _rooms_lock as kr_lock
+        with kr_lock:
+            k_room = kr_rooms.get(code)
+            if not k_room:
+                return None
+            with k_room.lock:
+                p = k_room.players.get(pid)
+                if not p or p.get("left"):
+                    return None
+                hp = max(0, int(p.get("health", 100)))
+                max_hp = max(1, int(p.get("maxHealth", 100)))
+                return {
+                    "activeGame": "kuleregn",
+                    "gameTitle": "Stridsvogn",
+                    "location": k_room.status,
+                    "status": k_room.status,
+                    "roomCode": code,
+                    "playerId": pid,
+                    "playerName": p.get("name", "Soldat"),
+                    "color": p.get("color", "#f59e0b"),
+                    "isHost": bool(p.get("isHost")),
+                    "health": hp,
+                    "maxHealth": max_hp,
+                    "shield": max(0, int(p.get("shield", 0))),
+                    "maxShield": max(0, int(p.get("maxShield", 0))),
+                    "kills": int(p.get("kills", 0)),
+                    "deaths": int(p.get("deaths", 0)),
+                    "score": int(p.get("score", 0)),
+                    "tank": str(p.get("tank", "medium")),
+                    "isDead": hp <= 0,
+                }
+    except Exception:
+        return None
+
+
 def resolve_player_context(room_code: str, player_id: str) -> Optional[Dict[str, Any]]:
-    """Look up player & live race status across both F1 and Party Lounge rooms."""
+    """Look up player & live active game across Party Lounge, F1, Turbosladd, and Stridsvogn."""
     code = (room_code or "").strip().upper()
     pid = (player_id or "").strip()
     if not code or not pid:
         return None
 
-    # 1. Check active F1 room first
+    # 1. Check Party Lounge room first so controller strictly follows the host's active game
+    party_base: Optional[Dict[str, Any]] = None
+    party_game: Optional[str] = None
+    party_registry: Dict[str, Any] = {}
     try:
-        from games.f1.api import _rooms as kk_rooms, _rooms_lock as kk_lock
-        with kk_lock:
-            k_room = kk_rooms.get(code)
-            if k_room:
-                with k_room.lock:
-                    p = k_room.players.get(pid)
-                    if p and not p.get("left"):
-                        return {
-                            "location": k_room.status,  # lobby | countdown | racing | finished
-                            "status": k_room.status,
-                            "roomCode": code,
-                            "playerId": pid,
-                            "playerName": p.get("name", "Spiller"),
-                            "color": p.get("color", "#ef4444"),
-                            "rank": int(p.get("rank", 1)),
-                            "totalRacers": max(1, len([x for x in k_room.players.values() if not x.get("left")])),
-                            "lap": int(p.get("lap", 1)),
-                            "totalLaps": int(k_room.laps),
-                            "speedKmh": int(p.get("speedKmh", 0)),
-                            "item": p.get("item"),
-                            "itemCharges": int(p.get("itemCharges", 0)),
-                            "itemRolling": bool(p.get("itemRollUntil", 0.0) > time.time()),
-                            "driftTier": int(p.get("driftTier", 0)),
-                            "hitSeq": int(p.get("hitSeq", 0)),
-                            "boostSeq": int(p.get("boostSeq", 0)),
-                            "pickupSeq": int(p.get("pickupSeq", 0)),
-                            "trackId": k_room.track_id,
-                            "ccClass": k_room.cc_class,
-                        }
-    except Exception:
-        pass
-
-    # 2. Check Party Lounge room
-    try:
-        from games.party.api import _rooms as party_rooms, _rooms_lock as party_lock
+        from games.party.api import _rooms as party_rooms, _rooms_lock as party_lock, PARTY_REGISTRY
+        party_registry = PARTY_REGISTRY
         with party_lock:
             p_room = party_rooms.get(code)
             if p_room:
                 with p_room.lock:
                     p = p_room.players.get(pid)
                     if p:
-                        return {
-                            "location": "party" if not p_room.current_game else f"party:{p_room.current_game}",
-                            "status": "lobby",
+                        party_game = p_room.current_game
+                        party_base = {
                             "roomCode": code,
                             "playerId": pid,
                             "playerName": p.get("name", "Spiller"),
-                            "color": p.get("color", "#ef4444"),
-                            "rank": 1,
-                            "totalRacers": max(1, len(p_room.players)),
-                            "lap": 1,
-                            "totalLaps": 3,
-                            "speedKmh": 0,
-                            "item": None,
-                            "itemCharges": 0,
-                            "itemRolling": False,
-                            "driftTier": 0,
-                            "hitSeq": 0,
-                            "boostSeq": 0,
-                            "pickupSeq": 0,
-                            "trackId": "gloshaugen",
-                            "ccClass": "150cc",
+                            "color": p.get("color", "#f59e0b"),
+                            "isHost": bool(pid == p_room.host_id),
+                            "playerCount": max(1, len(p_room.players)),
                         }
     except Exception:
         pass
 
+    if party_base is not None:
+        if party_game == "f1":
+            ctx = _resolve_f1_ctx(code, pid)
+            if ctx:
+                return ctx
+            return {
+                **party_base,
+                "activeGame": "f1",
+                "gameTitle": "F1",
+                "location": "party:f1",
+                "status": "lobby",
+                "rank": 1,
+                "totalRacers": party_base["playerCount"],
+                "lap": 1,
+                "totalLaps": 3,
+                "speedKmh": 0,
+            }
+        if party_game == "turbosladd":
+            ctx = _resolve_turbosladd_ctx(code, pid)
+            if ctx:
+                return ctx
+            return {
+                **party_base,
+                "activeGame": "turbosladd",
+                "gameTitle": "Turbosladd",
+                "location": "party:turbosladd",
+                "status": "lobby",
+                "rank": 1,
+                "totalRacers": party_base["playerCount"],
+                "lap": 1,
+                "totalLaps": 3,
+                "speedKmh": 0,
+                "isDrifting": False,
+                "driftCharge": 0,
+            }
+        if party_game == "kuleregn":
+            ctx = _resolve_kuleregn_ctx(code, pid)
+            if ctx:
+                return ctx
+            return {
+                **party_base,
+                "activeGame": "kuleregn",
+                "gameTitle": "Stridsvogn",
+                "location": "party:kuleregn",
+                "status": "lobby",
+                "health": 100,
+                "maxHealth": 100,
+                "shield": 0,
+                "maxShield": 0,
+                "kills": 0,
+                "deaths": 0,
+                "tank": "medium",
+                "isDead": False,
+            }
+        if party_game is None:
+            return {
+                **party_base,
+                "activeGame": "lounge",
+                "gameTitle": "Pause Lounge",
+                "location": "party",
+                "status": "lobby",
+            }
+        reg = party_registry.get(party_game) or {}
+        return {
+            **party_base,
+            "activeGame": "other",
+            "gameTitle": str(reg.get("name") or party_game),
+            "location": f"party:{party_game}",
+            "status": "playing",
+        }
+
+    # 2. Standalone fallback (not inside a Party Lounge room)
+    for resolver in (_resolve_f1_ctx, _resolve_turbosladd_ctx, _resolve_kuleregn_ctx):
+        ctx = resolver(code, pid)
+        if ctx:
+            return ctx
     return None
 
 
 def list_room_players(room_code: str) -> List[Dict[str, Any]]:
-    """Return human players currently in the given F1 or Party Lounge room."""
+    """Return human players currently in the given Party Lounge, F1, Turbosladd, or Stridsvogn room."""
     code = (room_code or "").strip().upper()
     if not code:
         return []
 
     found: Dict[str, Dict[str, Any]] = {}
-    try:
-        from games.party.api import _rooms as party_rooms, _rooms_lock as party_lock
-        with party_lock:
-            p_room = party_rooms.get(code)
-            if p_room:
-                with p_room.lock:
-                    for pid, p in p_room.players.items():
-                        if p.get("connected", True):
-                            found[pid] = {
-                                "id": pid,
-                                "name": p.get("name", "Spiller"),
-                                "color": p.get("color", "#ef4444"),
-                                "isHost": (pid == p_room.host_id),
-                                "phoneConnected": KartControllerHub.is_connected(code, pid),
-                            }
-    except Exception:
-        pass
 
-    try:
-        from games.f1.api import _rooms as kk_rooms, _rooms_lock as kk_lock
-        with kk_lock:
-            k_room = kk_rooms.get(code)
-            if k_room:
-                with k_room.lock:
-                    for pid, p in k_room.players.items():
-                        if not p.get("isBot") and not p.get("left"):
-                            found[pid] = {
-                                "id": pid,
-                                "name": p.get("name", "Spiller"),
-                                "color": p.get("color", "#ef4444"),
-                                "isHost": bool(p.get("isHost")),
-                                "phoneConnected": KartControllerHub.is_connected(code, pid),
-                            }
-    except Exception:
-        pass
+    def _collect(module_path: str, skip_bots: bool = False) -> None:
+        try:
+            mod = __import__(module_path, fromlist=["_rooms", "_rooms_lock"])
+            rooms = getattr(mod, "_rooms", {})
+            lock = getattr(mod, "_rooms_lock", None)
+            if lock:
+                lock.acquire()
+            try:
+                room = rooms.get(code)
+            finally:
+                if lock:
+                    lock.release()
+            if not room:
+                return
+            with room.lock:
+                for pid, p in room.players.items():
+                    if skip_bots and p.get("isBot"):
+                        continue
+                    if p.get("left"):
+                        continue
+                    found[pid] = {
+                        "id": pid,
+                        "name": p.get("name", "Spiller"),
+                        "color": p.get("color", "#f59e0b"),
+                        "isHost": bool(p.get("isHost") or p.get("is_host") or pid == getattr(room, "host_id", None)),
+                        "phoneConnected": KartControllerHub.is_connected(code, pid),
+                    }
+        except Exception:
+            pass
+
+    _collect("games.party.api")
+    _collect("games.f1.api", skip_bots=True)
+    _collect("games.turbosladd.api")
+    _collect("games.kuleregn.api", skip_bots=True)
 
     return sorted(found.values(), key=lambda x: (0 if x.get("isHost") else 1, x["name"].lower()))
 
@@ -198,6 +350,7 @@ class KartControllerHub:
         return {
             "seq": 0,
             "sessionId": session_id,
+            # Racing (F1 & Turbosladd)
             "steer": 0.0,
             "throttle": 0.0,
             "brake": 0.0,
@@ -205,20 +358,31 @@ class KartControllerHub:
             "itemSeq": 0,
             "lookBack": False,
             "steerMode": "gyro",
+            # Stridsvogn (Twin-stick Tank)
+            "moveX": 0.0,
+            "moveY": 0.0,
+            "aimX": 0.0,
+            "aimY": 0.0,
+            "shoot": False,
+            "alignTurret": False,
         }
 
     @classmethod
     def _default_hud(cls) -> Dict[str, Any]:
         return {
+            "activeGame": "lounge",
+            "gameTitle": "Pause Lounge",
             "rank": 1,
             "totalRacers": 1,
             "lap": 1,
             "totalLaps": 3,
             "speedKmh": 0,
-            "item": None,
-            "itemCharges": 0,
-            "itemRolling": False,
-            "driftTier": 0,
+            "driftCharge": 0,
+            "health": 100,
+            "maxHealth": 100,
+            "kills": 0,
+            "deaths": 0,
+            "tank": "medium",
             "hitSeq": 0,
             "boostSeq": 0,
             "pickupSeq": 0,
@@ -229,7 +393,10 @@ class KartControllerHub:
     def _merged_hud(cls, ent: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any]:
         hud = dict(ctx)
         cached = ent.get("hud") or {}
-        for k in ("rank", "totalRacers", "lap", "totalLaps", "speedKmh", "item", "itemCharges", "itemRolling", "driftTier", "status"):
+        for k in (
+            "rank", "totalRacers", "lap", "totalLaps", "speedKmh", "driftCharge",
+            "health", "maxHealth", "kills", "deaths", "tank", "status",
+        ):
             if hud.get(k) is None and k in cached:
                 hud[k] = cached[k]
         for seq_k in ("hitSeq", "boostSeq", "pickupSeq"):
@@ -365,18 +532,22 @@ class KartControllerHub:
             if seq >= ent["input"]["seq"]:
                 mode_raw = str(payload.get("steerMode", ent["input"].get("steerMode", "gyro")) or "gyro").strip().lower()
                 steer_mode = mode_raw if mode_raw in ("gyro", "touch") else "gyro"
-                ent["input"]["seq"] = seq
-                ent["input"]["sessionId"] = ent["sessionId"]
-                ent["input"]["steer"] = _clamp(payload.get("steer", 0.0), -1.0, 1.0)
-                ent["input"]["throttle"] = _clamp(payload.get("throttle", 0.0), 0.0, 1.0)
-                ent["input"]["brake"] = _clamp(payload.get("brake", 0.0), 0.0, 1.0)
-                ent["input"]["drift"] = bool(payload.get("drift", False))
-                ent["input"]["itemSeq"] = max(
-                    ent["input"]["itemSeq"],
-                    int(payload.get("itemSeq", ent["input"]["itemSeq"]) or 0),
-                )
-                ent["input"]["lookBack"] = bool(payload.get("lookBack", False))
-                ent["input"]["steerMode"] = steer_mode
+                inp = ent["input"]
+                inp["seq"] = seq
+                inp["sessionId"] = ent["sessionId"]
+                inp["steer"] = _clamp(payload.get("steer", 0.0), -1.0, 1.0)
+                inp["throttle"] = _clamp(payload.get("throttle", 0.0), 0.0, 1.0)
+                inp["brake"] = _clamp(payload.get("brake", 0.0), 0.0, 1.0)
+                inp["drift"] = bool(payload.get("drift", False))
+                inp["itemSeq"] = max(inp["itemSeq"], int(payload.get("itemSeq", inp["itemSeq"]) or 0))
+                inp["lookBack"] = bool(payload.get("lookBack", False))
+                inp["steerMode"] = steer_mode
+                inp["moveX"] = _clamp(payload.get("moveX", 0.0), -1.0, 1.0)
+                inp["moveY"] = _clamp(payload.get("moveY", 0.0), -1.0, 1.0)
+                inp["aimX"] = _clamp(payload.get("aimX", 0.0), -1.0, 1.0)
+                inp["aimY"] = _clamp(payload.get("aimY", 0.0), -1.0, 1.0)
+                inp["shoot"] = bool(payload.get("shoot", False))
+                inp["alignTurret"] = bool(payload.get("alignTurret", False))
             ent["lastInputAt"] = now
 
             rcode, pid = key
@@ -402,16 +573,18 @@ class KartControllerHub:
             if not ent:
                 return
             hud = ent["hud"]
-            for int_key, lo in (("rank", 1), ("totalRacers", 1), ("lap", 1), ("totalLaps", 1), ("speedKmh", 0), ("itemCharges", 0), ("driftTier", 0)):
+            for int_key, lo in (
+                ("rank", 1), ("totalRacers", 1), ("lap", 1), ("totalLaps", 1),
+                ("speedKmh", 0), ("driftCharge", 0), ("health", 0), ("maxHealth", 1),
+                ("kills", 0), ("deaths", 0), ("itemCharges", 0), ("driftTier", 0),
+            ):
                 if int_key in hud_patch:
                     try:
                         hud[int_key] = max(lo, int(hud_patch[int_key]))
                     except (TypeError, ValueError):
                         pass
-            if "item" in hud_patch:
-                hud["item"] = hud_patch["item"]
-            if "itemRolling" in hud_patch:
-                hud["itemRolling"] = bool(hud_patch["itemRolling"])
+            if "tank" in hud_patch:
+                hud["tank"] = str(hud_patch["tank"])
             if "status" in hud_patch:
                 hud["status"] = str(hud_patch["status"])
             for seq_key in ("hitSeq", "boostSeq", "pickupSeq"):
@@ -485,4 +658,3 @@ class KartControllerHub:
             ent["sessionId"] = ""
             ent["lastInputAt"] = 0.0
             return True
-

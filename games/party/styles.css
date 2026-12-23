@@ -2178,3 +2178,186 @@ body.party-in-lobby .is-guest-view .lg-card-arrow {
   font-size: 0.76rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
+
+/* ==========================================================================
+   V4.0 MODERN PARTY LOUNGE UI OVERHAUL
+   ========================================================================== */
+body.party-in-lobby .party-shell {
+  max-width: 1280px !important;
+  padding: 1rem 1.25rem 1.2rem !important;
+}
+
+body.party-in-lobby .party-header {
+  border-radius: 16px !important;
+  background: rgba(13, 19, 34, 0.86) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+  margin-bottom: 1rem !important;
+}
+
+body.party-in-lobby .party-card.party-lobby-card {
+  background: rgba(11, 17, 30, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  border-radius: 20px !important;
+  padding: 1.15rem !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.party-in-lobby .lobby-grid-layout {
+  display: grid !important;
+  grid-template-columns: minmax(340px, 420px) minmax(0, 1fr) !important;
+  gap: 1.15rem !important;
+  align-items: start !important;
+}
+
+body.party-in-lobby .room-banner {
+  background: linear-gradient(135deg, rgba(251, 133, 0, 0.18), rgba(15, 23, 42, 0.92)) !important;
+  border: 1.5px solid rgba(251, 133, 0, 0.42) !important;
+  border-radius: 14px !important;
+  padding: 0.75rem 1rem !important;
+}
+
+body.party-in-lobby .room-code-display {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  letter-spacing: 0.22em !important;
+  color: #facc15 !important;
+}
+
+body.party-in-lobby .player-phone-badge {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 0.1rem 0.36rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.24);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+
+body.party-in-lobby .phone-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+body.party-in-lobby .phone-head-svg {
+  width: 17px;
+  height: 17px;
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+body.party-in-lobby .lobby-phone-section {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.85)) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  border-radius: 14px !important;
+  padding: 0.85rem 1rem !important;
+}
+
+body.party-in-lobby .lobby-phone-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+body.party-in-lobby .lobby-phone-chips {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+body.party-in-lobby .ctrl-mini-chip {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(30, 41, 59, 0.8);
+  color: #e2e8f0;
+}
+
+body.party-in-lobby .ctrl-mini-chip.is-f1 { border-color: rgba(225, 6, 0, 0.5); color: #fecaca; }
+body.party-in-lobby .ctrl-mini-chip.is-ts { border-color: rgba(249, 115, 22, 0.5); color: #fed7aa; }
+body.party-in-lobby .ctrl-mini-chip.is-kr { border-color: rgba(250, 204, 21, 0.5); color: #fef08a; }
+
+body.party-in-lobby .copy-btn.is-phone-cta {
+  background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  padding: 0.52rem 0.95rem !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+}
+
+/* Crisp 2-Column Games Grid */
+body.party-in-lobby .lobby-games-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.78rem !important;
+  padding: 0.15rem 0.2rem 0.5rem !important;
+}
+
+@media (max-width: 1080px) {
+  body.party-in-lobby .lobby-games-list {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 899px) {
+  body.party-in-lobby .lobby-grid-layout {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+}
+
+body.party-in-lobby .lobby-game-card {
+  border-radius: 14px !important;
+  padding: 0.82rem 0.95rem !important;
+  background: rgba(16, 24, 42, 0.92) !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.16) !important;
+  border-left: 4px solid rgba(148, 163, 184, 0.4) !important;
+  align-items: flex-start !important;
+}
+
+body.party-in-lobby .lobby-game-card[data-accent="red"] { border-left-color: #e10600 !important; }
+body.party-in-lobby .lobby-game-card[data-accent="orange"] { border-left-color: #f97316 !important; }
+body.party-in-lobby .lobby-game-card[data-accent="amber"] { border-left-color: #f59e0b !important; }
+body.party-in-lobby .lobby-game-card[data-accent="pink"] { border-left-color: #ec4899 !important; }
+body.party-in-lobby .lobby-game-card[data-accent="cyan"] { border-left-color: #06b6d4 !important; }
+body.party-in-lobby .lobby-game-card[data-accent="emerald"] { border-left-color: #10b981 !important; }
+body.party-in-lobby .lobby-game-card[data-accent="purple"] { border-left-color: #8b5cf6 !important; }
+body.party-in-lobby .lobby-game-card[data-accent="slate"] { border-left-color: #94a3b8 !important; }
+
+body.party-in-lobby .lobby-game-card.active-playable:hover {
+  transform: translateY(-2px) !important;
+  background: rgba(24, 36, 62, 0.98) !important;
+  border-color: rgba(250, 204, 21, 0.65) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42) !important;
+}
+
+body.party-in-lobby .lg-ctrl-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.44rem;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+  letter-spacing: 0.03em;
+}
+
+body.party-in-lobby .lg-card-meta {
+  gap: 0.45rem !important;
+  margin-top: 0.15rem !important;
+}
+
+body.party-in-lobby .is-guest-view #sectionGameSelector .section-hint {
+  color: #34d399;
+  font-weight: 700;
+}

@@ -4,12 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>F1 • Mobilratt</title>
+  <title>Party Mobilkontroller • NTNU Games</title>
   <link rel="icon" type="image/svg+xml" href="/assets/icons/f1.svg?v=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Titillium+Web:wght@600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="controller.css?v=2.0" />
+  <link rel="stylesheet" href="controller.css?v=3.0" />
 </head>
 
 <body class="ctrl-body">
@@ -17,10 +17,17 @@
   <main class="ctrl-pair-view" id="viewPair">
     <div class="ctrl-pair-card">
       <div class="ctrl-brand-row">
-        <img src="/assets/icons/f1.svg?v=1.0" alt="F1" class="ctrl-logo" />
+        <div class="ctrl-logo-badge">
+          <svg viewBox="0 0 24 24" class="ctrl-logo-svg" aria-hidden="true">
+            <rect x="3" y="6" width="18" height="12" rx="5" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M7.5 12h3M9 10.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="15.2" cy="11" r="1.1" fill="currentColor" />
+            <circle cx="17.2" cy="13" r="1.1" fill="currentColor" />
+          </svg>
+        </div>
         <div>
-          <h1>F1 TELEMETRI-RATT</h1>
-          <p>Trådløst gyro- og touch-ratt for mobilen</p>
+          <h1>PARTY MOBILKONTROLLER</h1>
+          <p>Følger partyet automatisk i F1, Turbosladd &amp; Stridsvogn</p>
         </div>
       </div>
 
@@ -37,15 +44,15 @@
           <rect x="6" y="11" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
           <path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
-        <span>Tips: Slå på <strong>portrett-rotasjonslås</strong> på mobilen. Rattet roteres automatisk +90° til landskap så skjermen aldri flipper i skarpe svinger!</span>
+        <span>Tips: Slå på <strong>portrett-rotasjonslås</strong> på mobilen. Kontrolleren roterer automatisk +90° til landskap når et spill starter, så skjermen aldri flipper!</span>
       </div>
 
       <details class="ctrl-alt-pair">
         <summary>Har du bare romkode?</summary>
         <form id="formRoomLookup" class="ctrl-section" style="margin-top:0.75rem;">
-          <label class="ctrl-lbl" for="inputRoomCode">Romkode i Pause Lounge / F1</label>
+          <label class="ctrl-lbl" for="inputRoomCode">Romkode i Pause Lounge</label>
           <div class="ctrl-row">
-            <input type="text" id="inputRoomCode" class="ctrl-input is-code" maxlength="6" placeholder="KART" autocomplete="off" autocapitalize="characters" />
+            <input type="text" id="inputRoomCode" class="ctrl-input is-code" maxlength="6" placeholder="FEST" autocomplete="off" autocapitalize="characters" />
             <button type="submit" class="ctrl-btn-secondary" id="btnFindPlayers">Finn</button>
           </div>
         </form>
@@ -60,9 +67,41 @@
     </div>
   </main>
 
-  <!-- WHEEL CONTROLLER VIEW (rotates +90° in portrait-locked mode) -->
+  <!-- CONNECTED CONTROLLER SHELL (rotates +90° in F1 / Turbosladd / Stridsvogn when portrait-locked) -->
   <div class="ctrl-wheel-view hidden" id="viewWheel">
-    <header class="ctrl-hud-bar">
+    <!-- PARTY STANDBY VIEW (upright portrait while in Lounge or non-controller game) -->
+    <section class="ctrl-standby-view hidden" id="ctrlStandbyView">
+      <div class="ctrl-standby-card">
+        <div class="ctrl-standby-head">
+          <div class="ctrl-standby-user">
+            <span class="ctrl-dot" id="standbyColorDot"></span>
+            <strong id="standbyPlayerName">Spiller</strong>
+          </div>
+          <span class="ctrl-stat-pill" id="standbyRoomCode">----</span>
+        </div>
+
+        <div class="ctrl-standby-status">
+          <span class="ctrl-standby-pulse"></span>
+          <span class="ctrl-standby-kicker">TILKOBLET PARTYET</span>
+          <h2 id="standbyTitle">Pause Lounge</h2>
+          <p id="standbyDesc">Venter på at verten starter et spill. Kontrolleren bytter automatisk!</p>
+        </div>
+
+        <div class="ctrl-supported-games">
+          <span class="ctrl-game-chip is-f1">F1</span>
+          <span class="ctrl-game-chip is-ts">Turbosladd</span>
+          <span class="ctrl-game-chip is-kr">Stridsvogn</span>
+        </div>
+
+        <div class="ctrl-standby-actions">
+          <button type="button" class="ctrl-mini-btn" id="btnStandbySettings">Innstillinger</button>
+          <button type="button" class="ctrl-mini-btn is-danger" id="btnStandbyDisconnect">Koble fra</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE GAME HUD BAR (shared across F1, Turbosladd & Stridsvogn) -->
+    <header class="ctrl-hud-bar hidden" id="ctrlGameHudBar">
       <div class="ctrl-rpm-strip" id="ctrlRpmStrip" aria-hidden="true">
         <span class="ctrl-rpm-led is-g"></span>
         <span class="ctrl-rpm-led is-g"></span>
@@ -78,9 +117,10 @@
       <div class="ctrl-hud-main">
         <div class="ctrl-hud-left">
           <span class="ctrl-dot" id="hudColorDot"></span>
-          <span class="ctrl-stat-pill is-rank" id="hudRank">P1</span>
-          <span class="ctrl-stat-pill" id="hudLap">R 1/3</span>
-          <span class="ctrl-stat-pill is-speed" id="hudSpeed">0 km/t</span>
+          <span class="ctrl-stat-pill is-game-tag" id="hudGameTag">F1</span>
+          <span class="ctrl-stat-pill is-rank" id="hudStatPrimary">P1</span>
+          <span class="ctrl-stat-pill" id="hudStatSecondary">R 1/3</span>
+          <span class="ctrl-stat-pill is-speed" id="hudStatTertiary">0 km/t</span>
           <strong class="ctrl-hud-name" id="hudPlayerName">Spiller</strong>
         </div>
 
@@ -104,8 +144,8 @@
       </div>
     </div>
 
-    <div class="ctrl-cockpit">
-      <!-- Left: Carbon F1 Yoke Steering Wheel / Touch Steer Pad (icon-only, zero selectable text) -->
+    <!-- DRIVING COCKPIT (F1 & Turbosladd — icon-only, zero selectable text) -->
+    <div class="ctrl-cockpit hidden" id="ctrlDrivingCockpit">
       <section class="ctrl-left-zone" id="steerZone">
         <div class="ctrl-gyro-wrap" id="gyroVisualWrap">
           <svg viewBox="0 0 220 132" class="ctrl-wheel-svg" id="wheelSvg" aria-hidden="true">
@@ -113,8 +153,8 @@
                   fill="#0b0f18" stroke="#475569" stroke-width="3.5" stroke-linejoin="round" />
             <rect x="20" y="38" width="20" height="68" rx="9" fill="#182032" stroke="#64748b" stroke-width="2" />
             <rect x="180" y="38" width="20" height="68" rx="9" fill="#182032" stroke="#64748b" stroke-width="2" />
-            <rect x="34" y="30" width="20" height="5" rx="2.5" fill="#e10600" />
-            <rect x="166" y="30" width="20" height="5" rx="2.5" fill="#e10600" />
+            <rect x="34" y="30" width="20" height="5" rx="2.5" fill="#e10600" id="wheelStripeL" />
+            <rect x="166" y="30" width="20" height="5" rx="2.5" fill="#e10600" id="wheelStripeR" />
             <circle cx="72" cy="22" r="4" fill="#22c55e" />
             <circle cx="84" cy="22" r="4" fill="#22c55e" />
             <circle cx="96" cy="22" r="4" fill="#22c55e" />
@@ -149,7 +189,6 @@
         </div>
       </section>
 
-      <!-- Right: Clean F1 Pedals & Look Back (icon-only, zero selectable text) -->
       <section class="ctrl-right-zone">
         <div class="ctrl-pedals-row">
           <button type="button" class="ctrl-pad-btn is-brake" id="btnActBrake" aria-label="Brems">
@@ -176,6 +215,63 @@
       </section>
     </div>
 
+    <!-- STRIDSVOGN TWIN-STICK TANK COCKPIT (icon-only, zero selectable text) -->
+    <div class="ctrl-tank-cockpit hidden" id="ctrlTankCockpit">
+      <section class="ctrl-left-zone ctrl-tank-zone">
+        <div class="ctrl-stick-pad" id="tankMovePad" aria-label="Kjør stridsvogn">
+          <div class="ctrl-stick-ring"></div>
+          <svg viewBox="0 0 120 120" class="ctrl-stick-guides" aria-hidden="true">
+            <path d="M60 12l-6 10h12zM60 108l-6-10h12zM12 60l10-6v12zM108 60l-10-6v12z" fill="currentColor" opacity="0.45" />
+          </svg>
+          <div class="ctrl-stick-knob is-drive" id="tankMoveKnob">
+            <svg viewBox="0 0 24 24" class="ctrl-stick-icon" aria-hidden="true">
+              <path d="M12 4l4 6H8l4-6zm0 16l-4-6h8l-4 6z" fill="currentColor" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="ctrl-right-zone ctrl-tank-right">
+        <div class="ctrl-tank-actions">
+          <div class="ctrl-stick-pad is-aim" id="tankAimPad" aria-label="Sikt med tårn">
+            <div class="ctrl-stick-ring is-aim"></div>
+            <svg viewBox="0 0 120 120" class="ctrl-stick-guides" aria-hidden="true">
+              <circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="2" opacity="0.35" stroke-dasharray="5 5" />
+              <line x1="60" y1="16" x2="60" y2="34" stroke="currentColor" stroke-width="2.5" opacity="0.55" />
+              <line x1="60" y1="86" x2="60" y2="104" stroke="currentColor" stroke-width="2.5" opacity="0.55" />
+              <line x1="16" y1="60" x2="34" y2="60" stroke="currentColor" stroke-width="2.5" opacity="0.55" />
+              <line x1="86" y1="60" x2="104" y2="60" stroke="currentColor" stroke-width="2.5" opacity="0.55" />
+            </svg>
+            <div class="ctrl-stick-knob is-aim" id="tankAimKnob">
+              <svg viewBox="0 0 24 24" class="ctrl-stick-icon" aria-hidden="true">
+                <circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.4" />
+                <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="ctrl-tank-btns">
+            <button type="button" class="ctrl-tank-fire-btn" id="btnTankFire" aria-label="Skyt">
+              <svg viewBox="0 0 48 48" class="ctrl-pad-icon" aria-hidden="true">
+                <circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="3.6" />
+                <line x1="24" y1="4" x2="24" y2="16" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+                <line x1="24" y1="32" x2="24" y2="44" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+                <line x1="4" y1="24" x2="16" y2="24" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+                <line x1="32" y1="24" x2="44" y2="24" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+                <circle cx="24" cy="24" r="4.2" fill="currentColor" />
+              </svg>
+            </button>
+            <button type="button" class="ctrl-tank-align-btn" id="btnTankAlign" aria-label="Sentrer tårn" title="Sentrer tårn">
+              <svg viewBox="0 0 32 32" class="ctrl-look-icon" aria-hidden="true">
+                <path d="M16 5v22M5 16h22" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity="0.55" />
+                <path d="M16 7l5 7H11l5-7z" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <!-- COMPACT SETTINGS MODAL (lives inside #viewWheel so it stays upright when rotated) -->
     <div class="ctrl-settings-modal hidden" id="ctrlSettingsModal" role="dialog" aria-modal="true" aria-label="Kontrollinnstillinger">
       <div class="ctrl-settings-card">
@@ -193,7 +289,7 @@
     </div>
   </div>
 
-  <script src="controller.js?v=2.0"></script>
+  <script src="controller.js?v=3.0"></script>
 </body>
 
 </html>

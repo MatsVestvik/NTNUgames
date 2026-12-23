@@ -505,6 +505,7 @@
     },
 
     leaveToLounge(options = {}) {
+      this.stopHostFollower();
       const sess = this.getSession();
       const code = options.roomCode || sess.roomCode;
       const pid = options.playerId || sess.playerId;
@@ -521,6 +522,9 @@
           sessionStorage.setItem("party_just_left", code);
           sessionStorage.setItem("party_room_code", code);
           if (pid) sessionStorage.setItem("party_player_id", pid);
+          if (!hostToken && this._follower && typeof this._follower.lastLaunchSeq === "number") {
+            sessionStorage.setItem("party_dismissed_launch_seq", String(this._follower.lastLaunchSeq));
+          }
         } catch (_) {}
 
         try {
@@ -537,6 +541,106 @@
       }
 
       window.location.replace("/");
+    },
+
+    _follower: null,
+
+    stopHostFollower() {
+      if (this._follower && this._follower.timer) {
+        clearInterval(this._follower.timer);
+      }
+      this._follower = null;
+    },
+
+    startHostFollower(options = {}) {
+      const normalize = (g) => String(g || "").trim().toLowerCase().replace(/-/g, "_");
+      const sess = this.getSession();
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = (params.get("room") || params.get("code") || "").trim().toUpperCase();
+      const roomCode = (options.roomCode || urlRoom || "").trim().toUpperCase();
+      const playerId = (options.playerId || sess.playerId || "").trim();
+      const currentGameId = normalize(options.gameId || detectGameId());
+
+      if (!roomCode || !currentGameId || currentGameId === "party" || currentGameId === "hub" || currentGameId === "quizshow") {
+        return false;
+      }
+      if (this._follower && this._follower.roomCode === roomCode && this._follower.currentGameId === currentGameId) {
+        return true;
+      }
+      this.stopHostFollower();
+
+      const fState = {
+        roomCode,
+        playerId,
+        currentGameId,
+        lastLaunchSeq: null,
+        lastLoungeSeq: null,
+        sawActiveGame: false,
+        nullStrikes: 0,
+        redirecting: false,
+        timer: null,
+      };
+      this._follower = fState;
+
+      const pollHost = async () => {
+        if (fState.redirecting || this._follower !== fState) return;
+        try {
+          const url = `/api/party/state?code=${encodeURIComponent(roomCode)}&playerId=${encodeURIComponent(playerId)}`;
+          const resp = await fetch(url, { cache: "no-store" });
+          if (!resp.ok) return;
+          const data = await resp.json();
+          if (!data || !data.ok || this._follower !== fState || fState.redirecting) return;
+
+          if (data.kicked) {
+            fState.redirecting = true;
+            this.stopHostFollower();
+            window.location.replace("/");
+            return;
+          }
+
+          const remoteGame = data.currentGame ? normalize(data.currentGame) : null;
+          const launchSeq = Number(data.launchSeq || 0);
+          const loungeSeq = Number(data.loungeSeq || 0);
+
+          if (fState.lastLaunchSeq === null) fState.lastLaunchSeq = launchSeq;
+          if (fState.lastLoungeSeq === null) fState.lastLoungeSeq = loungeSeq;
+
+          if (remoteGame) {
+            fState.nullStrikes = 0;
+            if (remoteGame === currentGameId) {
+              fState.sawActiveGame = true;
+              fState.lastLaunchSeq = launchSeq;
+            } else if (data.gameUrl) {
+              // Host switched the whole party to another game!
+              fState.redirecting = true;
+              this.stopHostFollower();
+              try {
+                sessionStorage.removeItem("party_just_left");
+                sessionStorage.removeItem("party_dismissed_launch_seq");
+              } catch (_) {}
+              window.location.replace(data.gameUrl);
+              return;
+            }
+          } else {
+            fState.nullStrikes += 1;
+            if (loungeSeq > fState.lastLoungeSeq || fState.sawActiveGame || fState.nullStrikes >= 2) {
+              fState.redirecting = true;
+              this.stopHostFollower();
+              try {
+                sessionStorage.removeItem("party_just_left");
+                sessionStorage.removeItem("party_dismissed_launch_seq");
+                sessionStorage.setItem("party_room_code", roomCode);
+                if (playerId) sessionStorage.setItem("party_player_id", playerId);
+              } catch (_) {}
+              window.location.replace(`/party/?room=${encodeURIComponent(roomCode)}&player=${encodeURIComponent(playerId)}`);
+            }
+          }
+        } catch (_) {}
+      };
+
+      fState.timer = setInterval(pollHost, 1200);
+      pollHost();
+      return true;
     },
 
     leaveParty(options = {}) {
@@ -647,6 +751,9 @@
 
     // 4. Initialize tab switching
     initTabs();
+
+    // 5. Auto-follow host when inside any party game loaded with ?room=
+    PartyBridge.startHostFollower();
   }
 
   if (document.readyState === "loading") {

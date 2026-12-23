@@ -383,7 +383,7 @@
     if (!g) return;
     updateTimerLine(g.timeLeft, g.phaseDuration);
 
-    const key = `j:${g.phase}:${g.isController}:${g.isBuzzed}:${g.canBuzz}:${g.hasAttempted}:${g.activeClue?.tileKey || ""}:${g.final?.hasWagered}:${g.final?.hasAnswered}:${g.reveal?.winnerId || ""}:${g.reveal?.correct}:${g.reveal?.delta}:${(g.board || []).map((c) => c.tiles.map((t) => (t.used ? 1 : 0)).join("")).join("|")}`;
+    const key = `j:${g.phase}:${g.isController}:${g.isBuzzed}:${g.isPickerTurn}:${g.nextControllerId || ""}:${g.canBuzz}:${g.hasAttempted}:${g.activeClue?.tileKey || ""}:${g.final?.hasWagered}:${g.final?.hasAnswered}:${g.reveal?.winnerId || ""}:${g.reveal?.correct}:${g.reveal?.delta}:${(g.board || []).map((c) => c.tiles.map((t) => (t.used ? 1 : 0)).join("")).join("|")}`;
     if (key === app.lastKey) return;
     app.lastKey = key;
 
@@ -419,11 +419,17 @@
           });
         });
       } else {
+        const nextHint =
+          g.nextControllerId === st.me.id
+            ? "Du har neste tur til å velge rute!"
+            : g.nextControllerName
+              ? `Neste tur: ${esc(g.nextControllerName)}`
+              : "Gjør deg klar!";
         el.qpMain.innerHTML = `
           <div class="qp-card">
             <div class="qp-kicker">Jeopardy</div>
             <div class="qp-title">${esc(g.controllerName || "Spiller")} velger rute</div>
-            <div class="qp-subtitle">Gjør tommelen klar på buzzeren!</div>
+            <div class="qp-subtitle">${nextHint}</div>
           </div>
         `;
       }
@@ -443,17 +449,22 @@
       el.qpMain.innerHTML = `
         <div class="qp-card">
           <div class="qp-kicker">${esc(g.activeClue?.categoryName || "")} • ${g.activeClue?.value || 0}p</div>
-          <div class="qp-title">Les spørsmålet på skjermen!</div>
+          <div class="qp-title">${g.isController ? "Les spørsmålet – du svarer først!" : `Les spørsmålet – ${esc(g.controllerName || "Spiller")} svarer først`}</div>
+          ${g.activeClue?.question ? `<div class="qp-subtitle" style="color:#14151a;font-weight:800;">${esc(g.activeClue.question)}</div>` : ""}
           <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
+          ${st.me.isVip ? `<button type="button" class="qp-btn-primary" id="btnVipStartAnswer">Start svar nå →</button>` : ""}
         </div>
       `;
+      const btnStart = document.getElementById("btnVipStartAnswer");
+      if (btnStart) btnStart.addEventListener("click", () => sendAction("next"));
       return;
     }
 
     if (g.phase === "buzzing") {
       if (g.canBuzz) {
         el.qpMain.innerHTML = `
-          <div class="qp-kicker">${esc(g.activeClue?.categoryName || "")} • ${g.activeClue?.value || 0}p</div>
+          <div class="qp-kicker">STJEL! • ${esc(g.activeClue?.categoryName || "")} • ${g.activeClue?.value || 0}p</div>
+          ${g.activeClue?.question ? `<div class="qp-subtitle" style="color:#14151a;font-weight:800;margin-bottom:0.5rem;">${esc(g.activeClue.question)}</div>` : ""}
           <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
           <button type="button" class="qp-buzz-btn" id="btnBuzz">BUZZ!</button>
         `;
@@ -474,9 +485,18 @@
 
     if (g.phase === "answering") {
       if (g.isBuzzed && g.activeClue) {
-        renderAnswerPad(g.activeClue, g.answerMode, `Ditt svar • ${g.activeClue.value}p`);
+        renderAnswerPad(
+          g.activeClue,
+          g.answerMode,
+          g.isPickerTurn ? `Din tur • ${g.activeClue.value}p` : `Stjelesjanse • ${g.activeClue.value}p`
+        );
       } else {
-        el.qpMain.innerHTML = `<div class="qp-card"><div class="qp-kicker">Buzzed!</div><div class="qp-title">${esc(g.buzzedPlayerName || "Spiller")} svarer…</div></div>`;
+        const kicker = g.isPickerTurn ? "Svarer først" : "Stjelesjanse!";
+        const sub =
+          g.isPickerTurn && !g.activeClue?.dailyDouble
+            ? `<div class="qp-subtitle">Bommer de, åpnes buzzeren for å stjele!</div>`
+            : "";
+        el.qpMain.innerHTML = `<div class="qp-card"><div class="qp-kicker">${kicker}</div><div class="qp-title">${esc(g.buzzedPlayerName || "Spiller")} svarer…</div>${sub}</div>`;
       }
       return;
     }
@@ -499,6 +519,7 @@
           <div class="qp-result-badge ${cls}">${esc(txt)}</div>
           <div class="qp-subtitle">Fasit</div>
           <div class="qp-title">${esc(rv.answer)}</div>
+          ${g.remainingTiles > 0 && g.nextControllerName ? `<div class="qp-subtitle">${g.nextControllerId === st.me.id ? "Du velger rute neste gang!" : `Neste tur: ${esc(g.nextControllerName)}`}</div>` : ""}
           ${st.me.isVip ? `<button type="button" class="qp-btn-primary" id="btnVipNext">Neste →</button>` : ""}
         </div>
       `;

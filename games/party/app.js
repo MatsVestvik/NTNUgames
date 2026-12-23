@@ -539,18 +539,24 @@
             }
           }
 
-          // Check if active game was launched!
-          // Only redirect if this player has not yet returned to the lounge (!meIsReady)
-          // and has not explicitly left this game session.
-          const justLeft = sessionStorage.getItem("party_just_left");
+          // Follow the host immediately whenever a new game is launched (unless this guest
+          // explicitly left this exact launchSeq early and is waiting for the next launch).
+          const dismissedSeq = Number(sessionStorage.getItem("party_dismissed_launch_seq") || 0);
+          const launchSeq = Number(data.launchSeq || 0);
           if (!data.currentGame) {
             sessionStorage.removeItem("party_just_left");
+            sessionStorage.removeItem("party_dismissed_launch_seq");
           }
 
-          const meIsReady = Boolean(data.me && data.me.isReady);
-          const shouldRedirectToGame = Boolean(data.currentGame && !meIsReady && justLeft !== state.roomCode);
+          const shouldRedirectToGame = Boolean(
+            data.currentGame
+            && data.gameUrl
+            && (!dismissedSeq || launchSeq > dismissedSeq)
+          );
 
-          if (shouldRedirectToGame && data.gameUrl) {
+          if (shouldRedirectToGame) {
+            sessionStorage.removeItem("party_dismissed_launch_seq");
+            sessionStorage.removeItem("party_just_left");
             window.location.href = data.gameUrl;
             return;
           }
@@ -637,32 +643,25 @@
 
     // Render players grid only if players list changed
     const effectiveMeAvatar = state.avatar || (me ? me.avatar : "");
-    const playersKey = JSON.stringify((room.players || []).map(p => [p.id, p.name, p.color, (p.id === state.playerId ? effectiveMeAvatar : p.avatar), p.isHost, p.isReady]));
+    const playersKey = JSON.stringify((room.players || []).map(p => [p.id, p.name, p.color, (p.id === state.playerId ? effectiveMeAvatar : p.avatar), p.isHost, Boolean(p.phoneConnected)]));
     if (state.lastPlayersKey !== playersKey) {
       state.lastPlayersKey = playersKey;
       el.playersGrid.innerHTML = "";
       (room.players || []).forEach((p) => {
         const isMe = p.id === state.playerId;
         const canKick = state.isHost && !isMe && !p.isHost;
-        const isReady = Boolean(p.isReady);
+        const hasPhone = Boolean(p.phoneConnected);
         const playerAvatar = (isMe && state.avatar) ? state.avatar : p.avatar;
         const tile = document.createElement("div");
-        tile.className = `player-tile ${p.isHost ? "is-host" : ""} ${isMe ? "is-me" : ""} ${isReady ? "is-ready" : "is-not-ready"}`;
+        tile.className = `player-tile ${p.isHost ? "is-host" : ""} ${isMe ? "is-me" : ""}`;
         tile.innerHTML = `
           ${p.isHost ? '<span class="player-crown-badge">VERT</span>' : ''}
           ${isMe ? '<span class="player-me-badge">DEG</span>' : ''}
           ${canKick ? `<button type="button" class="player-kick-btn" title="Fjern ${escapeHtml(p.name)} fra rommet" aria-label="Fjern ${escapeHtml(p.name)}">✕</button>` : ''}
           <div class="player-avatar-wrap">${renderAvatarHtml(playerAvatar)}</div>
           <div class="player-name-text">${escapeHtml(p.name)}</div>
-          <span class="player-ready-pill ${isReady ? 'is-ready' : 'is-not-ready'}">${isReady ? 'KLAR' : 'IKKE KLAR'}</span>
+          ${hasPhone ? '<span class="player-phone-badge">MOBIL</span>' : ''}
         `;
-        if (isMe) {
-          tile.style.cursor = "pointer";
-          tile.title = isReady ? "Du er klar! Klikk for å sette som ikke klar" : "Du er ikke klar! Klikk for å bli klar";
-          tile.addEventListener("click", () => toggleReady(!isReady));
-        } else {
-          tile.title = `${p.name} er ${isReady ? 'klar' : 'ikke klar'}`;
-        }
         if (canKick) {
           const kickBtn = tile.querySelector(".player-kick-btn");
           if (kickBtn) {
@@ -747,20 +746,13 @@
         if (card.dataset.allReady !== readyVal) card.dataset.allReady = readyVal;
 
         if (badge) {
-          if (!allReady) {
-            const badgeMsg = `Venter på retur (${readyCount}/${totalCount})`;
-            if (badge.textContent !== badgeMsg) badge.textContent = badgeMsg;
-            if (badge.className !== "lg-card-badge badge-waiting") badge.className = "lg-card-badge badge-waiting";
-            const titleMsg = `Venter på at alle spillere er klare i party-loungen (${readyCount}/${totalCount})`;
-            if (card.title !== titleMsg) card.title = titleMsg;
-          } else {
-            const badgeMsg = isHost ? "Trykk for å starte" : (badge.dataset.origText || "Klar til spill");
-            if (badge.textContent !== badgeMsg) badge.textContent = badgeMsg;
-            if (badge.className !== "lg-card-badge badge-ready") badge.className = "lg-card-badge badge-ready";
-            const titleMsg = isHost ? "Trykk for å starte dette spillet for hele rommet" : "Venter på at verten starter spillet";
-            if (card.title !== titleMsg) card.title = titleMsg;
-          }
+          const badgeMsg = isHost ? "Start" : (badge.dataset.origText || "Klar");
+          if (badge.textContent !== badgeMsg) badge.textContent = badgeMsg;
+          if (badge.className !== "lg-card-badge badge-ready") badge.className = "lg-card-badge badge-ready";
+          const titleMsg = isHost ? "Trykk for å starte dette spillet for hele rommet" : "Følger verten automatisk";
+          if (card.title !== titleMsg) card.title = titleMsg;
         }
+        if (card.dataset.allReady !== "true") card.dataset.allReady = "true";
         enabledCards.push(card);
       }
     });
@@ -925,11 +917,6 @@
       if (card.classList.contains("disabled-playable")) {
         const minPlayers = card.dataset.minPlayers || "2";
         showToast(`Dette spillet krever minst ${minPlayers} spillere.`);
-        return;
-      }
-
-      if (card.dataset.allReady === "false") {
-        showToast("Venter på at alle spillere er klare i party-loungen.");
         return;
       }
 

@@ -45,6 +45,9 @@
       </div>
 
       <div class="header-right">
+        <button type="button" class="btn-leave-room hidden" id="btnTsPhonePair" title="Koble til mobilkontroller" style="background:rgba(245,158,11,0.18);border-color:rgba(251,191,36,0.5);color:#fde68a;">
+          Mobilratt
+        </button>
         <button type="button" class="icon-btn" id="btnAudioToggle" title="Skru av/på lydeffekter" aria-label="Lyd">
           <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -528,12 +531,37 @@
         </div>
       </div>
     </div>
+    <div class="modal-backdrop hidden" id="modalTsPhonePair" role="dialog" aria-modal="true" style="z-index: 98;">
+      <div class="podium-modal-card" style="max-width:410px;text-align:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+          <h3 style="margin:0;font-size:1.1rem;">Koble til mobilratt</h3>
+          <button type="button" class="secondary-btn" id="btnCloseTsPhone" style="padding:0.3rem 0.7rem;font-size:0.8rem;">Lukk</button>
+        </div>
+        <p style="margin:0 0 0.85rem;font-size:0.84rem;color:#94a3b8;line-height:1.4;">Skann QR-koden med mobilen (samme Wi-Fi). Kontrolleren følger partyet automatisk mellom F1, Turbosladd og Stridsvogn.</p>
+        <div id="tsPhoneQrWrap" style="display:flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;padding:0.75rem;margin:0 auto 0.85rem;width:fit-content;color:#0f172a;font-weight:700;">Laster QR…</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;margin-bottom:0.7rem;">
+          <div style="padding:0.5rem;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);">
+            <div style="font-size:0.68rem;color:#94a3b8;font-weight:700;">KODE</div>
+            <strong id="tsPhonePairCode" style="font-size:1.2rem;letter-spacing:0.12em;color:#facc15;">----</strong>
+          </div>
+          <div style="padding:0.5rem;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);">
+            <div style="font-size:0.68rem;color:#94a3b8;font-weight:700;">STATUS</div>
+            <strong id="tsPhoneModalStatus" style="font-size:0.86rem;color:#fbbf24;">Venter…</strong>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.45rem;">
+          <input type="text" id="tsPhonePairUrl" readonly style="flex:1;min-width:0;padding:0.42rem 0.6rem;border-radius:8px;background:#020617;border:1px solid rgba(148,163,184,0.28);color:#cbd5e1;font-size:0.76rem;" />
+          <button type="button" class="secondary-btn" id="btnCopyTsPhoneUrl" style="padding:0.4rem 0.7rem;font-size:0.78rem;">Kopier</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="/parallax-bg.js?v=2.3"></script>
   <script src="/character/character-creator.js"></script>
-  <script src="/game-lobby.js"></script>
-  <script src="app.js?v=3.4"></script>
+  <script src="/qr.js?v=1.0"></script>
+  <script src="/game-lobby.js?v=2.0"></script>
+  <script src="app.js?v=3.5"></script>
 </body>
 
 </html>

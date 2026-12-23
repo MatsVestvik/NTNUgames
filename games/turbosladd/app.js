@@ -547,6 +547,9 @@
     particles: [],
 
     keys: { up: false, down: false, left: false, right: false },
+    phoneConnected: false,
+    phoneInput: null,
+    phonePollTimer: null,
 
     animFrameId: null,
     syncTimerId: null,
@@ -2835,15 +2838,20 @@
           state.car2.brakeInput = 0;
           state.car2.steerInput = 0;
         } else {
-          // Player 1 inputs (WASD for LEFT screen)
+          // Player 1 inputs (WASD + optional mobile controller for LEFT screen)
           if (state.car1.finished) {
             state.car1.accelInput = 0;
             state.car1.brakeInput = 0;
             state.car1.steerInput = 0;
           } else {
-            state.car1.accelInput = state.keysP1.up ? 1 : 0;
-            state.car1.brakeInput = state.keysP1.down ? 1 : 0;
-            state.car1.steerInput = (state.keysP1.right ? 1 : 0) - (state.keysP1.left ? 1 : 0);
+            const ph = (state.phoneConnected && state.phoneInput) ? state.phoneInput : null;
+            const kbUp = state.keysP1.up ? 1 : 0;
+            const kbDn = state.keysP1.down ? 1 : 0;
+            const kbSt = (state.keysP1.right ? 1 : 0) - (state.keysP1.left ? 1 : 0);
+            state.car1.accelInput = Math.max(kbUp, ph ? Number(ph.throttle || 0) : 0);
+            state.car1.brakeInput = Math.max(kbDn, ph ? Number(ph.brake || 0) : 0);
+            const phSt = ph ? Number(ph.steer || 0) : 0;
+            state.car1.steerInput = Math.abs(kbSt) > Math.abs(phSt) ? kbSt : phSt;
           }
 
           // Player 2 inputs (Arrows for RIGHT screen)
@@ -3000,14 +3008,22 @@
           state.myCar.brakeInput = 0;
           state.myCar.steerInput = 0;
         } else if (!state.isGaragePhase && state.roomStatus === "racing") {
-          state.myCar.accelInput = state.keys.up ? 1 : 0;
-          state.myCar.brakeInput = state.keys.down ? 1 : 0;
-          state.myCar.steerInput = (state.keys.right ? 1 : 0) - (state.keys.left ? 1 : 0);
+          const ph = (state.phoneConnected && state.phoneInput) ? state.phoneInput : null;
+          const kbUp = state.keys.up ? 1 : 0;
+          const kbDn = state.keys.down ? 1 : 0;
+          const kbSt = (state.keys.right ? 1 : 0) - (state.keys.left ? 1 : 0);
+          state.myCar.accelInput = Math.max(kbUp, ph ? Number(ph.throttle || 0) : 0);
+          state.myCar.brakeInput = Math.max(kbDn, ph ? Number(ph.brake || 0) : 0);
+          const phSt = ph ? Number(ph.steer || 0) : 0;
+          state.myCar.steerInput = Math.abs(kbSt) > Math.abs(phSt) ? kbSt : phSt;
         } else if (state.roomStatus === "countdown") {
           // Allow steering & wheel angling before green flag
+          const ph = (state.phoneConnected && state.phoneInput) ? state.phoneInput : null;
+          const kbSt = (state.keys.right ? 1 : 0) - (state.keys.left ? 1 : 0);
+          const phSt = ph ? Number(ph.steer || 0) : 0;
           state.myCar.accelInput = 0;
           state.myCar.brakeInput = 0;
-          state.myCar.steerInput = (state.keys.right ? 1 : 0) - (state.keys.left ? 1 : 0);
+          state.myCar.steerInput = Math.abs(kbSt) > Math.abs(phSt) ? kbSt : phSt;
         } else {
           state.myCar.accelInput = 0;
           state.myCar.brakeInput = 0;
@@ -3198,6 +3214,7 @@
             vy: state.myCar.vy,
             speed: state.myCar.speed,
             isDrifting: state.myCar.isDrifting,
+            driftCharge: Math.round((state.myCar.driftBoostCharge || 0) * 100),
             lap: state.myCar.lap,
             checkpoint: state.myCar.checkpoint,
             finished: state.myCar.finished,
@@ -4596,11 +4613,97 @@
       showView("lobby");
     }
 
+    function stopPhonePolling() {
+      if (state.phonePollTimer) {
+        clearInterval(state.phonePollTimer);
+        state.phonePollTimer = null;
+      }
+    }
+
+    function updateTsPhoneUi(connected) {
+      state.phoneConnected = Boolean(connected);
+      const btn = document.getElementById("btnTsPhonePair");
+      const statusEl = document.getElementById("tsPhoneModalStatus");
+      if (btn) {
+        btn.classList.toggle("hidden", !(state.roomCode && state.playerId));
+        btn.textContent = state.phoneConnected ? "Mobilratt klar" : "Mobilratt";
+        btn.style.background = state.phoneConnected ? "rgba(16,185,129,0.22)" : "rgba(245,158,11,0.18)";
+        btn.style.borderColor = state.phoneConnected ? "rgba(52,211,153,0.6)" : "rgba(251,191,36,0.5)";
+        btn.style.color = state.phoneConnected ? "#6ee7b7" : "#fde68a";
+      }
+      if (statusEl) {
+        statusEl.textContent = state.phoneConnected ? "Tilkoblet!" : "Venter på telefon…";
+        statusEl.style.color = state.phoneConnected ? "#34d399" : "#fbbf24";
+      }
+    }
+
+    function startPhonePolling() {
+      if (state.phonePollTimer || !state.roomCode || !state.playerId) return;
+      updateTsPhoneUi(state.phoneConnected);
+      let inFlight = false;
+      state.phonePollTimer = setInterval(async () => {
+        if (inFlight || !state.roomCode || !state.playerId) return;
+        inFlight = true;
+        try {
+          const r = await fetch(`/api/f1/controller/poll?room=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.playerId)}`, { cache: "no-store" });
+          const d = await r.json();
+          if (d && d.ok) {
+            state.phoneInput = d.input || null;
+            if (Boolean(d.connected) !== state.phoneConnected) updateTsPhoneUi(Boolean(d.connected));
+          }
+        } catch (_) {} finally {
+          inFlight = false;
+        }
+      }, 45);
+    }
+
+    const btnTsPhone = document.getElementById("btnTsPhonePair");
+    const modalTsPhone = document.getElementById("modalTsPhonePair");
+    if (btnTsPhone && modalTsPhone) {
+      btnTsPhone.addEventListener("click", async () => {
+        if (!state.roomCode || !state.playerId) return;
+        modalTsPhone.classList.remove("hidden");
+        const qrWrap = document.getElementById("tsPhoneQrWrap");
+        const codeEl = document.getElementById("tsPhonePairCode");
+        const urlEl = document.getElementById("tsPhonePairUrl");
+        if (qrWrap) qrWrap.textContent = "Laster QR…";
+        try {
+          const r = await fetch("/api/f1/controller/create-pair", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId, playerName: state.driverName || "Sjåfør" }),
+          });
+          const d = await r.json();
+          if (d && d.ok) {
+            const loc = window.location;
+            const isLocal = loc.hostname === "localhost" || loc.hostname === "127.0.0.1" || loc.hostname === "0.0.0.0";
+            const host = (isLocal && d.lanIp) ? d.lanIp : loc.hostname;
+            const portPart = loc.port ? `:${loc.port}` : "";
+            const url = `${loc.protocol}//${host}${portPart}/f1/controller.html?pair=${encodeURIComponent(d.pairCode)}`;
+            if (codeEl) codeEl.textContent = d.pairCode;
+            if (urlEl) urlEl.value = url;
+            if (qrWrap && window.NTNUGamesQR) qrWrap.innerHTML = window.NTNUGamesQR.renderSvg(url, 180);
+            updateTsPhoneUi(Boolean(d.connected));
+          }
+        } catch (_) {}
+      });
+      document.getElementById("btnCloseTsPhone")?.addEventListener("click", () => modalTsPhone.classList.add("hidden"));
+      modalTsPhone.addEventListener("click", (e) => { if (e.target === modalTsPhone) modalTsPhone.classList.add("hidden"); });
+      document.getElementById("btnCopyTsPhoneUrl")?.addEventListener("click", () => {
+        const val = document.getElementById("tsPhonePairUrl")?.value;
+        if (val) navigator.clipboard?.writeText(val).catch(() => {});
+      });
+    }
+
     if (el.btnHeaderLeave) {
       el.btnHeaderLeave.addEventListener("click", () => {
+        stopPhonePolling();
         handleForfeitAndLeave();
       });
     }
+
+    window.__tsStartPhonePolling = startPhonePolling;
+    window.__tsStopPhonePolling = stopPhonePolling;
 
     if (el.btnHeaderBack) {
       el.btnHeaderBack.addEventListener("click", (e) => {
@@ -4723,9 +4826,11 @@
           }
 
           if (data.status === "countdown" || data.status === "racing") {
+            if (window.__tsStartPhonePolling) window.__tsStartPhonePolling();
             launchOnlineRace(data);
             return;
           } else if (data.status === "lobby") {
+            if (window.__tsStartPhonePolling) window.__tsStartPhonePolling();
             launchOnlineRace(data);
             return;
           } else {

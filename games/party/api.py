@@ -303,6 +303,8 @@ class PartyRoom:
         self.game_state: Dict[str, Any] = {}
         self.players: Dict[str, Dict[str, Any]] = {}
         self.kicked_players: set = set()
+        self.launch_seq: int = 0
+        self.lounge_seq: int = 0
         self.version = 1
         self.lock = threading.RLock()
 
@@ -346,8 +348,19 @@ class PartyRoom:
             elif self.current_game == "fargekoden":
                 self._tick_fargekoden()
 
+            try:
+                from games.f1.controller import KartControllerHub as _KCH
+            except Exception:
+                _KCH = None
+
             players_list = []
             for p in self.players.values():
+                p_phone_conn = False
+                if _KCH is not None:
+                    try:
+                        p_phone_conn = _KCH.is_connected(self.code, p["id"])
+                    except Exception:
+                        p_phone_conn = False
                 players_list.append({
                     "id": p["id"],
                     "name": p["name"],
@@ -355,6 +368,7 @@ class PartyRoom:
                     "color": p["color"],
                     "isHost": p["is_host"],
                     "isReady": p["is_ready"],
+                    "phoneConnected": p_phone_conn,
                     "score": p["score"],
                     "lives": p["lives"],
                     "eliminated": p["eliminated"],
@@ -380,10 +394,6 @@ class PartyRoom:
                             s_room._tick_clock()
                             effective_game_state["status"] = s_room.status
                             effective_game_state["resultReason"] = s_room.result_reason
-                            if s_room.status == "finished":
-                                self.current_game = None
-                                self.game_state = {}
-                                self.bump()
                 except Exception as s_err:
                     print("Error checking sjakk room state in party:", s_err)
             elif self.current_game == "korridorer":
@@ -396,10 +406,6 @@ class PartyRoom:
                         with k_room.lock:
                             effective_game_state["status"] = k_room.status
                             effective_game_state["winner"] = k_room.winner
-                            if k_room.status == "finished":
-                                self.current_game = None
-                                self.game_state = {}
-                                self.bump()
                 except Exception as k_err:
                     print("Error checking korridorer room state in party:", k_err)
             elif self.current_game == "wavelength":
@@ -431,10 +437,6 @@ class PartyRoom:
                                 ts_p = ts_room.players.get(client_player_id)
                                 if ts_p and (ts_p.get("left") or ts_p.get("forfeit")):
                                     effective_game_state["my_status"] = "left"
-                            if ts_room.status == "finished":
-                                self.current_game = None
-                                self.game_state = {}
-                                self.bump()
                 except Exception as t_err:
                     print("Error checking turbosladd room state in party:", t_err)
             elif self.current_game == "kuleregn":
@@ -450,10 +452,6 @@ class PartyRoom:
                                 kr_p = kr_room.players.get(client_player_id)
                                 if kr_p and (kr_p.get("left") or kr_p.get("forfeit")):
                                     effective_game_state["my_status"] = "left"
-                            if kr_room.status == "finished":
-                                self.current_game = None
-                                self.game_state = {}
-                                self.bump()
                 except Exception as k_err:
                     print("Error checking kuleregn room state in party:", k_err)
             elif self.current_game == "f1":
@@ -469,13 +467,15 @@ class PartyRoom:
                                 kk_p = kk_room.players.get(client_player_id)
                                 if kk_p and kk_p.get("left"):
                                     effective_game_state["my_status"] = "left"
-                            if kk_room.status in ("finished", "returned"):
+                            if kk_room.status == "returned":
                                 self.current_game = None
                                 self.game_state = {}
+                                self.lounge_seq += 1
                                 self.bump()
                     else:
                         self.current_game = None
                         self.game_state = {}
+                        self.lounge_seq += 1
                         self.bump()
                 except Exception as k_err:
                     print("Error checking f1 room state in party:", k_err)
@@ -487,10 +487,6 @@ class PartyRoom:
                         vk_room = vk_rooms.get(self.code)
                     if vk_room:
                         effective_game_state["status"] = vk_room.status
-                        if vk_room.status == "finished":
-                            self.current_game = None
-                            self.game_state = {}
-                            self.bump()
                 except Exception as v_err:
                     print("Error checking verdenskart room state in party:", v_err)
             else:
@@ -519,7 +515,10 @@ class PartyRoom:
                 "hostId": self.host_id,
                 "hostToken": self.host_token if is_host_client else None,
                 "currentGame": self.current_game,
+                "currentGameName": PARTY_REGISTRY[self.current_game]["name"] if (self.current_game and self.current_game in PARTY_REGISTRY) else None,
                 "gameUrl": game_url,
+                "launchSeq": self.launch_seq,
+                "loungeSeq": self.lounge_seq,
                 "allReady": all_ready,
                 "version": self.version,
                 "players": players_list,
@@ -2738,6 +2737,7 @@ class PartyAPI:
                             cleanup_external_game_session(code, current_game)
                             room.current_game = None
                             room.game_state = {}
+                            room.lounge_seq += 1
                             for p in room.players.values():
                                 p["is_ready"] = True
                                 p["in_game"] = False
@@ -2777,6 +2777,7 @@ class PartyAPI:
                     cleanup_external_game_session(code, room.current_game)
                     room.current_game = None
                     room.game_state = {}
+                    room.lounge_seq += 1
                     for p in room.players.values():
                         p["is_ready"] = True
                         p["in_game"] = False
@@ -2794,16 +2795,9 @@ class PartyAPI:
                 if len(room.players) < min_req:
                     return 400, {"ok": False, "error": f"{reg_info['name']} krever minst {min_req} spillere i rommet."}
 
-                # Check if all players in party room have returned to lounge
-                not_ready = [p["name"] for p in room.players.values() if not p.get("is_ready", False)]
-                if not_ready:
-                    return 400, {
-                        "ok": False,
-                        "error": f"Kan ikke starte før alle har returnert til lobbyen. Venter på: {', '.join(not_ready)}"
-                    }
-
-                # Clean up previous external session if any
+                # Clean up previous external session if any — whole party follows the host immediately
                 cleanup_external_game_session(code, room.current_game)
+                room.launch_seq += 1
 
                 # Mark all players as in game now that the game begins
                 for p in room.players.values():
