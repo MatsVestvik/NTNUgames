@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "nat_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hva er verdens største nålevende dyr?",
       "answer": "Blåhval",
@@ -17,6 +18,7 @@
     },
     {
       "id": "nat_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilket landdyr er kjent som verdens raskeste sprinter?",
       "answer": "Gepard",
@@ -26,6 +28,7 @@
     },
     {
       "id": "nat_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvor mange hjerter har en åttearmet blekksprut?",
       "answer": "3",
@@ -35,6 +38,7 @@
     },
     {
       "id": "nat_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilket pattedyr er det eneste som faktisk kan fly aktivt?",
       "answer": "Flaggermus",
@@ -44,6 +48,7 @@
     },
     {
       "id": "nat_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken farge har huden til en isbjørn under den hvite pelsen?",
       "answer": "Svart",
@@ -53,6 +58,7 @@
     },
     {
       "id": "nat_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva kalles prosessen der planter bruker sollys til å omdanne CO₂ og vann til sukker og oksygen?",
       "answer": "Fotosyntese",
@@ -62,6 +68,7 @@
     },
     {
       "id": "nat_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hva heter verdens største korallrevsystem, som ligger utenfor kysten av Australia?",
       "answer": "Great Barrier Reef",
@@ -71,6 +78,7 @@
     },
     {
       "id": "nat_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken norsk fugleart er kjent for å reise lenger enn noe annet dyr i årlig migrasjon (mellom Arktis og Antarktis)?",
       "answer": "Rødnebbterne",
@@ -80,6 +88,7 @@
     },
     {
       "id": "nat_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hva kalles et av verdens mest hardføre mikroskopiske dyr som kan overleve både vakuum og ekstrem stråling?",
       "answer": "Bjørnedyr",
@@ -89,13 +98,213 @@
     },
     {
       "id": "nat_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken øygruppe i Stillehavet inspirerte Charles Darwin til å formulere evolusjonsteorien?",
       "answer": "Galápagosøyene",
       "accepted": ["Galápagosøyene", "Galapagosøyene", "Galapagos", "Galápagos"],
       "choices": ["Galápagosøyene", "Azorene", "Maldivene", "Svalbard"],
       "fact": "Darwin studerte blant annet nebbformene på ulike finkearter under reisen med HMS Beagle i 1835."
+    },
+    {
+      "id": "nat_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilket pattedyr har verdens lengste drektighetstid på rundt 22 måneder?",
+      "answer": "Afrikansk elefant",
+      "accepted": ["Afrikansk elefant", "Elefant"],
+      "choices": ["Afrikansk elefant", "Kaskelott", "Neshorn", "Hvalross"],
+      "fact": "En elefantkalv veier ofte rundt 100 kilo allerede ved fødselen og kan stå på beina etter bare noen få timer."
+    },
+    {
+      "id": "nat_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken gass utgjør omtrent 78 prosent av jordas atmosfære?",
+      "answer": "Nitrogen",
+      "accepted": ["Nitrogen", "N2"],
+      "choices": ["Nitrogen", "Oksygen", "Karbondioksid", "Argon"],
+      "fact": "Til sammenligning utgjør oksygen rundt 21 prosent, mens argon står for knapt én prosent."
+    },
+    {
+      "id": "nat_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilket landdyr er kjent for å ha verdens høyeste blodtrykk for å klare å pumpe blod helt opp til hjernen?",
+      "answer": "Sjiraff",
+      "accepted": ["Sjiraff", "Sjiraffen"],
+      "choices": ["Sjiraff", "Flodhest", "Neshorn", "Bison"],
+      "fact": "Sjiraffens hjerte kan veie over ti kilo og skaper et blodtrykk som er mer enn dobbelt så høyt som hos mennesker."
+    },
+    {
+      "id": "nat_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken gruppe virveldyr hører hvalhaien til?",
+      "answer": "Fisk",
+      "accepted": ["Fisk", "Bruskfisk", "Hai"],
+      "choices": ["Fisk", "Pattedyr", "Krypdyr", "Amfibium"],
+      "fact": "Hvalhaien er verdens største fisk og kan bli over 12 meter lang, selv om den bare lever av plankton og småfisk."
+    },
+    {
+      "id": "nat_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva heter verdens største nålevende gnager, som lever langs elver og våtmarker i Sør-Amerika?",
+      "answer": "Kapybara",
+      "accepted": ["Kapybara", "Capybara", "Flodsvin"],
+      "choices": ["Kapybara", "Bever", "Murmeldyr", "Chinchilla"],
+      "fact": "Kapybaraen kan veie opptil 65 kilo og er nært beslektet med marsvinet."
+    },
+    {
+      "id": "nat_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilket halvakvatisk, eggleggende pattedyr fra Australia er et av de få pattedyrene som også er giftige?",
+      "answer": "Nebbdyr",
+      "accepted": ["Nebbdyr", "Platypus"],
+      "choices": ["Nebbdyr", "Vombat", "Koala", "Tasmansk djevel"],
+      "fact": "Bare hann-nebbdyret har giftsporer på bakbeina, som det hovedsakelig bruker i kamp om territorium."
+    },
+    {
+      "id": "nat_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hva kalles den biologiske prosessen der dyr som sommerfugler og frosker gjennomgår en kraftig forvandling fra larve til voksen?",
+      "answer": "Metamorfose",
+      "accepted": ["Metamorfose", "Forvandling"],
+      "choices": ["Metamorfose", "Symbiose", "Ekkolokalisering", "Hibernasjon"],
+      "fact": "Under puppestadiet brytes nesten hele larvekroppen til en sommerfugl ned og bygges opp på nytt."
+    },
+    {
+      "id": "nat_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hva heter verdens største landlevende leddyr, kjent for å kunne klatre i palmer og knekke kokosnøtter?",
+      "answer": "Kokoskrabbe",
+      "accepted": ["Kokoskrabbe", "Røverkrabbe"],
+      "choices": ["Kokoskrabbe", "Goliathbille", "Keiserskorpion", "Tarantell"],
+      "fact": "Kokoskrabben er egentlig en stor eremittkreps og kan få et beinspenn på opptil én meter."
+    },
+    {
+      "id": "nat_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken slangeart er den eneste frittlevende giftslangen i Norge?",
+      "answer": "Hoggorm",
+      "accepted": ["Hoggorm", "Huggorm"],
+      "choices": ["Hoggorm", "Buorm", "Slettsnok", "Stålorm"],
+      "fact": "Hoggormen føder levende unger i stedet for å legge egg, noe som gjør at den klarer seg i et kjølig klima."
+    },
+    {
+      "id": "nat_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva heter verdens største nålevende øgle, som bare finnes vilt på noen få øyer i Indonesia?",
+      "answer": "Komodovaran",
+      "accepted": ["Komodovaran", "Komododrage", "Komodo-varan"],
+      "choices": ["Komodovaran", "Gilaøgle", "Grønn iguan", "Nilvaran"],
+      "fact": "Komodovaranen kan bli over tre meter lang og har giftkjertler i underkjeven som hjelper den å felle byttedyr."
+    },
+    {
+      "id": "nat_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilket spesialorgan bruker de fleste beinfisker for å regulere oppdriften i vannet?",
+      "answer": "Svømmeblære",
+      "accepted": ["Svømmeblære", "Svømmeblæra"],
+      "choices": ["Svømmeblære", "Gjellelokk", "Fettfinne", "Halefinne"],
+      "fact": "Haier mangler svømmeblære og bruker i stedet en stor, oljerik lever og stadig svømming for ikke å synke."
+    },
+    {
+      "id": "nat_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken slekt bartrær, som også plantes mye i Norge, feller nålene sine om høsten?",
+      "answer": "Lerk",
+      "accepted": ["Lerk", "Lerketre", "Europalerk"],
+      "choices": ["Lerk", "Einer", "Barlind", "Furu"],
+      "fact": "Før nålene faller av om høsten, skifter lerketreet farge til klart gyllengul."
+    },
+    {
+      "id": "nat_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hva kalles samlivet (symbiosen) mellom en sopp og plantens røtter som hjelper planten å ta opp vann og næringsstoffer?",
+      "answer": "Mykorrhiza",
+      "accepted": ["Mykorrhiza", "Sopprot"],
+      "choices": ["Mykorrhiza", "Lav", "Epifytt", "Rhizobium"],
+      "fact": "Over 80 prosent av alle landplanter danner mykorrhiza, og soppen får tilbake sukker fra plantens fotosyntese."
+    },
+    {
+      "id": "nat_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken ferskvannsdelfin fra Yangtze-elven i Kina ble på 2000-tallet erklært funksjonelt utryddet?",
+      "answer": "Baiji",
+      "accepted": ["Baiji", "Yangtzeelvedelfin", "Kinesisk elvedelfin"],
+      "choices": ["Baiji", "Vaquita", "Amazonasdelfin", "Irrawaddydelfin"],
+      "fact": "Baiji ble kalt «Yangtzes gudinne», men forurensning, skipstrafikk og overfiske gjorde at den forsvant fra elven."
+    },
+    {
+      "id": "nat_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken parasittisk planteart fra Sørøst-Asia danner verdens største enkeltblomst, som kan bli over én meter i diameter?",
+      "answer": "Rafflesia",
+      "accepted": ["Rafflesia", "Rafflesia arnoldii", "Kjemperafflesia"],
+      "choices": ["Rafflesia", "Titankolbe", "Victoria amazonica", "Welwitschia"],
+      "fact": "Rafflesia mangler røtter, stengel og blader og lukter som råttent kjøtt for å tiltrekke seg fluer som pollinerer den."
+    },
+    {
+      "id": "nat_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hva heter det økologiske prinsippet som sier at varmblodige dyr i kalde strøk gjerne har større kroppsmasse enn nære slektninger i varme strøk?",
+      "answer": "Bergmanns regel",
+      "accepted": ["Bergmanns regel", "Bergmanns lov", "Bergmann"],
+      "choices": ["Bergmanns regel", "Allens regel", "Glogers regel", "Copes regel"],
+      "fact": "Større kroppsmasse gir mindre overflate i forhold til volum, noe som reduserer varmetapet i kaldt klima."
+    },
+    {
+      "id": "nat_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken plantegruppe (som bregner og sneller) kjennetegnes av at den har ledningsvev, men formerer seg med sporer i stedet for frø?",
+      "answer": "Karsporeplanter",
+      "accepted": ["Karsporeplanter", "Karsporeplante", "Pteridofytter"],
+      "choices": ["Karsporeplanter", "Moseplanter", "Frøplanter", "Grønnalger"],
+      "fact": "Karsporeplanter dominerte jordas skoger i karbontiden og er opphavet til mye av dagens steinkull."
+    },
+    {
+      "id": "nat_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken fugleslekt fra Ny-Guinea var den første der forskere påviste en kraftig nervegift (batrakotoksin) i fjær og hud?",
+      "answer": "Pitohui",
+      "accepted": ["Pitohui", "Hettepitohui"],
+      "choices": ["Pitohui", "Paradisfugl", "Kasuar", "Lyrefugl"],
+      "fact": "Forskere mener pitohui-fuglene får giften fra biller de spiser – den samme giften som finnes hos pilgiftfrosker."
+    },
+    {
+      "id": "nat_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hva kalles det spesialiserte sanseorganet i snuten på haier og rokker som registrerer svake elektriske felt fra byttedyr?",
+      "answer": "Lorenzinis ampuller",
+      "accepted": ["Lorenzinis ampuller", "Ampullae of Lorenzini", "Lorenzini-ampuller"],
+      "choices": ["Lorenzinis ampuller", "Sidelinjeorganet", "Jacobsons organ", "Otolittorganet"],
+      "fact": "De geléfylte porene er så følsomme at haier kan fange opp hjerteslagene til byttedyr som ligger gjemt i sanden."
+    },
+    {
+      "id": "nat_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken nattaktiv, ikke-flygende papegøyeart fra New Zealand er verdens tyngste papegøye?",
+      "answer": "Kakapo",
+      "accepted": ["Kakapo", "Uglepapegøye", "Strigops habroptilus"],
+      "choices": ["Kakapo", "Kea", "Kiwi", "Takahe"],
+      "fact": "Kakapoen er den eneste papegøyen i verden som ikke kan fly, og hannene lager dype, rungende «boom»-lyder for å tiltrekke seg hunner."
     }
   ]
 }
-

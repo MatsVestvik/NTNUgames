@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "kpo_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilken sørkoreansk guttegruppe står bak megahitene 'Dynamite' og 'Butter'?",
       "answer": "BTS",
@@ -17,6 +18,7 @@
     },
     {
       "id": "kpo_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hva heter jentegruppen med medlemmene Jisoo, Jennie, Rosé og Lisa?",
       "answer": "BLACKPINK",
@@ -26,6 +28,7 @@
     },
     {
       "id": "kpo_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hva kalles fandommen (fansen) til BTS?",
       "answer": "ARMY",
@@ -35,6 +38,7 @@
     },
     {
       "id": "kpo_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilken soloartist fikk verdens største virale K-pop-hit i 2012 med 'Gangnam Style'?",
       "answer": "PSY",
@@ -44,6 +48,7 @@
     },
     {
       "id": "kpo_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken K-pop-gruppe består av ni medlemmer og står bak hitene 'TT', 'Cheer Up' og 'Fancy'?",
       "answer": "TWICE",
@@ -53,6 +58,7 @@
     },
     {
       "id": "kpo_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva heter den kjente guttegruppen fra JYP Entertainment som har fandommen STAY?",
       "answer": "Stray Kids",
@@ -62,6 +68,7 @@
     },
     {
       "id": "kpo_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilket underholdningsselskap står bak gruppene EXO, Red Velvet, NCT og aespa?",
       "answer": "SM Entertainment",
@@ -71,6 +78,7 @@
     },
     {
       "id": "kpo_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken sang av BLACKPINK fra 2018 satte tidlig rekord som mest sette K-pop-gruppevideo på YouTube?",
       "answer": "DDU-DU DDU-DU",
@@ -80,6 +88,7 @@
     },
     {
       "id": "kpo_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvor mange medlemmer har faktisk guttegruppen SEVENTEEN?",
       "answer": "13",
@@ -89,13 +98,213 @@
     },
     {
       "id": "kpo_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hva het guttegruppen fra 1990-tallet som ofte omtales som 'pionerene' som startet moderne K-pop i 1992?",
       "answer": "Seo Taiji and Boys",
       "accepted": ["Seo Taiji and Boys", "Seo Taiji", "Seo Taiji & Boys"],
       "choices": ["Seo Taiji and Boys", "H.O.T.", "SHINHWA", "BIGBANG"],
       "fact": "Debutopptredenen deres med 'Nan Arayo' (I Know) i 1992 blandet hiphop, rap og pop i koreansk TV."
+    },
+    {
+      "id": "kpo_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hva het guttegruppen fra YG Entertainment som regnes som en av 2. generasjons mest innflytelsesrike, med medlemmer som G-Dragon og Taeyang?",
+      "answer": "BIGBANG",
+      "accepted": ["BIGBANG", "Big Bang", "Bigbang"],
+      "choices": ["BIGBANG", "SHINee", "2PM", "Super Junior"],
+      "fact": "BIGBANG debuterte i 2006 og bidro til å gjøre spesialdesignede lysstaver (lightsticks) til en standard i K-pop."
+    },
+    {
+      "id": "kpo_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken jentegruppe fra SM Entertainment debuterte i 2020 med 'Black Mamba' og har et konsept med virtuelle avatarer?",
+      "answer": "aespa",
+      "accepted": ["aespa", "Æspa", "Aespa"],
+      "choices": ["aespa", "ITZY", "IVE", "NMIXX"],
+      "fact": "Gruppens navn kombinerer 'ae' (Avatar X Experience) og det engelske ordet 'aspect'."
+    },
+    {
+      "id": "kpo_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken jentegruppe fra YG Entertainment ble kjent på 2010-tallet for hits som 'I Am the Best' og 'Fire'?",
+      "answer": "2NE1",
+      "accepted": ["2NE1", "Two Anyone"],
+      "choices": ["2NE1", "4Minute", "f(x)", "T-ARA"],
+      "fact": "2NE1 debuterte i 2009 og besto av CL, Bom, Dara og Minzy."
+    },
+    {
+      "id": "kpo_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken 2. generasjons guttegruppe debuterte i 2008 med 'Replay' og er kjent for hits som 'Lucifer' og 'Ring Ding Dong'?",
+      "answer": "SHINee",
+      "accepted": ["SHINee", "Shinee"],
+      "choices": ["SHINee", "EXO", "GOT7", "INFINITE"],
+      "fact": "SHINee debuterte som en kvintett i mai 2008 og fikk kallenavnet 'Princes of K-pop'."
+    },
+    {
+      "id": "kpo_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva heter det globale overlevelsesshowet på Mnet i 2023 som skapte prosjektgruppen ZEROBASEONE?",
+      "answer": "Boys Planet",
+      "accepted": ["Boys Planet"],
+      "choices": ["Boys Planet", "I-LAND", "Kingdom", "Peak Time"],
+      "fact": "Finalen i Boys Planet ble avgjort av millioner av stemmer fra seere i over 180 land og regioner."
+    },
+    {
+      "id": "kpo_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken guttegruppe fra Starship Entertainment har en fandom som heter Monbebe?",
+      "answer": "MONSTA X",
+      "accepted": ["MONSTA X", "Monsta X"],
+      "choices": ["MONSTA X", "ATEEZ", "iKON", "WINNER"],
+      "fact": "Navnet Monbebe betyr 'min kjære' på fransk og spiller også på ordet 'mon' i gruppens navn."
+    },
+    {
+      "id": "kpo_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken jentegruppe fra JYP Entertainment debuterte i 2019 med 'Dalla Dalla' og er kjent for sitt 'teen crush'-konsept?",
+      "answer": "ITZY",
+      "accepted": ["ITZY", "Itzy"],
+      "choices": ["ITZY", "LE SSERAFIM", "STAYC", "GFRIEND"],
+      "fact": "'Dalla Dalla' tok sin første seier på et koreansk musikkshow etter bare ni dager."
+    },
+    {
+      "id": "kpo_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hva heter produsenten og låtskriveren som grunnla underholdningsselskapet JYP Entertainment?",
+      "answer": "Park Jin-young",
+      "accepted": ["Park Jin-young", "J.Y. Park", "JY Park", "JYP"],
+      "choices": ["Park Jin-young", "Bang Si-hyuk", "Lee Soo-man", "Yang Hyun-suk"],
+      "fact": "Park Jin-young har både hatt en lang solokarriere og skrevet store hits for artister som Wonder Girls, Rain og TWICE."
+    },
+    {
+      "id": "kpo_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken undergruppe av NCT er spesialisert på det kinesiskspråklige markedet og inkluderer medlemmer som Ten og Xiaojun?",
+      "answer": "WayV",
+      "accepted": ["WayV", "WeiShenV"],
+      "choices": ["WayV", "NCT Dream", "NCT 127", "NCT Wish"],
+      "fact": "WayV debuterte i januar 2019 under SM Entertainments Kina-etikett Label V med en kinesisk versjon av 'Regular'."
+    },
+    {
+      "id": "kpo_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva kalles det typiske K-pop-formatet der et tidligere album gis ut på nytt med noen få ekstra låter og nytt konsept?",
+      "answer": "Repackage",
+      "accepted": ["Repackage", "Repackaged album", "Repackage-album"],
+      "choices": ["Repackage", "Mini-album", "Pre-release", "Comeback stage"],
+      "fact": "Repackage-album brukes ofte for å forlenge levetiden til en albumutgivelse og gi fansen nytt visuelt innhold."
+    },
+    {
+      "id": "kpo_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken sørkoreansk jentegruppe ble i 2009 den første koreanske artisten på Billboard Hot 100 med singelen 'Nobody'?",
+      "answer": "Wonder Girls",
+      "accepted": ["Wonder Girls"],
+      "choices": ["Wonder Girls", "Girls' Generation", "KARA", "Apink"],
+      "fact": "Den engelskspråklige versjonen av 'Nobody' entret Billboard Hot 100 på 76.-plass i oktober 2009."
+    },
+    {
+      "id": "kpo_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hva heter Girls' Generations første offisielle undergruppe, som debuterte i 2012 med låten 'Twinkle'?",
+      "answer": "TTS",
+      "accepted": ["TTS", "TaeTiSeo", "Girls' Generation-TTS"],
+      "choices": ["TTS", "CBX", "BSS", "MISAMO"],
+      "fact": "Navnet TTS er satt sammen av forstavelsene til medlemmene Taeyeon, Tiffany og Seohyun."
+    },
+    {
+      "id": "kpo_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken soloartist fra SM Entertainment kalles ofte 'Queen of K-pop' og var en pioner for koreansk pop i Japan tidlig på 2000-tallet?",
+      "answer": "BoA",
+      "accepted": ["BoA", "Kwon Bo-ah", "BoA Kwon"],
+      "choices": ["BoA", "Lee Hyori", "IU", "Sunmi"],
+      "fact": "BoA debuterte i 2000 som bare 13-åring og ble den første koreanske artisten til å toppe den japanske Oricon-albumlisten."
+    },
+    {
+      "id": "kpo_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hva heter produsenten og låtskriveren som sto bak store deler av BIGBANGs, 2NE1s og BLACKPINKs diskografi før han grunnla THEBLACKLABEL?",
+      "answer": "Teddy Park",
+      "accepted": ["Teddy Park", "Teddy", "Park Hong-jun"],
+      "choices": ["Teddy Park", "Brave Brothers", "Kenzie", "Hitchhiker"],
+      "fact": "Teddy startet karrieren sin som rapper i 1. generasjons hiphopgruppen 1TYM under YG Entertainment."
+    },
+    {
+      "id": "kpo_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken 2. generasjons guttegruppe fra Cube Entertainment sto bak låten 'Fiction' (2011), før medlemmene senere gjenoppsto under navnet Highlight?",
+      "answer": "BEAST",
+      "accepted": ["BEAST", "B2ST", "Beast"],
+      "choices": ["BEAST", "MBLAQ", "BTOB", "VIXX"],
+      "fact": "Da medlemmene forlot Cube Entertainment i 2016, tok de i bruk navnet Highlight etter uenighet om rettighetene til det gamle gruppenavnet."
+    },
+    {
+      "id": "kpo_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken koreograf skapte signaturdansene til KARAs 'Mister' og EXIDs 'Up & Down', og ble kjent som streng mentor på 'Produce 101'?",
+      "answer": "Bae Yoon-jung",
+      "accepted": ["Bae Yoon-jung", "Bae Yoonjung"],
+      "choices": ["Bae Yoon-jung", "Lia Kim", "Kiel Tutin", "Monika Shin"],
+      "fact": "Bae Yoon-jung sto også bak den ikoniske dansen til Brown Eyed Girls' 'Abracadabra' gjennom koreografiteamet Yama & Hotchicks."
+    },
+    {
+      "id": "kpo_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hva heter det offisielle navnet på lysstaven (lightsticken) til guttegruppen ATEEZ?",
+      "answer": "Lightiny",
+      "accepted": ["Lightiny"],
+      "choices": ["Lightiny", "Carat Bong", "Candy Bong", "Neobong"],
+      "fact": "Navnet Lightiny kombinerer ordene 'light' og 'destiny', og designet forestiller en sjørøverlykt med et timeglass inni."
+    },
+    {
+      "id": "kpo_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken berømt B-side fra EXOs album 'The War' (2017) innleder albumet før tittelsporet 'Ko Ko Bop', og er kjent for sin skarpe koreografi?",
+      "answer": "The Eve",
+      "accepted": ["The Eve", "Jeonya"],
+      "choices": ["The Eve", "Monster", "Love Shot", "Tempo"],
+      "fact": "På koreansk heter låten 'Jeonya', som betyr 'kvelden før' og fungerer som en opptakt til 'Ko Ko Bop'."
+    },
+    {
+      "id": "kpo_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken 1. generasjons guttegruppe fra SM Entertainment debuterte i 1996 og regnes som den første moderne idolgruppen i K-pop?",
+      "answer": "H.O.T.",
+      "accepted": ["H.O.T.", "HOT", "Highfive of Teenagers"],
+      "choices": ["H.O.T.", "Sechs Kies", "g.o.d", "SHINHWA"],
+      "fact": "H.O.T. står for 'Highfive of Teenagers', og suksessen deres etablerte idol-modellen med trainee-system og synkronisert dans."
+    },
+    {
+      "id": "kpo_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilket overlevelsesshow fra Mnet i 2013 delte YG-traineer inn i 'Team A' og 'Team B' for å avgjøre hvem som skulle debutere som WINNER?",
+      "answer": "WIN: Who Is Next",
+      "accepted": ["WIN: Who Is Next", "Who Is Next", "WIN"],
+      "choices": ["WIN: Who Is Next", "MIX & MATCH", "No.Mercy", "SIXTEEN"],
+      "fact": "Det tapende laget 'Team B' deltok året etter i programmet 'MIX & MATCH' og debuterte deretter som gruppen iKON i 2015."
     }
   ]
 }
-

@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "lit_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvem malte det verdenskjente bildet 'Skrik'?",
       "answer": "Edvard Munch",
@@ -17,6 +18,7 @@
     },
     {
       "id": "lit_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvem skrev bokserien om 'Harry Potter'?",
       "answer": "J.K. Rowling",
@@ -26,6 +28,7 @@
     },
     {
       "id": "lit_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilken norsk dramatiker skrev skuespillene 'Et dukkehjem' og 'Peer Gynt'?",
       "answer": "Henrik Ibsen",
@@ -35,6 +38,7 @@
     },
     {
       "id": "lit_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "I hvilket museum i Paris henger Leonardo da Vincis maleri 'Mona Lisa'?",
       "answer": "Louvre",
@@ -44,6 +48,7 @@
     },
     {
       "id": "lit_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvem skrev romanen '1984' og 'Kamerat Napoleon' (Animal Farm)?",
       "answer": "George Orwell",
@@ -53,6 +58,7 @@
     },
     {
       "id": "lit_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken kunstner er kjent for å ha malt 'Stjernenatt' (The Starry Night) i 1889?",
       "answer": "Vincent van Gogh",
@@ -62,6 +68,7 @@
     },
     {
       "id": "lit_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken norsk forfatter fikk Nobelprisen i litteratur i 1920 for blant annet 'Markens grøde'?",
       "answer": "Knut Hamsun",
@@ -71,6 +78,7 @@
     },
     {
       "id": "lit_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hva heter romanen av Fjodor Dostojevskij som handler om studenten Raskolnikov som begår et mord i St. Petersburg?",
       "answer": "Forbrytelse og straff",
@@ -80,6 +88,7 @@
     },
     {
       "id": "lit_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken norsk forfatter mottok Nobelprisen i litteratur i 2023?",
       "answer": "Jon Fosse",
@@ -89,13 +98,213 @@
     },
     {
       "id": "lit_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken kunstretning fra tidlig 1900-tall er nært knyttet til Pablo Picasso og Georges Braque, der motiver brytes ned i geometriske former?",
       "answer": "Kubisme",
       "accepted": ["Kubisme", "Kubismen", "Cubism"],
       "choices": ["Kubisme", "Surrealisme", "Ekspresjonisme", "Impresjonisme"],
       "fact": "Navnet oppsto etter at en kritiker beskrev bildene som laget av 'små kuber'."
+    },
+    {
+      "id": "lit_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken norsk forfatter fikk Nobelprisen i litteratur i 1928, særlig for sitt historiske trebindsverk om Kristin Lavransdatter?",
+      "answer": "Sigrid Undset",
+      "accepted": ["Sigrid Undset", "Undset"],
+      "choices": ["Sigrid Undset", "Cora Sandel", "Amalie Skram", "Herbjørg Wassmo"],
+      "fact": "Undset bodde store deler av sitt voksne liv på Bjerkebæk i Lillehammer, som i dag er museum."
+    },
+    {
+      "id": "lit_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvem malte takmaleriene i Det sixtinske kapell i Vatikanstaten?",
+      "answer": "Michelangelo",
+      "accepted": ["Michelangelo", "Michelangelo Buonarroti"],
+      "choices": ["Michelangelo", "Rafael", "Donatello", "Sandro Botticelli"],
+      "fact": "Michelangelo brukte rundt fire år (1508–1512) på freskene i taket, der 'Adams skapelse' er det mest berømte motivet."
+    },
+    {
+      "id": "lit_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken colombiansk forfatter skrev den magisk-realistiske romanen 'Hundre års ensomhet' (1967)?",
+      "answer": "Gabriel García Márquez",
+      "accepted": ["Gabriel García Márquez", "García Márquez", "Gabriel Garcia Marquez", "Márquez", "Marquez"],
+      "choices": ["Gabriel García Márquez", "Jorge Luis Borges", "Isabel Allende", "Mario Vargas Llosa"],
+      "fact": "Romanen følger sju generasjoner av familien Buendía i den oppdiktede byen Macondo, og forfatteren vant Nobelprisen i 1982."
+    },
+    {
+      "id": "lit_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "I hvilket kunstmuseum i Amsterdam henger Rembrandts mesterverk 'Nattevakten'?",
+      "answer": "Rijksmuseum",
+      "accepted": ["Rijksmuseum", "Rijksmuseum Amsterdam"],
+      "choices": ["Rijksmuseum", "Van Gogh-museet", "Stedelijk Museum", "Mauritshuis"],
+      "fact": "'Nattevakten' fra 1642 ble faktisk beskåret på 1700-tallet for å få plass mellom to dører i Amsterdams rådhus."
+    },
+    {
+      "id": "lit_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken norsk forfatter ga ut romanen 'Sofies verden' i 1991, en internasjonal bestselger om filosofiens historie?",
+      "answer": "Jostein Gaarder",
+      "accepted": ["Jostein Gaarder", "Gaarder"],
+      "choices": ["Jostein Gaarder", "Erik Fosnes Hansen", "Lars Saabye Christensen", "Roy Jacobsen"],
+      "fact": "'Sofies verden' er oversatt til over 60 språk og er blant de mest solgte norske bøkene internasjonalt noensinne."
+    },
+    {
+      "id": "lit_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken japansk kunstner laget det berømte tresnittet 'Den store bølgen ved Kanagawa' rundt 1831?",
+      "answer": "Hokusai",
+      "accepted": ["Hokusai", "Katsushika Hokusai"],
+      "choices": ["Hokusai", "Hiroshige", "Utamaro", "Sharaku"],
+      "fact": "Tresnittet er det første motivet i serien 'Tretti-seks prospekter av Fuji-fjellet' og påvirket europeisk impresjonisme sterkt."
+    },
+    {
+      "id": "lit_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken engelsk forfatter skrev den modernistiske romanen 'Mrs Dalloway' (1925) og essayet 'Et eget rom'?",
+      "answer": "Virginia Woolf",
+      "accepted": ["Virginia Woolf", "Woolf"],
+      "choices": ["Virginia Woolf", "Jane Austen", "George Eliot", "Emily Brontë"],
+      "fact": "Hele handlingen i 'Mrs Dalloway' utspiller seg i løpet av én enkelt junidag i London i 1923."
+    },
+    {
+      "id": "lit_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hva heter maleriet av Francisco Goya fra 1814 som skildrer henrettelsen av spanske motstandsfolk i Madrid?",
+      "answer": "Den tredje mai 1808",
+      "accepted": ["Den tredje mai 1808", "3. mai 1808", "The Third of May 1808", "El tres de mayo de 1808"],
+      "choices": ["Den tredje mai 1808", "Guernica", "Friheten fører folket", "Medusas flåte"],
+      "fact": "Bildet henger i Prado-museet i Madrid og inspirerte senere antikrigskunst som Picassos 'Guernica'."
+    },
+    {
+      "id": "lit_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken maleteknikk består av å male med vannoppløste pigmenter på fersk, våt kalkpuss slik at fargen blir en del av veggen?",
+      "answer": "Fresko",
+      "accepted": ["Fresko", "Freskomaleri", "Al fresco", "Fresco"],
+      "choices": ["Fresko", "Tempera", "Impasto", "Sgraffito"],
+      "fact": "Ordet kommer fra italiensk 'affresco' som betyr 'fersk', og teknikken gjør at veggmaleriene kan holde seg i århundrer."
+    },
+    {
+      "id": "lit_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvem skrev den franske romanen 'Den fremmede' (1942), et nøkkelverk innen absurdismen?",
+      "answer": "Albert Camus",
+      "accepted": ["Albert Camus", "Camus"],
+      "choices": ["Albert Camus", "Jean-Paul Sartre", "Simone de Beauvoir", "Samuel Beckett"],
+      "fact": "Romanens berømte åpningslinje lyder: 'I dag døde mor. Eller kanskje i går, jeg vet ikke.'"
+    },
+    {
+      "id": "lit_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken nederlandsk kunstner malte 'Pike med perleøredobb' rundt 1665?",
+      "answer": "Johannes Vermeer",
+      "accepted": ["Johannes Vermeer", "Vermeer", "Jan Vermeer"],
+      "choices": ["Johannes Vermeer", "Frans Hals", "Jan Steen", "Pieter Bruegel"],
+      "fact": "Bildet henger i Mauritshuis i Haag og er en såkalt 'tronie' – en fantasiportrettstudie av et ansiktsuttrykk og eksotisk drakt."
+    },
+    {
+      "id": "lit_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken italiensk kunstner fra barokken er kjent for dramatisk lys og skygge (chiaroscuro), og malte blant annet 'Matteus' kallelse'?",
+      "answer": "Caravaggio",
+      "accepted": ["Caravaggio", "Michelangelo Merisi da Caravaggio"],
+      "choices": ["Caravaggio", "Bernini", "Tizian", "Tintoretto"],
+      "fact": "Caravaggios ekstreme lyskontrast kalles ofte tenebrisme og fikk enorm innflytelse på barokkmaleriet i hele Europa."
+    },
+    {
+      "id": "lit_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken norsk forfatter ga ut romanene 'Fuglane' (1957) og 'Is-slottet' (1963) på nynorsk?",
+      "answer": "Tarjei Vesaas",
+      "accepted": ["Tarjei Vesaas", "Vesaas"],
+      "choices": ["Tarjei Vesaas", "Olav Duun", "Agnar Mykle", "Aksel Sandemose"],
+      "fact": "For romanen 'Is-slottet' mottok Tarjei Vesaas Nordisk råds litteraturpris i 1964."
+    },
+    {
+      "id": "lit_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken østerriksk forfatter vant Nobelprisen i litteratur i 2004, kjent for blant annet romanen 'Pianolærerinnen'?",
+      "answer": "Elfriede Jelinek",
+      "accepted": ["Elfriede Jelinek", "Jelinek"],
+      "choices": ["Elfriede Jelinek", "Herta Müller", "Svetlana Aleksijevitsj", "Olga Tokarczuk"],
+      "fact": "Jelinek er kjent for sin skarpe samfunnskritikk og valgte selv å ikke reise til Stockholm for å ta imot Nobelprisen."
+    },
+    {
+      "id": "lit_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "I hvilket kunstmuseum i Madrid henger Diego Velázquez' berømte hoffmaleri 'Las Meninas'?",
+      "answer": "Prado-museet",
+      "accepted": ["Prado-museet", "Prado", "Museo del Prado"],
+      "choices": ["Prado-museet", "Reina Sofía", "Uffizi", "Kunsthistorisches Museum"],
+      "fact": "'Las Meninas' fra 1656 fascinerer kunsthistorikere fordi Velázquez selv står avbildet med pensel mens han ser ut mot betrakteren."
+    },
+    {
+      "id": "lit_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken fransk kunstner grunnla pointillismen og malte 'En søndag ettermiddag på øya La Grande Jatte'?",
+      "answer": "Georges Seurat",
+      "accepted": ["Georges Seurat", "Seurat"],
+      "choices": ["Georges Seurat", "Paul Gauguin", "Edgar Degas", "Camille Pissarro"],
+      "fact": "I stedet for å blande farger på paletten, satte Seurat ørsmå prikker av rene farger tett sammen slik at øyet selv blander dem."
+    },
+    {
+      "id": "lit_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken nederlandsk kunstbevegelse grunnlagt i 1917, med Piet Mondrian i spissen, reduserte maleriet til primærfarger, svart, hvitt og rette linjer?",
+      "answer": "De Stijl",
+      "accepted": ["De Stijl", "Neoplastisisme"],
+      "choices": ["De Stijl", "Dadaisme", "Bauhaus", "Fauvisme"],
+      "fact": "Bevegelsens navn betyr 'Stilen', og prinsippene deres påvirket både moderne arkitektur og grafisk design gjennom hele 1900-tallet."
+    },
+    {
+      "id": "lit_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken italiensk forfatter skrev den eksperimentelle romanen 'Hvis en reisende en vinternatt' (1979), der leseren selv er hovedpersonen?",
+      "answer": "Italo Calvino",
+      "accepted": ["Italo Calvino", "Calvino"],
+      "choices": ["Italo Calvino", "Umberto Eco", "Primo Levi", "Alberto Moravia"],
+      "fact": "Hvert oddetallskapittel er fortalt i andreperson ('du') og handler om leserens jakt på resten av en feiltrykt bok."
+    },
+    {
+      "id": "lit_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hva kalles grafikkteknikken der kunstneren risser et motiv i voks eller lakk på en metallplate og deretter lar syre etse linjene inn i metallet?",
+      "answer": "Etsning",
+      "accepted": ["Etsning", "Radering", "Etching"],
+      "choices": ["Etsning", "Litografi", "Tresnitt", "Serigrafi"],
+      "fact": "Rembrandt regnes som en av de største mestrene i etsning og brukte teknikken til å skape rike lys- og skyggevirkninger."
+    },
+    {
+      "id": "lit_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken polsk lyriker ble tildelt Nobelprisen i litteratur i 1996 for sin ironisk presise diktning?",
+      "answer": "Wisława Szymborska",
+      "accepted": ["Wisława Szymborska", "Wislawa Szymborska", "Szymborska"],
+      "choices": ["Wisława Szymborska", "Czesław Miłosz", "Adam Zagajewski", "Olga Tokarczuk"],
+      "fact": "Svenska Akademien berømmet hvordan diktene hennes lar historiske og biologiske sammenhenger komme til syne i fragmenter av menneskelig virkelighet."
     }
   ]
 }
-

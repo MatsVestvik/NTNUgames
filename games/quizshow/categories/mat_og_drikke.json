@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "mat_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilken hovedingrediens brukes til å lage tradisjonell meksikansk guacamole?",
       "answer": "Avokado",
@@ -17,6 +18,7 @@
     },
     {
       "id": "mat_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilket land kommer matretten sushi opprinnelig fra?",
       "answer": "Japan",
@@ -26,6 +28,7 @@
     },
     {
       "id": "mat_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilket krydder er verdens dyreste målt per vekt?",
       "answer": "Safran",
@@ -35,6 +38,7 @@
     },
     {
       "id": "mat_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilken kaffedrikk består av espresso og varmt vann?",
       "answer": "Americano",
@@ -44,6 +48,7 @@
     },
     {
       "id": "mat_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken italiensk ost brukes tradisjonelt i ekte pesto alla genovese sammen med basilikum og pinjekjerner?",
       "answer": "Parmesan",
@@ -53,6 +58,7 @@
     },
     {
       "id": "mat_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken type ost er Norges mest kjente brune myseost fra Gudbrandsdalen?",
       "answer": "Brunost",
@@ -62,6 +68,7 @@
     },
     {
       "id": "mat_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hva heter den ungarske suppen laget med paprika, storfekjøtt og grønnsaker?",
       "answer": "Gulasj",
@@ -71,6 +78,7 @@
     },
     {
       "id": "mat_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken av de fem grunnsmakene oppdaget en japansk forsker i tangkraft i 1908?",
       "answer": "Umami",
@@ -80,6 +88,7 @@
     },
     {
       "id": "mat_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken kjemisk reaksjon gir brødskorpe og stekt kjøtt sin brune farge og rike aroma ved høy varme?",
       "answer": "Maillard-reaksjonen",
@@ -89,13 +98,213 @@
     },
     {
       "id": "mat_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilket land står for verdens største produksjon av kaffebønner?",
       "answer": "Brasil",
       "accepted": ["Brasil", "Brazil"],
       "choices": ["Brasil", "Colombia", "Vietnam", "Etiopia"],
       "fact": "Brasil produserer rundt en tredjedel av all kaffe i verden."
+    },
+    {
+      "id": "mat_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken fransk saus laget av smør, eggeplommer og sitronsaft regnes som en av de fem klassiske 'morsausene'?",
+      "answer": "Hollandaisesaus",
+      "accepted": ["Hollandaisesaus", "Hollandaise", "Sauce hollandaise"],
+      "choices": ["Hollandaisesaus", "Béchamel", "Velouté", "Espagnole"],
+      "fact": "De fem klassiske morsausene i det franske kjøkkenet er béchamel, velouté, espagnole, tomatsaus og hollandaise."
+    },
+    {
+      "id": "mat_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken hovedingrediens brukes vanligvis til å lage den mest kjente koreanske varianten av kimchi?",
+      "answer": "Kinakål",
+      "accepted": ["Kinakål", "Napa-kål", "Kål"],
+      "choices": ["Kinakål", "Sjøtang", "Soyabønner", "Bambusskudd"],
+      "fact": "Selv om det finnes hundrevis av varianter av kimchi, er baechu-kimchi laget av saltet kinakål med chili, hvitløk og ingefær den mest utbredte."
+    },
+    {
+      "id": "mat_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken druetype brukes tradisjonelt i fransk rødvin fra Burgund (Bourgogne)?",
+      "answer": "Pinot Noir",
+      "accepted": ["Pinot Noir", "Pinot noir"],
+      "choices": ["Pinot Noir", "Cabernet Sauvignon", "Syrah", "Merlot"],
+      "fact": "Burgunds berømte hvite viner lages tilsvarende nesten utelukkende av druen Chardonnay."
+    },
+    {
+      "id": "mat_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken berømt fransk blåmuggost modnes i naturlige kalksteinsgrotter og lages utelukkende av upasteurisert sauemelk?",
+      "answer": "Roquefort",
+      "accepted": ["Roquefort"],
+      "choices": ["Roquefort", "Gorgonzola", "Stilton", "Camembert"],
+      "fact": "Roquefort ble en av Frankrikes første oster med beskyttet opprinnelsesbetegnelse (AOC) allerede i 1925."
+    },
+    {
+      "id": "mat_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilket fransk kjøkkenuttrykk brukes om en klassisk baseblanding av finhakket løk, gulrot og selleri?",
+      "answer": "Mirepoix",
+      "accepted": ["Mirepoix"],
+      "choices": ["Mirepoix", "Bouquet garni", "Brunoise", "Julienne"],
+      "fact": "En klassisk mirepoix følger gjerne forholdet to deler løk, én del gulrot og én del stangselleri."
+    },
+    {
+      "id": "mat_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva heter den japanske risdrikken som brygges ved hjelp av muggsoppen Aspergillus oryzae (koji)?",
+      "answer": "Sake",
+      "accepted": ["Sake", "Saké", "Nihonshu"],
+      "choices": ["Sake", "Soju", "Shochu", "Baijiu"],
+      "fact": "Selv om sake ofte kalles 'risvin', ligner produksjonen mer på ølbrygging fordi stivelse omdannes til sukker parallelt med gjæringen."
+    },
+    {
+      "id": "mat_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken berømt krydderblanding fra Etiopia og Eritrea inneholder blant annet chili, bukkehornkløver, ingefær og kardemomme?",
+      "answer": "Berbere",
+      "accepted": ["Berbere"],
+      "choices": ["Berbere", "Ras el hanout", "Garam masala", "Za'atar"],
+      "fact": "Berbere brukes i en rekke tradisjonelle etiopiske gryteretter, blant annet nasjonalretten doro wat."
+    },
+    {
+      "id": "mat_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hva heter den klassiske franske kutteteknikken der grønnsaker skjæres i tynne, fyrstikklignende strimler?",
+      "answer": "Julienne",
+      "accepted": ["Julienne"],
+      "choices": ["Julienne", "Brunoise", "Chiffonade", "Tourné"],
+      "fact": "Skjærer man julienne-strimler på tvers i små, jevne terninger, får man kutteteknikken brunoise."
+    },
+    {
+      "id": "mat_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken italiensk søt dessertvin fra Toscana lages av tørkede druer og serveres tradisjonelt sammen med mandelkjeksene cantuccini?",
+      "answer": "Vin Santo",
+      "accepted": ["Vin Santo", "Vinsanto"],
+      "choices": ["Vin Santo", "Marsala", "Passito di Pantelleria", "Recioto"],
+      "fact": "Druene tørkes gjerne i flere måneder på matter før de presses og lagres på små fat kalt caratelli."
+    },
+    {
+      "id": "mat_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken type fermentert kinesisk te presses ofte i kaker som lagres i årevis, og er oppkalt etter en by i Yunnan-provinsen?",
+      "answer": "Pu-erh",
+      "accepted": ["Pu-erh", "Puerh", "Pu'er"],
+      "choices": ["Pu-erh", "Oolong", "Darjeeling", "Sencha"],
+      "fact": "Til forskjell fra de fleste andre teer kan vellagret pu-erh øke i verdi over tid og utvikle dype, jordlige aromaer."
+    },
+    {
+      "id": "mat_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken spansk fast ost med beskyttet opprinnelsesbetegnelse (DOP) lages utelukkende av melk fra sauerasen Manchega?",
+      "answer": "Manchego",
+      "accepted": ["Manchego", "Queso Manchego"],
+      "choices": ["Manchego", "Idiazábal", "Cabrales", "Mahón"],
+      "fact": "Skallet på ekte Manchego har et karakteristisk sikksakkmønster som historisk kom fra vevde kurver av espartogress."
+    },
+    {
+      "id": "mat_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken høytliggende kafferegion i sørvestlige Etiopia er verdensberømt for sine florale, sitruspregede vaskede kaffebønner?",
+      "answer": "Yirgacheffe",
+      "accepted": ["Yirgacheffe", "Yirgachefe"],
+      "choices": ["Yirgacheffe", "Antigua", "Tarrazú", "Mandheling"],
+      "fact": "Yirgacheffe ligger rundt 1 700–2 200 meter over havet og regnes som et av verdens mest ettertraktede spesialkaffeområder."
+    },
+    {
+      "id": "mat_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken kjølig fransk vinregion er kjent for mineralsk hvitvin laget utelukkende på Chardonnay i et jordsmonn rikt på fossile østersskall?",
+      "answer": "Chablis",
+      "accepted": ["Chablis"],
+      "choices": ["Chablis", "Sancerre", "Vouvray", "Muscadet"],
+      "fact": "Jordsmonnet i Chablis kalles Kimmeridge-kalkstein og stammer fra juratiden for rundt 150 millioner år siden."
+    },
+    {
+      "id": "mat_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hva kalles den levende symbiotiske kulturen av gjær og melkesyrebakterier som ser ut som små blomkålhoder og brukes til å fermentere kefir?",
+      "answer": "Kefirkorn",
+      "accepted": ["Kefirkorn", "Kefirgryn"],
+      "choices": ["Kefirkorn", "SCOBY", "Koji", "Surdeigsstarter"],
+      "fact": "Kefir stammer opprinnelig fra Kaukasus-området, og kulturen kan gjenbrukes i årevis hvis den mates jevnlig med ny melk."
+    },
+    {
+      "id": "mat_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken fransk DOP-merket fastost laget på rå kumelk fra Montbéliarde- og Simmental-kyr produseres i Jura-fjellene?",
+      "answer": "Comté",
+      "accepted": ["Comté", "Comte"],
+      "choices": ["Comté", "Beaufort", "Abondance", "Morbier"],
+      "fact": "Et eneste stort Comté-hjul veier gjerne rundt 35–40 kilo og krever over 400 liter melk."
+    },
+    {
+      "id": "mat_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilket italiensk kjøkkenbegrep beskriver teknikken der pasta eller risotto vendes kraftig med saus, stivelsesrikt vann eller smør til en kremet emulsjon?",
+      "answer": "Mantecatura",
+      "accepted": ["Mantecatura", "Mantecare"],
+      "choices": ["Mantecatura", "Soffritto", "Battuto", "Gremolata"],
+      "fact": "Ordet stammer fra spansk 'manteca' (smør/fett) og brukes spesielt om det siste steget som gir en ekte risotto sin fløyelsmyke konsistens."
+    },
+    {
+      "id": "mat_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken nordafrikansk krydderblanding har et arabisk navn som betyr 'butikkens overhode'?",
+      "answer": "Ras el hanout",
+      "accepted": ["Ras el hanout", "Ras el-hanout"],
+      "choices": ["Ras el hanout", "Baharat", "Dukkah", "Harissa"],
+      "fact": "En tradisjonell ras el hanout kan inneholde over 20–30 ulike krydder og tørkede blomster, blant annet roseknopper og kardemomme."
+    },
+    {
+      "id": "mat_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken gjæringsteknikk lar hele druer gjære i en tett tank med CO₂, noe som gir fruktige aromaer kjent fra blant annet Beaujolais Nouveau?",
+      "answer": "Karbonsyremaserasjon",
+      "accepted": ["Karbonsyremaserasjon", "Carbonic maceration", "Kullsyremaserasjon"],
+      "choices": ["Karbonsyremaserasjon", "Malolaktisk gjæring", "Sur lie-lagring", "Flaskegjæring"],
+      "fact": "Prosessen setter i gang en intracellulær gjæring inne i selve druene før de i det hele tatt presses."
+    },
+    {
+      "id": "mat_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hva heter det japanske produktet av tørket, fermentert og røkt bukstripet bonitt som høvles i papirtynne flak til dashi-kraft?",
+      "answer": "Katsuobushi",
+      "accepted": ["Katsuobushi", "Bonitoflak", "Bonito-flak"],
+      "choices": ["Katsuobushi", "Kombu", "Nori", "Wakame"],
+      "fact": "Den hardeste formen, honkarebushi, fermenteres med muggsoppen Aspergillus glaucus og regnes som en av verdens hardeste matvarer."
+    },
+    {
+      "id": "mat_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken sjelden oolong-te fra Wuyi-fjellene i Fujian regnes som en av Kinas mest berømte 'klippeteer', med et navn som betyr 'Stor rød kappe'?",
+      "answer": "Da Hong Pao",
+      "accepted": ["Da Hong Pao", "Dahongpao"],
+      "choices": ["Da Hong Pao", "Tieguanyin", "Longjing", "Lapsang Souchong"],
+      "fact": "Bladene fra de originale hundreårige moderbuskene i Wuyi har ikke vært høstet siden 2005 og er fredet som nasjonalskatt."
     }
   ]
 }
-

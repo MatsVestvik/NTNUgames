@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "fil_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hva heter løvekongen-ungen som er hovedperson i Disneys 'Løvenes konge'?",
       "answer": "Simba",
@@ -17,6 +18,7 @@
     },
     {
       "id": "fil_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilken norsk TV-serie følger elevene ved Hartvig Nissen videregående skole i Oslo?",
       "answer": "Skam",
@@ -26,6 +28,7 @@
     },
     {
       "id": "fil_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvem regisserte filmene 'Inception', 'Interstellar' og 'Oppenheimer'?",
       "answer": "Christopher Nolan",
@@ -35,6 +38,7 @@
     },
     {
       "id": "fil_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilken kjemilærer blir metamfetaminprodusent i TV-serien 'Breaking Bad'?",
       "answer": "Walter White",
@@ -44,6 +48,7 @@
     },
     {
       "id": "fil_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken film ble den første ikke-engelskspråklige vinneren av Oscar for beste film i 2020?",
       "answer": "Parasitt",
@@ -53,6 +58,7 @@
     },
     {
       "id": "fil_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva heter skipet i 'Alien'-filmen fra 1979?",
       "answer": "Nostromo",
@@ -62,6 +68,7 @@
     },
     {
       "id": "fil_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken norsk animasjonsfilm av Ivo Caprino fra 1975 er en av Norges mest sette filmer gjennom tidene?",
       "answer": "Flåklypa Grand Prix",
@@ -71,6 +78,7 @@
     },
     {
       "id": "fil_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvem komponerte filmmusikken til både 'Star Wars', 'Jurassic Park' og 'Harry Potter'?",
       "answer": "John Williams",
@@ -80,6 +88,7 @@
     },
     {
       "id": "fil_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilket ord hvisker Charles Foster Kane i åpningsscenen av 'Citizen Kane'?",
       "answer": "Rosebud",
@@ -89,13 +98,213 @@
     },
     {
       "id": "fil_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken japansk animasjonsregissør står bak 'Chihiro og heksene' (Spirited Away) og 'Min nabo Totoro'?",
       "answer": "Hayao Miyazaki",
       "accepted": ["Hayao Miyazaki", "Miyazaki"],
       "choices": ["Hayao Miyazaki", "Makoto Shinkai", "Isao Takahata", "Akira Kurosawa"],
       "fact": "Miyazaki er medgründer av Studio Ghibli og har vunnet to Oscar-priser for beste animasjonsfilm."
+    },
+    {
+      "id": "fil_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvem regisserte 'Pulp Fiction', 'Kill Bill' og 'Inglourious Basterds'?",
+      "answer": "Quentin Tarantino",
+      "accepted": ["Quentin Tarantino", "Tarantino"],
+      "choices": ["Quentin Tarantino", "Martin Scorsese", "Guy Ritchie", "Robert Rodriguez"],
+      "fact": "Tarantino slo gjennom internasjonalt da 'Pulp Fiction' vant Gullpalmen i Cannes i 1994."
+    },
+    {
+      "id": "fil_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken norsk regissør står bak filmen 'Verdens verste menneske' fra 2021?",
+      "answer": "Joachim Trier",
+      "accepted": ["Joachim Trier", "Trier"],
+      "choices": ["Joachim Trier", "Eskil Vogt", "Bent Hamer", "Erik Skjoldbjærg"],
+      "fact": "'Verdens verste menneske' ble nominert til to Oscar-priser og ga Renate Reinsve prisen for beste kvinnelige skuespiller i Cannes."
+    },
+    {
+      "id": "fil_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken TV-serie skapt av David Simon følger politiet og narkotikamiljøet i Baltimore over fem sesonger?",
+      "answer": "The Wire",
+      "accepted": ["The Wire"],
+      "choices": ["The Wire", "The Sopranos", "Oz", "Mad Men"],
+      "fact": "David Simon var tidligere kriminalreporter i avisen The Baltimore Sun, og flere av seriens skuespillere var ekte Baltimore-innbyggere."
+    },
+    {
+      "id": "fil_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvem spiller FBI-agenten Clarice Starling i thrilleren 'Nattsvermeren' fra 1991?",
+      "answer": "Jodie Foster",
+      "accepted": ["Jodie Foster", "Foster"],
+      "choices": ["Jodie Foster", "Sigourney Weaver", "Michelle Pfeiffer", "Emma Thompson"],
+      "fact": "'Nattsvermeren' er en av bare tre filmer som har vunnet alle de fem største Oscar-prisene samme år."
+    },
+    {
+      "id": "fil_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken svensk regissør står bak filmklassikerne 'Det syvende segl' og 'Persona'?",
+      "answer": "Ingmar Bergman",
+      "accepted": ["Ingmar Bergman", "Bergman"],
+      "choices": ["Ingmar Bergman", "Roy Andersson", "Lukas Moodysson", "Bo Widerberg"],
+      "fact": "Ingmar Bergman lagde over 60 filmer og spilte inn mange av sine mest berømte verk på øya Fårö ved Gotland."
+    },
+    {
+      "id": "fil_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken italiensk komponist skrev musikken til Sergio Leones 'The Good, the Bad and the Ugly'?",
+      "answer": "Ennio Morricone",
+      "accepted": ["Ennio Morricone", "Morricone"],
+      "choices": ["Ennio Morricone", "Nino Rota", "Jerry Goldsmith", "Vangelis"],
+      "fact": "Morricone komponerte over 400 verk for film og TV og vant sin første ordinære Oscar i 2016 for 'The Hateful Eight'."
+    },
+    {
+      "id": "fil_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken film av Akira Kurosawa fra 1954 inspirerte westernfilmen 'De syv uovervinnelige'?",
+      "answer": "De syv samuraier",
+      "accepted": ["De syv samuraier", "Seven Samurai", "Shichinin no Samurai"],
+      "choices": ["De syv samuraier", "Rashomon", "Yojimbo", "Ran"],
+      "fact": "'De syv samuraier' bidro til å gjøre fortellergrepet med å samle et lag helter mot en overmakt til en fast filmklisjé."
+    },
+    {
+      "id": "fil_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hva heter hotellet der familien Torrance overvintrer i Stanley Kubricks film 'The Shining' fra 1980?",
+      "answer": "Overlook Hotel",
+      "accepted": ["Overlook Hotel", "The Overlook Hotel", "Overlook"],
+      "choices": ["Overlook Hotel", "Bates Motel", "Grand Budapest", "Timberline Lodge"],
+      "fact": "Utendørsscenene ble spilt inn ved Timberline Lodge i Oregon, mens interiørene ble bygget som sett i England."
+    },
+    {
+      "id": "fil_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva heter det store filmstudioet i Roma der filmer som 'La Dolce Vita' og 'Ben-Hur' ble spilt inn?",
+      "answer": "Cinecittà",
+      "accepted": ["Cinecittà", "Cinecitta"],
+      "choices": ["Cinecittà", "Pinewood", "Babelsberg", "Barrandov"],
+      "fact": "Cinecittà ble grunnlagt i 1937 og var lenge kjent som «Hollywood ved Tiberen» for sine mange internasjonale storproduksjoner."
+    },
+    {
+      "id": "fil_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken filmfotograf er kjent for sitt lange samarbeid med Coen-brødrene og vant Oscar for 'Blade Runner 2049' og '1917'?",
+      "answer": "Roger Deakins",
+      "accepted": ["Roger Deakins", "Deakins"],
+      "choices": ["Roger Deakins", "Emmanuel Lubezki", "Hoyte van Hoytema", "Robert Richardson"],
+      "fact": "Deakins ble nominert til Oscar 13 ganger uten å vinne før han tok statuetten på sitt 14. forsøk med 'Blade Runner 2049'."
+    },
+    {
+      "id": "fil_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvem har klippet de fleste av Martin Scorseses filmer siden 'Raging Bull' i 1980 og vunnet tre Oscar-priser?",
+      "answer": "Thelma Schoonmaker",
+      "accepted": ["Thelma Schoonmaker", "Schoonmaker"],
+      "choices": ["Thelma Schoonmaker", "Anne V. Coates", "Sally Menke", "Dede Allen"],
+      "fact": "Schoonmaker vant sine tre Oscar-priser for 'Raging Bull', 'The Aviator' og 'The Departed'."
+    },
+    {
+      "id": "fil_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken tysk stumfilm fra 1927, regissert av Fritz Lang, regnes som en av verdens første store science fiction-filmer?",
+      "answer": "Metropolis",
+      "accepted": ["Metropolis"],
+      "choices": ["Metropolis", "Nosferatu", "M", "Doktor Caligaris kabinett"],
+      "fact": "Filmen var så dyr at den nesten førte filmselskapet UFA til konkurs, og i 2008 ble store deler av det tapte materialet gjenfunnet i Argentina."
+    },
+    {
+      "id": "fil_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilket fransk filmtidsskrift ble grunnlagt av blant andre André Bazin i 1951 og var sentralt for den franske nye bølgen?",
+      "answer": "Cahiers du Cinéma",
+      "accepted": ["Cahiers du Cinéma", "Cahiers du Cinema"],
+      "choices": ["Cahiers du Cinéma", "Sight and Sound", "Positif", "Film Comment"],
+      "fact": "Både François Truffaut, Jean-Luc Godard og Éric Rohmer startet som kritikere i tidsskriftet før de ble regissører."
+    },
+    {
+      "id": "fil_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvem spilte den aldrende prinsen Don Fabrizio i Luchino Viscontis 'Leoparden' fra 1963?",
+      "answer": "Burt Lancaster",
+      "accepted": ["Burt Lancaster", "Lancaster"],
+      "choices": ["Burt Lancaster", "Alain Delon", "Marcello Mastroianni", "Gregory Peck"],
+      "fact": "Den italienske produksjonen vant Gullpalmen i Cannes, og filmens ballscene varer i nesten 45 minutter."
+    },
+    {
+      "id": "fil_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hva het fargefilmsystemet med tre separate filmstriper for rød, grønn og blå som dominerte Hollywood på 1930- og 1940-tallet?",
+      "answer": "Technicolor",
+      "accepted": ["Technicolor"],
+      "choices": ["Technicolor", "CinemaScope", "VistaVision", "Panavision"],
+      "fact": "Systemet krevde tunge kameraer med prismer og ble brukt i klassikere som 'Trollmannen fra Oz' og 'Tatt av vinden' i 1939."
+    },
+    {
+      "id": "fil_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken polsk regissør står bak filmtrilogien 'Tre farger: Blå, Hvit, Rød' fra 1993–1994?",
+      "answer": "Krzysztof Kieślowski",
+      "accepted": ["Krzysztof Kieślowski", "Krzysztof Kieslowski", "Kieślowski", "Kieslowski"],
+      "choices": ["Krzysztof Kieślowski", "Andrzej Wajda", "Roman Polanski", "Agnieszka Holland"],
+      "fact": "Fargene i trilogien er hentet fra det franske trikolorflagget og speiler idealene frihet, likhet og brorskap."
+    },
+    {
+      "id": "fil_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilket sovjetisk filmteoretisk prinsipp fra omkring 1920 viser at seeren skaper mening ved å sammenstille to ulike klipp?",
+      "answer": "Kulesjov-effekten",
+      "accepted": ["Kulesjov-effekten", "Kuleshov-effekten", "Kulesjov effekten", "Kuleshov effect"],
+      "choices": ["Kulesjov-effekten", "Vertigo-effekten", "Eisenstein-snittet", "Match cut"],
+      "fact": "I eksperimentet ble det samme uttrykksløse ansiktet klippet mot en suppebolle, en kiste og en kvinne, og publikum tolket ulike følelser."
+    },
+    {
+      "id": "fil_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken skotsk dokumentarist myntet begrepet 'dokumentar' da han anmeldte Robert Flahertys film 'Moana' i 1926?",
+      "answer": "John Grierson",
+      "accepted": ["John Grierson", "Grierson"],
+      "choices": ["John Grierson", "Dziga Vertov", "Chris Marker", "Albert Maysles"],
+      "fact": "Grierson beskrev senere dokumentarfilm som «den kreative behandlingen av virkeligheten» og formet både britisk og kanadisk dokumentarfilm."
+    },
+    {
+      "id": "fil_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken stumfilm av Carl Theodor Dreyer fra 1928 bruker nesten utelukkende ekstreme nærbilder av skuespillere uten sminke?",
+      "answer": "Jeanne d'Arcs lidelse og død",
+      "accepted": ["Jeanne d'Arcs lidelse og død", "La Passion de Jeanne d'Arc", "The Passion of Joan of Arc"],
+      "choices": ["Jeanne d'Arcs lidelse og død", "Ordet", "Vredens dag", "Vampyr"],
+      "fact": "Renée Jeanne Falconetti spilte hovedrollen, og innsatsen hennes regnes fortsatt som en av filmhistoriens fremste skuespillerprestasjoner."
+    },
+    {
+      "id": "fil_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilket regelverk for selvsensur måtte Hollywood-filmer mellom 1934 og 1968 følge?",
+      "answer": "Hays-koden",
+      "accepted": ["Hays-koden", "Hays Code", "Production Code", "Hays-reglene"],
+      "choices": ["Hays-koden", "McCarthy-koden", "MPAA-koden", "Keaton-regelen"],
+      "fact": "Regelverket var oppkalt etter Will H. Hays og begrenset strengt hvordan kriminalitet, vold og intimitet kunne skildres på lerretet."
     }
   ]
 }
-

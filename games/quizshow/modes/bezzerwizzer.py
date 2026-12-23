@@ -81,6 +81,7 @@ class BezzerwizzerMode(BaseQuizMode):
     @classmethod
     def default_settings(cls) -> Dict[str, Any]:
         return {
+            "difficulty": "mixed",
             "goalSpaces": 20,
             "answerMode": "choice",
             "tactics": True,
@@ -90,6 +91,17 @@ class BezzerwizzerMode(BaseQuizMode):
     @classmethod
     def settings_schema(cls) -> List[Dict[str, Any]]:
         return [
+            {
+                "key": "difficulty",
+                "label": "Vanskelighetsgrad",
+                "type": "select",
+                "options": [
+                    {"value": "easy", "label": "Lett"},
+                    {"value": "medium", "label": "Middels"},
+                    {"value": "hard", "label": "Vanskelig"},
+                    {"value": "mixed", "label": "Blandet"},
+                ],
+            },
             {
                 "key": "goalSpaces",
                 "label": "Banelengde (førstemann i mål)",
@@ -131,6 +143,8 @@ class BezzerwizzerMode(BaseQuizMode):
         s = cls.default_settings()
         if not isinstance(raw, dict):
             return s
+        if raw.get("difficulty") in ("easy", "medium", "hard", "mixed"):
+            s["difficulty"] = raw["difficulty"]
         if raw.get("goalSpaces") in (12, 20, 30, "12", "20", "30"):
             s["goalSpaces"] = int(raw["goalSpaces"])
         if raw.get("answerMode") in ("choice", "text"):
@@ -277,9 +291,26 @@ class BezzerwizzerMode(BaseQuizMode):
             return
         cat_slot = track[self.slot_idx]
         cat_slot["status"] = "active"
-        # Difficulty gently tracks slot value (1p->1-2, 2p->2-3, 3p->3-4, 4p->4-5)
-        pref_diff = min(5, self.slot_idx + 1 + (1 if random.random() < 0.35 else 0))
-        q = pick_question(cat_slot["id"], self.used_ids, preferred_difficulty=pref_diff)
+        diff_mode = self.settings.get("difficulty", "mixed")
+        if diff_mode == "mixed":
+            if self.slot_idx == 0:
+                pref_tier, pref_diff = "easy", random.choice([2, 3, 4])
+            elif self.slot_idx == 1:
+                pref_tier, pref_diff = random.choice(["easy", "medium"]), random.choice([2, 3])
+            elif self.slot_idx == 2:
+                pref_tier, pref_diff = "medium", random.choice([3, 4, 5])
+            else:
+                pref_tier, pref_diff = "hard", random.choice([2, 3, 4, 5])
+        else:
+            pref_tier = diff_mode
+            pref_diff = min(5, self.slot_idx + 1 + (1 if random.random() < 0.35 else 0))
+        q = pick_question(
+            cat_slot["id"],
+            self.used_ids,
+            preferred_difficulty=pref_diff,
+            difficulty_mode=diff_mode,
+            preferred_tier=pref_tier,
+        )
         if q:
             self.used_ids.add(q["id"])
         self.current_question = q
@@ -799,6 +830,7 @@ class BezzerwizzerMode(BaseQuizMode):
                 "categoryName": q["categoryName"],
                 "categoryColor": q["categoryColor"],
                 "points": SLOT_POINTS[self.slot_idx],
+                "tier": q.get("tier"),
                 "question": q["question"],
                 "choices": q["choices"] if (self.settings["answerMode"] == "choice" and self.phase in ("question", "bzw_steal")) else [],
             }
@@ -920,6 +952,7 @@ class BezzerwizzerMode(BaseQuizMode):
                 "categoryName": q["categoryName"],
                 "categoryColor": q["categoryColor"],
                 "points": SLOT_POINTS[self.slot_idx],
+                "tier": q.get("tier"),
                 "question": q["question"],
                 "choices": q["choices"] if show_choices else [],
             } if (q and self.phase in ("question", "judging", "bzw_steal")) else None,

@@ -296,8 +296,22 @@
           </div>
         </div>
       `;
+      const armedAt = performance.now() + 450;
       el.qpMain.querySelectorAll("[data-choice]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
+        btn.addEventListener("pointerdown", () => {
+          if (performance.now() >= armedAt) {
+            btn.dataset.armedDown = "1";
+          } else {
+            delete btn.dataset.armedDown;
+          }
+        });
+        btn.addEventListener("pointercancel", () => {
+          delete btn.dataset.armedDown;
+        });
+        btn.addEventListener("click", async (e) => {
+          if (performance.now() < armedAt) return;
+          if (e.detail !== 0 && btn.dataset.armedDown !== "1") return;
+          delete btn.dataset.armedDown;
           vibrate(25);
           el.qpMain.querySelectorAll("[data-choice]").forEach((b) => (b.disabled = true));
           const ok = await sendAction("submit_answer", { answer: btn.dataset.choice });
@@ -469,6 +483,13 @@
           <button type="button" class="qp-buzz-btn" id="btnBuzz">BUZZ!</button>
         `;
         const buzzBtn = document.getElementById("btnBuzz");
+        buzzBtn.addEventListener("touchstart", (e) => {
+          e.preventDefault();
+        }, { passive: false });
+        buzzBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
         buzzBtn.addEventListener("pointerdown", async (e) => {
           e.preventDefault();
           if (buzzBtn.disabled) return;

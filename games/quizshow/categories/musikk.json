@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "mus_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilket norsk band fikk verdenskjent hit med 'Take On Me' i 1985?",
       "answer": "a-ha",
@@ -17,6 +18,7 @@
     },
     {
       "id": "mus_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvor mange strenger har en vanlig akustisk gitar?",
       "answer": "6",
@@ -26,6 +28,7 @@
     },
     {
       "id": "mus_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilket rockeband ga ut albumet 'Abbey Road' i 1969?",
       "answer": "The Beatles",
@@ -35,6 +38,7 @@
     },
     {
       "id": "mus_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvem komponerte 'I Dovregubbens hall' til Henrik Ibsens 'Peer Gynt'?",
       "answer": "Edvard Grieg",
@@ -44,6 +48,7 @@
     },
     {
       "id": "mus_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken artist kalles 'Queen of Pop' og står bak hits som 'Like a Virgin' og 'Material Girl'?",
       "answer": "Madonna",
@@ -53,6 +58,7 @@
     },
     {
       "id": "mus_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken rapduo fra Oslo består av Magdi Omar Ytreeide Abdelmaguid og Chirag Rashmikant Patel?",
       "answer": "Karpe",
@@ -62,6 +68,7 @@
     },
     {
       "id": "mus_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken berømt gitarist spilte 'The Star-Spangled Banner' på Woodstock-festivalen i 1969?",
       "answer": "Jimi Hendrix",
@@ -71,6 +78,7 @@
     },
     {
       "id": "mus_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilket italiensk musikkuttrykk betyr 'gradvis sterkere'?",
       "answer": "Crescendo",
@@ -80,6 +88,7 @@
     },
     {
       "id": "mus_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken albumtittel av Pink Floyd fra 1973 inneholder låtene 'Time' og 'Money'?",
       "answer": "The Dark Side of the Moon",
@@ -89,13 +98,213 @@
     },
     {
       "id": "mus_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvor mange tangenter har et standard fullstendig flygel eller piano?",
       "answer": "88",
       "accepted": ["88", "åttiåtte"],
       "choices": ["88", "76", "96", "61"],
       "fact": "De 88 tangentene består av 52 hvite og 36 svarte tangenter som dekker drøyt sju oktaver."
+    },
+    {
+      "id": "mus_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken komponist står bak fiolinkonsertene kjent som 'De fire årstider' fra rundt 1725?",
+      "answer": "Antonio Vivaldi",
+      "accepted": ["Antonio Vivaldi", "Vivaldi"],
+      "choices": ["Antonio Vivaldi", "Johann Sebastian Bach", "Georg Friedrich Händel", "Arcangelo Corelli"],
+      "fact": "Hver av de fire konsertene ble utgitt sammen med en sonett som beskriver årstidens lyder, som fuglesang, tordenvær og klaprende tenner."
+    },
+    {
+      "id": "mus_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilket banebrytende pop-, funk- og rockealbum ga Michael Jackson ut i 1982, som er verdens mestselgende studioalbum?",
+      "answer": "Thriller",
+      "accepted": ["Thriller"],
+      "choices": ["Thriller", "Bad", "Off the Wall", "Dangerous"],
+      "fact": "Albumet ble produsert av Quincy Jones og vant rekordmange åtte Grammy-priser under utdelingen i 1984."
+    },
+    {
+      "id": "mus_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilket instrument i orkesteret gir tradisjonelt kammertonen (A) når hele symfoniorkesteret stemmer før en konsert?",
+      "answer": "Obo",
+      "accepted": ["Obo", "Oboen"],
+      "choices": ["Obo", "Klarinett", "Tverrfløyte", "Fagott"],
+      "fact": "Oboen velges fordi tonen er gjennomtrengende og stabil, ettersom instrumentet i liten grad påvirkes av temperaturendringer."
+    },
+    {
+      "id": "mus_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken norsk elektronika-duo fra Tromsø står bak debutalbumet 'Melody A.M.' (2001) og låten 'Eple'?",
+      "answer": "Röyksopp",
+      "accepted": ["Röyksopp", "Royksopp"],
+      "choices": ["Röyksopp", "Biosphere", "Flunk", "Kings of Convenience"],
+      "fact": "Duoen består av Svein Berge og Torbjørn Brundtland og regnes som en sentral aktør bak 'Tromsø-bølgen' innen elektronika."
+    },
+    {
+      "id": "mus_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken trompetist og komponist ledet innspillingen av 'Kind of Blue' (1959), ofte omtalt som historiens viktigste jazzalbum?",
+      "answer": "Miles Davis",
+      "accepted": ["Miles Davis", "Davis"],
+      "choices": ["Miles Davis", "John Coltrane", "Chet Baker", "Dizzy Gillespie"],
+      "fact": "'Kind of Blue' er et høydepunkt innen modal jazz og ble spilt inn i studio uten at musikerne hadde øvd på låtene på forhånd."
+    },
+    {
+      "id": "mus_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken musikkteoretisk betegnelse brukes om intervallet mellom den første og den femte tonen i en dur- eller mollskala?",
+      "answer": "Kvint",
+      "accepted": ["Kvint", "Ren kvint", "Kvinten"],
+      "choices": ["Kvint", "Kvart", "Ters", "Oktav"],
+      "fact": "En ren kvint, for eksempel fra C til G, er byggesteinen i kvintsirkelen og et av de mest konsonante intervallene i vestlig musikk."
+    },
+    {
+      "id": "mus_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilket banebrytende album fra 1966 av The Beach Boys ledet Brian Wilson til å bruke komplekse studioarrangementer med blåsere, bjeller og theremin?",
+      "answer": "Pet Sounds",
+      "accepted": ["Pet Sounds"],
+      "choices": ["Pet Sounds", "Smile", "Surfer Girl", "Today!"],
+      "fact": "Paul McCartney har flere ganger uttalt at 'Pet Sounds' var hovedinspirasjonen bak The Beatles' 'Sgt. Pepper's Lonely Hearts Club Band'."
+    },
+    {
+      "id": "mus_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken britisk plateprodusent sto bak de fleste av The Beatles' innspillinger og ble ofte kalt 'den femte beatle'?",
+      "answer": "George Martin",
+      "accepted": ["George Martin", "Sir George Martin"],
+      "choices": ["George Martin", "Phil Spector", "Brian Eno", "Rick Rubin"],
+      "fact": "George Martin hadde klassisk bakgrunn og arrangerte blant annet strykekvartetten på 'Yesterday' og blåserne på 'Penny Lane'."
+    },
+    {
+      "id": "mus_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken norsk tradisjonsfiolin skiller seg fra en vanlig fiolin ved å ha fire eller fem understrenger som klinger med i resonans?",
+      "answer": "Hardingfele",
+      "accepted": ["Hardingfele", "Hardangerfele"],
+      "choices": ["Hardingfele", "Nyckelharpa", "Bratsj", "Langeleik"],
+      "fact": "Den eldste bevarte hardingfelen er datert til 1651 og ble laget av Ole Jonsen Jaastad i Hardanger."
+    },
+    {
+      "id": "mus_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken britisk rockesjanger fra slutten av 1980-tallet, med band som My Bloody Valentine og Slowdive, fikk navn fordi gitaristene stirret ned på effektpedalene?",
+      "answer": "Shoegaze",
+      "accepted": ["Shoegaze", "Shoegazing"],
+      "choices": ["Shoegaze", "Post-punk", "Britpop", "Grunge"],
+      "fact": "Sjangeren kjennetegnes av tette lag med forvrengte gitarer, romklang og drømmende vokal som smelter inn i lydbildet."
+    },
+    {
+      "id": "mus_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken fransk komponist skrev orkesterstykket 'Boléro' (1928), bygget rundt én eneste rytme og et stadig sterkere crescendo?",
+      "answer": "Maurice Ravel",
+      "accepted": ["Maurice Ravel", "Ravel"],
+      "choices": ["Maurice Ravel", "Claude Debussy", "Erik Satie", "Camille Saint-Saëns"],
+      "fact": "Ravel beskrev selv verket nøkternt som 'et stykke for orkester uten musikk – et eneste langt crescendo'."
+    },
+    {
+      "id": "mus_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken musikkteoretisk betegnelse brukes om det dissonerende intervallet på tre heltoner, historisk kalt 'djevelens intervall'?",
+      "answer": "Tritonus",
+      "accepted": ["Tritonus", "Tritone"],
+      "choices": ["Tritonus", "Septim", "Sekund", "Synkope"],
+      "fact": "Tritonus brukes aktivt i alt fra heavy metal, som åpningsriffet i 'Black Sabbath', til musikalen 'West Side Story'."
+    },
+    {
+      "id": "mus_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken britisk musiker og produsent regnes som en pioner for ambientmusikk med albumet 'Ambient 1: Music for Airports' (1978)?",
+      "answer": "Brian Eno",
+      "accepted": ["Brian Eno", "Eno"],
+      "choices": ["Brian Eno", "Jean-Michel Jarre", "Vangelis", "Wendy Carlos"],
+      "fact": "Eno samarbeidet også tett med David Bowie på den innflytelsesrike 'Berlin-trilogien' og produserte flere album for U2 og Talking Heads."
+    },
+    {
+      "id": "mus_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hva heter det tidlige elektroniske instrumentet som spilles uten å berøres fysisk, ved å bevege hendene mellom to metallantenner?",
+      "answer": "Theremin",
+      "accepted": ["Theremin", "Termenvoks"],
+      "choices": ["Theremin", "Ondes Martenot", "Mellotron", "Hammondorgel"],
+      "fact": "Instrumentet ble oppfunnet av den russiske fysikeren Lev Termen (Leon Theremin) i 1920 og brukes ofte i klassisk sci-fi-filmmusikk."
+    },
+    {
+      "id": "mus_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken tysk eksperimentell rockebevegelse fra sent på 1960- og 1970-tallet, med band som Can, Neu! og Kraftwerk, ga opphav til 'motorik'-rytmen?",
+      "answer": "Krautrock",
+      "accepted": ["Krautrock", "Kosmische Musik"],
+      "choices": ["Krautrock", "Post-rock", "Progrock", "Math rock"],
+      "fact": "Den stødige 4/4-pulsen 'motorik' gir følelsen av å kjøre på motorvei og har påvirket alt fra David Bowie til moderne tekno."
+    },
+    {
+      "id": "mus_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilket banebrytende konseptalbum ga Marvin Gaye ut i 1971, med låter om krig, miljø og sosial urettferdighet?",
+      "answer": "What's Going On",
+      "accepted": ["What's Going On", "Whats Going On"],
+      "choices": ["What's Going On", "Songs in the Key of Life", "Innervisions", "Let's Get It On"],
+      "fact": "Motown-sjef Berry Gordy skal først ha vært sterkt kritisk til tittelsporet, men albumet ble raskt en gigantisk kommersiell og kunstnerisk suksess."
+    },
+    {
+      "id": "mus_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken fransk komponist skrev de minimalistiske klaverstykkene 'Gymnopédies' (1888) og banet vei for både impresjonismen og ambientmusikk?",
+      "answer": "Erik Satie",
+      "accepted": ["Erik Satie", "Satie"],
+      "choices": ["Erik Satie", "Gabriel Fauré", "Francis Poulenc", "Olivier Messiaen"],
+      "fact": "Satie kalte sine rolige bakgrunnsstykker for 'møbelmusikk' (musique d'ameublement), laget for å være til stede uten å kreve oppmerksomhet."
+    },
+    {
+      "id": "mus_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken musikkteoretisk betegnelse beskriver å spille to uavhengige rytmiske grupperinger samtidig, som for eksempel tre toner mot to over samme taktslag?",
+      "answer": "Polyrytmikk",
+      "accepted": ["Polyrytmikk", "Polyrytme", "Polyrhythm"],
+      "choices": ["Polyrytmikk", "Synkope", "Ostinato", "Modulasjon"],
+      "fact": "Polyrytmikk står helt sentralt i tradisjonell vestafrikansk perkusjonsmusikk og brukes flittig i jazz, progmetall og samtidsmusikk."
+    },
+    {
+      "id": "mus_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken østerriksk komponist utviklet på 1920-tallet tolvtoneteknikken, der alle de tolv tonene i den kromatiske skalaen behandles som likestilte?",
+      "answer": "Arnold Schönberg",
+      "accepted": ["Arnold Schönberg", "Arnold Schoenberg", "Schönberg", "Schoenberg"],
+      "choices": ["Arnold Schönberg", "Alban Berg", "Anton Webern", "Gustav Mahler"],
+      "fact": "Sammen med elevene Alban Berg og Anton Webern utgjorde Schönberg kjernen i 'Den andre wienerskole'."
+    },
+    {
+      "id": "mus_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilket banebrytende norsk svartmetallband ga i 1994 ut albumet 'De Mysteriis Dom Sathanas', som regnes som en hjørnestein i sjangeren?",
+      "answer": "Mayhem",
+      "accepted": ["Mayhem"],
+      "choices": ["Mayhem", "Darkthrone", "Emperor", "Immortal"],
+      "fact": "Albumet ble spilt inn i Grieghallen i Bergen og er det eneste studioalbumet fra bandet der både Dead (tekster) og Euronymous (gitar) bidro."
     }
   ]
 }
-

@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "nor_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hva heter Norges høyeste fjell?",
       "answer": "Galdhøpiggen",
@@ -17,6 +18,7 @@
     },
     {
       "id": "nor_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hva er Norges nest største by etter innbyggertall?",
       "answer": "Bergen",
@@ -26,6 +28,7 @@
     },
     {
       "id": "nor_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hva heter Norges lengste elv?",
       "answer": "Glomma",
@@ -35,6 +38,7 @@
     },
     {
       "id": "nor_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilket år ble unionsoppløsningen mellom Norge og Sverige gjennomført?",
       "answer": "1905",
@@ -44,6 +48,7 @@
     },
     {
       "id": "nor_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva heter Norges lengste og dypeste fjord?",
       "answer": "Sognefjorden",
@@ -53,6 +58,7 @@
     },
     {
       "id": "nor_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva heter Norges lengste veitunnel, som går mellom Aurland og Lærdal?",
       "answer": "Lærdalstunnelen",
@@ -62,6 +68,7 @@
     },
     {
       "id": "nor_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken norsk polarforsker ledet den første ekspedisjonen som nådde Sydpolen i desember 1911?",
       "answer": "Roald Amundsen",
@@ -71,6 +78,7 @@
     },
     {
       "id": "nor_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hva het oljefeltet i Nordsjøen som ble funnet i 1969 og startet det norske oljeeventyret?",
       "answer": "Ekofisk",
@@ -80,6 +88,7 @@
     },
     {
       "id": "nor_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hva heter Norges og Europas dypeste innsjø?",
       "answer": "Hornindalsvatnet",
@@ -89,13 +98,213 @@
     },
     {
       "id": "nor_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilket år ble Kristiania offisielt omdøpt tilbake til Oslo?",
       "answer": "1925",
       "accepted": ["1925"],
       "choices": ["1925", "1905", "1918", "1936"],
       "fact": "Navneendringen trådte i kraft 1. januar 1925 for å hedre byens opprinnelige middelaldernavn."
+    },
+    {
+      "id": "nor_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hva heter Norges største innsjø etter areal?",
+      "answer": "Mjøsa",
+      "accepted": ["Mjøsa"],
+      "choices": ["Mjøsa", "Røssvatnet", "Femunden", "Tyrifjorden"],
+      "fact": "Mjøsa dekker rundt 365 kvadratkilometer og strekker seg gjennom fylkene Innlandet og Akershus."
+    },
+    {
+      "id": "nor_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilket år ble Norges Grunnlov vedtatt av Riksforsamlingen på Eidsvoll?",
+      "answer": "1814",
+      "accepted": ["1814"],
+      "choices": ["1814", "1905", "1884", "1945"],
+      "fact": "Grunnloven ble undertegnet 17. mai 1814 og regnes i dag som verdens nest eldste skrevne grunnlov som fortsatt er i bruk."
+    },
+    {
+      "id": "nor_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken norsk øygruppe i Nordishavet omfattes av en traktat fra 1920 som gir borgere fra over 40 land rett til å bo og drive næring der?",
+      "answer": "Svalbard",
+      "accepted": ["Svalbard", "Spitsbergen"],
+      "choices": ["Svalbard", "Jan Mayen", "Lofoten", "Vesterålen"],
+      "fact": "Svalbardtraktaten trådte i kraft i 1925 og anerkjenner Norges fulle suverenitet over øygruppen."
+    },
+    {
+      "id": "nor_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken norsk forfatter vant Nobelprisen i litteratur i 1928, blant annet for trilogien om Kristin Lavransdatter?",
+      "answer": "Sigrid Undset",
+      "accepted": ["Sigrid Undset", "Undset"],
+      "choices": ["Sigrid Undset", "Selma Lagerlöf", "Knut Hamsun", "Cora Sandel"],
+      "fact": "Sigrid Undset var den tredje kvinnen i historien som mottok Nobelprisen i litteratur."
+    },
+    {
+      "id": "nor_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva heter den norske landskapsmaleren som malte Brudeferd i Hardanger sammen med Adolph Tidemand i 1848?",
+      "answer": "Hans Gude",
+      "accepted": ["Hans Gude", "Gude", "Hans Fredrik Gude"],
+      "choices": ["Hans Gude", "J.C. Dahl", "Edvard Munch", "Christian Krohg"],
+      "fact": "I det ikoniske nasjonalromantiske maleriet malte Gude fjordlandskapet og fjellene, mens Tidemand malte menneskene i båten."
+    },
+    {
+      "id": "nor_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva heter Norges nordligste punkt på fastlandet?",
+      "answer": "Kinnarodden",
+      "accepted": ["Kinnarodden"],
+      "choices": ["Kinnarodden", "Nordkapp", "Knivskjelodden", "Lindesnes"],
+      "fact": "Mange tror Nordkapp er nordligst, men både Nordkapp og Knivskjelodden ligger på øya Magerøya."
+    },
+    {
+      "id": "nor_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken norsk polarforsker og vitenskapsmann mottok Nobels fredspris i 1922 for sitt arbeid for flyktninger etter første verdenskrig?",
+      "answer": "Fridtjof Nansen",
+      "accepted": ["Fridtjof Nansen", "Nansen"],
+      "choices": ["Fridtjof Nansen", "Otto Sverdrup", "Carsten Borchgrevink", "Hjalmar Johansen"],
+      "fact": "Nansen innførte det såkalte «Nansen-passet», som ga hundretusenvis av statsløse flyktninger rettslig identitet."
+    },
+    {
+      "id": "nor_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "I hvilket historisk slag i 1030 falt kong Olav Haraldsson (Olav den hellige)?",
+      "answer": "Slaget på Stiklestad",
+      "accepted": ["Slaget på Stiklestad", "Stiklestad"],
+      "choices": ["Slaget på Stiklestad", "Slaget ved Svolder", "Slaget ved Hjørungavåg", "Slaget ved Fimreite"],
+      "fact": "Slaget fant sted 29. juli 1030 i Verdal i Trøndelag og minnes fortsatt hvert år under olsok."
+    },
+    {
+      "id": "nor_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva heter fastlands-Norges største øy etter areal?",
+      "answer": "Hinnøya",
+      "accepted": ["Hinnøya", "Hinnøy"],
+      "choices": ["Hinnøya", "Senja", "Langøya", "Sørøya"],
+      "fact": "Hinnøya er rundt 2205 kvadratkilometer stor og deles mellom fylkene Nordland og Troms."
+    },
+    {
+      "id": "nor_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilket år ble parlamentarismen innført i Norge etter riksrettssaken mot regjeringen Selmer?",
+      "answer": "1884",
+      "accepted": ["1884"],
+      "choices": ["1884", "1814", "1905", "1898"],
+      "fact": "Parlamentarismen innebærer at en regjering må gå av dersom den får mistillitsvotum mot seg på Stortinget."
+    },
+    {
+      "id": "nor_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken norsk politiker og diplomat var De forente nasjoners (FNs) aller første generalsekretær?",
+      "answer": "Trygve Lie",
+      "accepted": ["Trygve Lie", "Lie"],
+      "choices": ["Trygve Lie", "Dag Hammarskjöld", "Gro Harlem Brundtland", "Jens Stoltenberg"],
+      "fact": "Trygve Lie var generalsekretær fra 1946 til 1952 etter å ha vært utenriksminister i den norske eksilregjeringen i London."
+    },
+    {
+      "id": "nor_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken norsk forfatter vant Nobelprisen i litteratur i 1903?",
+      "answer": "Bjørnstjerne Bjørnson",
+      "accepted": ["Bjørnstjerne Bjørnson", "Bjørnson"],
+      "choices": ["Bjørnstjerne Bjørnson", "Henrik Ibsen", "Knut Hamsun", "Jonas Lie"],
+      "fact": "Bjørnson ble den aller første nordmannen til å vinne Nobelprisen i litteratur, og han skrev også teksten til «Ja, vi elsker»."
+    },
+    {
+      "id": "nor_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken islandsk høvding og dikter skrev kongesagaen Heimskringla på 1200-tallet?",
+      "answer": "Snorre Sturlason",
+      "accepted": ["Snorre Sturlason", "Snorre", "Snorri Sturluson"],
+      "choices": ["Snorre Sturlason", "Torbjørn Hornklove", "Are Torgilsson", "Egil Skallagrimson"],
+      "fact": "Snorre besøkte Norge to ganger og er en av våre aller viktigste kilder til norsk vikingtid og tidlig middelalder."
+    },
+    {
+      "id": "nor_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilket sjøslag rundt år 872 førte ifølge sagaene til at Harald Hårfagre samlet Norge til ett rike?",
+      "answer": "Slaget i Hafrsfjord",
+      "accepted": ["Slaget i Hafrsfjord", "Hafrsfjord"],
+      "choices": ["Slaget i Hafrsfjord", "Slaget ved Svolder", "Slaget ved Hjørungavåg", "Slaget ved Fimreite"],
+      "fact": "Til minne om slaget ble det kjente monumentet «Sverd i fjell» avduket ved Hafrsfjord utenfor Stavanger i 1983."
+    },
+    {
+      "id": "nor_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hva heter Norges vestligste punkt på fastlandet, som ligger i Austrheim kommune i Vestland?",
+      "answer": "Vardetangen",
+      "accepted": ["Vardetangen"],
+      "choices": ["Vardetangen", "Stadlandet", "Lindesnes", "Holmebåen"],
+      "fact": "Vardetangen ligger ytterst mot havet nordvest for Bergen og er markert med en steinvarde."
+    },
+    {
+      "id": "nor_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilket år fikk kvinner allmenn stemmerett ved stortingsvalg i Norge?",
+      "answer": "1913",
+      "accepted": ["1913"],
+      "choices": ["1913", "1907", "1918", "1898"],
+      "fact": "Norge var blant de første landene i verden til å innføre full kvinnelig stemmerett, etter at en begrenset ordning kom i 1907."
+    },
+    {
+      "id": "nor_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken norsk fysiker og oppfinner utviklet teorien om nordlyset og skapte den elektriske lysbueovnen sammen med Sam Eyde?",
+      "answer": "Kristian Birkeland",
+      "accepted": ["Kristian Birkeland", "Birkeland"],
+      "choices": ["Kristian Birkeland", "Vilhelm Bjerknes", "Christopher Hansteen", "Ole Jacob Broch"],
+      "fact": "Birkeland og Eydes metode for å fremstille kunstgjødsel la grunnlaget for opprettelsen av Norsk Hydro i 1905."
+    },
+    {
+      "id": "nor_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hva heter den felles norske lovboken fra 1274 som erstattet de gamle landskapslovene?",
+      "answer": "Magnus Lagabøtes landslov",
+      "accepted": ["Magnus Lagabøtes landslov", "Landsloven"],
+      "choices": ["Magnus Lagabøtes landslov", "Gulatingsloven", "Frostatingsloven", "Kristenretten"],
+      "fact": "Med landsloven var Norge et av de aller første rikene i Europa som fikk én enhetlig lovbok for hele landet."
+    },
+    {
+      "id": "nor_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilket år ble Norges første jernbanelinje (Hovedbanen mellom Christiania og Eidsvoll) åpnet?",
+      "answer": "1854",
+      "accepted": ["1854"],
+      "choices": ["1854", "1842", "1867", "1877"],
+      "fact": "Den 68 kilometer lange Hovedbanen reduserte reisetiden mellom hovedstaden og Mjøsa fra flere dager til rundt tre timer."
+    },
+    {
+      "id": "nor_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvem ble den aller første nordmannen til å vinne Nobels fredspris da han delte prisen i 1921 med Hjalmar Branting?",
+      "answer": "Christian Lous Lange",
+      "accepted": ["Christian Lous Lange", "Christian Lange", "Lange"],
+      "choices": ["Christian Lous Lange", "Halvdan Koht", "Johan Castberg", "Gunnar Knudsen"],
+      "fact": "Christian Lous Lange fikk prisen for sin mangeårige innsats som generalsekretær i Den interparlamentariske union."
     }
   ]
 }
-

@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "gam_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hva heter den grønnkledde broren til Mario i Nintendos Super Mario-spill?",
       "answer": "Luigi",
@@ -17,6 +18,7 @@
     },
     {
       "id": "gam_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilket battle royale-spill fra Epic Games er kjent for Battle Bus, emotes og bygging?",
       "answer": "Fortnite",
@@ -26,6 +28,7 @@
     },
     {
       "id": "gam_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilket spillstudio står bak seriene 'Grand Theft Auto' og 'Red Dead Redemption'?",
       "answer": "Rockstar Games",
@@ -35,6 +38,7 @@
     },
     {
       "id": "gam_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilket taktisk skytespill fra Valve setter Terrorists mot Counter-Terrorists på kart som Dust II og Mirage?",
       "answer": "Counter-Strike",
@@ -44,6 +48,7 @@
     },
     {
       "id": "gam_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva heter hovedpersonen og supersoldaten du spiller som i de fleste 'Halo'-spillene?",
       "answer": "Master Chief",
@@ -53,6 +58,7 @@
     },
     {
       "id": "gam_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva heter PC-spillplattformen og nettbutikken som ble lansert av Valve i 2003?",
       "answer": "Steam",
@@ -62,6 +68,7 @@
     },
     {
       "id": "gam_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilket japansk spillstudio står bak 'Dark Souls', 'Bloodborne' og 'Elden Ring'?",
       "answer": "FromSoftware",
@@ -71,6 +78,7 @@
     },
     {
       "id": "gam_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hva heter monsterjegeren som er hovedpersonen i 'The Witcher'-spillserien?",
       "answer": "Geralt av Rivia",
@@ -80,6 +88,7 @@
     },
     {
       "id": "gam_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hva heter den skurkaktige kunstige intelligensen som tester deg gjennom 'Portal'-spillene?",
       "answer": "GLaDOS",
@@ -89,13 +98,213 @@
     },
     {
       "id": "gam_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hva heter det norske spillstudioet i Oslo som utviklet 'Den lengste reisen', 'Anarchy Online' og 'Conan Exiles'?",
       "answer": "Funcom",
       "accepted": ["Funcom"],
       "choices": ["Funcom", "Red Thread Games", "Rain Games", "Krillbite Studio"],
       "fact": "Funcom ble grunnlagt i Oslo i 1993 og er Norges mest kjente internasjonale spillutvikler."
+    },
+    {
+      "id": "gam_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilket svensk spillstudio utviklet sandbox-spillet 'Minecraft' før det ble kjøpt opp av Microsoft i 2014?",
+      "answer": "Mojang",
+      "accepted": ["Mojang", "Mojang Studios", "Mojang AB"],
+      "choices": ["Mojang", "DICE", "Paradox Interactive", "Massive Entertainment"],
+      "fact": "Minecraft ble opprinnelig skapt av Markus «Notch» Persson i 2009 og er verdens mest solgte videospill."
+    },
+    {
+      "id": "gam_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hva heter hovedstaden i provinsen Cyrodiil i rollespillet 'The Elder Scrolls IV: Oblivion'?",
+      "answer": "Imperial City",
+      "accepted": ["Imperial City", "Keiserbyen"],
+      "choices": ["Imperial City", "Whiterun", "Mournhold", "Vivec City"],
+      "fact": "Imperial City ligger på en øy i innsjøen Rumare og har White-Gold Tower som sitt landemerke i sentrum."
+    },
+    {
+      "id": "gam_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvem komponerte de ikoniske lydsporene til både 'The Legend of Zelda' og 'Super Mario Bros.'?",
+      "answer": "Koji Kondo",
+      "accepted": ["Koji Kondo", "Kondo"],
+      "choices": ["Koji Kondo", "Yoko Shimomura", "Hirokazu Tanaka", "Kazumi Totaka"],
+      "fact": "Koji Kondo ble ansatt i 1984 som Nintendos første rendyrkede spillkomponist."
+    },
+    {
+      "id": "gam_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "I hvilket år ble den opprinnelige Sony PlayStation lansert i Japan?",
+      "answer": "1994",
+      "accepted": ["1994"],
+      "choices": ["1994", "1992", "1996", "1998"],
+      "fact": "PlayStation startet egentlig som et CD-ROM-samarbeid med Nintendo før Sony valgte å utvikle sin egen konsoll."
+    },
+    {
+      "id": "gam_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilket spill fra 1998 regnes for å ha popularisert snike-sjangeren under ledelse av Hideo Kojima?",
+      "answer": "Metal Gear Solid",
+      "accepted": ["Metal Gear Solid", "MGS"],
+      "choices": ["Metal Gear Solid", "Splinter Cell", "Thief", "Tenchu"],
+      "fact": "PlayStation-klassikeren er berømt for sine filmatiske mellomsekvenser og kampen mot Psycho Mantis, som «leste» minnekortet ditt."
+    },
+    {
+      "id": "gam_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva heter undervannsbyen der handlingen i det originale 'BioShock' fra 2007 utspiller seg?",
+      "answer": "Rapture",
+      "accepted": ["Rapture"],
+      "choices": ["Rapture", "Columbia", "Dunwall", "Midgar"],
+      "fact": "Rapture ble grunnlagt i 1946 av forretningsmannen Andrew Ryan som et hemmelig art deco-samfunn uten statlig innblanding."
+    },
+    {
+      "id": "gam_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilket strategispill fra Blizzard Entertainment skapte den første store moderne e-sportscenen i Sør-Korea rundt år 2000?",
+      "answer": "StarCraft",
+      "accepted": ["StarCraft", "Starcraft", "StarCraft: Brood War"],
+      "choices": ["StarCraft", "Warcraft III", "Command & Conquer", "Age of Empires II"],
+      "fact": "Etter utvidelsen 'Brood War' i 1998 ble StarCraft-kamper sendt på egne TV-kanaler i Sør-Korea med fulle stadioner."
+    },
+    {
+      "id": "gam_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilket finsk spillstudio står bak 'Max Payne', 'Alan Wake' og 'Control'?",
+      "answer": "Remedy Entertainment",
+      "accepted": ["Remedy Entertainment", "Remedy"],
+      "choices": ["Remedy Entertainment", "Housemarque", "Supercell", "Rovio"],
+      "fact": "Remedy ble grunnlagt i Esbo i 1995 og er kjent for å blande actionspill med filmatiske historier og ekte filmklipp."
+    },
+    {
+      "id": "gam_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilket japansk rollespill fra Squaresoft i 1995 har over et dusin ulike avslutninger og karakterdesign av Akira Toriyama?",
+      "answer": "Chrono Trigger",
+      "accepted": ["Chrono Trigger"],
+      "choices": ["Chrono Trigger", "Final Fantasy VI", "Secret of Mana", "Xenogears"],
+      "fact": "Spillet ble laget av et såkalt «drømmeteam» med skaperne av både Final Fantasy og Dragon Quest."
+    },
+    {
+      "id": "gam_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva heter skaperen av 'Civilization'-serien, hvis navn står foran tittelen på de fleste spillene?",
+      "answer": "Sid Meier",
+      "accepted": ["Sid Meier", "Meier"],
+      "choices": ["Sid Meier", "Will Wright", "Chris Sawyer", "Julian Gollop"],
+      "fact": "Sid Meier er kjent for slagordet om at et godt spill er «en serie interessante valg», og det første Civilization kom ut i 1991."
+    },
+    {
+      "id": "gam_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken japansk spillkomponist skrev musikken til de fleste av de ti første 'Final Fantasy'-spillene?",
+      "answer": "Nobuo Uematsu",
+      "accepted": ["Nobuo Uematsu", "Uematsu"],
+      "choices": ["Nobuo Uematsu", "Yasunori Mitsuda", "Motoi Sakuraba", "Kenji Ito"],
+      "fact": "Uematsu er i stor grad selvlært på piano og komponerte blant annet korstykket «One-Winged Angel» til Final Fantasy VII."
+    },
+    {
+      "id": "gam_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hva het verdens første kommersielle hjemmespillkonsoll, lansert av Magnavox i 1972?",
+      "answer": "Magnavox Odyssey",
+      "accepted": ["Magnavox Odyssey", "Odyssey"],
+      "choices": ["Magnavox Odyssey", "Atari 2600", "Coleco Telstar", "Fairchild Channel F"],
+      "fact": "Konsollen ble designet av Ralph Baer og manglet lyd, men brukte gjennomsiktige plastoverlegg som spillerne teipet på TV-skjermen."
+    },
+    {
+      "id": "gam_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken matematisk funksjon tilnærmes med den berømte heksadesimale konstanten 0x5f3759df i kildekoden til 'Quake III Arena'?",
+      "answer": "Invers kvadratrot",
+      "accepted": ["Invers kvadratrot", "Rask invers kvadratrot", "Fast inverse square root", "Inverse square root"],
+      "choices": ["Invers kvadratrot", "Diskret fouriertransform", "Rask sinusbølge", "Perspektivkorreksjon"],
+      "fact": "Koden er berømt for en forbløffet kommentar i kildekoden og for å bruke bit-manipulasjon i flyttall til å gjøre 3D-lyssetting langt raskere."
+    },
+    {
+      "id": "gam_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilket spill fra 1994 av Looking Glass Studios var en direkte forgjenger til både 'BioShock' og 'Deus Ex'?",
+      "answer": "System Shock",
+      "accepted": ["System Shock"],
+      "choices": ["System Shock", "Ultima Underworld", "Marathon", "Strife"],
+      "fact": "Spillet introduserte den skurkaktige AI-en SHODAN og var en pioner innen sjangeren som i dag kalles immersive sim."
+    },
+    {
+      "id": "gam_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "I hvilken amerikansk delstat gravde Atari i 1983 ned et stort lager usolgte spillkassetter, deriblant 'E.T. the Extra-Terrestrial'?",
+      "answer": "New Mexico",
+      "accepted": ["New Mexico"],
+      "choices": ["New Mexico", "Nevada", "Arizona", "Texas"],
+      "fact": "I 2014 ble søppelfyllingen utenfor byen Alamogordo gravd opp av et dokumentarfilmteam, som bekreftet den gamle vandrehistorien."
+    },
+    {
+      "id": "gam_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hva het den tidlige datamaskinen ved MIT i 1962 som kjørte ett av verdens aller første digitale videospill, 'Spacewar!'?",
+      "answer": "PDP-1",
+      "accepted": ["PDP-1", "DEC PDP-1", "PDP1"],
+      "choices": ["PDP-1", "ENIAC", "IBM 704", "Altair 8800"],
+      "fact": "Steve Russell og kollegene brukte bare rundt 200 arbeidstimer på å skrive den første versjonen av spillet for den romstore maskinen."
+    },
+    {
+      "id": "gam_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken britisk spilldesigner skapte 'Populous', 'Dungeon Keeper' og 'Fable'-serien?",
+      "answer": "Peter Molyneux",
+      "accepted": ["Peter Molyneux", "Molyneux"],
+      "choices": ["Peter Molyneux", "Richard Garriott", "Ron Gilbert", "Warren Spector"],
+      "fact": "Molyneux grunnla både Bullfrog Productions og Lionhead Studios, og var kjent for å pionere «gudespill»-sjangeren."
+    },
+    {
+      "id": "gam_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken brikke i den nordamerikanske og japanske utgaven av NES (Famicom) kombinerte prosessor og lydbrikke?",
+      "answer": "Ricoh 2A03",
+      "accepted": ["Ricoh 2A03", "2A03", "RP2A03"],
+      "choices": ["Ricoh 2A03", "Motorola 68000", "Yamaha YM2612", "Zilog Z80"],
+      "fact": "Brikken kombinerte en 6502-basert prosessor med en egen lydprosessor med fem lydkanaler: to firkantbølger, én trekant, én støy og én PCM-kanal."
+    },
+    {
+      "id": "gam_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvem ledet studentprosjektet 'Narbacular Drop' som fikk Valve til å ansette teamet og utvikle 'Portal'?",
+      "answer": "Kim Swift",
+      "accepted": ["Kim Swift", "Swift"],
+      "choices": ["Kim Swift", "Robin Walker", "Erik Wolpaw", "Marc Laidlaw"],
+      "fact": "Gabe Newell ble så imponert av studentprosjektet fra DigiPen i 2005 at han ansatte hele teamet på flekken."
+    },
+    {
+      "id": "gam_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hva heter den japanske arkadespilldesigneren fra Taito som skapte 'Space Invaders' i 1978?",
+      "answer": "Tomohiro Nishikado",
+      "accepted": ["Tomohiro Nishikado", "Nishikado"],
+      "choices": ["Tomohiro Nishikado", "Toru Iwatani", "Shigeru Miyamoto", "Yu Suzuki"],
+      "fact": "At fiendene i spillet gikk raskere jo færre som var igjen, skyldtes opprinnelig at prosessoren fikk mindre grafikk å tegne per bilde."
     }
   ]
 }
-

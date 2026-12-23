@@ -42,6 +42,9 @@
 
     gyroZero: 0,
     gyroReady: false,
+    gyroPermissionState: "unknown", // unknown | prompt | granted | denied | unsupported
+    gyroListenerAttached: false,
+    gyroCheckTimer: null,
     rawTiltDeg: 0,
     lastWheelTapAt: 0,
 
@@ -70,6 +73,7 @@
     standbyRoomCode: document.getElementById("standbyRoomCode"),
     standbyTitle: document.getElementById("standbyTitle"),
     standbyDesc: document.getElementById("standbyDesc"),
+    btnStandbyEnableGyro: document.getElementById("btnStandbyEnableGyro"),
     btnStandbySettings: document.getElementById("btnStandbySettings"),
     btnStandbyDisconnect: document.getElementById("btnStandbyDisconnect"),
 
@@ -222,7 +226,10 @@
       `).join("");
       el.roomPlayersWrap.classList.remove("hidden");
       el.roomPlayersList.querySelectorAll("[data-pid]").forEach((btn) => {
-        btn.addEventListener("click", () => performPair({ roomCode: data.roomCode, playerId: btn.dataset.pid }));
+        btn.addEventListener("click", () => {
+          if (needsGyroPermission()) requestGyroPermission();
+          performPair({ roomCode: data.roomCode, playerId: btn.dataset.pid });
+        });
       });
     } catch (_) {
       showPairError("Kunne ikke hente spillere i rommet.");
@@ -329,6 +336,7 @@
 
     applyViewportRotation();
     setPollingRate(isStandby ? 350 : 33);
+    syncGyroBanner();
     if (hud && isStandby) updateStandbyCard(hud);
   }
 
@@ -363,8 +371,10 @@
 
   function onDeviceOrientation(e) {
     if (e.beta == null && e.gamma == null) return;
+    const wasReady = state.gyroReady;
     state.gyroReady = true;
-    el.sensorWarn?.classList.add("hidden");
+    state.gyroPermissionState = "granted";
+    if (!wasReady) syncGyroBanner();
 
     let tilt = 0;
     if (state.activeRotation === "right") {
@@ -393,33 +403,118 @@
     updateWheelVisual(norm);
   }
 
-  function initGyro() {
-    if (typeof DeviceOrientationEvent === "undefined") {
-      setSteerMode("touch");
-      if (state.activeGame === "f1" || state.activeGame === "turbosladd") {
-        el.sensorWarn?.classList.remove("hidden");
-        if (el.sensorWarnText) el.sensorWarnText.textContent = "Nettleseren mangler gyrosensor – Touch-ratt er aktivert.";
-      }
+  function needsGyroPermission() {
+    return (
+      typeof DeviceOrientationEvent !== "undefined" &&
+      typeof DeviceOrientationEvent.requestPermission === "function" &&
+      state.gyroPermissionState !== "granted"
+    );
+  }
+
+  function attachGyroListener() {
+    if (state.gyroListenerAttached) return;
+    window.addEventListener("deviceorientation", onDeviceOrientation);
+    state.gyroListenerAttached = true;
+  }
+
+  function syncGyroBanner() {
+    if (state.gyroCheckTimer) {
+      clearTimeout(state.gyroCheckTimer);
+      state.gyroCheckTimer = null;
+    }
+    const isDriving = state.activeGame === "f1" || state.activeGame === "turbosladd";
+    el.btnStandbyEnableGyro?.classList.toggle("hidden", isDriving || state.gyroPermissionState !== "prompt");
+
+    if (!isDriving) {
+      el.sensorWarn?.classList.add("hidden");
       return;
     }
 
-    if (typeof DeviceOrientationEvent.requestPermission === "function") {
-      if (state.activeGame === "f1" || state.activeGame === "turbosladd") {
-        el.sensorWarn?.classList.remove("hidden");
-        el.btnEnableGyro?.classList.remove("hidden");
-        if (el.sensorWarnText) el.sensorWarnText.textContent = "iOS krever tillatelse for Gyro-ratt:";
-      }
-    } else {
-      window.addEventListener("deviceorientation", onDeviceOrientation);
-      setTimeout(() => {
-        if (!state.gyroReady && state.steerMode === "gyro" && (state.activeGame === "f1" || state.activeGame === "turbosladd")) {
+    if (state.gyroPermissionState === "unsupported") {
+      el.sensorWarn?.classList.remove("hidden");
+      el.btnEnableGyro?.classList.add("hidden");
+      if (el.sensorWarnText) el.sensorWarnText.textContent = "Nettleseren mangler gyrosensor – Touch-ratt er aktivert.";
+      return;
+    }
+
+    if (
+      state.gyroPermissionState === "prompt" ||
+      (state.gyroPermissionState === "denied" && state.steerMode === "gyro")
+    ) {
+      el.sensorWarn?.classList.remove("hidden");
+      el.btnEnableGyro?.classList.remove("hidden");
+      if (el.sensorWarnText) el.sensorWarnText.textContent = "iOS krever tillatelse for Gyro-ratt:";
+      return;
+    }
+
+    if (state.steerMode === "gyro" && !state.gyroReady) {
+      el.btnEnableGyro?.classList.add("hidden");
+      el.sensorWarn?.classList.add("hidden");
+      state.gyroCheckTimer = setTimeout(() => {
+        state.gyroCheckTimer = null;
+        const stillDriving = state.activeGame === "f1" || state.activeGame === "turbosladd";
+        if (stillDriving && !state.gyroReady && state.steerMode === "gyro") {
           el.sensorWarn?.classList.remove("hidden");
           if (el.sensorWarnText) {
             el.sensorWarnText.textContent = "Mottok ingen gyrosensor (krever HTTPS på noen telefoner). Bruk Touch-ratt eller kalibrer.";
           }
         }
       }, 1400);
+      return;
     }
+
+    el.sensorWarn?.classList.add("hidden");
+  }
+
+  async function requestGyroPermission() {
+    if (typeof DeviceOrientationEvent === "undefined") {
+      state.gyroPermissionState = "unsupported";
+      setSteerMode("touch");
+      syncGyroBanner();
+      return false;
+    }
+
+    if (typeof DeviceOrientationEvent.requestPermission !== "function") {
+      state.gyroPermissionState = "granted";
+      attachGyroListener();
+      syncGyroBanner();
+      return true;
+    }
+
+    try {
+      const res = await DeviceOrientationEvent.requestPermission();
+      if (res === "granted") {
+        state.gyroPermissionState = "granted";
+        attachGyroListener();
+        setSteerMode("gyro");
+        syncGyroBanner();
+        return true;
+      }
+      state.gyroPermissionState = "denied";
+      setSteerMode("touch");
+      syncGyroBanner();
+      return false;
+    } catch (_) {
+      state.gyroPermissionState = "denied";
+      setSteerMode("touch");
+      syncGyroBanner();
+      return false;
+    }
+  }
+
+  function initGyro() {
+    if (typeof DeviceOrientationEvent === "undefined") {
+      state.gyroPermissionState = "unsupported";
+      setSteerMode("touch");
+    } else if (typeof DeviceOrientationEvent.requestPermission === "function") {
+      if (state.gyroPermissionState !== "granted") {
+        state.gyroPermissionState = "prompt";
+      }
+    } else {
+      state.gyroPermissionState = "granted";
+      attachGyroListener();
+    }
+    syncGyroBanner();
   }
 
   function setSteerMode(mode) {
@@ -435,6 +530,7 @@
       state.steer = 0;
       updateWheelVisual(0);
     }
+    syncGyroBanner();
   }
 
   function updateWheelVisual(norm) {
@@ -556,6 +652,10 @@
       clearInterval(state.sendTimer);
       state.sendTimer = null;
     }
+    if (state.gyroCheckTimer) {
+      clearTimeout(state.gyroCheckTimer);
+      state.gyroCheckTimer = null;
+    }
     state.controllerToken = null;
     state.activeRotation = "none";
     el.viewWheel.classList.remove("is-rotated-right", "is-rotated-left");
@@ -628,6 +728,7 @@
     e.preventDefault();
     const code = (el.inputPairCode?.value || "").trim().toUpperCase();
     if (!code) return showPairError("Skriv inn paringskoden.");
+    if (needsGyroPermission()) requestGyroPermission();
     performPair({ pairCode: code });
   });
 
@@ -638,8 +739,16 @@
     lookupRoomPlayers(code);
   });
 
-  el.btnModeToggle?.addEventListener("click", () => {
-    setSteerMode(state.steerMode === "gyro" ? "touch" : "gyro");
+  el.btnModeToggle?.addEventListener("click", async () => {
+    if (state.steerMode === "touch") {
+      if (needsGyroPermission()) {
+        const granted = await requestGyroPermission();
+        if (!granted) return;
+      }
+      setSteerMode("gyro");
+    } else {
+      setSteerMode("touch");
+    }
   });
 
   el.btnSwitchTouch?.addEventListener("click", () => {
@@ -648,19 +757,10 @@
   });
 
   el.btnEnableGyro?.addEventListener("click", async () => {
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-      try {
-        const res = await DeviceOrientationEvent.requestPermission();
-        if (res === "granted") {
-          window.addEventListener("deviceorientation", onDeviceOrientation);
-          el.sensorWarn?.classList.add("hidden");
-        } else {
-          setSteerMode("touch");
-        }
-      } catch (_) {
-        setSteerMode("touch");
-      }
-    }
+    await requestGyroPermission();
+  });
+  el.btnStandbyEnableGyro?.addEventListener("click", async () => {
+    await requestGyroPermission();
   });
 
   const openSettings = () => {
@@ -694,6 +794,10 @@
   });
 
   el.gyroVisualWrap?.addEventListener("pointerdown", () => {
+    if (needsGyroPermission()) {
+      requestGyroPermission();
+      return;
+    }
     const now = performance.now();
     if (now - state.lastWheelTapAt < 320) {
       state.gyroZero = state.rawTiltDeg;

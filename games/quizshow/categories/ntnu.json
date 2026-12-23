@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "ntnu_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hva heter det ikoniske studenthuset med rund rød bygning i Trondheim?",
       "answer": "Studentersamfundet",
@@ -17,6 +18,7 @@
     },
     {
       "id": "ntnu_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hva heter NTNUs mest kjente campus over Trondheim sentrum, der Hovedbygningen ligger?",
       "answer": "Gløshaugen",
@@ -26,6 +28,7 @@
     },
     {
       "id": "ntnu_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hva står forkortelsen 'NTNU' for?",
       "answer": "Norges teknisk-naturvitenskapelige universitet",
@@ -35,6 +38,7 @@
     },
     {
       "id": "ntnu_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hva heter Norges største kulturfestival drevet av studenter i Trondheim annenhvert år?",
       "answer": "UKA",
@@ -44,6 +48,7 @@
     },
     {
       "id": "ntnu_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva heter den internasjonale studentfestivalen i Trondheim som arrangeres annenhvert år i partallsår?",
       "answer": "ISFiT",
@@ -53,6 +58,7 @@
     },
     {
       "id": "ntnu_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva heter studentidrettslaget ved NTNU, som er Norges største idrettslag med over 60 grupper?",
       "answer": "NTNUI",
@@ -62,6 +68,7 @@
     },
     {
       "id": "ntnu_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilket år ble Norges tekniske høgskole (NTH) på Gløshaugen grunnlagt?",
       "answer": "1910",
@@ -71,6 +78,7 @@
     },
     {
       "id": "ntnu_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilke to byer utenfor Trondheim har NTNU egne campuser i etter fusjonen i 2016?",
       "answer": "Gjøvik og Ålesund",
@@ -80,6 +88,7 @@
     },
     {
       "id": "ntnu_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilket forskerpar ved NTNU vant Nobelprisen i fysiologi eller medisin i 2014 for oppdagelsen av 'gitterceller'?",
       "answer": "May-Britt og Edvard Moser",
@@ -89,13 +98,213 @@
     },
     {
       "id": "ntnu_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken tidligere NTH-student vant Nobelprisen i kjemi i 1968?",
       "answer": "Lars Onsager",
       "accepted": ["Lars Onsager", "Onsager"],
       "choices": ["Lars Onsager", "Ivar Giæver", "Odd Hassel", "Knut Hamsun"],
       "fact": "Lars Onsager studerte kjemi ved NTH på 1920-tallet og fikk prisen for sine resiproke relasjoner i termodynamikk."
+    },
+    {
+      "id": "ntnu_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hva kalles den lange hovedkorridoren i Sentralbyggene på Gløshaugen som er kjent for stands, sofaer og travle forelesningsskifter?",
+      "answer": "Stripa",
+      "accepted": ["Stripa"],
+      "choices": ["Stripa", "Vrimlehallen", "Kjegla", "Atriet"],
+      "fact": "Stripa binder sammen Sentralbygg 1 og 2 og er et av de mest trafikkerte møtestedene på hele Gløshaugen."
+    },
+    {
+      "id": "ntnu_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken campus i Trondheim har i flere tiår vært kjent for humaniora- og samfunnsvitenskapelige fag og sin glasstakarkitektur?",
+      "answer": "Dragvoll",
+      "accepted": ["Dragvoll", "Campus Dragvoll"],
+      "choices": ["Dragvoll", "Kalvskinnet", "Moholt", "Tyholt"],
+      "fact": "Campus Dragvoll ble tegnet av den danske arkitekten Henning Larsen og sto klar for de første studentene i 1978."
+    },
+    {
+      "id": "ntnu_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hva heter det store bygget nederst på Gløshaugen som huser blant annet kjemi, biologi, fysikk og matematikk, og ble tatt i bruk i 2000?",
+      "answer": "Realfagbygget",
+      "accepted": ["Realfagbygget", "Realfagsbygget"],
+      "choices": ["Realfagbygget", "Elektrobygget", "IT-bygget", "Kjemiblokkene"],
+      "fact": "Realfagbygget ble tegnet av Narud Stokke Wiig og rommer blant annet det store auditoriet R1 samt Realfagskantina."
+    },
+    {
+      "id": "ntnu_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hva heter NTNUs egen studentsamskipnad, som driver studentboliger, kantiner og treningssentre i Trondheim, Gjøvik og Ålesund?",
+      "answer": "Sit",
+      "accepted": ["Sit", "SiT", "Studentsamskipnaden i Gjøvik, Ålesund og Trondheim", "Studentsamskipnaden i Trondheim"],
+      "choices": ["Sit", "SiO", "Sammen", "Samskipnaden"],
+      "fact": "Sit er Norges nest største studentsamskipnad og står blant annet bak studentbyene Moholt og Berg."
+    },
+    {
+      "id": "ntnu_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva heter den store konsert- og teatersalen i Studentersamfundet i Trondhjem der blant annet UKErevyen spilles?",
+      "answer": "Storsalen",
+      "accepted": ["Storsalen"],
+      "choices": ["Storsalen", "Bodegaen", "Klubben", "Knaus"],
+      "fact": "Storsalen rommer over tusen tilskuere og har vært arena for alt fra studentrevy og politiske møter til internasjonale band."
+    },
+    {
+      "id": "ntnu_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva heter Norges største studentby, som ligger i Trondheim og blant annet har fem karakteristiske høyblokker i massivtre?",
+      "answer": "Moholt",
+      "accepted": ["Moholt", "Moholt studentby"],
+      "choices": ["Moholt", "Berg", "Nedre Singsakerslette", "Lerkendal"],
+      "fact": "Massivtre-tårnene på Moholt 50|50 sto ferdig i 2016 og gir bolig til over 600 studenter."
+    },
+    {
+      "id": "ntnu_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hva heter studentavisen i Trondheim som ble grunnlagt allerede i 1914 og utgis gjennom Studentmediene i Trondheim?",
+      "answer": "Under Dusken",
+      "accepted": ["Under Dusken", "UD"],
+      "choices": ["Under Dusken", "Universitas", "Studvest", "Uniforum"],
+      "fact": "Under Dusken er en av Norges eldste eksisterende studentaviser og er eldre enn både Universitas og Studvest."
+    },
+    {
+      "id": "ntnu_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken linjeforening ved NTNU samler studentene på marin teknikk på Tyholt?",
+      "answer": "Mannhullet",
+      "accepted": ["Mannhullet"],
+      "choices": ["Mannhullet", "A/F Smørekoppen", "H.M. Aarhønen", "Bergstuderendes Forening"],
+      "fact": "Mannhullet ble stiftet i 1917 og er en sentral del av studiemiljøet ved Marinteknisk senter på Tyholt."
+    },
+    {
+      "id": "ntnu_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva heter linjeforeningen for datateknologi og kommunikasjonsteknologi ved NTNU, som ble stiftet i 1977?",
+      "answer": "Abakus",
+      "accepted": ["Abakus"],
+      "choices": ["Abakus", "Online", "TIHLDE", "Delta"],
+      "fact": "Abakus er oppkalt etter det eldgamle regneredskapet og arrangerer blant annet bedriftspresentasjoner og fagkurs i Trondheim."
+    },
+    {
+      "id": "ntnu_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken tidligere NTH-student vant Nobelprisen i fysikk i 1973 for arbeidet med tunneleffekten i halvledere og superledere?",
+      "answer": "Ivar Giæver",
+      "accepted": ["Ivar Giæver", "Giæver", "Ivar Giaever"],
+      "choices": ["Ivar Giæver", "Lars Onsager", "Odd Hassel", "Ragnar Frisch"],
+      "fact": "Ivar Giæver ble utdannet maskiningeniør ved NTH i 1952 før han flyttet til USA og begynte i General Electric."
+    },
+    {
+      "id": "ntnu_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hva heter det store klubb- og danselokalet i Studentersamfundet i Trondhjem?",
+      "answer": "Bodegaen",
+      "accepted": ["Bodegaen"],
+      "choices": ["Bodegaen", "Klubben", "Knaus", "Lyche"],
+      "fact": "Bodegaen er blant Samfundets største utelivslokaler og brukes hyppig til både DJ-kvelder og konserter."
+    },
+    {
+      "id": "ntnu_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hva kalles det store gressområdet rett nedenfor Gløshaugen der UKEteltet settes opp under UKA?",
+      "answer": "Dødens dal",
+      "accepted": ["Dødens dal"],
+      "choices": ["Dødens dal", "Høyskoleparken", "Marinen", "Elgeseterparken"],
+      "fact": "Under UKA forvandles Dødens dal til et stort festivalområde med konserttelt for tusenvis av publikummere."
+    },
+    {
+      "id": "ntnu_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilke brødre tegnet det runde, røde bygget til Studentersamfundet i Trondhjem?",
+      "answer": "Carl og Einar Michalsen",
+      "accepted": ["Carl og Einar Michalsen", "Einar og Carl Michalsen", "Brødrene Michalsen", "Michalsen"],
+      "choices": ["Carl og Einar Michalsen", "Bredo Greve", "Henning Larsen", "Sverre Fehn"],
+      "fact": "Brødrene vant arkitektkonkurransen på 1920-tallet med det nyklassisistiske og sirkulære bygget ved Elgeseter bru."
+    },
+    {
+      "id": "ntnu_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hva sto forkortelsen AVH for, som var forløperen til de humanistiske og samfunnsvitenskapelige miljøene ved NTNU før 1996?",
+      "answer": "Den allmennvitenskapelige høgskole",
+      "accepted": ["Den allmennvitenskapelige høgskole", "Allmennvitenskapelige høgskole"],
+      "choices": ["Den allmennvitenskapelige høgskole", "Allmennlærer- og vitenskapshøgskolen", "Akademiet for vitenskap og humaniora", "Avdeling for vitenskap og høyere utdanning"],
+      "fact": "AVH hadde røtter tilbake til Norges lærerhøgskole fra 1922 og inngikk i Universitetet i Trondheim før NTNU ble opprettet."
+    },
+    {
+      "id": "ntnu_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hva heter kaféen i Studentersamfundet i Trondhjem som er oppkalt etter en markant tidligere formann og matematiker?",
+      "answer": "Edgar",
+      "accepted": ["Edgar", "Kafé Edgar"],
+      "choices": ["Edgar", "Lyche", "Selskapssiden", "Rundhallen"],
+      "fact": "Edgar er oppkalt etter Edgar B. Schieldrop, som var en viktig drivkraft bak byggingen av det runde Samfundet-huset."
+    },
+    {
+      "id": "ntnu_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken tradisjonsrik linjeforening ved NTNU samler studentene innen industriell kjemi og bioteknologi og har forkortelsen HC?",
+      "answer": "Høiskolens Chemikerforening",
+      "accepted": ["Høiskolens Chemikerforening", "HC"],
+      "choices": ["Høiskolens Chemikerforening", "A/F Smørekoppen", "H.M. Aarhønen", "Bergstuderendes Forening"],
+      "fact": "HC ble stiftet i 1914 og er en av de aller eldste linjeforeningene ved Gløshaugen."
+    },
+    {
+      "id": "ntnu_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hva heter den kjente linjeforeningen ved NTNU (stiftet i 1919) for blant annet elektronisk systemdesign og kybernetikk og robotikk?",
+      "answer": "Sct. Omega Broderskab",
+      "accepted": ["Sct. Omega Broderskab", "Omega", "Sanctus Omega Broderskab"],
+      "choices": ["Sct. Omega Broderskab", "A/F Smørekoppen", "H.M. Aarhønen", "Bergstuderendes Forening"],
+      "fact": "Omega er blant annet kjent for det frivillige studentverkstedet Omega Verksted på Gløshaugen."
+    },
+    {
+      "id": "ntnu_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilket stort forskningsinstitutt rett ved Gløshaugen ble opprettet av NTH i 1950 for å drive oppdragsforskning for norsk industri?",
+      "answer": "SINTEF",
+      "accepted": ["SINTEF", "Sintef"],
+      "choices": ["SINTEF", "FFI", "IFE", "NORCE"],
+      "fact": "Navnet sto opprinnelig for «Selskapet for industriell og teknisk forskning ved Norges tekniske høgskole»."
+    },
+    {
+      "id": "ntnu_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hva heter det lærde selskapet som ble stiftet i Trondheim i 1760 og regnes som Norges eldste vitenskapelige institusjon?",
+      "answer": "Det Kongelige Norske Videnskabers Selskab",
+      "accepted": ["Det Kongelige Norske Videnskabers Selskab", "DKNVS", "Videnskabers Selskab"],
+      "choices": ["Det Kongelige Norske Videnskabers Selskab", "Det Norske Videnskaps-Akademi", "Norges Tekniske Vitenskapsakademi", "Trondheim Akademiske Selskab"],
+      "fact": "DKNVS ble stiftet av blant andre biskop Johan Ernst Gunnerus og la grunnlaget for både Gunnerusbiblioteket og Vitenskapsmuseet."
+    },
+    {
+      "id": "ntnu_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hva het paraplyuniversitetet i Trondheim fra 1968 til 1996 som samlet blant annet NTH, AVH og Vitenskapsmuseet før NTNU?",
+      "answer": "Universitetet i Trondheim",
+      "accepted": ["Universitetet i Trondheim", "UNIT"],
+      "choices": ["Universitetet i Trondheim", "Trøndelag Universitet", "Norges Tekniske Universitet", "Høgskolesenteret i Trondheim"],
+      "fact": "UNIT ble opprettet i 1968 og eksisterte i 28 år før enhetene ble fullt fusjonert til NTNU i 1996."
     }
   ]
 }
-

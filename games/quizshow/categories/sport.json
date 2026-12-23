@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "spo_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvor mange spillere har ett fotballag på banen samtidig?",
       "answer": "11",
@@ -17,6 +18,7 @@
     },
     {
       "id": "spo_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilken norsk by arrangerte vinter-OL i 1994?",
       "answer": "Lillehammer",
@@ -26,6 +28,7 @@
     },
     {
       "id": "spo_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvor langt er et standard maratonløp (i km)?",
       "answer": "42,195 km",
@@ -35,6 +38,7 @@
     },
     {
       "id": "spo_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilken farge har ledertrøya i Tour de France?",
       "answer": "Gul",
@@ -44,6 +48,7 @@
     },
     {
       "id": "spo_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken norsk utøver vant åtte OL-gull og tok totalt tolv OL-medaljer i løpet av karrieren i langrenn?",
       "answer": "Bjørn Dæhlie",
@@ -53,6 +58,7 @@
     },
     {
       "id": "spo_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "I tennis, hva heter poengstillingen når begge spillerne har 40?",
       "answer": "Deuce",
@@ -62,6 +68,7 @@
     },
     {
       "id": "spo_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken nasjon vant det aller første VM i fotball for herrer i 1930?",
       "answer": "Uruguay",
@@ -71,6 +78,7 @@
     },
     {
       "id": "spo_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvem satte verdensrekorden på 100 meter (9,58 sek) i Berlin i 2009?",
       "answer": "Usain Bolt",
@@ -80,6 +88,7 @@
     },
     {
       "id": "spo_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hva kalles en skåring som er tre slag under par på ett enkelt hull i golf?",
       "answer": "Albatross",
@@ -89,13 +98,213 @@
     },
     {
       "id": "spo_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken klubb vant flest strake seriemesterskap i norsk herrefotball (13 på rad, 1992–2004)?",
       "answer": "Rosenborg",
       "accepted": ["Rosenborg", "RBK", "Rosenborg BK"],
       "choices": ["Rosenborg", "Vålerenga", "Molde", "Bodø/Glimt"],
       "fact": "Trondheims-klubben Rosenborg dominerte Eliteserien på 1990- og tidlig 2000-tall."
+    },
+    {
+      "id": "spo_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvor mange minutter varer en ordinær tidsutvisning i håndball?",
+      "answer": "2",
+      "accepted": ["2", "to", "2 minutter", "to minutter", "2 min"],
+      "choices": ["2", "5", "10", "3"],
+      "fact": "En spiller som får tre tominuttersutvisninger i samme kamp, får automatisk rødt kort."
+    },
+    {
+      "id": "spo_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken nasjon vant det aller første VM i fotball for kvinner i 1991?",
+      "answer": "USA",
+      "accepted": ["USA", "United States", "De forente stater"],
+      "choices": ["USA", "Norge", "Tyskland", "Kina"],
+      "fact": "Mesterskapet ble spilt i Kina, og USA slo Norge 2–1 i finalen."
+    },
+    {
+      "id": "spo_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken sjakkbrikke er den eneste som kan hoppe over andre brikker?",
+      "answer": "Springer",
+      "accepted": ["Springer", "Hest", "Knight"],
+      "choices": ["Springer", "Løper", "Tårn", "Dronning"],
+      "fact": "Springeren beveger seg i L-form og lander alltid på et felt med motsatt farge av det den startet på."
+    },
+    {
+      "id": "spo_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken norsk friidrettsutøver tok OL-gull i spydkast i både Athen 2004 og Beijing 2008?",
+      "answer": "Andreas Thorkildsen",
+      "accepted": ["Andreas Thorkildsen", "Thorkildsen"],
+      "choices": ["Andreas Thorkildsen", "Pål Arne Fagernes", "Karsten Warholm", "Eirik Verås Larsen"],
+      "fact": "Thorkildsen satte også olympisk rekord i Beijing-finalen med et kast på 90,57 meter."
+    },
+    {
+      "id": "spo_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvor mange sett må en mannlig spiller vinne for å ta hjem en singlekamp i en Grand Slam-turnering i tennis?",
+      "answer": "3",
+      "accepted": ["3", "tre", "3 sett", "tre sett"],
+      "choices": ["3", "2", "4", "5"],
+      "fact": "I Grand Slam-turneringer spiller menn best av fem sett, mens kvinner spiller best av tre."
+    },
+    {
+      "id": "spo_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva kalles hoppstilen i skihopp der utøveren sprer skituppene utover i luften, introdusert på slutten av 1980-tallet?",
+      "answer": "V-stil",
+      "accepted": ["V-stil", "V-stilen", "V"],
+      "choices": ["V-stil", "Kongsbergknekk", "Parallellstil", "Telemarkstil"],
+      "fact": "Svenske Jan Boklöv revolusjonerte sporten med V-stilen, som gir betydelig større løftekraft enn parallelle ski."
+    },
+    {
+      "id": "spo_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken by arrangerte sommer-OL i 1984, da Sovjetunionen og flere østblokkland boikottet lekene?",
+      "answer": "Los Angeles",
+      "accepted": ["Los Angeles", "LA"],
+      "choices": ["Los Angeles", "Moskva", "Seoul", "Montreal"],
+      "fact": "Boikotten var et direkte svar på at USA og over 60 andre land hadde boikottet OL i Moskva fire år tidligere."
+    },
+    {
+      "id": "spo_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvem ble beseiret av Magnus Carlsen da nordmannen tok sin aller første VM-tittel i klassisk sjakk i Chennai i 2013?",
+      "answer": "Viswanathan Anand",
+      "accepted": ["Viswanathan Anand", "Anand", "Vishy Anand"],
+      "choices": ["Viswanathan Anand", "Sergej Karjakin", "Fabiano Caruana", "Garry Kasparov"],
+      "fact": "Indiske Anand hadde holdt VM-tittelen uavbrutt siden 2007 før Carlsen vant matchen i hans egen hjemby."
+    },
+    {
+      "id": "spo_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilket Formel 1-lag har deltatt i samtlige VM-sesonger siden 1950 og kjører i den ikoniske fargen «Rosso Corsa»?",
+      "answer": "Ferrari",
+      "accepted": ["Ferrari", "Scuderia Ferrari"],
+      "choices": ["Ferrari", "McLaren", "Williams", "Mercedes"],
+      "fact": "Ferrari er også laget med flest konstruktørmesterskap i Formel 1-historien."
+    },
+    {
+      "id": "spo_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva kalles det i curling når alle steinene i en omgang er spilt uten at noen av lagene scorer poeng?",
+      "answer": "Blank omgang",
+      "accepted": ["Blank omgang", "Blank", "Nullomgang", "Blank end"],
+      "choices": ["Blank omgang", "Stjålet omgang", "Ekstraomgang", "Hammer"],
+      "fact": "Når en omgang blir blank, beholder laget som hadde «hammeren» (siste stein) fordelen til neste omgang."
+    },
+    {
+      "id": "spo_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken fransk baron tok initiativet til å gjenopplive de moderne olympiske leker og grunnla IOC i 1894?",
+      "answer": "Pierre de Coubertin",
+      "accepted": ["Pierre de Coubertin", "Coubertin"],
+      "choices": ["Pierre de Coubertin", "Juan Antonio Samaranch", "Avery Brundage", "Thomas Bach"],
+      "fact": "Coubertin var president for IOC fra 1896 til 1925 og sto også bak designet til de fem olympiske ringene."
+    },
+    {
+      "id": "spo_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken klubb vant den aller første europacupfinalen i fotball (forløperen til Champions League) i 1956?",
+      "answer": "Real Madrid",
+      "accepted": ["Real Madrid"],
+      "choices": ["Real Madrid", "Benfica", "AC Milan", "Stade de Reims"],
+      "fact": "Real Madrid slo franske Stade de Reims 4–3 i Paris og vant de fem første utgavene av turneringen på rad."
+    },
+    {
+      "id": "spo_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hva heter den amerikanske høydehopperen som revolusjonerte sporten ved å hoppe med ryggen først under OL i Mexico by i 1968?",
+      "answer": "Dick Fosbury",
+      "accepted": ["Dick Fosbury", "Fosbury"],
+      "choices": ["Dick Fosbury", "Bob Beamon", "Patrik Sjöberg", "Javier Sotomayor"],
+      "fact": "Teknikken fikk navnet «Fosbury-flopp» og fortrengte raskt den eldre rullestilen på internasjonalt nivå."
+    },
+    {
+      "id": "spo_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken amerikansk skøyteløper tok samtlige fem individuelle OL-gull i hurtigløp under vinter-OL i Lake Placid i 1980?",
+      "answer": "Eric Heiden",
+      "accepted": ["Eric Heiden", "Heiden"],
+      "choices": ["Eric Heiden", "Johann Olav Koss", "Ard Schenk", "Hjalmar Andersen"],
+      "fact": "Heiden vant alt fra 500 meter til 10 000 meter, en bragd ingen andre skøyteløpere har gjentatt i ett og samme OL."
+    },
+    {
+      "id": "spo_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken fotballnasjon har tapt tre VM-finaler for herrer (1974, 1978 og 2010) uten noen gang å vinne tittelen?",
+      "answer": "Nederland",
+      "accepted": ["Nederland", "Holland", "Netherlands"],
+      "choices": ["Nederland", "Kroatia", "Ungarn", "Sverige"],
+      "fact": "Nederland tapte mot Vest-Tyskland i 1974, Argentina i 1978 og Spania etter ekstraomganger i 2010."
+    },
+    {
+      "id": "spo_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hva kalles det i tennis når en spiller vinner alle fire Grand Slam-turneringer og OL-gull i single i samme kalenderår?",
+      "answer": "Golden Slam",
+      "accepted": ["Golden Slam", "Calendar Golden Slam"],
+      "choices": ["Golden Slam", "Super Slam", "Grand Slam", "Triple Crown"],
+      "fact": "Tyske Steffi Graf er den eneste spilleren som har klart en kalender-Golden Slam i single, noe hun oppnådde i 1988."
+    },
+    {
+      "id": "spo_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvem tok Norges første OL-gull i alpint da han vant storslalåm under vinter-OL i Oslo i 1952?",
+      "answer": "Stein Eriksen",
+      "accepted": ["Stein Eriksen", "Eriksen"],
+      "choices": ["Stein Eriksen", "Kjetil André Aamodt", "Lasse Kjus", "Guttorm Berge"],
+      "fact": "Stein Eriksen tok også sølv i slalåm i 1952 og ble senere en viktig pioner for amerikansk alpinsport."
+    },
+    {
+      "id": "spo_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken IBM-datamaskin beseiret den regjerende verdensmesteren i sjakk, Garry Kasparov, i en match over seks partier i 1997?",
+      "answer": "Deep Blue",
+      "accepted": ["Deep Blue"],
+      "choices": ["Deep Blue", "AlphaZero", "Stockfish", "Watson"],
+      "fact": "Deep Blue kunne evaluere rundt 200 millioner stillinger i sekundet og vant omkampen mot Kasparov 3,5–2,5."
+    },
+    {
+      "id": "spo_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken norsk løper vant New York City Marathon hele ni ganger mellom 1978 og 1988?",
+      "answer": "Grete Waitz",
+      "accepted": ["Grete Waitz", "Waitz"],
+      "choices": ["Grete Waitz", "Ingrid Kristiansen", "Hanne Haugland", "Trine Hattestad"],
+      "fact": "Grete Waitz tok også tidenes første VM-gull i maraton for kvinner under mesterskapet i Helsingfors i 1983."
+    },
+    {
+      "id": "spo_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken britisk løper ble i mai 1954 den første i historien til å løpe én engelsk mil under fire minutter?",
+      "answer": "Roger Bannister",
+      "accepted": ["Roger Bannister", "Bannister"],
+      "choices": ["Roger Bannister", "Sebastian Coe", "Steve Ovett", "Emil Zátopek"],
+      "fact": "Bannister løp på 3.59,4 i Oxford den 6. mai 1954, bare uker før rekorden ble slått av australske John Landy."
     }
   ]
 }
-

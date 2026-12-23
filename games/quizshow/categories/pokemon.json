@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "pok_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilken type er Pokémonen Pikachu?",
       "answer": "Electric",
@@ -17,6 +18,7 @@
     },
     {
       "id": "pok_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hva utvikler Charmander seg til først?",
       "answer": "Charmeleon",
@@ -26,6 +28,7 @@
     },
     {
       "id": "pok_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilken Pokémon-region introduserte de aller første 151 Pokémonene (Red/Blue/Yellow)?",
       "answer": "Kanto",
@@ -35,6 +38,7 @@
     },
     {
       "id": "pok_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilken type har overtaket mot både Water- og Flying-typer?",
       "answer": "Electric",
@@ -44,6 +48,7 @@
     },
     {
       "id": "pok_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvor mange ulike evolusjoner (Eeveelutions) finnes det totalt for Eevee?",
       "answer": "8",
@@ -53,6 +58,7 @@
     },
     {
       "id": "pok_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva heter det beryktede skurketeamet i de originale Kanto-spillene?",
       "answer": "Team Rocket",
@@ -62,6 +68,7 @@
     },
     {
       "id": "pok_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken Poké Ball fanger enhver vill Pokémon med 100 % suksessrate?",
       "answer": "Master Ball",
@@ -71,6 +78,7 @@
     },
     {
       "id": "pok_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken region foregår Pokémon Scarlet og Violet i?",
       "answer": "Paldea",
@@ -80,6 +88,7 @@
     },
     {
       "id": "pok_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken legendarisk Pokémon har Pokédex-nummer #150 og ble skapt ut fra DNA-et til Mew?",
       "answer": "Mewtwo",
@@ -89,13 +98,213 @@
     },
     {
       "id": "pok_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken Pokémon regnes som 'skaperen' av Pokémon-universet i Sinnoh-mytologien?",
       "answer": "Arceus",
       "accepted": ["Arceus"],
       "choices": ["Arceus", "Giratina", "Dialga", "Palkia"],
       "fact": "Arceus kalles 'The Original One' og har en total base stat på hele 720."
+    },
+    {
+      "id": "pok_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken region foregår hovedspillene Pokémon Gold og Silver i?",
+      "answer": "Johto",
+      "accepted": ["Johto"],
+      "choices": ["Johto", "Hoenn", "Sinnoh", "Unova"],
+      "fact": "Johto ligger rett vest for Kanto, og i Gold og Silver kan spillerne reise tilbake til Kanto etter å ha slått ligaen."
+    },
+    {
+      "id": "pok_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken av de tre opprinnelige Kanto-starterne har to typer (Grass/Poison) allerede i sin første form?",
+      "answer": "Bulbasaur",
+      "accepted": ["Bulbasaur"],
+      "choices": ["Bulbasaur", "Charmander", "Squirtle", "Pikachu"],
+      "fact": "Bulbasaur er den eneste av de tre første starter-Pokémonene som starter som dual-type."
+    },
+    {
+      "id": "pok_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hva heter den første Gym Leaderen i Kanto, som spesialiserer seg på Rock-typer i Pewter City?",
+      "answer": "Brock",
+      "accepted": ["Brock"],
+      "choices": ["Brock", "Misty", "Lt. Surge", "Erika"],
+      "fact": "Brock kjemper med Onix og deler ut Boulder Badge til trenere som beseirer ham."
+    },
+    {
+      "id": "pok_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken Pokémon-type ble introdusert i generasjon 6 (X og Y) for å balansere de sterke Dragon-typene?",
+      "answer": "Fairy",
+      "accepted": ["Fairy", "Fe", "Fairy-type"],
+      "choices": ["Fairy", "Steel", "Dark", "Ghost"],
+      "fact": "Fairy-typen er immun mot Dragon-angrep, og klassiske Pokémon som Clefairy og Jigglypuff fikk typen i ettertid."
+    },
+    {
+      "id": "pok_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken Pokémon utvikler Magikarp seg til på level 20?",
+      "answer": "Gyarados",
+      "accepted": ["Gyarados"],
+      "choices": ["Gyarados", "Milotic", "Lapras", "Kingdra"],
+      "fact": "Gyarados er en Water/Flying-type som er inspirert av en gammel kinesisk legende om karper som forvandles til drager."
+    },
+    {
+      "id": "pok_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken legendarisk Pokémon er maskot for Pokémon Emerald og hersker over himmelen i Hoenn?",
+      "answer": "Rayquaza",
+      "accepted": ["Rayquaza"],
+      "choices": ["Rayquaza", "Groudon", "Kyogre", "Latios"],
+      "fact": "Rayquaza stanser kampen mellom Groudon og Kyogre, og Mega Rayquaza er unik fordi den ikke trenger å holde en Mega Stone."
+    },
+    {
+      "id": "pok_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hva heter Champion i Sinnoh-regionen, som er kjent for å ha Garchomp som signatur-Pokémon?",
+      "answer": "Cynthia",
+      "accepted": ["Cynthia"],
+      "choices": ["Cynthia", "Steven", "Lance", "Diantha"],
+      "fact": "Cynthia regnes av mange fans som en av de mest utfordrende mesterne i hele hovedserien."
+    },
+    {
+      "id": "pok_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilke to angrepstyper har ingen effekt (0x skade) mot Ghost-type Pokémon under normale forhold?",
+      "answer": "Normal og Fighting",
+      "accepted": ["Normal og Fighting", "Fighting og Normal"],
+      "choices": ["Normal og Fighting", "Psychic og Dark", "Poison og Bug", "Ground og Rock"],
+      "fact": "På samme måte har ikke Ghost-angrep noen effekt mot Normal-type Pokémon."
+    },
+    {
+      "id": "pok_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilket mobilspill fra Niantic, lansert i 2016, lar spillere fange Pokémon i den virkelige verden ved hjelp av GPS?",
+      "answer": "Pokémon GO",
+      "accepted": ["Pokémon GO", "Pokemon GO", "Pokémon Go", "Pokemon Go"],
+      "choices": ["Pokémon GO", "Pokémon Sleep", "Pokémon Unite", "Pokémon Café ReMix"],
+      "fact": "Pokémon GO skapte en enorm global bølge sommeren 2016 og samlet millioner av spillere utendørs."
+    },
+    {
+      "id": "pok_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken Pokémon utvikler Haunter seg til når den byttes (trades) mellom to spillere?",
+      "answer": "Gengar",
+      "accepted": ["Gengar"],
+      "choices": ["Gengar", "Alakazam", "Machamp", "Golem"],
+      "fact": "Gengar, Alakazam, Machamp og Golem var de fire opprinnelige Kanto-Pokémonene som krevde byttehandel for å utvikle seg."
+    },
+    {
+      "id": "pok_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilke to Pokémon-typer ble introdusert sammen i generasjon 2 (Gold og Silver)?",
+      "answer": "Dark og Steel",
+      "accepted": ["Dark og Steel", "Steel og Dark"],
+      "choices": ["Dark og Steel", "Fairy og Dark", "Ghost og Steel", "Dragon og Ice"],
+      "fact": "Både Dark og Steel ble lagt til for å bremse dominansen til Psychic-typen fra generasjon 1."
+    },
+    {
+      "id": "pok_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken gjenstand (held item) gjenoppretter 1/16 av en Pokémons maks-HP på slutten av hver tur?",
+      "answer": "Leftovers",
+      "accepted": ["Leftovers"],
+      "choices": ["Leftovers", "Choice Band", "Life Orb", "Sitrus Berry"],
+      "fact": "Leftovers er blant de mest populære gjenstandene i konkurransespill fordi den gir jevn heling gjennom hele kampen."
+    },
+    {
+      "id": "pok_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hva heter Ability-en som gjør Pokémon som Rotom (og Gengar i tidligere generasjoner) immune mot Ground-angrep?",
+      "answer": "Levitate",
+      "accepted": ["Levitate"],
+      "choices": ["Levitate", "Wonder Guard", "Air Lock", "Sturdy"],
+      "fact": "Fra og med generasjon 7 mistet Gengar Ability-en Levitate og fikk i stedet Cursed Body."
+    },
+    {
+      "id": "pok_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken Pokémon er den eneste arten med Ability-en Wonder Guard, som bare lar super effective direkteangrep gjøre skade?",
+      "answer": "Shedinja",
+      "accepted": ["Shedinja"],
+      "choices": ["Shedinja", "Ninjask", "Volcarona", "Chandelure"],
+      "fact": "Shedinja har alltid bare 1 HP og oppstår når Nincada utvikler seg mens du har en ledig plass og en ekstra Poké Ball."
+    },
+    {
+      "id": "pok_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken uvanlig fysisk handling kreves for å utvikle Inkay til Malamar når den når level 30?",
+      "answer": "Snu konsollen opp ned",
+      "accepted": ["Snu konsollen opp ned", "Hold konsollen opp ned", "Snudd konsoll", "Opp ned"],
+      "choices": ["Snu konsollen opp ned", "Bytte under regnvær", "Utvikle ved midnatt med fullmåne", "Gå 1000 skritt uten å hele"],
+      "fact": "I håndholdt modus bruker spillet konsollens bevegelsessensor til å sjekke at enheten faktisk holdes opp ned."
+    },
+    {
+      "id": "pok_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken Pokémon hadde den laveste totale base stat-verdien i hele generasjon 1 til 6, med bare 180 totalt?",
+      "answer": "Sunkern",
+      "accepted": ["Sunkern"],
+      "choices": ["Sunkern", "Caterpie", "Magikarp", "Feebas"],
+      "fact": "Sunkern har nøyaktig 30 i hver av de seks base stats-ene, en bunnrekord som først ble slått av Wishiwashi (Solo Form, 175) i generasjon 7."
+    },
+    {
+      "id": "pok_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken Ghost-type bevegelse gjør fast skade lik brukerens eget level, tilsvarende Fighting-bevegelsen Seismic Toss?",
+      "answer": "Night Shade",
+      "accepted": ["Night Shade"],
+      "choices": ["Night Shade", "Shadow Sneak", "Phantom Force", "Ominous Wind"],
+      "fact": "Night Shade har vært med siden generasjon 1 og ignorerer motstanderens forsvarsstats, men virker fortsatt ikke på Normal-typer."
+    },
+    {
+      "id": "pok_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hva heter spin-off-serien der spilleren våkner opp som en Pokémon og danner redningsteam i tilfeldig genererte fangehull?",
+      "answer": "Pokémon Mystery Dungeon",
+      "accepted": ["Pokémon Mystery Dungeon", "Mystery Dungeon", "Pokemon Mystery Dungeon"],
+      "choices": ["Pokémon Mystery Dungeon", "Pokémon Ranger", "Pokémon Conquest", "Pokémon Snap"],
+      "fact": "Det første spillet i serien, Red og Blue Rescue Team, kom ut i 2005 for Game Boy Advance og Nintendo DS."
+    },
+    {
+      "id": "pok_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken dual-type-kombinasjon (kjent fra Sableye og Spiritomb) hadde ingen svakheter i det hele tatt fra generasjon 3 til 5?",
+      "answer": "Ghost/Dark",
+      "accepted": ["Ghost/Dark", "Dark/Ghost", "Ghost og Dark", "Dark og Ghost"],
+      "choices": ["Ghost/Dark", "Water/Ground", "Steel/Dragon", "Normal/Ghost"],
+      "fact": "Sableye og Spiritomb var helt uten type-svakheter helt frem til generasjon 6 introduserte en type som var super effective mot dem."
+    },
+    {
+      "id": "pok_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken enkeltstat i generasjon 1 (Red/Blue) ble splittet i Special Attack og Special Defense fra og med generasjon 2?",
+      "answer": "Special",
+      "accepted": ["Special", "Special-staten", "Sp."],
+      "choices": ["Special", "Speed", "Accuracy", "Evasion"],
+      "fact": "Fordi både offensiv og defensiv spesialstyrke var samlet i én stat, var Psychic-Pokémon ekstremt dominerende i generasjon 1."
     }
   ]
 }
-

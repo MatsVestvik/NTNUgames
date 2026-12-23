@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "tek_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hva står forkortelsen 'HTML' for?",
       "answer": "HyperText Markup Language",
@@ -17,6 +18,7 @@
     },
     {
       "id": "tek_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilket tallsystem bruker datamaskiner internt (kun sifrene 0 og 1)?",
       "answer": "Binært",
@@ -26,6 +28,7 @@
     },
     {
       "id": "tek_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvem regnes som skaperen av Linux-kjernen?",
       "answer": "Linus Torvalds",
@@ -35,6 +38,7 @@
     },
     {
       "id": "tek_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilket programmeringsspråk ble skapt av Guido van Rossum og har navn etter en britisk humorgruppe?",
       "answer": "Python",
@@ -44,6 +48,7 @@
     },
     {
       "id": "tek_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva står forkortelsen 'CPU' for?",
       "answer": "Central Processing Unit",
@@ -53,6 +58,7 @@
     },
     {
       "id": "tek_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken datatekniker og matematiker regnes ofte som verdens første programmerer på 1800-tallet?",
       "answer": "Ada Lovelace",
@@ -62,6 +68,7 @@
     },
     {
       "id": "tek_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken standard port bruker HTTPS-trafikk som standard?",
       "answer": "443",
@@ -71,6 +78,7 @@
     },
     {
       "id": "tek_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hva er den gjennomsnittlige tidskompleksiteten for binærsøk på en sortert tabell med n elementer?",
       "answer": "O(log n)",
@@ -80,6 +88,7 @@
     },
     {
       "id": "tek_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilket navn fikk Norges første moderne datamaskin som ble tatt i bruk ved UiO/Forsvaret i 1954?",
       "answer": "NUSSE",
@@ -89,13 +98,213 @@
     },
     {
       "id": "tek_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken arkitektur beskriver et minne delt mellom programinstruksjoner og data, oppkalt etter en ungarsk-amerikansk matematiker?",
       "answer": "Von Neumann-arkitektur",
       "accepted": ["Von Neumann", "Von Neumann-arkitektur", "Von Neumann arkitektur"],
       "choices": ["Von Neumann-arkitektur", "Harvard-arkitektur", "RISC-arkitektur", "Turing-arkitektur"],
       "fact": "I motsetning til Harvard-arkitekturen deler instruksjoner og data samme buss og minne i von Neumann-modellen."
+    },
+    {
+      "id": "tek_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hva står forkortelsen «DNS» for i datanettverk?",
+      "answer": "Domain Name System",
+      "accepted": ["Domain Name System", "Domain Name Service"],
+      "choices": ["Domain Name System", "Digital Network Server", "Data Node Storage", "Direct Naming Standard"],
+      "fact": "DNS fungerer som internettets telefonkatalog ved å oversette lesbare domenenavn til IP-adresser."
+    },
+    {
+      "id": "tek_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilket distribuert versjonskontrollsystem bruker kommandoer som «commit», «branch» og «merge»?",
+      "answer": "Git",
+      "accepted": ["Git"],
+      "choices": ["Git", "Subversion", "Mercurial", "CVS"],
+      "fact": "Git ble utviklet på bare noen få uker i 2005 for å erstatte et kommersielt verktøy brukt i utviklingen av Linux-kjernen."
+    },
+    {
+      "id": "tek_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvor mange bits består en standard IPv4-adresse av?",
+      "answer": "32",
+      "accepted": ["32", "32 bit", "32 bits"],
+      "choices": ["32", "16", "64", "128"],
+      "fact": "En IPv4-adresse gir omtrent 4,3 milliarder mulige adresser, mens etterfølgeren IPv6 bruker 128 bits."
+    },
+    {
+      "id": "tek_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hva heter datastrukturen som fungerer etter «sist inn, først ut»-prinsippet (LIFO)?",
+      "answer": "Stakk",
+      "accepted": ["Stakk", "Stack"],
+      "choices": ["Stakk", "Kø", "Lenket liste", "Hashkart"],
+      "fact": "En stakk brukes blant annet til å holde styr på funksjonskall i programmer og til «angre»-funksjonen i tekstredigerere."
+    },
+    {
+      "id": "tek_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilket år kunngjorde CERN at World Wide Web skulle være gratis og fritt tilgjengelig for allmennheten?",
+      "answer": "1993",
+      "accepted": ["1993"],
+      "choices": ["1993", "1989", "1991", "1995"],
+      "fact": "Kunngjøringen kom 30. april 1993 og fjernet lisenshindrene som gjorde at webben raskt spredte seg globalt."
+    },
+    {
+      "id": "tek_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken krypteringsalgoritme for offentlig nøkkel, oppkalt etter initialene til Rivest, Shamir og Adleman, ble publisert i 1977?",
+      "answer": "RSA",
+      "accepted": ["RSA"],
+      "choices": ["RSA", "AES", "SHA-256", "Diffie-Hellman"],
+      "fact": "Sikkerheten i RSA bygger på at det er svært tidkrevende å faktorisere produktet av to store primtall."
+    },
+    {
+      "id": "tek_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "I databaseteoriens ACID-prinsipper for transaksjoner, hva står bokstaven «A» for?",
+      "answer": "Atomicity",
+      "accepted": ["Atomicity", "Atomisitet"],
+      "choices": ["Atomicity", "Availability", "Authentication", "Asynchronicity"],
+      "fact": "Atomisitet betyr at en transaksjon enten gjennomføres fullstendig, eller så rulles alle endringer tilbake."
+    },
+    {
+      "id": "tek_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilket selskap lanserte verdens første kommersielle enkeltbrikke-mikroprosessor, 4004, i 1971?",
+      "answer": "Intel",
+      "accepted": ["Intel"],
+      "choices": ["Intel", "AMD", "IBM", "Motorola"],
+      "fact": "Intel 4004 var en 4-bits prosessor med rundt 2 300 transistorer, opprinnelig utviklet for en japansk kalkulator."
+    },
+    {
+      "id": "tek_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken pioner ledet arbeidet med den første kompilatoren for programmeringsspråk og populariserte begrepet «debugging»?",
+      "answer": "Grace Hopper",
+      "accepted": ["Grace Hopper", "Hopper"],
+      "choices": ["Grace Hopper", "Margaret Hamilton", "Barbara Liskov", "Jean Bartik"],
+      "fact": "I 1947 teipet teamet hennes en ekte møll fra maskinen Harvard Mark II inn i loggboka med merknaden om den første ekte «bug»-en."
+    },
+    {
+      "id": "tek_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken transportlag-protokoll er tilkoblingsorientert og garanterer at datapakker leveres i riktig rekkefølge?",
+      "answer": "TCP",
+      "accepted": ["TCP", "Transmission Control Protocol"],
+      "choices": ["TCP", "UDP", "ICMP", "ARP"],
+      "fact": "I motsetning til den raskere men enklere UDP-protokollen bruker TCP en treveis håndtrykkprosess før data overføres."
+    },
+    {
+      "id": "tek_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilket operativsystem ble utviklet ved Bell Labs fra 1969 av blant andre Ken Thompson og Dennis Ritchie?",
+      "answer": "Unix",
+      "accepted": ["Unix", "UNIX"],
+      "choices": ["Unix", "MS-DOS", "CP/M", "VMS"],
+      "fact": "Da Unix ble omskrevet i programmeringsspråket C tidlig på 1970-tallet, ble det enkelt å flytte til ny maskinvare."
+    },
+    {
+      "id": "tek_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken observasjon fra 1965 går ut på at antall transistorer på en mikrobrikke omtrent dobles annethvert år?",
+      "answer": "Moores lov",
+      "accepted": ["Moores lov", "Moore's law", "Moores"],
+      "choices": ["Moores lov", "Amdahls lov", "Metcalfes lov", "Conways lov"],
+      "fact": "Intel-medgründer Gordon Moore spådde opprinnelig utviklingen for ti år fremover, men trenden holdt i over fem tiår."
+    },
+    {
+      "id": "tek_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken berømt algoritme for å finne korteste vei i en vektet graf ble utarbeidet av en nederlandsk informatiker på en kafé i 1956?",
+      "answer": "Dijkstras algoritme",
+      "accepted": ["Dijkstras algoritme", "Dijkstra", "Dijkstras"],
+      "choices": ["Dijkstras algoritme", "Bellman-Ford", "Kruskals algoritme", "Floyd-Warshall"],
+      "fact": "Edsger Dijkstra konstruerte algoritmen på omtrent 20 minutter for å vise kraften til datamaskinen ARMAC."
+    },
+    {
+      "id": "tek_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken tegntabell fra 1963 bruker 7 bits per tegn og kan representere 128 ulike tegn?",
+      "answer": "ASCII",
+      "accepted": ["ASCII"],
+      "choices": ["ASCII", "UTF-8", "EBCDIC", "ISO-8859-1"],
+      "fact": "Den opprinnelige ASCII-standarden manglet æ, ø og å, men moderne UTF-8 er fullt bakoverkompatibel med de første 128 tegnene."
+    },
+    {
+      "id": "tek_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilket tidlig funksjonelt programmeringsspråk fra 1958, designet av John McCarthy, er beryktet for sine mange parenteser?",
+      "answer": "Lisp",
+      "accepted": ["Lisp", "LISP"],
+      "choices": ["Lisp", "Fortran", "COBOL", "Prolog"],
+      "fact": "Lisp står for «LISt Processor» og er etter Fortran det nest eldste høynivåspråket som fortsatt er i vanlig bruk."
+    },
+    {
+      "id": "tek_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hva heter teoremet for distribuerte systemer som sier at man ikke samtidig kan garantere konsistens, tilgjengelighet og partisjonstoleranse?",
+      "answer": "CAP-teoremet",
+      "accepted": ["CAP-teoremet", "CAP", "Brewers teorem"],
+      "choices": ["CAP-teoremet", "Amdahls lov", "Littles lov", "Byzantinsk teorem"],
+      "fact": "Teoremet ble først lansert som en formodning av Eric Brewer i 2000 og ble formelt bevist to år senere."
+    },
+    {
+      "id": "tek_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilket norsk programmeringsspråk fra 1960-tallet, skapt av Ole-Johan Dahl og Kristen Nygaard, la grunnlaget for objektorientert programmering?",
+      "answer": "Simula",
+      "accepted": ["Simula", "Simula 67"],
+      "choices": ["Simula", "Smalltalk", "Pascal", "Algol"],
+      "fact": "Dahl og Nygaard ved Norsk Regnesentral innførte begreper som klasser, objekter og arv og mottok Turingprisen i 2001."
+    },
+    {
+      "id": "tek_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken symmetrisk blokkchifferstandard, valgt av NIST i 2001, erstattet den eldre DES-standarden?",
+      "answer": "AES",
+      "accepted": ["AES", "Rijndael", "Advanced Encryption Standard"],
+      "choices": ["AES", "Blowfish", "Triple DES", "Twofish"],
+      "fact": "AES bygger på algoritmen Rijndael, utviklet av de belgiske kryptografene Joan Daemen og Vincent Rijmen."
+    },
+    {
+      "id": "tek_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilket berømt beslutningsproblem viste Alan Turing i 1936 at det ikke finnes noen generell algoritme for å løse?",
+      "answer": "Stoppeproblemet",
+      "accepted": ["Stoppeproblemet", "Halting problem", "The halting problem"],
+      "choices": ["Stoppeproblemet", "P mot NP", "Handelsreisendeproblemet", "Byzantinske generaler"],
+      "fact": "Beviset viser at ingen programvare kan avgjøre for alle mulige programmer om de vil avslutte eller kjøre i evig løkke."
+    },
+    {
+      "id": "tek_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken IEEE-standard definerer formatet for flyttall (floating-point) i nesten alle moderne datamaskiner?",
+      "answer": "IEEE 754",
+      "accepted": ["IEEE 754", "754"],
+      "choices": ["IEEE 754", "IEEE 802.11", "IEEE 802.3", "IEEE 1394"],
+      "fact": "Standarden forklarer blant annet hvorfor 0,1 + 0,2 i binær flyttallsregning blir 0,30000000000000004."
     }
   ]
 }
-

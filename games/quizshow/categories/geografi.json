@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "geo_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hva er hovedstaden i Australia?",
       "answer": "Canberra",
@@ -17,6 +18,7 @@
     },
     {
       "id": "geo_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilken verdensdel har flest innbyggere?",
       "answer": "Asia",
@@ -26,6 +28,7 @@
     },
     {
       "id": "geo_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilket land har verdens lengste kystlinje?",
       "answer": "Canada",
@@ -35,6 +38,7 @@
     },
     {
       "id": "geo_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hva heter verdens største varme ørken?",
       "answer": "Sahara",
@@ -44,6 +48,7 @@
     },
     {
       "id": "geo_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva er hovedstaden i Canada?",
       "answer": "Ottawa",
@@ -53,6 +58,7 @@
     },
     {
       "id": "geo_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken elv renner gjennom både Wien, Budapest og Beograd?",
       "answer": "Donau",
@@ -62,6 +68,7 @@
     },
     {
       "id": "geo_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilket afrikansk land har tre hovedsteder: Pretoria, Cape Town og Bloemfontein?",
       "answer": "Sør-Afrika",
@@ -71,6 +78,7 @@
     },
     {
       "id": "geo_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hva heter sundet som skiller Asia og Nord-Amerika?",
       "answer": "Beringstredet",
@@ -80,6 +88,7 @@
     },
     {
       "id": "geo_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hva heter verdens dypeste innsjø?",
       "answer": "Bajkalsjøen",
@@ -89,13 +98,213 @@
     },
     {
       "id": "geo_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilket land har verdens høyeste hovedstad målt over havet (administrativt sete)?",
       "answer": "Bolivia",
       "accepted": ["Bolivia", "La Paz"],
       "choices": ["Bolivia", "Ecuador", "Colombia", "Nepal"],
       "fact": "La Paz ligger rundt 3650 meter over havet, selv om Sucre er den grunnlovfestede hovedstaden."
+    },
+    {
+      "id": "geo_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hva er hovedstaden i New Zealand?",
+      "answer": "Wellington",
+      "accepted": ["Wellington"],
+      "choices": ["Wellington", "Auckland", "Christchurch", "Queenstown"],
+      "fact": "Wellington er verdens sørligste hovedstad i en suveren stat og er kjent for kraftig vind ved Cookstredet."
+    },
+    {
+      "id": "geo_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken fjellkjede danner den naturlige grensen mellom Frankrike og Spania?",
+      "answer": "Pyreneene",
+      "accepted": ["Pyreneene", "Pyrénéene"],
+      "choices": ["Pyreneene", "Alpene", "Apenninene", "Karpatene"],
+      "fact": "Midt oppe i Pyreneene ligger den lille fjellstaten Andorra på bare 468 kvadratkilometer."
+    },
+    {
+      "id": "geo_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilket land i Mellom-Amerika grenser til både Colombia i sør og Costa Rica i nord?",
+      "answer": "Panama",
+      "accepted": ["Panama"],
+      "choices": ["Panama", "Nicaragua", "Honduras", "Ecuador"],
+      "fact": "Panamakanalen ble åpnet i 1914 og knytter Atlanterhavet og Stillehavet sammen over en strekning på rundt 82 kilometer."
+    },
+    {
+      "id": "geo_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken elv i Sør-Amerika er verdens største målt i vannføring?",
+      "answer": "Amazonas",
+      "accepted": ["Amazonas", "Amazonaselva", "Amazon"],
+      "choices": ["Amazonas", "Orinoco", "Paraná", "São Francisco"],
+      "fact": "Amazonas står for rundt en femtedel av alt ferskvann som renner ut i verdenshavene fra elver."
+    },
+    {
+      "id": "geo_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken egyptisk by ligger ved nordenden av Suezkanalen, der kanalen møter Middelhavet?",
+      "answer": "Port Said",
+      "accepted": ["Port Said", "Bur Sa'id"],
+      "choices": ["Port Said", "Alexandria", "Suez", "Ismailia"],
+      "fact": "Port Said ble grunnlagt i 1859 i forbindelse med utbyggingen av Suezkanalen."
+    },
+    {
+      "id": "geo_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva er hovedstaden i Usbekistan?",
+      "answer": "Tasjkent",
+      "accepted": ["Tasjkent", "Tashkent"],
+      "choices": ["Tasjkent", "Samarkand", "Astana", "Bisjkek"],
+      "fact": "Tasjkent er den største byen i Sentral-Asia og ble i stor grad gjenoppbygd etter et kraftig jordskjelv i 1966."
+    },
+    {
+      "id": "geo_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilket smalt sund skiller Malayahalvøya fra den indonesiske øya Sumatra?",
+      "answer": "Malakkastredet",
+      "accepted": ["Malakkastredet", "Malakka-stredet", "Strait of Malacca"],
+      "choices": ["Malakkastredet", "Hormuzstredet", "Makassarstredet", "Palkstredet"],
+      "fact": "Malakkastredet er en av verdens viktigste skipsfartsruter mellom Indiahavet og Stillehavet."
+    },
+    {
+      "id": "geo_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken innsjø i Øst-Afrika er verdens nest dypeste og nest største ferskvannsinnsjø etter volum?",
+      "answer": "Tanganyikasjøen",
+      "accepted": ["Tanganyikasjøen", "Tanganyika", "Lake Tanganyika"],
+      "choices": ["Tanganyikasjøen", "Viktoriasjøen", "Malawisjøen", "Turkanasjøen"],
+      "fact": "Tanganyikasjøen er hele 1470 meter dyp og deles mellom Burundi, DR Kongo, Tanzania og Zambia."
+    },
+    {
+      "id": "geo_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva heter verdens største innlandsstat målt i areal?",
+      "answer": "Kasakhstan",
+      "accepted": ["Kasakhstan", "Kazakhstan"],
+      "choices": ["Kasakhstan", "Mongolia", "Tsjad", "Niger"],
+      "fact": "Kasakhstan dekker over 2,7 millioner kvadratkilometer i Sentral-Asia, selv om landet grenser til det innestengte Kaspihavet."
+    },
+    {
+      "id": "geo_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken elv danner store deler av grensen mellom Zimbabwe og Zambia og kaster seg ut over Victoriafallene?",
+      "answer": "Zambezi",
+      "accepted": ["Zambezi", "Zambesi"],
+      "choices": ["Zambezi", "Limpopo", "Okavango", "Kongoelva"],
+      "fact": "På det lokale språket lozi kalles Victoriafallene «Mosi-oa-Tunya», som betyr «røyken som tordner»."
+    },
+    {
+      "id": "geo_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hva er hovedstaden i Surinam i Sør-Amerika?",
+      "answer": "Paramaribo",
+      "accepted": ["Paramaribo"],
+      "choices": ["Paramaribo", "Georgetown", "Cayenne", "Belmopan"],
+      "fact": "Paramaribos historiske sentrum er kjent for nederlandsk koloniarkitektur i tre og står på UNESCOs verdensarvliste."
+    },
+    {
+      "id": "geo_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "I hvilket sund mellom Java og Sumatra i Indonesia ligger vulkanøya Krakatau?",
+      "answer": "Sundastredet",
+      "accepted": ["Sundastredet", "Sunda-stredet", "Sunda Strait"],
+      "choices": ["Sundastredet", "Lombokstredet", "Torresstredet", "Luzonstredet"],
+      "fact": "Det voldsomme utbruddet til Krakatau i 1883 kunne høres over 3000 kilometer unna og utløste ødeleggende tsunamier."
+    },
+    {
+      "id": "geo_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken øygruppe i det sørlige Atlanterhavet regnes som verdens mest avsidesliggende bebodde øygruppe?",
+      "answer": "Tristan da Cunha",
+      "accepted": ["Tristan da Cunha"],
+      "choices": ["Tristan da Cunha", "Sankt Helena", "Falklandsøyene", "Sør-Georgia"],
+      "fact": "Nærmeste fastland, Sør-Afrika, ligger rundt 2800 kilometer unna, og øygruppen har verken flyplass eller stor havn."
+    },
+    {
+      "id": "geo_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hva heter det smale sundet som skiller øya Tasmania fra fastlands-Australia?",
+      "answer": "Bass-stredet",
+      "accepted": ["Bass-stredet", "Bassstredet", "Bass Strait"],
+      "choices": ["Bass-stredet", "Cookstredet", "Torresstredet", "Dampierstredet"],
+      "fact": "Sundet er oppkalt etter skipslegen og oppdagelsesreisende George Bass, som seilte gjennom det i 1798–1799."
+    },
+    {
+      "id": "geo_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilket land ligger som en enklave fullstendig omsluttet av Sør-Afrika og kalles ofte «kongeriket i himmelen»?",
+      "answer": "Lesotho",
+      "accepted": ["Lesotho"],
+      "choices": ["Lesotho", "Eswatini", "Botswana", "Malawi"],
+      "fact": "Hele Lesotho ligger over 1000 meter over havet, og landets laveste punkt er høyere enn i noe annet land i verden."
+    },
+    {
+      "id": "geo_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hva heter hovedstaden i stillehavslandet Palau, som ble innviet i 2006 for å erstatte Koror?",
+      "answer": "Ngerulmud",
+      "accepted": ["Ngerulmud"],
+      "choices": ["Ngerulmud", "Funafuti", "Majuro", "Tarawa"],
+      "fact": "Ngerulmud har bare noen få hundre innbyggere og er verdens minste nasjonale hovedstad målt i folketall."
+    },
+    {
+      "id": "geo_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken fransk øygruppe i det sørlige Indiahavet har tilnavnet «Ødeøyene» og ligger over 3000 kilometer sørøst for Afrika?",
+      "answer": "Kerguelen",
+      "accepted": ["Kerguelen", "Kerguelenøyene", "Kerguelen Islands"],
+      "choices": ["Kerguelen", "Crozetøyene", "Amsterdamøya", "Bouvetøya"],
+      "fact": "Kerguelen har ingen fastboende sivilbefolkning, bare franske forskningsstasjoner i et værhardt subantarktisk klima."
+    },
+    {
+      "id": "geo_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken elv danner store deler av grensen mellom Nord-Korea og Kina i nordvest?",
+      "answer": "Yalu",
+      "accepted": ["Yalu", "Yaluelven", "Amnok"],
+      "choices": ["Yalu", "Amur", "Tumen", "Liao"],
+      "fact": "På koreansk heter elva Amnok, og den har utspring på den vulkanske fjelltoppen Paektu på grensen mellom de to landene."
+    },
+    {
+      "id": "geo_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hva er hovedstaden i Burkina Faso?",
+      "answer": "Ouagadougou",
+      "accepted": ["Ouagadougou", "Wagadugu"],
+      "choices": ["Ouagadougou", "Bamako", "Niamey", "Yamoussoukro"],
+      "fact": "Ouagadougou var historisk sentrum for mossiriket og er i dag vertskap for Afrikas største filmfestival, FESPACO."
+    },
+    {
+      "id": "geo_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hva heter det smale sundet som skiller Det røde hav fra Adenbukta mellom Jemen og Djibouti?",
+      "answer": "Bab el-Mandeb",
+      "accepted": ["Bab el-Mandeb", "Bab-el-Mandeb", "Bab al-Mandab"],
+      "choices": ["Bab el-Mandeb", "Hormuzstredet", "Tiranstredet", "Otrantostredet"],
+      "fact": "Navnet betyr «tårenes port» på arabisk, og sundet er bare rundt 26 kilometer bredt på sitt smaleste."
     }
   ]
 }
-

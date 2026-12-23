@@ -18,6 +18,9 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 CATEGORIES_DIR = Path(__file__).resolve().parent / "categories"
 
+VALID_TIERS = ("easy", "medium", "hard")
+VALID_DIFFICULTY_MODES = ("easy", "medium", "hard", "mixed")
+
 _cache_lock = threading.RLock()
 _cache_sig: Optional[Tuple[Tuple[str, float], ...]] = None
 _cache_map: Dict[str, Dict[str, Any]] = {}
@@ -59,6 +62,15 @@ def _load_all_locked() -> None:
             qid = str(q.get("id") or f"{cat_id}_{idx + 1}")
             diff = int(q.get("difficulty") or 3)
             diff = max(1, min(5, diff))
+            raw_tier = str(q.get("tier") or "").strip().lower()
+            if raw_tier in VALID_TIERS:
+                tier = raw_tier
+            elif diff <= 2:
+                tier = "easy"
+            elif diff == 3:
+                tier = "medium"
+            else:
+                tier = "hard"
             answer = str(q["answer"]).strip()
             accepted = [str(a).strip() for a in (q.get("accepted") or []) if str(a).strip()]
             if answer not in accepted:
@@ -72,6 +84,7 @@ def _load_all_locked() -> None:
                 "categoryName": str(raw.get("name") or cat_id),
                 "categoryColor": str(raw.get("color") or "#6366f1"),
                 "difficulty": diff,
+                "tier": tier,
                 "question": str(q["question"]).strip(),
                 "answer": answer,
                 "accepted": accepted,
@@ -80,6 +93,7 @@ def _load_all_locked() -> None:
             })
         if not questions:
             continue
+        tier_counts = {t: sum(1 for q in questions if q["tier"] == t) for t in VALID_TIERS}
         cat_obj = {
             "id": cat_id,
             "name": str(raw.get("name") or cat_id),
@@ -88,6 +102,7 @@ def _load_all_locked() -> None:
             "color": str(raw.get("color") or "#6366f1"),
             "description": str(raw.get("description") or "").strip(),
             "questionCount": len(questions),
+            "tierCounts": tier_counts,
             "questions": questions,
         }
         cat_map[cat_id] = cat_obj
@@ -110,6 +125,7 @@ def list_categories() -> List[Dict[str, Any]]:
                 "color": c["color"],
                 "description": c["description"],
                 "questionCount": c["questionCount"],
+                "tierCounts": dict(c["tierCounts"]),
             }
             for c in _cache_list
         ]
@@ -134,28 +150,69 @@ def shuffle_choices(choices: List[str], seed_key: Optional[str] = None) -> List[
     return out
 
 
-def pick_jeopardy_column(cat_id: str, used_ids: Optional[Set[str]] = None) -> List[Dict[str, Any]]:
-    """Return 5 questions (one per difficulty 1..5) for a Jeopardy column."""
+def pick_jeopardy_column(
+    cat_id: str,
+    used_ids: Optional[Set[str]] = None,
+    difficulty_mode: str = "mixed",
+) -> List[Dict[str, Any]]:
+    """Return 5 questions for a Jeopardy column respecting difficulty_mode."""
     cat = get_category(cat_id)
     if not cat:
         return []
     used = used_ids if used_ids is not None else set()
-    by_diff: Dict[int, List[Dict[str, Any]]] = {d: [] for d in range(1, 6)}
-    for q in cat["questions"]:
-        by_diff[q["difficulty"]].append(q)
+    all_qs = cat["questions"]
+    mode = difficulty_mode if difficulty_mode in VALID_DIFFICULTY_MODES else "mixed"
 
     column: List[Dict[str, Any]] = []
     chosen_ids: Set[str] = set()
-    for diff in range(1, 6):
-        pool = [q for q in by_diff[diff] if q["id"] not in used and q["id"] not in chosen_ids]
+
+    if mode in VALID_TIERS:
+        tier_qs = [q for q in all_qs if q["tier"] == mode] or all_qs
+        for row_diff in range(1, 6):
+            pool = [q for q in tier_qs if q["difficulty"] == row_diff and q["id"] not in used and q["id"] not in chosen_ids]
+            if not pool:
+                pool = [q for q in tier_qs if q["difficulty"] == row_diff and q["id"] not in chosen_ids]
+            if not pool:
+                unused_rem = [q for q in tier_qs if q["id"] not in used and q["id"] not in chosen_ids]
+                if unused_rem:
+                    min_dist = min(abs(q["difficulty"] - row_diff) for q in unused_rem)
+                    pool = [q for q in unused_rem if abs(q["difficulty"] - row_diff) == min_dist]
+            if not pool:
+                pool = [q for q in tier_qs if q["id"] not in chosen_ids]
+            if not pool:
+                pool = [q for q in all_qs if q["id"] not in chosen_ids]
+            if not pool:
+                pool = list(all_qs)
+            pick = dict(random.choice(pool))
+            pick["choices"] = shuffle_choices(pick.get("choices", []))
+            chosen_ids.add(pick["id"])
+            column.append(pick)
+        return column
+
+    # Mixed mode: climb across tiers from 100p (row 0) to 500p (row 4)
+    row_specs = [
+        (lambda q: q["tier"] == "easy" and q["difficulty"] in (1, 2, 3), lambda q: q["tier"] == "easy"),
+        (lambda q: (q["tier"] == "easy" and q["difficulty"] in (4, 5)) or (q["tier"] == "medium" and q["difficulty"] in (1, 2)), lambda q: q["tier"] in ("easy", "medium")),
+        (lambda q: q["tier"] == "medium" and q["difficulty"] in (2, 3, 4), lambda q: q["tier"] == "medium"),
+        (lambda q: (q["tier"] == "medium" and q["difficulty"] in (4, 5)) or (q["tier"] == "hard" and q["difficulty"] in (1, 2)), lambda q: q["tier"] in ("medium", "hard")),
+        (lambda q: q["tier"] == "hard" and q["difficulty"] in (3, 4, 5), lambda q: q["tier"] == "hard"),
+    ]
+    for primary_fn, secondary_fn in row_specs:
+        primary = [q for q in all_qs if primary_fn(q) and q["id"] not in chosen_ids]
+        secondary = [q for q in all_qs if secondary_fn(q) and q["id"] not in chosen_ids]
+        pool = [q for q in primary if q["id"] not in used]
         if not pool:
-            pool = [q for q in by_diff[diff] if q["id"] not in chosen_ids]
+            pool = [q for q in secondary if q["id"] not in used]
         if not pool:
-            pool = [q for q in cat["questions"] if q["id"] not in used and q["id"] not in chosen_ids]
+            pool = primary
         if not pool:
-            pool = [q for q in cat["questions"] if q["id"] not in chosen_ids]
+            pool = secondary
         if not pool:
-            pool = list(cat["questions"])
+            pool = [q for q in all_qs if q["id"] not in used and q["id"] not in chosen_ids]
+        if not pool:
+            pool = [q for q in all_qs if q["id"] not in chosen_ids]
+        if not pool:
+            pool = list(all_qs)
         pick = dict(random.choice(pool))
         pick["choices"] = shuffle_choices(pick.get("choices", []))
         chosen_ids.add(pick["id"])
@@ -167,15 +224,36 @@ def pick_question(
     cat_id: str,
     used_ids: Optional[Set[str]] = None,
     preferred_difficulty: Optional[int] = None,
+    difficulty_mode: str = "mixed",
+    preferred_tier: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Draw a question from a shared category, preferring unused questions."""
+    """Draw a question from a shared category, respecting difficulty_mode and tier."""
     cat = get_category(cat_id)
     if not cat or not cat["questions"]:
         return None
     used = used_ids if used_ids is not None else set()
     all_qs = cat["questions"]
-    unused = [q for q in all_qs if q["id"] not in used]
-    pool = unused if unused else all_qs
+    mode = difficulty_mode if difficulty_mode in VALID_DIFFICULTY_MODES else "mixed"
+
+    if mode in VALID_TIERS:
+        tier_qs = [q for q in all_qs if q["tier"] == mode] or all_qs
+        unused_tier = [q for q in tier_qs if q["id"] not in used]
+        pool = unused_tier if unused_tier else tier_qs
+    elif preferred_tier in VALID_TIERS:
+        tier_qs = [q for q in all_qs if q["tier"] == preferred_tier]
+        unused_tier = [q for q in tier_qs if q["id"] not in used]
+        unused_all = [q for q in all_qs if q["id"] not in used]
+        if unused_tier:
+            pool = unused_tier
+        elif unused_all:
+            pool = unused_all
+        elif tier_qs:
+            pool = tier_qs
+        else:
+            pool = all_qs
+    else:
+        unused = [q for q in all_qs if q["id"] not in used]
+        pool = unused if unused else all_qs
 
     if preferred_difficulty is not None:
         exact = [q for q in pool if q["difficulty"] == preferred_difficulty]
@@ -263,6 +341,12 @@ def check_answer(question: Dict[str, Any], submitted: str) -> Dict[str, Any]:
     for cand in candidates:
         if raw_low == cand.lower():
             return {"correct": True, "matchType": "exact", "similarity": 1.0}
+
+    # 1b. Reject exact matches to known wrong multiple-choice distractors before fuzzy matching
+    for ch in question.get("choices") or []:
+        ch_low = str(ch).strip().lower()
+        if ch_low and raw_low == ch_low and all(ch_low != c.lower() for c in candidates):
+            return {"correct": False, "matchType": "none", "similarity": 0.0}
 
     # 2. Normalized exact match
     best_sim = 0.0

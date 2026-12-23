@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "hist_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "I hvilket år ble Grunnloven signert på Eidsvoll?",
       "answer": "1814",
@@ -17,6 +18,7 @@
     },
     {
       "id": "hist_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilket gammelt rike bygde pyramidene ved Giza?",
       "answer": "Egypt",
@@ -26,6 +28,7 @@
     },
     {
       "id": "hist_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilket år falt Berlinmuren?",
       "answer": "1989",
@@ -35,6 +38,7 @@
     },
     {
       "id": "hist_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvem var den første kvinnen til å vinne en Nobelpris?",
       "answer": "Marie Curie",
@@ -44,6 +48,7 @@
     },
     {
       "id": "hist_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilken by ble begravet av vulkanen Vesuv i år 79 e.Kr.?",
       "answer": "Pompeii",
@@ -53,6 +58,7 @@
     },
     {
       "id": "hist_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva het skipet som brakte pilegrimene til Nord-Amerika i 1620?",
       "answer": "Mayflower",
@@ -62,6 +68,7 @@
     },
     {
       "id": "hist_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken fredsavtale i 1648 avsluttet trettiårskrigen i Europa?",
       "answer": "Freden i Westfalen",
@@ -71,6 +78,7 @@
     },
     {
       "id": "hist_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilket århundre begynte svartedauden i Norge (1349)?",
       "answer": "1300-tallet",
@@ -80,6 +88,7 @@
     },
     {
       "id": "hist_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken keiser grunnla det mongolske Yuan-dynastiet i Kina?",
       "answer": "Kublai Khan",
@@ -89,13 +98,213 @@
     },
     {
       "id": "hist_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hva het den hemmelige allierte kryptoanalyse-basen nord for London under andre verdenskrig?",
       "answer": "Bletchley Park",
       "accepted": ["Bletchley Park", "Bletchley"],
       "choices": ["Bletchley Park", "Whitehall", "Los Alamos", "Peenemünde"],
       "fact": "Ved Bletchley Park knekte Alan Turing og kolleger koder fra den tyske Enigma-maskinen."
+    },
+    {
+      "id": "hist_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "I hvilket år ble unionen mellom Norge og Sverige oppløst?",
+      "answer": "1905",
+      "accepted": ["1905"],
+      "choices": ["1905", "1884", "1901", "1914"],
+      "fact": "Stortinget erklærte unionen for oppløst 7. juni 1905, og bruddet ble formalisert gjennom Karlstadforhandlingene senere samme høst."
+    },
+    {
+      "id": "hist_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken romersk general og diktator ble drept i senatet den 15. mars i år 44 f.Kr.?",
+      "answer": "Julius Cæsar",
+      "accepted": ["Julius Cæsar", "Julius Caesar", "Cæsar", "Caesar"],
+      "choices": ["Julius Cæsar", "Augustus", "Pompeius", "Marcus Antonius"],
+      "fact": "Attentatet ble ledet av senatorer som Brutus og Cassius, men førte til nye borgerkriger og slutten på den romerske republikken."
+    },
+    {
+      "id": "hist_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hva het dokumentet kong Johan av England ble tvunget til å besegle ved Runnymede i 1215?",
+      "answer": "Magna Carta",
+      "accepted": ["Magna Carta", "Magna Charta"],
+      "choices": ["Magna Carta", "Domesday Book", "Bill of Rights", "Petition of Right"],
+      "fact": "Magna Carta slo fast at selv kongen måtte underlegge seg loven, og ble et viktig forbilde for senere grunnlover."
+    },
+    {
+      "id": "hist_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "I hvilket år begynte den franske revolusjon med stormingen av Bastillen?",
+      "answer": "1789",
+      "accepted": ["1789"],
+      "choices": ["1789", "1776", "1793", "1804"],
+      "fact": "Stormingen av Bastillen skjedde 14. juli 1789, som fortsatt feires som Frankrikes nasjonaldag."
+    },
+    {
+      "id": "hist_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken osmansk sultan erobret Konstantinopel i 1453 og gjorde slutt på Det bysantinske riket?",
+      "answer": "Mehmed II",
+      "accepted": ["Mehmed II", "Mehmet II", "Mehmed Erobreren", "Mehmed den andre"],
+      "choices": ["Mehmed II", "Suleiman I", "Selim I", "Bayezid II"],
+      "fact": "Mehmed II var bare 21 år gammel da han erobret byen ved hjelp av massive bronsekanoner."
+    },
+    {
+      "id": "hist_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva het den sovjetiske reformpolitikken for økonomisk omstrukturering som Mikhail Gorbatsjov innførte på 1980-tallet?",
+      "answer": "Perestrojka",
+      "accepted": ["Perestrojka", "Perestroika"],
+      "choices": ["Perestrojka", "Glasnost", "Uskorenije", "Komintern"],
+      "fact": "Perestrojka gikk hånd i hånd med «glasnost» (åpenhet), som åpnet for større ytringsfrihet i Sovjetunionen."
+    },
+    {
+      "id": "hist_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "I hvilket slag i 1815 ble Napoleon Bonaparte endelig beseiret av en alliert koalisjon ledet av hertugen av Wellington?",
+      "answer": "Waterloo",
+      "accepted": ["Waterloo", "Slaget ved Waterloo"],
+      "choices": ["Waterloo", "Austerlitz", "Trafalgar", "Borodino"],
+      "fact": "Etter nederlaget i dagens Belgia ble Napoleon forvist til øya Sankt Helena i Sør-Atlanteren, hvor han døde i 1821."
+    },
+    {
+      "id": "hist_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken union samlet Norge, Sverige og Danmark under én monark fra 1397 til 1523?",
+      "answer": "Kalmarunionen",
+      "accepted": ["Kalmarunionen", "Kalmar-unionen"],
+      "choices": ["Kalmarunionen", "Kieltraktaten", "Hansaforbundet", "Personalunionen"],
+      "fact": "Unionen ble skapt under ledelse av dronning Margrete I, og Danmark og Norge forble i union lenge etter at Sverige brøt ut."
+    },
+    {
+      "id": "hist_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva het det amerikanske hjelpeprogrammet fra 1948 for økonomisk gjenoppbygging av Vest-Europa etter andre verdenskrig?",
+      "answer": "Marshallplanen",
+      "accepted": ["Marshallplanen", "Marshall-planen", "European Recovery Program"],
+      "choices": ["Marshallplanen", "Trumandoktrinen", "Dawesplanen", "Lend-Lease"],
+      "fact": "Norge mottok rundt 400 millioner dollar gjennom Marshallplanen, som bidro sterkt til rask gjenreising etter krigen."
+    },
+    {
+      "id": "hist_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken reformperiode i Japan fra 1868 avsluttet shogunatet og gjeninnførte keiserens formelle makt?",
+      "answer": "Meiji-restaurasjonen",
+      "accepted": ["Meiji-restaurasjonen", "Meiji restaurasjonen", "Meiji-epoken", "Meiji"],
+      "choices": ["Meiji-restaurasjonen", "Edo-perioden", "Tokugawa-reformen", "Taisho-demokratiet"],
+      "fact": "I løpet av få tiår gikk Japan fra å være et isolert føydalsamfunn til å bli en moderne industrimakt."
+    },
+    {
+      "id": "hist_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken fredsavtale fra 1814 tvang Danmark til å avstå Norge til kongen av Sverige?",
+      "answer": "Kieltraktaten",
+      "accepted": ["Kieltraktaten", "Freden i Kiel", "Kiel-traktaten"],
+      "choices": ["Kieltraktaten", "Tilsittraktaten", "Freden i Amiens", "Freden i Frederiksborg"],
+      "fact": "Kieltraktaten ble signert 14. januar 1814 og utløste det norske selvstendighetsopprøret som førte til Grunnloven på Eidsvoll."
+    },
+    {
+      "id": "hist_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "I hvilket år ble det vestromerske riket formelt oppløst da den siste keiseren, Romulus Augustulus, ble avsatt?",
+      "answer": "476",
+      "accepted": ["476", "476 e.Kr."],
+      "choices": ["476", "410", "455", "527"],
+      "fact": "Den germanske hærføreren Odovakar avsatte barnekeiseren, som ironisk nok bar navnene til både Romas grunnlegger og første keiser."
+    },
+    {
+      "id": "hist_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken traktat fra 1494 delte den nyoppdagede verden utenfor Europa mellom Spania og Portugal?",
+      "answer": "Tordesillastraktaten",
+      "accepted": ["Tordesillastraktaten", "Tordesillas-traktaten", "Tordesillas"],
+      "choices": ["Tordesillastraktaten", "Zaragozatraktaten", "Utrechttraktaten", "Alcáçovastraktaten"],
+      "fact": "Delelinjen ble trukket vest for Kapp Verde-øyene og er hovedårsaken til at det snakkes portugisisk i Brasil, men spansk i det meste av Sør-Amerika."
+    },
+    {
+      "id": "hist_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilket kinesisk dynasti styrte fra 1368 til 1644 etter å ha styrtet det mongolske Yuan-dynastiet?",
+      "answer": "Ming",
+      "accepted": ["Ming", "Ming-dynastiet"],
+      "choices": ["Ming", "Qing", "Song", "Tang"],
+      "fact": "Under Ming-dynastiet ble både Den forbudte by i Beijing og store deler av dagens Den kinesiske mur bygget ut."
+    },
+    {
+      "id": "hist_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken kongress i 1814–1815 tegnet opp Europakartet på nytt etter Napoleonskrigene?",
+      "answer": "Wienerkongressen",
+      "accepted": ["Wienerkongressen", "Wien-kongressen"],
+      "choices": ["Wienerkongressen", "Berlinerkongressen", "Pariskongressen", "Haagkongressen"],
+      "fact": "Kongressen ble ledet av den østerrikske statsmannen Klemens von Metternich og la grunnlaget for en maktbalanse som varte i flere tiår."
+    },
+    {
+      "id": "hist_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Ved hvilket trangt fjellpass i 480 f.Kr. holdt spartanerkongen Leonidas og en liten gresk styrke stand mot perserne?",
+      "answer": "Thermopylene",
+      "accepted": ["Thermopylene", "Slaget ved Thermopylene", "Termopylene"],
+      "choices": ["Thermopylene", "Salamis", "Marathon", "Plataiai"],
+      "fact": "Selv om perserne under Xerxes I til slutt vant passet, ga motstanden grekerne tid til å samle flåten før det avgjørende slaget ved Salamis."
+    },
+    {
+      "id": "hist_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hva het den hemmelige britiske og franske avtalen fra 1916 som delte Det osmanske rikets arabiske områder i innflytelsessfærer?",
+      "answer": "Sykes-Picot-avtalen",
+      "accepted": ["Sykes-Picot-avtalen", "Sykes-Picot", "Sykes Picot-avtalen"],
+      "choices": ["Sykes-Picot-avtalen", "Balfourerklæringen", "Sevrestraktaten", "Lausannetraktaten"],
+      "fact": "Avtalen ble offentliggjort av bolsjevikene etter den russiske revolusjonen i 1917 og preger fortsatt politiske grenser i Midtøsten."
+    },
+    {
+      "id": "hist_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken babylonsk lovsamling fra omkring 1750 f.Kr. er berømt for prinsippet «øye for øye, tann for tann»?",
+      "answer": "Hammurabis lov",
+      "accepted": ["Hammurabis lov", "Hammurabis lovbok", "Codex Hammurabi"],
+      "choices": ["Hammurabis lov", "De tolv tavlers lov", "Ur-Nammus lov", "Justinians lovbok"],
+      "fact": "Lovsamlingen ble hugget inn i en over to meter høy svart stele av basalt som i dag er utstilt i Louvre i Paris."
+    },
+    {
+      "id": "hist_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken fransk konge utstedte ediktet i Nantes i 1598, som ga landets protestantiske hugenotter religionsfrihet?",
+      "answer": "Henrik IV",
+      "accepted": ["Henrik IV", "Henrik 4.", "Henrik 4", "Henry IV"],
+      "choices": ["Henrik IV", "Ludvig XIII", "Frans I", "Karl IX"],
+      "fact": "Henrik IV konverterte selv til katolisismen for å sikre freden i Frankrike og skal angivelig ha sagt at «Paris er vel en messe verdt»."
+    },
+    {
+      "id": "hist_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken traktat fra 1658 tvang Danmark-Norge til å avstå Skåne, Halland, Blekinge og Bohuslän til Sverige?",
+      "answer": "Freden i Roskilde",
+      "accepted": ["Freden i Roskilde", "Roskildefreden", "Roskilde-traktaten"],
+      "choices": ["Freden i Roskilde", "Freden i Brömsebro", "Freden i København", "Freden i Knäred"],
+      "fact": "Danmark-Norge måtte samtidig midlertidig avstå Trondhjems len, som ble gjenvunnet i freden i København i 1660."
     }
   ]
 }
-

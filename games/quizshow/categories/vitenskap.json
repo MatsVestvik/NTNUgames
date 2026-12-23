@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "vit_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilket kjemisk symbol har grunnstoffet gull?",
       "answer": "Au",
@@ -17,6 +18,7 @@
     },
     {
       "id": "vit_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilken planet i solsystemet er kjent som den røde planeten?",
       "answer": "Mars",
@@ -26,6 +28,7 @@
     },
     {
       "id": "vit_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hva kalles cellens 'kraftverk' som produserer ATP?",
       "answer": "Mitokondrie",
@@ -35,6 +38,7 @@
     },
     {
       "id": "vit_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilken gass utgjør omtrent 78 prosent av jordens atmosfære?",
       "answer": "Nitrogen",
@@ -44,6 +48,7 @@
     },
     {
       "id": "vit_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva er den omtrentlige lyshastigheten i vakuum i km/s?",
       "answer": "300 000",
@@ -53,6 +58,7 @@
     },
     {
       "id": "vit_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilket grunnstoff har atomnummer 6?",
       "answer": "Karbon",
@@ -62,6 +68,7 @@
     },
     {
       "id": "vit_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hva kalles fenomenet der lys skifter bølgelengde når lyskilden beveger seg mot eller bort fra observatøren?",
       "answer": "Dopplereffekten",
@@ -71,6 +78,7 @@
     },
     {
       "id": "vit_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken måne i solsystemet er kjent for sine tykke skyer og flytende metansjøer?",
       "answer": "Titan",
@@ -80,6 +88,7 @@
     },
     {
       "id": "vit_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hva kalles grensen rundt et svart hull der ikke engang lyset kan unnslippe?",
       "answer": "Hendelseshorisont",
@@ -89,13 +98,213 @@
     },
     {
       "id": "vit_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken subatomær partikkel bærer den elektromagnetiske kraften?",
       "answer": "Foton",
       "accepted": ["Foton", "Fotonet", "Photon"],
       "choices": ["Foton", "Gluon", "Higgs-boson", "Nøytrino"],
       "fact": "Fotonet har ingen hvilemasse og beveger seg alltid med lyshastighet i vakuum."
+    },
+    {
+      "id": "vit_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hva kalles faseovergangen der et fast stoff går direkte over til gassform uten å smelte til væske først?",
+      "answer": "Sublimasjon",
+      "accepted": ["Sublimasjon", "Sublimering"],
+      "choices": ["Sublimasjon", "Kondensasjon", "Fordampning", "Deposisjon"],
+      "fact": "Tørris, som er frossent karbondioksid, sublimerer direkte til CO₂-gass ved normalt atmosfæretrykk."
+    },
+    {
+      "id": "vit_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken type celledeling danner kjønnsceller med halvert kromosomtall?",
+      "answer": "Meiose",
+      "accepted": ["Meiose"],
+      "choices": ["Meiose", "Osmose", "Endocytose", "Apoptose"],
+      "fact": "Gjennom meiose skapes fire genetisk ulike datterceller, noe som bidrar til biologisk mangfold."
+    },
+    {
+      "id": "vit_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken av de fire nitrogenbasene i DNA erstattes av uracil i RNA?",
+      "answer": "Tymin",
+      "accepted": ["Tymin", "Thymine", "T"],
+      "choices": ["Tymin", "Adenin", "Cytosin", "Guanin"],
+      "fact": "De fire basene i RNA er adenin, uracil, cytosin og guanin."
+    },
+    {
+      "id": "vit_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilket mineral er det hardeste på Mohs' hardhetsskala med verdi 10?",
+      "answer": "Diamant",
+      "accepted": ["Diamant", "Diamond"],
+      "choices": ["Diamant", "Kvarts", "Korund", "Topas"],
+      "fact": "Mohs' skala går fra 1 (talk) til 10 (diamant) og rangerer mineraler etter riperesistens."
+    },
+    {
+      "id": "vit_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken fysisk lov sier at den totale entropien i et isolert system aldri kan avta over tid?",
+      "answer": "Termodynamikkens andre lov",
+      "accepted": ["Termodynamikkens andre lov", "Andre hovedsetning", "Termodynamikkens 2. lov"],
+      "choices": ["Termodynamikkens andre lov", "Newtons tredje lov", "Energibevaringsloven", "Boyle-Mariottes lov"],
+      "fact": "Den andre loven forklarer retningen på naturlige prosesser, som hvorfor varme alltid strømmer fra varmt til kaldt."
+    },
+    {
+      "id": "vit_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilket begrep beskriver kjemiske forbindelser som har samme molekylformel, men ulik strukturell oppbygning?",
+      "answer": "Isomer",
+      "accepted": ["Isomer", "Isomeri", "Isomerer"],
+      "choices": ["Isomer", "Isotop", "Ion", "Allotrop"],
+      "fact": "Etanol og dimetyleter er strukturisomerer: begge har formelen C₂H₆O, men helt forskjellige egenskaper."
+    },
+    {
+      "id": "vit_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hva er den eksakte verdien på det absolutte nullpunkt i grader celsius?",
+      "answer": "-273,15",
+      "accepted": ["-273,15", "-273.15", "-273", "-273,15 °C", "-273 °C"],
+      "choices": ["-273,15", "-196,2", "-300,0", "-100,5"],
+      "fact": "Ved 0 kelvin (−273,15 °C) har et system nådd sin lavest mulige termiske energi."
+    },
+    {
+      "id": "vit_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken cellekomponent bygger proteiner ved å lese av den genetiske koden i mRNA?",
+      "answer": "Ribosom",
+      "accepted": ["Ribosom", "Ribosomer"],
+      "choices": ["Ribosom", "Lysosom", "Vakuole", "Peroksisom"],
+      "fact": "Ribosomer finnes både hos bakterier og i menneskeceller og er bygget opp av proteiner og ribosomalt RNA."
+    },
+    {
+      "id": "vit_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva kalles en hurtigroterende nøytronstjerne som sender ut regelmessige pulser av elektromagnetisk stråling?",
+      "answer": "Pulsar",
+      "accepted": ["Pulsar"],
+      "choices": ["Pulsar", "Hvit dverg", "Rød kjempe", "Brun dverg"],
+      "fact": "Den første pulsaren ble oppdaget i 1967 av Jocelyn Bell Burnell, og signalet fikk spøkefullt kallenavnet «LGM-1» (Little Green Men)."
+    },
+    {
+      "id": "vit_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken geologisk periode ble avsluttet av et massivt meteorittnedslag for rundt 66 millioner år siden?",
+      "answer": "Kritt",
+      "accepted": ["Kritt", "Krittiden", "Kritt-tiden", "Cretaceous"],
+      "choices": ["Kritt", "Jura", "Trias", "Perm"],
+      "fact": "Nedslaget skapte Chicxulub-krateret ved dagens Yucatán-halvøy og utryddet alle ikke-flygende dinosaurer."
+    },
+    {
+      "id": "vit_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken fysisk konstant, omtrent 6,022 × 10²³ mol⁻¹, angir antall partikler i ett mol av et stoff?",
+      "answer": "Avogadros konstant",
+      "accepted": ["Avogadros konstant", "Avogadros tall", "Avogadro"],
+      "choices": ["Avogadros konstant", "Boltzmanns konstant", "Plancks konstant", "Faradays konstant"],
+      "fact": "Siden omdefineringen av SI-systemet i 2019 har Avogadros konstant vært festet til verdien 6,02214076 × 10²³ mol⁻¹."
+    },
+    {
+      "id": "vit_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilken type kjemisk binding oppstår når to atomer deler ett eller flere elektronpar?",
+      "answer": "Kovalent binding",
+      "accepted": ["Kovalent binding", "Kovalent", "Elektronparbinding"],
+      "choices": ["Kovalent binding", "Ionisk binding", "Metallbinding", "Hydrogenbinding"],
+      "fact": "Sterke kovalente bindinger mellom karbonatomer gjør det mulig å danne de enorme molekylene som alt kjent liv er bygget av."
+    },
+    {
+      "id": "vit_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hva heter det enkle aromatiske hydrokarbonet som består av seks karbonatomer i en flat ring (C₆H₆)?",
+      "answer": "Benzen",
+      "accepted": ["Benzen", "Bensen", "Benzol", "Benzene"],
+      "choices": ["Benzen", "Toluen", "Heksan", "Syklopropan"],
+      "fact": "Delokaliserte elektroner gir benzenringen spesiell kjemisk stabilitet sammenlignet med vanlige alkener."
+    },
+    {
+      "id": "vit_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilket grunnstoff med atomnummer 72 er oppkalt etter det latinske navnet på København?",
+      "answer": "Hafnium",
+      "accepted": ["Hafnium", "Hf"],
+      "choices": ["Hafnium", "Holmium", "Rhenium", "Gadolinium"],
+      "fact": "Hafnium ble oppdaget i 1923 av Dirk Coster og George de Hevesy i København ved hjelp av røntgenspektroskopi."
+    },
+    {
+      "id": "vit_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilket kvantemekanisk prinsipp sier at to identiske fermioner ikke kan befinne seg i nøyaktig samme kvantetilstand samtidig?",
+      "answer": "Pauli-prinsippet",
+      "accepted": ["Pauli-prinsippet", "Paulis eksklusjonsprinsipp", "Pauliprinsippet"],
+      "choices": ["Pauli-prinsippet", "Heisenbergs uskarphetsrelasjon", "Fermats prinsipp", "Hunds regel"],
+      "fact": "Pauli-prinsippet styrer hvordan elektroner fordeler seg i skall og forklarer dermed strukturen i periodesystemet."
+    },
+    {
+      "id": "vit_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hva kalles grensen mellom jordskorpa og mantelen, oppkalt etter en kroatisk seismolog?",
+      "answer": "Mohorovičić-diskontinuiteten",
+      "accepted": ["Mohorovičić-diskontinuiteten", "Moho", "Moho-grensen", "Mohorovicic-diskontinuiteten"],
+      "choices": ["Mohorovičić-diskontinuiteten", "Gutenberg-grensen", "Lehmann-skillet", "Astenosfæren"],
+      "fact": "Seismiske bølger øker brått i hastighet når de krysser denne grensen, som ligger bare 5–10 km under havbunnen."
+    },
+    {
+      "id": "vit_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken prosess i cellen kopierer en sekvens fra DNA over til en komplementær mRNA-tråd?",
+      "answer": "Transkripsjon",
+      "accepted": ["Transkripsjon"],
+      "choices": ["Transkripsjon", "Replikasjon", "Oversettelse", "Mutasjon"],
+      "fact": "Transkripsjonen utføres av enzymet RNA-polymerase og er det første steget fra gen til ferdig protein."
+    },
+    {
+      "id": "vit_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hva kalles reaksjonen der en karboksylsyre og en alkohol reagerer og danner en ester og vann?",
+      "answer": "Esterifisering",
+      "accepted": ["Esterifisering", "Kondensasjonsreaksjon", "Fischer-esterifisering"],
+      "choices": ["Esterifisering", "Hydrolyse", "Forsåpning", "Halogenering"],
+      "fact": "Mange estere har karakteristisk fruktduft; etylbutanoat gir for eksempel aroma som minner om ananas."
+    },
+    {
+      "id": "vit_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken astrofysisk grense angir den maksimale massen en hvit dverg kan ha (ca. 1,4 solmasser) før den kollapser?",
+      "answer": "Chandrasekhar-grensen",
+      "accepted": ["Chandrasekhar-grensen", "Chandrasekhar", "Chandrasekhars grense"],
+      "choices": ["Chandrasekhar-grensen", "Roche-grensen", "Eddington-grensen", "Oppenheimer-grensen"],
+      "fact": "Subrahmanyan Chandrasekhar beregnet grensen bare 19 år gammel under en båtreise fra India til England i 1930."
+    },
+    {
+      "id": "vit_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken termodynamisk størrelse (ΔG = ΔH − TΔS) avgjør om en reaksjon er spontan ved konstant temperatur og trykk?",
+      "answer": "Gibbs fri energi",
+      "accepted": ["Gibbs fri energi", "Gibbs energi", "Gibbs' frie energi"],
+      "choices": ["Gibbs fri energi", "Helmholtz fri energi", "Arrhenius' ligning", "Nernst-ligningen"],
+      "fact": "En kjemisk prosess er spontan under disse betingelsene når endringen i Gibbs fri energi, ΔG, er negativ."
     }
   ]
 }
-

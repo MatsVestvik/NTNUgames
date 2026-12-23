@@ -422,6 +422,17 @@
     });
   }
 
+  const DIFFICULTY_LABELS = { easy: "Lett", medium: "Middels", hard: "Vanskelig", mixed: "Blandet" };
+  function difficultyLabel(d) {
+    return DIFFICULTY_LABELS[d] || "Blandet";
+  }
+  function catCountForDifficulty(c, diff) {
+    if (diff && diff !== "mixed" && c.tierCounts && typeof c.tierCounts[diff] === "number") {
+      return c.tierCounts[diff];
+    }
+    return c.questionCount || 0;
+  }
+
   function renderDrawer(st) {
     if (el.drawerSettings.classList.contains("hidden")) return;
     const key = JSON.stringify({
@@ -501,10 +512,11 @@
     });
 
     // Shared categories
+    const diff = cur.difficulty || "mixed";
     const selectedSet = new Set(st.selectedCategories || []);
     const totalQ = app.meta.categories
       .filter((c) => selectedSet.has(c.id))
-      .reduce((acc, c) => acc + c.questionCount, 0);
+      .reduce((acc, c) => acc + catCountForDifficulty(c, diff), 0);
     el.categoryCountNote.textContent = `${selectedSet.size}/${app.meta.categories.length} valgt • ${totalQ} spm`;
 
     el.categoryGrid.innerHTML = app.meta.categories
@@ -514,7 +526,7 @@
           <span class="qs-cat-icon">${iconSvg(c.icon)}</span>
           <span class="qs-cat-meta">
             <span class="qs-cat-name">${esc(c.name)}</span>
-            <span class="qs-cat-count">${c.questionCount} spm</span>
+            <span class="qs-cat-count">${catCountForDifficulty(c, diff)} spm</span>
           </span>
         </button>
       `
@@ -540,8 +552,8 @@
   }
 
   function buildSummaryText(st) {
-    const bits = [`${(st.selectedCategories || []).length} kategorier`];
     const ms = st.modeSettings || {};
+    const bits = [`${(st.selectedCategories || []).length} kategorier`, difficultyLabel(ms.difficulty || "mixed")];
     bits.push(ms.answerMode === "text" ? "Fritekst" : "Flervalg");
     if (st.modeId === "jeopardy") {
       bits.push(`${ms.categoryCount || 5}×5 brett`);
@@ -742,6 +754,7 @@
           <div class="qs-stage-status">
             <span>${esc(clue.categoryName || "")}</span>
             <span class="qs-turn-pill">${clue.value || 0} p</span>
+            ${clue.tier ? `<span class="qs-subtle">${esc(difficultyLabel(clue.tier))}</span>` : ""}
           </div>
           <div style="display:flex;align-items:center;gap:0.65rem;">
             <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
@@ -1209,6 +1222,7 @@
           <div class="qs-stage-status">
             <span class="qs-turn-pill">Runde ${g.roundNum}</span>
             <span>${esc(g.activePlayerName || "Spiller")} • ${esc(q.categoryName || "")} (${q.points || 0} felt)</span>
+            ${q.tier ? `<span class="qs-subtle">${esc(difficultyLabel(q.tier))}</span>` : ""}
           </div>
           <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
         </div>

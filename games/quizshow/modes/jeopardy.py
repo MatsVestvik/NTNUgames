@@ -77,6 +77,7 @@ class JeopardyMode(BaseQuizMode):
     @classmethod
     def default_settings(cls) -> Dict[str, Any]:
         return {
+            "difficulty": "mixed",
             "categoryCount": 5,
             "answerMode": "choice",
             "wrongPenalty": "minus",
@@ -88,6 +89,17 @@ class JeopardyMode(BaseQuizMode):
     @classmethod
     def settings_schema(cls) -> List[Dict[str, Any]]:
         return [
+            {
+                "key": "difficulty",
+                "label": "Vanskelighetsgrad",
+                "type": "select",
+                "options": [
+                    {"value": "easy", "label": "Lett"},
+                    {"value": "medium", "label": "Middels"},
+                    {"value": "hard", "label": "Vanskelig"},
+                    {"value": "mixed", "label": "Blandet"},
+                ],
+            },
             {
                 "key": "categoryCount",
                 "label": "Kategorier på brettet",
@@ -143,6 +155,8 @@ class JeopardyMode(BaseQuizMode):
         s = cls.default_settings()
         if not isinstance(raw, dict):
             return s
+        if raw.get("difficulty") in ("easy", "medium", "hard", "mixed"):
+            s["difficulty"] = raw["difficulty"]
         if raw.get("categoryCount") in (4, 5, 6, "4", "5", "6"):
             s["categoryCount"] = int(raw["categoryCount"])
         if raw.get("answerMode") in ("choice", "text"):
@@ -208,7 +222,7 @@ class JeopardyMode(BaseQuizMode):
             cat = get_category(cid)
             if not cat:
                 continue
-            qs = pick_jeopardy_column(cid, self.used_ids)
+            qs = pick_jeopardy_column(cid, self.used_ids, difficulty_mode=self.settings["difficulty"])
             col_tiles = []
             for row_idx, q in enumerate(qs):
                 self.used_ids.add(q["id"])
@@ -339,7 +353,13 @@ class JeopardyMode(BaseQuizMode):
         picked_q = None
         picked_cat = None
         for cid in pool:
-            q = pick_question(cid, self.used_ids, preferred_difficulty=4)
+            q = pick_question(
+                cid,
+                self.used_ids,
+                preferred_difficulty=5,
+                difficulty_mode=self.settings["difficulty"],
+                preferred_tier="hard" if self.settings["difficulty"] == "mixed" else self.settings["difficulty"],
+            )
             if q:
                 picked_q = q
                 picked_cat = get_category(cid)
@@ -924,6 +944,7 @@ class JeopardyMode(BaseQuizMode):
                 "value": self.current_wager if self.is_daily_double else tile["value"],
                 "baseValue": tile["value"],
                 "dailyDouble": self.is_daily_double,
+                "tier": tile["question"].get("tier"),
                 "question": "" if self.phase == "daily_double_wager" else tile["question"]["question"],
                 "choices": (
                     tile["question"]["choices"]
@@ -936,6 +957,7 @@ class JeopardyMode(BaseQuizMode):
         if self.phase in ("final_wager", "final_answer", "final_reveal"):
             final_data = {
                 "category": self.final_category,
+                "tier": self.final_question.get("tier") if self.final_question else None,
                 "question": self.final_question["question"] if (self.final_question and self.phase in ("final_answer", "final_reveal")) else "",
                 "choices": (
                     self.final_question["choices"]
@@ -1010,6 +1032,7 @@ class JeopardyMode(BaseQuizMode):
                 "categoryColor": tile["categoryColor"],
                 "value": self.current_wager if self.is_daily_double else tile["value"],
                 "dailyDouble": self.is_daily_double,
+                "tier": tile["question"].get("tier"),
                 "question": "" if self.phase == "daily_double_wager" else tile["question"]["question"],
                 "choices": tile["question"]["choices"] if show_choices else [],
             }
@@ -1019,6 +1042,7 @@ class JeopardyMode(BaseQuizMode):
             my_result = next((r for r in self.final_results if r["playerId"] == player_id), None)
             final_data = {
                 "category": self.final_category,
+                "tier": self.final_question.get("tier") if self.final_question else None,
                 "question": self.final_question["question"] if (self.final_question and self.phase in ("final_answer", "final_reveal")) else "",
                 "choices": (
                     self.final_question["choices"]

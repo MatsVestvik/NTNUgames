@@ -8,6 +8,7 @@
   "questions": [
     {
       "id": "pop_1",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilket videospill lar deg bygge verdener av firkantede blokker og møte Creepers?",
       "answer": "Minecraft",
@@ -17,6 +18,7 @@
     },
     {
       "id": "pop_2",
+      "tier": "easy",
       "difficulty": 1,
       "question": "Hvilket sosialt medium har en svart-hvit note som logo?",
       "answer": "TikTok",
@@ -26,6 +28,7 @@
     },
     {
       "id": "pop_3",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hva heter hovedpersonen i spillserien 'The Legend of Zelda'?",
       "answer": "Link",
@@ -35,6 +38,7 @@
     },
     {
       "id": "pop_4",
+      "tier": "easy",
       "difficulty": 2,
       "question": "Hvilket land har vunnet Eurovision Song Contest flest ganger (sammen med Sverige per 2024)?",
       "answer": "Irland",
@@ -44,6 +48,7 @@
     },
     {
       "id": "pop_5",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hvilket år ble den aller første iPhone-modellen lansert?",
       "answer": "2007",
@@ -53,6 +58,7 @@
     },
     {
       "id": "pop_6",
+      "tier": "easy",
       "difficulty": 3,
       "question": "Hva het hunden i tegneserien 'Tintin' på norsk?",
       "answer": "Terry",
@@ -62,6 +68,7 @@
     },
     {
       "id": "pop_7",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hva var det første spillet som noen gang ble spilt i verdensrommet (på en Game Boy)?",
       "answer": "Tetris",
@@ -71,6 +78,7 @@
     },
     {
       "id": "pop_8",
+      "tier": "easy",
       "difficulty": 4,
       "question": "Hvilken animasjonsserie har byen Springfield som ramme og verdens lengstlevende sitcom-status?",
       "answer": "The Simpsons",
@@ -80,6 +88,7 @@
     },
     {
       "id": "pop_9",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hva heter det fiktive kontinentet der mesteparten av 'Game of Thrones' foregår?",
       "answer": "Westeros",
@@ -89,13 +98,213 @@
     },
     {
       "id": "pop_10",
+      "tier": "easy",
       "difficulty": 5,
       "question": "Hvilken norsk YouTube-kanal og produsentduo sto bak viralhiten 'The Fox' (What Does the Fox Say?) i 2013?",
       "answer": "Ylvis",
       "accepted": ["Ylvis", "Bård og Vegard Ylvisåker", "Ylvisåker"],
       "choices": ["Ylvis", "Stargate", "Karpe", "Raske Menn"],
       "fact": "Musikkvideoen ble laget som reklame for talkshowet 'I kveld med Ylvis' og fikk over en milliard visninger."
+    },
+    {
+      "id": "pop_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Den svenske kleskjeden H&M har spredt seg over hele verden – hva sto «H»-en opprinnelig for da butikken åpnet i 1947?",
+      "answer": "Hennes",
+      "accepted": ["Hennes"],
+      "choices": ["Hennes", "Handel", "Helge", "Herre"],
+      "fact": "Hennes ble grunnlagt i Västerås i 1947 som dameklesbutikk, og skiftet navn til Hennes & Mauritz da de kjøpte Mauritz Widforss i 1968."
+    },
+    {
+      "id": "pop_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken berømt mangaserie av Eiichiro Oda handler om piraten Monkey D. Luffy på jakt etter verdens største skatt?",
+      "answer": "One Piece",
+      "accepted": ["One Piece"],
+      "choices": ["One Piece", "Naruto", "Bleach", "Dragon Ball"],
+      "fact": "One Piece har blitt utgitt sammenhengende siden 1997 og er verdens mest solgte mangaserie."
+    },
+    {
+      "id": "pop_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken nettside, grunnlagt i 2005 av Steve Huffman og Alexis Ohanian, brukte lenge slagordet «the front page of the internet»?",
+      "answer": "Reddit",
+      "accepted": ["Reddit"],
+      "choices": ["Reddit", "Tumblr", "Digg", "4chan"],
+      "fact": "Navnet Reddit er et ordspill på «I read it», og plattformen startet med enkle lenkelister og kommentarfelt."
+    },
+    {
+      "id": "pop_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilket år ble den aller første YouTube-videoen, «Me at the zoo», lastet opp?",
+      "answer": "2005",
+      "accepted": ["2005"],
+      "choices": ["2005", "2004", "2006", "2007"],
+      "fact": "Videoen ble lastet opp av medgründer Jawed Karim 23. april 2005 og varer bare 19 sekunder foran elefantene i San Diego Zoo."
+    },
+    {
+      "id": "pop_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva heter det fiktive selskapet som produserer nesten alle gadgets og eksplosiver i «Looney Tunes»-tegnefilmene?",
+      "answer": "Acme",
+      "accepted": ["Acme", "Acme Corporation", "ACME"],
+      "choices": ["Acme", "Apex", "Stark", "Oscorp"],
+      "fact": "Ordet «acme» kommer fra gresk for høydepunkt og var populært i amerikanske telefonkataloger fordi det kom tidlig alfabetisk."
+    },
+    {
+      "id": "pop_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilket japansk leketøyselskap lanserte de håndholdte digitale kjæledyrene Tamagotchi i 1996?",
+      "answer": "Bandai",
+      "accepted": ["Bandai", "Bandai Namco"],
+      "choices": ["Bandai", "Nintendo", "Sega", "Konami"],
+      "fact": "Navnet Tamagotchi er en blanding av det japanske ordet for egg («tamago») og det engelske ordet «watch»."
+    },
+    {
+      "id": "pop_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "I hvilken amerikansk TV-serie (2008–2013) bruker kjemilæreren Walter White dekknavnet «Heisenberg»?",
+      "answer": "Breaking Bad",
+      "accepted": ["Breaking Bad"],
+      "choices": ["Breaking Bad", "The Wire", "The Sopranos", "Dexter"],
+      "fact": "Pseudonymet er hentet fra den tyske fysikeren Werner Heisenberg, som er kjent for uskarphetsrelasjonen."
+    },
+    {
+      "id": "pop_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken fransk moteskaper gjorde «den lille svarte» til et ikon og lanserte parfymen No. 5 i 1921?",
+      "answer": "Coco Chanel",
+      "accepted": ["Coco Chanel", "Chanel", "Gabrielle Chanel"],
+      "choices": ["Coco Chanel", "Christian Dior", "Yves Saint Laurent", "Hubert de Givenchy"],
+      "fact": "Parfymen No. 5 fikk navnet fordi den var den femte duftprøven parfymøren Ernest Beaux presenterte for henne."
+    },
+    {
+      "id": "pop_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva kalles internettfenomenet der man lurer noen til å klikke på en lenke som spiller Rick Astleys «Never Gonna Give You Up»?",
+      "answer": "Rickrolling",
+      "accepted": ["Rickrolling", "Rickroll", "Rick-rolling", "Rick roll"],
+      "choices": ["Rickrolling", "Planking", "Swatting", "Doxxing"],
+      "fact": "Spøken spredte seg fra 4chan i 2007 da brukere ble lokket med en falsk trailer til Grand Theft Auto IV."
+    },
+    {
+      "id": "pop_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilket japansk animasjonsstudio står bak filmene «Chihiro og heksene», «Min nabo Totoro» og «Prinsesse Mononoke»?",
+      "answer": "Studio Ghibli",
+      "accepted": ["Studio Ghibli", "Ghibli"],
+      "choices": ["Studio Ghibli", "Pixar", "Kyoto Animation", "DreamWorks"],
+      "fact": "Studio Ghibli ble grunnlagt i 1985 av blant andre Hayao Miyazaki og Isao Takahata i Tokyo."
+    },
+    {
+      "id": "pop_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilket ord for uønsket reklame på nettet fikk sin digitale betydning etter en Monty Python-sketsj om hermetisk kjøtt?",
+      "answer": "Spam",
+      "accepted": ["Spam"],
+      "choices": ["Spam", "Troll", "Bug", "Meme"],
+      "fact": "I sketsjen fra 1970 blir ordet «spam» gjentatt så mange ganger at all annen samtale drukner, akkurat som i en full innboks."
+    },
+    {
+      "id": "pop_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvem skapte «Maus», den første grafiske romanen som mottok en Pulitzer-pris?",
+      "answer": "Art Spiegelman",
+      "accepted": ["Art Spiegelman", "Spiegelman"],
+      "choices": ["Art Spiegelman", "Alan Moore", "Frank Miller", "Will Eisner"],
+      "fact": "Maus fikk en spesiell Pulitzer-pris i 1992 og skildrer farens opplevelser under Holocaust med ulike folkegrupper som dyr."
+    },
+    {
+      "id": "pop_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvem regisserte cyberpunk-animefilmen «Akira» fra 1988, basert på sin egen mangaserie?",
+      "answer": "Katsuhiro Otomo",
+      "accepted": ["Katsuhiro Otomo", "Otomo"],
+      "choices": ["Katsuhiro Otomo", "Mamoru Oshii", "Satoshi Kon", "Hideaki Anno"],
+      "fact": "Akira brukte over 160 000 håndtegnede celler og fikk stor betydning for gjennombruddet til anime i Vesten."
+    },
+    {
+      "id": "pop_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hva het mobilspillet der man styrte en fugl mellom grønne rør, som skaperen Dong Nguyen plutselig trakk fra appbutikkene i februar 2014?",
+      "answer": "Flappy Bird",
+      "accepted": ["Flappy Bird"],
+      "choices": ["Flappy Bird", "Angry Birds", "Crossy Road", "Fruit Ninja"],
+      "fact": "Nguyen fjernet spillet selv om det fortsatt skal ha tjent rundt 50 000 dollar daglig på reklame."
+    },
+    {
+      "id": "pop_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilket år slapp Netflix hele første sesong av sin første egenproduserte storserie, «House of Cards», på én og samme dag?",
+      "answer": "2013",
+      "accepted": ["2013"],
+      "choices": ["2013", "2011", "2015", "2016"],
+      "fact": "Slippet i februar 2013 regnes som startskuddet for strømmeæraens «binge-watching»-kultur."
+    },
+    {
+      "id": "pop_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken dansk arkitekt og designer skapte de ikoniske stolene «Myren» og «Egget»?",
+      "answer": "Arne Jacobsen",
+      "accepted": ["Arne Jacobsen", "Jacobsen"],
+      "choices": ["Arne Jacobsen", "Verner Panton", "Hans Wegner", "Alvar Aalto"],
+      "fact": "Egget ble opprinnelig tegnet i 1958 spesielt for lobbyen til SAS Royal Hotel i København."
+    },
+    {
+      "id": "pop_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken evolusjonsbiolog introduserte selve begrepet «meme» i boken «Det egoistiske genet» i 1976?",
+      "answer": "Richard Dawkins",
+      "accepted": ["Richard Dawkins", "Dawkins"],
+      "choices": ["Richard Dawkins", "Steven Pinker", "Daniel Dennett", "Edward O. Wilson"],
+      "fact": "Dawkins dannet ordet fra greske «mimema» (noe som etterlignes) for å beskrive kulturelle enheter som spres og kopieres."
+    },
+    {
+      "id": "pop_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken spillkonsoll fra 1977, opprinnelig solgt under navnet «Video Computer System» (VCS), populariserte utskiftbare spillkassetter?",
+      "answer": "Atari 2600",
+      "accepted": ["Atari 2600", "Atari"],
+      "choices": ["Atari 2600", "ColecoVision", "Intellivision", "Magnavox Odyssey"],
+      "fact": "Det ble solgt rundt 30 millioner enheter av konsollen, som fikk tallet 2600 i navnet da etterfølgeren 5200 kom i 1982."
+    },
+    {
+      "id": "pop_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilket nettsted fra 1997 regnes ofte som det første sosiale nettverket med både brukerprofiler og vennelister?",
+      "answer": "SixDegrees",
+      "accepted": ["SixDegrees", "Six Degrees", "SixDegrees.com"],
+      "choices": ["SixDegrees", "Friendster", "MySpace", "LiveJournal"],
+      "fact": "SixDegrees.com var oppkalt etter teorien om seks ledds separasjon og hadde rundt 3,5 millioner brukere før det la ned i 2001."
+    },
+    {
+      "id": "pop_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken amerikansk tegneserieskaper skapte både Onkel Skrue og den fiktive byen Andeby?",
+      "answer": "Carl Barks",
+      "accepted": ["Carl Barks", "Barks"],
+      "choices": ["Carl Barks", "Don Rosa", "Walt Disney", "Ub Iwerks"],
+      "fact": "I flere tiår var han bare kjent blant fans som «den gode ande-tegneren», fordi Disney ikke lot serieskapere signere med eget navn."
     }
   ]
 }
-
