@@ -875,3 +875,180 @@ html, body {
   background: var(--yellow);
   color: #14151a;
 }
+
+/* ========== TEGN & GJETT MOBILE UI ========== */
+.qp-word-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.qp-word-choice-btn {
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  border: var(--border);
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.qp-word-choice-btn small {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.72;
+}
+
+.qp-tegne-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  padding: 0.75rem;
+  box-shadow: 6px 6px 0 #0d0e12;
+}
+
+.qp-tegne-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.qp-tegne-secret {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.qp-tegne-solved {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: var(--teal);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.qp-tegne-canvas-box {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  touch-action: none;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.qp-tegne-canvas-box canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.qp-tegne-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.38rem;
+}
+
+.qp-swatch {
+  height: 30px;
+  border-radius: 9px;
+  border: 2.5px solid var(--ink);
+  cursor: pointer;
+}
+
+.qp-swatch.active {
+  outline: 3px solid var(--yellow);
+  box-shadow: 0 0 0 2px var(--ink);
+  transform: scale(1.06);
+}
+
+.qp-tegne-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.34rem;
+  justify-content: center;
+}
+
+.qp-tool-btn {
+  padding: 0.38rem 0.62rem;
+  border-radius: 10px;
+  border: 2.5px solid var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+}
+
+.qp-tool-btn.active {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+.qp-tool-btn.is-danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.qp-tegne-hint {
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-align: center;
+  padding: 0.55rem 0.6rem;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 2.5px solid var(--ink);
+}
+
+.qp-tegne-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.qp-tegne-msg {
+  padding: 0.3rem 0.55rem;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 2px solid rgba(20, 21, 26, 0.12);
+  font-size: 0.84rem;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.qp-tegne-msg.is-correct {
+  background: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+.qp-tegne-msg.is-close {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}

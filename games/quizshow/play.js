@@ -63,6 +63,18 @@
     pappskalleConfirming: false,
     pappskalleLandscape: true,
     pappskalleLastCardKey: "",
+    tegneLocalOps: [],
+    tegneBg: "#ffffff",
+    tegnePendingOps: [],
+    tegneFlushTimer: null,
+    tegneFlushing: false,
+    tegneStrokeCounter: 0,
+    tegneColor: "#14151a",
+    tegneSize: 0.012,
+    tegneTool: "pen",
+    tegneLastGuessSeq: -1,
+    tegneLastHint: "",
+    tegneTurnSeq: -1,
   };
 
   const el = {
@@ -978,6 +990,415 @@
     }
   }
 
+  const TEGNE_COLORS = [
+    "#14151a", "#64748b", "#ffffff", "#ef4444",
+    "#f97316", "#facc15", "#22c55e", "#14b8a6",
+    "#3b82f6", "#8b5cf6", "#ec4899", "#92400e",
+  ];
+  const TEGNE_SIZES = [
+    { label: "S", val: 0.006 },
+    { label: "M", val: 0.013 },
+    { label: "L", val: 0.026 },
+  ];
+
+  function resetTegneLocal() {
+    if (app.tegneFlushTimer) {
+      clearTimeout(app.tegneFlushTimer);
+      app.tegneFlushTimer = null;
+    }
+    app.tegneLocalOps = [];
+    app.tegneBg = "#ffffff";
+    app.tegnePendingOps = [];
+    app.tegneLastGuessSeq = -1;
+    app.tegneLastHint = "";
+    app.tegneTurnSeq = -1;
+  }
+
+  function drawTegneLocalCanvas(canvasEl) {
+    if (!canvasEl) return;
+    const ctx = canvasEl.getContext("2d");
+    if (!ctx) return;
+    const w = canvasEl.width;
+    const h = canvasEl.height;
+    ctx.fillStyle = app.tegneBg || "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const op of app.tegneLocalOps) {
+      if (op.t === "f") {
+        ctx.fillStyle = op.c || "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+      } else if (op.t === "s" && op.pts && op.pts.length) {
+        const lw = Math.max(1.5, (op.w || 0.012) * w);
+        ctx.strokeStyle = op.c || "#14151a";
+        ctx.fillStyle = op.c || "#14151a";
+        ctx.lineWidth = lw;
+        if (op.pts.length === 1) {
+          ctx.beginPath();
+          ctx.arc(op.pts[0][0] * w, op.pts[0][1] * h, lw * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(op.pts[0][0] * w, op.pts[0][1] * h);
+          for (let i = 1; i < op.pts.length; i++) {
+            ctx.lineTo(op.pts[i][0] * w, op.pts[i][1] * h);
+          }
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function scheduleTegneFlush(delayMs = 100) {
+    if (app.tegneFlushTimer || app.tegneFlushing) return;
+    app.tegneFlushTimer = setTimeout(() => {
+      app.tegneFlushTimer = null;
+      flushTegneOps();
+    }, delayMs);
+  }
+
+  async function flushTegneOps() {
+    if (app.tegneFlushing || !app.tegnePendingOps.length || !app.roomCode || !app.playerId) return;
+    app.tegneFlushing = true;
+    const batch = app.tegnePendingOps.splice(0, 20);
+    try {
+      await apiPost("/api/quizshow/action", {
+        roomCode: app.roomCode,
+        playerId: app.playerId,
+        action: "draw_ops",
+        payload: { ops: batch },
+      });
+    } catch (_) {
+      // Re-queue dropped batch at front so strokes stay consistent
+      app.tegnePendingOps.unshift(...batch);
+    } finally {
+      app.tegneFlushing = false;
+      if (app.tegnePendingOps.length) scheduleTegneFlush(90);
+    }
+  }
+
+  function renderTegnePhoneGuesses(guesses) {
+    if (!guesses || !guesses.length) return "";
+    return guesses
+      .slice(-8)
+      .map((m) => `<div class="qp-tegne-msg is-${esc(m.kind)}"><strong>${esc(m.playerName)}:</strong> ${esc(m.text)}</div>`)
+      .join("");
+  }
+
+  function formatHintText(hint) {
+    if (!hint) return "";
+    return Array.from(hint).join(" ");
+  }
+
+  function renderTegne(st) {
+    const g = st.game;
+    if (!g) return;
+    updateTimerLine(g.timeLeft, g.phaseDuration);
+
+    if (g.phase === "choosing") {
+      if (g.turnSeq !== app.tegneTurnSeq) {
+        resetTegneLocal();
+        app.tegneTurnSeq = g.turnSeq;
+      }
+      const key = `t:choose:${g.turnSeq}:${g.isDrawer}:${(g.wordChoices || []).map((c) => c.word).join("|")}`;
+      if (key === app.lastKey) return;
+      app.lastKey = key;
+
+      if (g.isDrawer) {
+        el.qpMain.innerHTML = `
+          <div class="qp-card">
+            <div class="qp-kicker">Runde ${g.roundNum}/${g.totalRounds} • Din tur å tegne!</div>
+            <div class="qp-title">Velg et ord</div>
+            <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
+            <div class="qp-word-choices">
+              ${(g.wordChoices || []).map((c, i) => `
+                <button type="button" class="qp-word-choice-btn" data-widx="${i}">
+                  <span>${esc(c.word)}</span>
+                  <small>${esc(c.deckName || "")}</small>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        el.qpMain.querySelectorAll("[data-widx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            vibrate(25);
+            el.qpMain.querySelectorAll("[data-widx]").forEach((b) => (b.disabled = true));
+            sendAction("choose_word", { index: Number(btn.dataset.widx) });
+          });
+        });
+      } else {
+        el.qpMain.innerHTML = `
+          <div class="qp-card">
+            <div class="qp-kicker">Runde ${g.roundNum}/${g.totalRounds}</div>
+            <div class="qp-title">${esc(g.drawerName || "Spiller")} velger et ord…</div>
+            <div class="qp-subtitle">Se på storskjermen og gjør deg klar til å gjette!</div>
+            <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    if (g.phase === "drawing") {
+      if (g.turnSeq !== app.tegneTurnSeq) {
+        resetTegneLocal();
+        app.tegneTurnSeq = g.turnSeq;
+      }
+
+      if (g.isDrawer) {
+        const key = `t:draw:${g.turnSeq}:${g.word}`;
+        if (key === app.lastKey) {
+          const metaEl = document.getElementById("tegneDrawerMeta");
+          if (metaEl) metaEl.textContent = `${g.guessedCount || 0}/${g.totalGuessers || 0} klarte det`;
+          return;
+        }
+        app.lastKey = key;
+
+        el.qpMain.innerHTML = `
+          <div class="qp-tegne-wrap">
+            <div class="qp-tegne-top">
+              <div>
+                <div class="qp-kicker" style="margin:0;">Tegn dette ordet</div>
+                <div class="qp-tegne-secret">${esc(g.word)}</div>
+              </div>
+              <span class="qp-tegne-solved" id="tegneDrawerMeta">${g.guessedCount || 0}/${g.totalGuessers || 0} klarte det</span>
+            </div>
+            <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
+            <div class="qp-tegne-canvas-box">
+              <canvas id="tegneDrawCanvas" width="800" height="500"></canvas>
+            </div>
+            <div class="qp-tegne-swatches">
+              ${TEGNE_COLORS.map((c) => `<button type="button" class="qp-swatch ${app.tegneColor === c && app.tegneTool !== "eraser" ? "active" : ""}" data-color="${c}" style="background:${c};" aria-label="${c}"></button>`).join("")}
+            </div>
+            <div class="qp-tegne-tools">
+              ${TEGNE_SIZES.map((s) => `<button type="button" class="qp-tool-btn ${Math.abs(app.tegneSize - s.val) < 0.002 ? "active" : ""}" data-size="${s.val}">${s.label}</button>`).join("")}
+              <button type="button" class="qp-tool-btn ${app.tegneTool === "pen" ? "active" : ""}" data-tool="pen">Blyant</button>
+              <button type="button" class="qp-tool-btn ${app.tegneTool === "eraser" ? "active" : ""}" data-tool="eraser">Visk</button>
+              <button type="button" class="qp-tool-btn ${app.tegneTool === "fill" ? "active" : ""}" data-tool="fill">Fyll</button>
+              <button type="button" class="qp-tool-btn" id="btnTegneUndo">Angre</button>
+              <button type="button" class="qp-tool-btn is-danger" id="btnTegneClear">Tøm</button>
+            </div>
+          </div>
+        `;
+
+        const canvas = document.getElementById("tegneDrawCanvas");
+        drawTegneLocalCanvas(canvas);
+
+        let activePtr = null;
+        let activeStrokeId = null;
+        let lastX = -1;
+        let lastY = -1;
+
+        const normPos = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+          const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+          return [Number(x.toFixed(4)), Number(y.toFixed(4))];
+        };
+
+        const activeColor = () => (app.tegneTool === "eraser" ? app.tegneBg : app.tegneColor);
+
+        canvas.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          const [x, y] = normPos(e);
+          if (app.tegneTool === "fill") {
+            app.tegneStrokeCounter += 1;
+            const fid = `f_${app.tegneStrokeCounter}`;
+            const op = { id: fid, t: "f", c: app.tegneColor };
+            app.tegneLocalOps.push(op);
+            app.tegneBg = app.tegneColor;
+            drawTegneLocalCanvas(canvas);
+            app.tegnePendingOps.push(op);
+            flushTegneOps();
+            vibrate(15);
+            return;
+          }
+          activePtr = e.pointerId;
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          app.tegneStrokeCounter += 1;
+          activeStrokeId = `s_${app.tegneStrokeCounter}`;
+          lastX = x;
+          lastY = y;
+          const col = activeColor();
+          const lw = app.tegneTool === "eraser" ? Math.max(0.022, app.tegneSize * 1.9) : app.tegneSize;
+          app.tegneLocalOps.push({ id: activeStrokeId, t: "s", c: col, w: lw, pts: [[x, y]] });
+          drawTegneLocalCanvas(canvas);
+          app.tegnePendingOps.push({ id: activeStrokeId, t: "s", c: col, w: lw, pts: [[x, y]] });
+          scheduleTegneFlush(100);
+        });
+
+        canvas.addEventListener("pointermove", (e) => {
+          if (activePtr !== e.pointerId || !activeStrokeId) return;
+          e.preventDefault();
+          const [x, y] = normPos(e);
+          if (Math.hypot(x - lastX, y - lastY) < 0.004) return;
+          lastX = x;
+          lastY = y;
+          const col = activeColor();
+          const lw = app.tegneTool === "eraser" ? Math.max(0.022, app.tegneSize * 1.9) : app.tegneSize;
+          const lastOp = app.tegneLocalOps[app.tegneLocalOps.length - 1];
+          if (lastOp && lastOp.t === "s" && lastOp.id === activeStrokeId) {
+            lastOp.pts.push([x, y]);
+          }
+          drawTegneLocalCanvas(canvas);
+          const lastPend = app.tegnePendingOps[app.tegnePendingOps.length - 1];
+          if (lastPend && lastPend.t === "s" && lastPend.id === activeStrokeId && lastPend.pts.length < 60) {
+            lastPend.pts.push([x, y]);
+          } else {
+            app.tegnePendingOps.push({ id: activeStrokeId, t: "s", c: col, w: lw, pts: [[x, y]] });
+          }
+          scheduleTegneFlush(100);
+        });
+
+        const endStroke = (e) => {
+          if (activePtr !== e.pointerId) return;
+          activePtr = null;
+          activeStrokeId = null;
+          if (app.tegneFlushTimer) {
+            clearTimeout(app.tegneFlushTimer);
+            app.tegneFlushTimer = null;
+          }
+          flushTegneOps();
+        };
+        canvas.addEventListener("pointerup", endStroke);
+        canvas.addEventListener("pointercancel", endStroke);
+
+        const refreshToolbar = () => {
+          el.qpMain.querySelectorAll("[data-color]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.color === app.tegneColor && app.tegneTool !== "eraser");
+          });
+          el.qpMain.querySelectorAll("[data-size]").forEach((b) => {
+            b.classList.toggle("active", Math.abs(Number(b.dataset.size) - app.tegneSize) < 0.002);
+          });
+          el.qpMain.querySelectorAll("[data-tool]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.tool === app.tegneTool);
+          });
+        };
+
+        el.qpMain.querySelectorAll("[data-color]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            app.tegneColor = btn.dataset.color;
+            if (app.tegneTool === "eraser") app.tegneTool = "pen";
+            refreshToolbar();
+          });
+        });
+        el.qpMain.querySelectorAll("[data-size]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            app.tegneSize = Number(btn.dataset.size);
+            refreshToolbar();
+          });
+        });
+        el.qpMain.querySelectorAll("[data-tool]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            app.tegneTool = btn.dataset.tool;
+            refreshToolbar();
+          });
+        });
+        document.getElementById("btnTegneUndo").addEventListener("click", () => {
+          if (!app.tegneLocalOps.length) return;
+          app.tegneLocalOps.pop();
+          let bg = "#ffffff";
+          for (const op of app.tegneLocalOps) {
+            if (op.t === "f") bg = op.c;
+          }
+          app.tegneBg = bg;
+          drawTegneLocalCanvas(canvas);
+          app.tegnePendingOps.push({ t: "undo" });
+          flushTegneOps();
+        });
+        document.getElementById("btnTegneClear").addEventListener("click", () => {
+          app.tegneLocalOps = [];
+          app.tegneBg = "#ffffff";
+          drawTegneLocalCanvas(canvas);
+          app.tegnePendingOps.push({ t: "clear" });
+          flushTegneOps();
+        });
+        return;
+      }
+
+      // Guesser view
+      const key = `t:guess:${g.turnSeq}:${g.hasGuessed}`;
+      if (key !== app.lastKey) {
+        app.lastKey = key;
+        app.tegneLastHint = "";
+        app.tegneLastGuessSeq = -1;
+
+        if (g.hasGuessed) {
+          el.qpMain.innerHTML = `
+            <div class="qp-card">
+              <div class="qp-result-badge good">Riktig! +${g.turnDelta || 0}p</div>
+              <div class="qp-subtitle">Ordet var</div>
+              <div class="qp-title">${esc(g.word)}</div>
+              <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
+              <div class="qp-subtitle" id="tegneGuessWait">${g.guessedCount || 0}/${g.totalGuessers || 0} har gjettet riktig</div>
+              <div class="qp-tegne-feed" id="tegnePhoneGuesses"></div>
+            </div>
+          `;
+        } else {
+          el.qpMain.innerHTML = `
+            <div class="qp-card">
+              <div class="qp-kicker">${esc(g.drawerName || "Spiller")} tegner • ${g.wordLength || 0} bokstaver</div>
+              <div class="qp-tegne-hint" id="tegnePhoneHint">${esc(formatHintText(g.wordHint))}</div>
+              <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
+              <form id="tegneGuessForm" class="qp-form">
+                <input type="text" id="inputTegneGuess" class="qp-input" placeholder="Skriv gjettet ditt…" autocomplete="off" />
+                <button type="submit" id="btnTegneGuess" class="qp-btn-primary">Gjett!</button>
+              </form>
+              <div class="qp-tegne-feed" id="tegnePhoneGuesses"></div>
+            </div>
+          `;
+          const form = document.getElementById("tegneGuessForm");
+          const inp = document.getElementById("inputTegneGuess");
+          form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const val = inp.value.trim();
+            if (!val) return;
+            inp.value = "";
+            vibrate(20);
+            await sendAction("guess", { text: val });
+            if (document.getElementById("inputTegneGuess")) {
+              document.getElementById("inputTegneGuess").focus();
+            }
+          });
+        }
+      }
+
+      const hintEl = document.getElementById("tegnePhoneHint");
+      if (hintEl && g.wordHint !== app.tegneLastHint) {
+        app.tegneLastHint = g.wordHint;
+        hintEl.textContent = formatHintText(g.wordHint);
+      }
+      const waitEl = document.getElementById("tegneGuessWait");
+      if (waitEl) waitEl.textContent = `${g.guessedCount || 0}/${g.totalGuessers || 0} har gjettet riktig`;
+      const feedEl = document.getElementById("tegnePhoneGuesses");
+      if (feedEl && g.guessSeq !== app.tegneLastGuessSeq) {
+        app.tegneLastGuessSeq = g.guessSeq;
+        feedEl.innerHTML = renderTegnePhoneGuesses(g.guesses || []);
+      }
+      return;
+    }
+
+    if (g.phase === "turn_reveal") {
+      const key = `t:rev:${g.turnSeq}:${g.revealedWord}:${g.turnDelta}`;
+      if (key === app.lastKey) return;
+      app.lastKey = key;
+      resetTegneLocal();
+      el.qpMain.innerHTML = `
+        <div class="qp-card">
+          <div class="qp-kicker">Runde ${g.roundNum}/${g.totalRounds} ferdig</div>
+          <div class="qp-subtitle">Ordet var</div>
+          <div class="qp-title" style="font-size:1.75rem;">${esc(g.revealedWord || "")}</div>
+          ${g.turnDelta > 0 ? `<div class="qp-result-badge good">+${g.turnDelta} poeng!</div>` : ""}
+          <div class="qp-timer-line"><div class="qp-timer-fill" style="width:${timerFillPct(g).toFixed(1)}%"></div></div>
+          ${st.me.isVip ? `<button type="button" class="qp-btn-primary" id="btnTegneVipNext">Neste →</button>` : ""}
+        </div>
+      `;
+      const btnN = document.getElementById("btnTegneVipNext");
+      if (btnN) btnN.addEventListener("click", () => sendAction("next"));
+    }
+  }
+
   function renderFinished(st) {
     const lb = st.game?.leaderboard || [];
     const rank = lb.findIndex((r) => r.id === st.me.id) + 1;
@@ -1016,6 +1437,7 @@
 
     if (st.status === "lobby") {
       document.body.classList.remove("is-forehead");
+      resetTegneLocal();
       app.draftOrder = null;
       app.draftOrderKey = "";
       app.wagerVal = null;
@@ -1027,15 +1449,22 @@
       renderLobby(st);
     } else if (st.status === "finished") {
       document.body.classList.remove("is-forehead");
+      resetTegneLocal();
       renderFinished(st);
     } else if (st.modeId === "jeopardy") {
       document.body.classList.remove("is-forehead");
+      resetTegneLocal();
       renderJeopardy(st);
     } else if (st.modeId === "bezzerwizzer") {
       document.body.classList.remove("is-forehead");
+      resetTegneLocal();
       renderBezzerwizzer(st);
     } else if (st.modeId === "pappskalle") {
+      resetTegneLocal();
       renderPappskalle(st);
+    } else if (st.modeId === "tegne") {
+      document.body.classList.remove("is-forehead");
+      renderTegne(st);
     }
   }
 

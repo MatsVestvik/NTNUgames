@@ -25,6 +25,7 @@
     users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     forehead: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="6" rx="2"/><circle cx="12" cy="14" r="5"/><path d="M9.5 14h.01M14.5 14h.01"/><path d="M10 16.5c.6.6 1.3.9 2 .9s1.4-.3 2-.9"/></svg>',
     heart_pulse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l1.5-3 2 6 1.5-3h6.27"/></svg>',
+    brush: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>',
   };
 
   function iconSvg(name) {
@@ -62,7 +63,7 @@
   const params = new URLSearchParams(window.location.search);
 
   const app = {
-    meta: { modes: [], categories: [], pappskalleDecks: [], lanIp: null },
+    meta: { modes: [], categories: [], pappskalleDecks: [], tegneDecks: [], lanIp: null },
     roomCode: "",
     hostToken: "",
     state: null,
@@ -78,7 +79,12 @@
     lastQrUrl: "",
     toastTimer: null,
     pollTimer: null,
+    pollMs: 350,
     pollInFlight: false,
+    tegneRenderedRev: -1,
+    tegneLastGuessSeq: -1,
+    tegneLastHint: "",
+    tegneTurnKey: "",
     actionInFlight: false,
     lastVersion: 0,
     recreatingRoom: false,
@@ -141,6 +147,10 @@
 
     viewPappskalle: document.getElementById("viewPappskalle"),
     pappskalleStage: document.getElementById("pappskalleStage"),
+
+    viewTegne: document.getElementById("viewTegne"),
+    tegneStage: document.getElementById("tegneStage"),
+    tegneScoreboard: document.getElementById("tegneScoreboard"),
 
     viewFinished: document.getElementById("viewFinished"),
     finishedTitle: document.getElementById("finishedTitle"),
@@ -417,7 +427,7 @@
     const inLobby = st.status === "lobby";
     el.topbarModeTabs.classList.toggle("hidden", !inLobby);
     el.btnOpenSettings.classList.toggle("hidden", !inLobby);
-    const badgeCount = st.modeId === "pappskalle"
+    const badgeCount = (st.modeId === "pappskalle" || st.modeId === "tegne")
       ? ((st.modeSettings && st.modeSettings.decks) || []).length
       : (st.selectedCategories || []).length;
     el.settingsCountTag.textContent = String(badgeCount);
@@ -522,17 +532,18 @@
       });
     });
 
-    // Categories (Pappskalle decks vs shared quiz categories)
-    if (st.modeId === "pappskalle") {
-      const decks = app.meta.pappskalleDecks || [];
+    // Categories (Pappskalle decks vs Tegn & Gjett decks vs shared quiz categories)
+    if (st.modeId === "pappskalle" || st.modeId === "tegne") {
+      const isTegne = st.modeId === "tegne";
+      const decks = (isTegne ? app.meta.tegneDecks : app.meta.pappskalleDecks) || [];
       const activeDecks = new Set((cur.decks && cur.decks.length ? cur.decks : decks.map((d) => d.id)));
-      const totalCards = decks
+      const totalItems = decks
         .filter((d) => activeDecks.has(d.id))
         .reduce((acc, d) => acc + (d.itemCount || 0), 0);
-      if (el.categorySectionTitle) el.categorySectionTitle.textContent = "Pappskalle-kategorier";
-      el.btnCatsRandom.textContent = "Tilfeldig 3";
+      if (el.categorySectionTitle) el.categorySectionTitle.textContent = isTegne ? "Tegn & Gjett-ordlister" : "Pappskalle-kategorier";
+      el.btnCatsRandom.textContent = isTegne ? "Tilfeldig 4" : "Tilfeldig 3";
       el.btnCatsClear.textContent = "Kun Kjent folk";
-      el.categoryCountNote.textContent = `${activeDecks.size}/${decks.length} valgt • ${totalCards} kort`;
+      el.categoryCountNote.textContent = `${activeDecks.size}/${decks.length} valgt • ${totalItems} ${isTegne ? "ord" : "kort"}`;
 
       el.categoryGrid.innerHTML = decks
         .map(
@@ -541,7 +552,7 @@
             <span class="qs-cat-icon">${iconSvg(d.icon)}</span>
             <span class="qs-cat-meta">
               <span class="qs-cat-name">${esc(d.name)}</span>
-              <span class="qs-cat-count">${d.itemCount} kort</span>
+              <span class="qs-cat-count">${d.itemCount} ${isTegne ? "ord" : "kort"}</span>
             </span>
           </button>
         `
@@ -611,6 +622,13 @@
 
   function buildSummaryText(st) {
     const ms = st.modeSettings || {};
+    if (st.modeId === "tegne") {
+      const decks = app.meta.tegneDecks || [];
+      const chosenIds = (ms.decks && ms.decks.length ? ms.decks : decks.map((d) => d.id));
+      const r = ms.rounds || 2;
+      const ds = ms.drawSeconds || 80;
+      return `${chosenIds.length} ordlister • ${r} ${r === 1 ? "runde" : "runder"} • ${ds}s`;
+    }
     if (st.modeId === "pappskalle") {
       const decks = app.meta.pappskalleDecks || [];
       const chosenIds = (ms.decks && ms.decks.length ? ms.decks : decks.map((d) => d.id));
@@ -1355,6 +1373,204 @@
     }
   }
 
+  function syncPollRate(ms) {
+    if (app.pollTimer && app.pollMs === ms) return;
+    if (app.pollTimer) clearInterval(app.pollTimer);
+    app.pollMs = ms;
+    app.pollTimer = setInterval(poll, ms);
+  }
+
+  function drawTegneCanvas(canvasEl, ops, bg) {
+    if (!canvasEl) return;
+    const ctx = canvasEl.getContext("2d");
+    if (!ctx) return;
+    const w = canvasEl.width;
+    const h = canvasEl.height;
+    ctx.fillStyle = bg || "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const op of ops || []) {
+      if (op.t === "f") {
+        ctx.fillStyle = op.c || "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+      } else if (op.t === "s" && Array.isArray(op.pts) && op.pts.length) {
+        const lw = Math.max(1.5, (op.w || 0.011) * w);
+        ctx.strokeStyle = op.c || "#14151a";
+        ctx.fillStyle = op.c || "#14151a";
+        ctx.lineWidth = lw;
+        if (op.pts.length === 1) {
+          ctx.beginPath();
+          ctx.arc(op.pts[0][0] * w, op.pts[0][1] * h, lw * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(op.pts[0][0] * w, op.pts[0][1] * h);
+          for (let i = 1; i < op.pts.length; i++) {
+            ctx.lineTo(op.pts[i][0] * w, op.pts[i][1] * h);
+          }
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function renderTegneHintHtml(hint) {
+    if (!hint) return "";
+    return Array.from(hint)
+      .map((ch) => {
+        if (ch === " ") return `<span class="qs-tegne-ch is-space"></span>`;
+        if (ch === "-") return `<span class="qs-tegne-ch is-dash">-</span>`;
+        if (ch === "_") return `<span class="qs-tegne-ch is-blank">&nbsp;</span>`;
+        return `<span class="qs-tegne-ch is-letter">${esc(ch)}</span>`;
+      })
+      .join("");
+  }
+
+  function renderTegneGuessFeedHtml(guesses) {
+    if (!guesses || !guesses.length) {
+      return `<div class="qs-tegne-empty">Gjettene vises her!</div>`;
+    }
+    return guesses
+      .map((m) => `<div class="qs-tegne-msg is-${esc(m.kind)}"><strong style="color:${esc(m.playerColor || "#14151a")}">${esc(m.playerName)}:</strong> <span>${esc(m.text)}</span></div>`)
+      .join("");
+  }
+
+  function renderTegne(st) {
+    const g = st.game;
+    if (!g) return;
+    renderPodiumStrip(el.tegneScoreboard, g.leaderboard || st.players, g.drawerId);
+
+    // Always patch timer smoothly without rebuilding canvas
+    const timerFill = el.tegneStage.querySelector(".qs-timer-fill");
+    const timerNum = el.tegneStage.querySelector(".qs-timer-num");
+    if (timerFill && g.phaseDuration > 0) {
+      const pct = Math.max(0, Math.min(100, (g.timeLeft / g.phaseDuration) * 100));
+      timerFill.style.width = `${pct.toFixed(1)}%`;
+      timerFill.classList.toggle("urgent", g.timeLeft <= 10 && g.timeLeft > 0);
+    }
+    if (timerNum) timerNum.textContent = g.timeLeft > 0 ? `${Math.ceil(g.timeLeft)}s` : "";
+
+    const turnKey = `${g.phase}:${g.turnSeq}`;
+    if (turnKey !== app.tegneTurnKey) {
+      app.tegneTurnKey = turnKey;
+      app.tegneRenderedRev = -1;
+      app.tegneLastGuessSeq = -1;
+      app.tegneLastHint = "";
+
+      if (g.phase === "choosing") {
+        el.tegneStage.innerHTML = `
+          <div class="qs-stage-bar">
+            <div class="qs-stage-status">
+              <span class="qs-turn-pill" style="background:#10b981;color:#14151a;">Runde ${g.roundNum}/${g.totalRounds}</span>
+              <span>${esc(g.drawerName || "Spiller")} velger et ord…</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+              <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
+              <button type="button" class="qs-action-btn" id="btnTegneSkip">Hopp over</button>
+            </div>
+          </div>
+          ${renderTimerBar(g.timeLeft, g.phaseDuration)}
+          <div class="qs-clue-card">
+            <div class="qs-spotlight-avatar">
+              ${avatarImg(g.drawerAvatar, "#10b981", 104)}
+              <strong>${esc(g.drawerName || "Spiller")} velger et ord å tegne!</strong>
+            </div>
+            <div class="qs-subtle">Gjør dere klare til å gjette på mobilen.</div>
+          </div>
+        `;
+        const sk = document.getElementById("btnTegneSkip");
+        if (sk) sk.addEventListener("click", () => hostAction("next"));
+        return;
+      }
+
+      if (g.phase === "drawing") {
+        el.tegneStage.innerHTML = `
+          <div class="qs-stage-bar">
+            <div class="qs-stage-status">
+              <span class="qs-turn-pill" style="background:#10b981;color:#14151a;">Runde ${g.roundNum}/${g.totalRounds}</span>
+              <span>${esc(g.drawerName || "Spiller")} tegner</span>
+              <span class="qs-subtle" id="tegneSolvedMeta">${(g.guessedIds || []).length}/${g.totalGuessers || 0} klarte det</span>
+            </div>
+            <div class="qs-tegne-hint" id="tegneWordHint">${renderTegneHintHtml(g.wordHint)}</div>
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+              <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
+              <button type="button" class="qs-action-btn" id="btnTegneReveal">Avslør</button>
+            </div>
+          </div>
+          ${renderTimerBar(g.timeLeft, g.phaseDuration)}
+          <div class="qs-tegne-layout">
+            <div class="qs-tegne-canvas-box">
+              <canvas id="tegneHostCanvas" width="800" height="500"></canvas>
+            </div>
+            <aside class="qs-tegne-chat">
+              <div class="qs-tegne-chat-head">LIVE GJETTING</div>
+              <div class="qs-tegne-feed" id="tegneGuessFeed"></div>
+            </aside>
+          </div>
+        `;
+        const rv = document.getElementById("btnTegneReveal");
+        if (rv) rv.addEventListener("click", () => hostAction("next"));
+      } else if (g.phase === "turn_reveal") {
+        const deltas = g.turnDeltas || {};
+        const players = st.players || [];
+        el.tegneStage.innerHTML = `
+          <div class="qs-stage-bar">
+            <div class="qs-stage-status">
+              <span class="qs-turn-pill" style="background:#10b981;color:#14151a;">FASIT</span>
+              <span>${esc(g.deckName || "")}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+              <span class="qs-timer-num">${Math.ceil(g.timeLeft)}s</span>
+              <button type="button" class="qs-action-btn primary" id="btnTegneNext">Neste →</button>
+            </div>
+          </div>
+          ${renderTimerBar(g.timeLeft, g.phaseDuration)}
+          <div class="qs-tegne-layout is-reveal">
+            <div class="qs-tegne-canvas-box">
+              <canvas id="tegneHostCanvas" width="800" height="500"></canvas>
+            </div>
+            <aside class="qs-tegne-reveal-card">
+              <div class="qs-subtle">Ordet var</div>
+              <div class="qs-answer-reveal">${esc(g.revealedWord || "")}</div>
+              <div class="qs-attempts-row">
+                ${players.map((p) => {
+                  const d = deltas[p.id] || 0;
+                  return `<span class="qs-attempt-pill ${d > 0 ? "ok" : ""}">${esc(p.name)}: ${d > 0 ? "+" : ""}${d}p</span>`;
+                }).join("")}
+              </div>
+            </aside>
+          </div>
+        `;
+        const nb = document.getElementById("btnTegneNext");
+        if (nb) nb.addEventListener("click", () => hostAction("next"));
+      }
+    }
+
+    // Incremental updates for drawing & reveal canvases without rebuilding DOM
+    const canvas = document.getElementById("tegneHostCanvas");
+    if (canvas && g.canvasRev !== app.tegneRenderedRev) {
+      app.tegneRenderedRev = g.canvasRev;
+      drawTegneCanvas(canvas, g.canvasOps || [], g.canvasBg || "#ffffff");
+    }
+
+    if (g.phase === "drawing") {
+      const hintEl = document.getElementById("tegneWordHint");
+      if (hintEl && g.wordHint !== app.tegneLastHint) {
+        app.tegneLastHint = g.wordHint;
+        hintEl.innerHTML = renderTegneHintHtml(g.wordHint);
+      }
+      const metaEl = document.getElementById("tegneSolvedMeta");
+      if (metaEl) metaEl.textContent = `${(g.guessedIds || []).length}/${g.totalGuessers || 0} klarte det`;
+      const feed = document.getElementById("tegneGuessFeed");
+      if (feed && g.guessSeq !== app.tegneLastGuessSeq) {
+        app.tegneLastGuessSeq = g.guessSeq;
+        feed.innerHTML = renderTegneGuessFeedHtml(g.guesses || []);
+        feed.scrollTop = feed.scrollHeight;
+      }
+    }
+  }
+
   function renderPappskalle(st) {
     const g = st.game;
     if (!g) return;
@@ -1472,6 +1688,7 @@
     document.body.classList.toggle("mode-jeopardy", st.modeId === "jeopardy");
     document.body.classList.toggle("mode-bezzerwizzer", st.modeId === "bezzerwizzer");
     document.body.classList.toggle("mode-pappskalle", st.modeId === "pappskalle");
+    document.body.classList.toggle("mode-tegne", st.modeId === "tegne");
     document.body.classList.toggle("in-game", !inLobby);
 
     renderTopbarModes(st);
@@ -1480,7 +1697,11 @@
     el.viewJeopardy.classList.toggle("hidden", inLobby || isFinished || st.modeId !== "jeopardy");
     el.viewBezzerwizzer.classList.toggle("hidden", inLobby || isFinished || st.modeId !== "bezzerwizzer");
     if (el.viewPappskalle) el.viewPappskalle.classList.toggle("hidden", inLobby || isFinished || st.modeId !== "pappskalle");
+    if (el.viewTegne) el.viewTegne.classList.toggle("hidden", inLobby || isFinished || st.modeId !== "tegne");
     el.viewFinished.classList.toggle("hidden", !isFinished);
+
+    const fastDraw = !inLobby && !isFinished && st.modeId === "tegne" && st.game?.phase === "drawing";
+    syncPollRate(fastDraw ? 140 : 350);
 
     const pc = (st.players || []).length;
     if (inLobby && pc > app.lastPlayerCount && app.lastLobbyKey) playSound("join");
@@ -1507,6 +1728,9 @@
     if (inLobby) {
       app.lastStageKey = "";
       app.lastFinishedKey = "";
+      app.tegneTurnKey = "";
+      app.tegneRenderedRev = -1;
+      app.tegneLastGuessSeq = -1;
       app.lastToastSeq = 0;
       app.lastSoundSeq = 0;
       clearBzwBoard();
@@ -1531,6 +1755,11 @@
       clearBzwBoard();
       updateQrDisplays(st.roomCode, st.lanIp || app.meta.lanIp);
       renderPappskalle(st);
+    } else if (st.modeId === "tegne") {
+      app.lastLobbyKey = "";
+      clearBzwBoard();
+      updateQrDisplays(st.roomCode, st.lanIp || app.meta.lanIp);
+      renderTegne(st);
     }
   }
 
@@ -1598,16 +1827,19 @@
   });
 
   el.btnCatsAll.addEventListener("click", () => {
-    if (app.state?.modeId === "pappskalle") {
-      const ids = (app.meta.pappskalleDecks || []).map((d) => d.id);
+    if (app.state?.modeId === "pappskalle" || app.state?.modeId === "tegne") {
+      const list = app.state.modeId === "tegne" ? app.meta.tegneDecks : app.meta.pappskalleDecks;
+      const ids = (list || []).map((d) => d.id);
       if (ids.length) updateSettings({ modeSettings: { decks: ids } });
       return;
     }
     updateSettings({ selectedCategories: app.meta.categories.map((c) => c.id) });
   });
   el.btnCatsRandom.addEventListener("click", () => {
-    if (app.state?.modeId === "pappskalle") {
-      const ids = (app.meta.pappskalleDecks || []).map((d) => d.id).sort(() => Math.random() - 0.5).slice(0, 3);
+    if (app.state?.modeId === "pappskalle" || app.state?.modeId === "tegne") {
+      const isTegne = app.state.modeId === "tegne";
+      const list = isTegne ? app.meta.tegneDecks : app.meta.pappskalleDecks;
+      const ids = (list || []).map((d) => d.id).sort(() => Math.random() - 0.5).slice(0, isTegne ? 4 : 3);
       if (ids.length) updateSettings({ modeSettings: { decks: ids } });
       return;
     }
@@ -1615,7 +1847,7 @@
     updateSettings({ selectedCategories: ids });
   });
   el.btnCatsClear.addEventListener("click", () => {
-    if (app.state?.modeId === "pappskalle") {
+    if (app.state?.modeId === "pappskalle" || app.state?.modeId === "tegne") {
       updateSettings({ modeSettings: { decks: ["kjent_folk"] } });
       return;
     }
@@ -1660,7 +1892,7 @@
     try {
       await ensureRoom();
       render();
-      app.pollTimer = setInterval(poll, 350);
+      syncPollRate(350);
     } catch (err) {
       showToast(`Kunne ikke opprette rom: ${err.message}`);
     }
