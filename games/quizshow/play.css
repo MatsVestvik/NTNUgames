@@ -697,3 +697,181 @@ html, body {
   background: var(--teal);
   transition: width 0.25s linear;
 }
+
+/* ========== PAPPSKALLE FOREHEAD VIEW ========== */
+.qp-body.is-forehead {
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.qp-body.is-forehead .qp-hud,
+.qp-body.is-forehead .qp-toast {
+  display: none !important;
+}
+
+.qp-forehead-ready {
+  flex: 1;
+  width: 100%;
+  min-height: 70dvh;
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  padding: 2rem 1.4rem;
+  box-shadow: 7px 7px 0 #0d0e12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  text-align: center;
+  cursor: pointer;
+  font-family: var(--font-ui);
+}
+
+.qp-forehead-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--deck-color, #ec4899);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(0.85rem, env(safe-area-inset-top)) max(1.1rem, env(safe-area-inset-right)) max(0.8rem, env(safe-area-inset-bottom)) max(1.1rem, env(safe-area-inset-left));
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.qp-forehead-shell.is-rotated {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 100dvh;
+  height: 100dvw;
+  transform: translate(-50%, -50%) rotate(90deg);
+  padding: 0.95rem 1.4rem 0.75rem;
+}
+
+.qp-forehead-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.qp-forehead-deck {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(20, 21, 26, 0.28);
+  border: 2.5px solid rgba(255, 255, 255, 0.55);
+  color: #fff;
+}
+
+.qp-forehead-rot-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(20, 21, 26, 0.25);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qp-forehead-word-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.4rem;
+}
+
+.qp-forehead-word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.04;
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 0 5px 0 #14151a, 0 0 0 #14151a;
+  -webkit-text-stroke: 2px #14151a;
+  paint-order: stroke fill;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.qp-forehead-word.is-huge { font-size: clamp(3.6rem, 22vmin, 9.5rem); }
+.qp-forehead-word.is-lg { font-size: clamp(2.8rem, 17vmin, 7.2rem); }
+.qp-forehead-word.is-md { font-size: clamp(2.2rem, 12vmin, 5.2rem); }
+.qp-forehead-word.is-sm { font-size: clamp(1.85rem, 9.5vmin, 4rem); }
+
+.qp-forehead-bottom {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+}
+
+.qp-forehead-small-btn {
+  padding: 0.34rem 0.95rem;
+  border-radius: 999px;
+  border: 2.5px solid #14151a;
+  background: rgba(251, 247, 239, 0.92);
+  color: #14151a;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 2px 2px 0 #14151a;
+  cursor: pointer;
+}
+
+.qp-forehead-confirm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.qp-forehead-act {
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  border: 2.5px solid #14151a;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  box-shadow: 2px 2px 0 #14151a;
+  cursor: pointer;
+}
+
+.qp-forehead-act.is-confirm {
+  background: var(--teal);
+  color: #14151a;
+}
+
+.qp-forehead-act.is-cancel {
+  background: var(--cream);
+  color: #14151a;
+}
+
+.qp-forehead-act.is-skip {
+  background: var(--yellow);
+  color: #14151a;
+}

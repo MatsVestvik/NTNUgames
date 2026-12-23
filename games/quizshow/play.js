@@ -60,6 +60,9 @@
     zwapTargetPlayer: null,
     zwapTargetSlot: null,
     wagerVal: null,
+    pappskalleConfirming: false,
+    pappskalleLandscape: true,
+    pappskalleLastCardKey: "",
   };
 
   const el = {
@@ -828,13 +831,160 @@
     }
   }
 
+  function updateForeheadRotation() {
+    const shell = el.qpMain.querySelector(".qp-forehead-shell");
+    if (!shell) return;
+    const isPortrait = window.innerHeight > window.innerWidth;
+    shell.classList.toggle("is-rotated", app.pappskalleLandscape && isPortrait);
+  }
+
+  function renderPappskalle(st) {
+    const g = st.game;
+    if (!g) return;
+    const cardKey = `${g.cardSeq}:${g.myStatus}`;
+    if (cardKey !== app.pappskalleLastCardKey) {
+      app.pappskalleLastCardKey = cardKey;
+      app.pappskalleConfirming = false;
+    }
+
+    const key = `p:${g.myStatus}:${g.cardSeq}:${g.myCard?.word || ""}:${g.myScore}:${app.pappskalleConfirming}:${app.pappskalleLandscape}:${g.lastSolved || ""}`;
+    if (key === app.lastKey) return;
+    app.lastKey = key;
+
+    const card = g.myCard || {};
+    if (g.myStatus === "hidden") {
+      document.body.classList.remove("is-forehead");
+      el.qpMain.innerHTML = `
+        <button type="button" class="qp-forehead-ready" id="btnPappReveal">
+          <span class="qp-kicker" style="background:${esc(card.deckColor || "#ec4899")};color:#fff;padding:0.28rem 0.85rem;border-radius:999px;border:2.5px solid #14151a;">${esc(card.deckName || "Pappskalle")}</span>
+          <div class="qp-title" style="font-size:1.75rem;">Hold mobilen mot pannen!</div>
+          <div class="qp-subtitle" style="max-width:260px;">Vend skjermen bort fra deg og trykk her for å vise ordet til de andre.</div>
+          <span class="qp-btn-primary" style="display:inline-flex;align-items:center;justify-content:center;width:auto;padding:0.75rem 1.45rem;margin-top:0.5rem;">Trykk for å vise kort</span>
+        </button>
+      `;
+      const btnRev = document.getElementById("btnPappReveal");
+      if (btnRev) {
+        btnRev.addEventListener("click", () => {
+          vibrate(25);
+          if (navigator.wakeLock && navigator.wakeLock.request) {
+            navigator.wakeLock.request("screen").catch(() => {});
+          }
+          sendAction("reveal_card");
+        });
+      }
+      return;
+    }
+
+    if (g.myStatus === "showing") {
+      document.body.classList.add("is-forehead");
+      const word = String(card.word || "");
+      const len = word.length;
+      const sizeClass = len <= 6 ? "is-huge" : (len <= 12 ? "is-lg" : (len <= 20 ? "is-md" : "is-sm"));
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const rotCls = app.pappskalleLandscape && isPortrait ? "is-rotated" : "";
+      el.qpMain.innerHTML = `
+        <div class="qp-forehead-shell ${rotCls}" style="--deck-color:${esc(card.deckColor || "#ec4899")}">
+          <div class="qp-forehead-top">
+            <span class="qp-forehead-deck">${esc(card.deckName || "Pappskalle")}</span>
+            <button type="button" class="qp-forehead-rot-btn" id="btnPappRotate" title="Roter" aria-label="Roter skjerm">↻</button>
+          </div>
+          <div class="qp-forehead-word-wrap">
+            <div class="qp-forehead-word ${sizeClass}">${esc(word)}</div>
+          </div>
+          <div class="qp-forehead-bottom">
+            ${app.pappskalleConfirming ? `
+              <div class="qp-forehead-confirm-bar">
+                <button type="button" class="qp-forehead-act is-confirm" id="btnPappConfirm">Bekreft riktig ✓</button>
+                <button type="button" class="qp-forehead-act is-cancel" id="btnPappCancel">Avbryt</button>
+                <button type="button" class="qp-forehead-act is-skip" id="btnPappSkip">Bytt kort</button>
+              </div>
+            ` : `
+              <button type="button" class="qp-forehead-small-btn" id="btnPappGotIt">Riktig ✓</button>
+            `}
+          </div>
+        </div>
+      `;
+      const btnRot = document.getElementById("btnPappRotate");
+      if (btnRot) {
+        btnRot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          app.pappskalleLandscape = !app.pappskalleLandscape;
+          updateForeheadRotation();
+        });
+      }
+      const btnGot = document.getElementById("btnPappGotIt");
+      if (btnGot) {
+        btnGot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          vibrate(20);
+          app.pappskalleConfirming = true;
+          renderPappskalle(app.state);
+        });
+      }
+      const btnConfirm = document.getElementById("btnPappConfirm");
+      if (btnConfirm) {
+        btnConfirm.addEventListener("click", (e) => {
+          e.stopPropagation();
+          vibrate([35, 30, 50]);
+          btnConfirm.disabled = true;
+          sendAction("confirm_correct").then((ok) => {
+            if (!ok) btnConfirm.disabled = false;
+          });
+        });
+      }
+      const btnCancel = document.getElementById("btnPappCancel");
+      if (btnCancel) {
+        btnCancel.addEventListener("click", (e) => {
+          e.stopPropagation();
+          app.pappskalleConfirming = false;
+          renderPappskalle(app.state);
+        });
+      }
+      const btnSkip = document.getElementById("btnPappSkip");
+      if (btnSkip) {
+        btnSkip.addEventListener("click", (e) => {
+          e.stopPropagation();
+          vibrate(20);
+          btnSkip.disabled = true;
+          app.pappskalleConfirming = false;
+          sendAction("skip_card").then((ok) => {
+            if (!ok) btnSkip.disabled = false;
+          });
+        });
+      }
+      return;
+    }
+
+    // solved
+    document.body.classList.remove("is-forehead");
+    el.qpMain.innerHTML = `
+      <div class="qp-card">
+        <div class="qp-result-badge good">Riktig!</div>
+        <div class="qp-subtitle">Du var:</div>
+        <div class="qp-title" style="font-size:1.8rem;">${esc(g.lastSolved || "")}</div>
+        <div class="qp-subtitle">${g.myScore} riktige hittil</div>
+        <button type="button" class="qp-btn-primary" id="btnPappNextCard">Neste kort →</button>
+      </div>
+    `;
+    const btnNext = document.getElementById("btnPappNextCard");
+    if (btnNext) {
+      btnNext.addEventListener("click", () => {
+        vibrate(25);
+        btnNext.disabled = true;
+        sendAction("next_card").then((ok) => {
+          if (!ok) btnNext.disabled = false;
+        });
+      });
+    }
+  }
+
   function renderFinished(st) {
     const lb = st.game?.leaderboard || [];
     const rank = lb.findIndex((r) => r.id === st.me.id) + 1;
     const key = `fin:${rank}:${st.me.score}:${st.me.isVip}`;
     if (key === app.lastKey) return;
     app.lastKey = key;
-    const unit = st.modeId === "bezzerwizzer" ? "felt" : "p";
+    const unit = st.modeId === "bezzerwizzer" ? "felt" : (st.modeId === "pappskalle" ? "riktige" : "p");
     el.qpMain.innerHTML = `
       <div class="qp-card">
         <div class="qp-kicker">Finale</div>
@@ -865,19 +1015,27 @@
     el.viewShell.classList.remove("hidden");
 
     if (st.status === "lobby") {
+      document.body.classList.remove("is-forehead");
       app.draftOrder = null;
       app.draftOrderKey = "";
       app.wagerVal = null;
       app.zwapMySlot = null;
       app.zwapTargetPlayer = null;
       app.zwapTargetSlot = null;
+      app.pappskalleConfirming = false;
+      app.pappskalleLastCardKey = "";
       renderLobby(st);
     } else if (st.status === "finished") {
+      document.body.classList.remove("is-forehead");
       renderFinished(st);
     } else if (st.modeId === "jeopardy") {
+      document.body.classList.remove("is-forehead");
       renderJeopardy(st);
     } else if (st.modeId === "bezzerwizzer") {
+      document.body.classList.remove("is-forehead");
       renderBezzerwizzer(st);
+    } else if (st.modeId === "pappskalle") {
+      renderPappskalle(st);
     }
   }
 
@@ -903,6 +1061,9 @@
       app.pollInFlight = false;
     }
   }
+
+  window.addEventListener("resize", updateForeheadRotation);
+  window.addEventListener("orientationchange", updateForeheadRotation);
 
   window.addEventListener("character-creator-ready", () => {
     app.lastKey = "";

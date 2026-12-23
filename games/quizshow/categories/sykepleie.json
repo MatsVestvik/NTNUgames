@@ -1,0 +1,310 @@
+{
+  "id": "sykepleie",
+  "name": "Sykepleie",
+  "shortName": "Sykepleie",
+  "icon": "heart_pulse",
+  "color": "#f43f5e",
+  "description": "Klinisk sykepleie, vitale mål, legemidler, førstehjelp og norsk helsetjeneste.",
+  "questions": [
+    {
+      "id": "syk_1",
+      "tier": "easy",
+      "difficulty": 1,
+      "question": "Hva er det medisinske nødnummeret (ambulanse/AMK) i Norge?",
+      "answer": "113",
+      "accepted": ["113"],
+      "choices": ["113", "110", "112", "116 117"],
+      "fact": "113 går direkte til AMK-sentralen, mens 116 117 brukes for lokal legevakt når det ikke står om liv."
+    },
+    {
+      "id": "syk_2",
+      "tier": "easy",
+      "difficulty": 1,
+      "question": "Hva regnes klassisk som et normalt blodtrykk i mmHg hos en frisk voksen i hvile?",
+      "answer": "120/80",
+      "accepted": ["120/80", "120 / 80", "120/80 mmHg"],
+      "choices": ["120/80", "90/50", "150/95", "180/110"],
+      "fact": "Det øverste tallet er systolisk trykk når hjertet trekker seg sammen, og det nederste er diastolisk trykk når hjertet hviler."
+    },
+    {
+      "id": "syk_3",
+      "tier": "easy",
+      "difficulty": 2,
+      "question": "Hva er anbefalt forhold mellom brystkompresjoner og innblåsinger ved HLR på en voksen pasient?",
+      "answer": "30:2",
+      "accepted": ["30:2", "30 : 2", "30 til 2", "30/2"],
+      "choices": ["30:2", "15:2", "10:1", "50:5"],
+      "fact": "Brystkompresjonene skal ha en takt på 100–120 per minutt og en dybde på 5–6 cm hos voksne."
+    },
+    {
+      "id": "syk_4",
+      "tier": "easy",
+      "difficulty": 2,
+      "question": "Hvilket hormon senker blodsukkeret og mangler hos pasienter med diabetes type 1?",
+      "answer": "Insulin",
+      "accepted": ["Insulin", "Insulinet"],
+      "choices": ["Insulin", "Glukagon", "Kortisol", "Tyroksin"],
+      "fact": "Insulin produseres i betacellene i bukspyttkjertelen og hjelper kroppens celler å ta opp glukose."
+    },
+    {
+      "id": "syk_5",
+      "tier": "easy",
+      "difficulty": 3,
+      "question": "Hvilket enkelt apparat festes vanligvis på fingeren for å måle oksygenmetning (SpO2) og puls?",
+      "answer": "Pulsoksymeter",
+      "accepted": ["Pulsoksymeter", "Pulsoksymeteret", "Metningsmåler"],
+      "choices": ["Pulsoksymeter", "Spirometer", "Otoskop", "Stetoskop"],
+      "fact": "Pulsoksymeteret sender rødt og infrarødt lys gjennom vevet for å beregne andelen oksygenmettet hemoglobin."
+    },
+    {
+      "id": "syk_6",
+      "tier": "easy",
+      "difficulty": 3,
+      "question": "Hva regnes som det aller viktigste enkelttiltaket for å forebygge smitte og helsetjenesteassosierte infeksjoner?",
+      "answer": "Håndhygiene",
+      "accepted": ["Håndhygiene", "Håndvask", "Hånddesinfeksjon"],
+      "choices": ["Håndhygiene", "Munnbind", "Overflatedesinfeksjon", "Isolasjon"],
+      "fact": "Hånddesinfeksjon med alkoholbasert middel er førstevalg når hendene ikke er synlig tilsølt."
+    },
+    {
+      "id": "syk_7",
+      "tier": "easy",
+      "difficulty": 4,
+      "question": "Hvilket virkestoff finnes i de reseptfrie smertestillende medikamentene Paracet og Pinex?",
+      "answer": "Paracetamol",
+      "accepted": ["Paracetamol", "Acetaminophen"],
+      "choices": ["Paracetamol", "Ibuprofen", "Naproksen", "Acetylsalisylsyre"],
+      "fact": "Paracetamol virker smertestillende og febernedsettende, men har liten betennelsesdempende effekt."
+    },
+    {
+      "id": "syk_8",
+      "tier": "easy",
+      "difficulty": 4,
+      "question": "Fra hvilken temperatur (målt rektalt) defineres feber vanligvis hos voksne i norsk helsetjeneste?",
+      "answer": "38,0 °C",
+      "accepted": ["38,0 °C", "38,0", "38.0", "38", "38 °C", "38 grader"],
+      "choices": ["38,0 °C", "37,2 °C", "36,8 °C", "39,5 °C"],
+      "fact": "Rektalmåling gir den sikreste kjernetemperaturen i vanlig klinisk praksis, mens øre- og pannemåling kan avvike noe."
+    },
+    {
+      "id": "syk_9",
+      "tier": "easy",
+      "difficulty": 5,
+      "question": "Hva kalles en lokalisert skade i hud eller underliggende vev forårsaket av langvarig trykk mot for eksempel halebein eller hæl?",
+      "answer": "Trykksår",
+      "accepted": ["Trykksår", "Dekubitus", "Liggesår"],
+      "choices": ["Trykksår", "Venøst sår", "Brannsår", "Diabetisk fotsår"],
+      "fact": "Regelmessig stillingsendring, trykkavlastende madrass og god hudpleie er nøkkeltiltak for å forebygge trykksår."
+    },
+    {
+      "id": "syk_10",
+      "tier": "easy",
+      "difficulty": 5,
+      "question": "Hvilken injeksjonsmåte brukes når et legemiddel (for eksempel insulin eller lavmolekylært heparin) settes i fettvevet rett under huden?",
+      "answer": "Subkutant",
+      "accepted": ["Subkutant", "Subkutan", "s.c.", "sc"],
+      "choices": ["Subkutant", "Intramuskulært", "Intravenøst", "Intradermalt"],
+      "fact": "Ved subkutan injeksjon absorberes legemiddelet langsommere og jevnere enn når det gis direkte i blodet."
+    },
+    {
+      "id": "syk_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hva heter det nasjonale skåringsverktøyet som brukes i Norge for tidlig oppdagelse av forverret somatisk tilstand ut fra seks vitale parametere?",
+      "answer": "NEWS2",
+      "accepted": ["NEWS2", "NEWS 2", "NEWS"],
+      "choices": ["NEWS2", "ISBAR", "STOPP", "Barthel"],
+      "fact": "NEWS2 skårer respirasjonsfrekvens, SpO2, blodtrykk, puls, bevissthetsnivå og temperatur."
+    },
+    {
+      "id": "syk_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken bokstavrekkefølge brukes for systematisk primærundersøkelse og prioritering av en akutt syk pasient?",
+      "answer": "ABCDE",
+      "accepted": ["ABCDE", "A-B-C-D-E"],
+      "choices": ["ABCDE", "ISBAR", "OPQRST", "SAMPLE"],
+      "fact": "Prinsippet er å behandle det som tar livet av pasienten først: Airways, Breathing, Circulation, Disability og Exposure."
+    },
+    {
+      "id": "syk_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilket strukturert kommunikasjonsverktøy anbefales når sykepleiere gir rapport eller kontakter lege om en pasient?",
+      "answer": "ISBAR",
+      "accepted": ["ISBAR", "I-S-B-A-R", "SBAR"],
+      "choices": ["ISBAR", "ABCDE", "NEWS2", "SOAP"],
+      "fact": "ISBAR står for Identifikasjon, Situasjon, Bakgrunn, Aktuell tilstand og Råd/anbefaling."
+    },
+    {
+      "id": "syk_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hva står den vanlige forkortelsen PVK for i norsk sykehushverdag?",
+      "answer": "Perifer venekanyle",
+      "accepted": ["Perifer venekanyle", "PVK", "Venflon"],
+      "choices": ["Perifer venekanyle", "Pulmonal venekateter", "Postoperativ væskekurve", "Passiv ventilasjonskanal"],
+      "fact": "En PVK skal inspiseres jevnlig for rødhet, hevelse, varme og smerte for å oppdage flebitt tidlig."
+    },
+    {
+      "id": "syk_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hva regnes som normal respirasjonsfrekvens per minutt hos en voksen person i hvile (og gir 0 poeng i NEWS2)?",
+      "answer": "12–20",
+      "accepted": ["12–20", "12-20", "12 til 20"],
+      "choices": ["12–20", "6–10", "22–28", "30–40"],
+      "fact": "En stigende respirasjonsfrekvens er ofte det aller tidligste tegnet på at en pasient er i ferd med å bli dårligere."
+    },
+    {
+      "id": "syk_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken saltkonsentrasjon inneholder isotonisk (fysiologisk) NaCl-løsning som gis intravenøst?",
+      "answer": "0,9 %",
+      "accepted": ["0,9 %", "0,9%", "0.9%", "0.9 %", "9 mg/ml"],
+      "choices": ["0,9 %", "0,45 %", "5 %", "1,8 %"],
+      "fact": "0,9 % NaCl tilsvarer 9 mg natriumklorid per milliliter væske og har omtrent samme osmolalitet som blodplasma."
+    },
+    {
+      "id": "syk_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilket legemiddel er førstehåndsbehandling ved en akutt anafylaktisk reaksjon (anafylaktisk sjokk)?",
+      "answer": "Adrenalin",
+      "accepted": ["Adrenalin", "Epinefrin", "EpiPen"],
+      "choices": ["Adrenalin", "Atropin", "Furosemid", "Morfin"],
+      "fact": "Adrenalin gis raskest mulig intramuskulært i utsiden av låret for å åpne luftveiene og heve blodtrykket."
+    },
+    {
+      "id": "syk_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hvilken legemiddelgruppe tilhører ibuprofen, naproksen og diklofenak?",
+      "answer": "NSAID",
+      "accepted": ["NSAID", "NSAIDs", "Betennelsesdempende"],
+      "choices": ["NSAID", "Opioider", "Betablokkere", "Benzodiazepiner"],
+      "fact": "NSAIDs bør brukes med forsiktighet hos eldre og pasienter med magesår, hjertesvikt eller nedsatt nyrefunksjon."
+    },
+    {
+      "id": "syk_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken norsk lov regulerer blant annet sykepleieres taushetsplikt, journalføringsplikt og krav om faglig forsvarlighet?",
+      "answer": "Helsepersonelloven",
+      "accepted": ["Helsepersonelloven", "Lov om helsepersonell"],
+      "choices": ["Helsepersonelloven", "Pasientrettighetsloven", "Arbeidsmiljøloven", "Smittevernloven"],
+      "fact": "Helsepersonelloven trådte i kraft 1. januar 2001 og gjelder for alt autorisert helsepersonell i Norge."
+    },
+    {
+      "id": "syk_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hva er den medisinske betegnelsen på en hvilepuls over 100 slag per minutt hos en voksen?",
+      "answer": "Takykardi",
+      "accepted": ["Takykardi", "Tachykardi"],
+      "choices": ["Takykardi", "Bradykardi", "Takyppné", "Aritmi"],
+      "fact": "Takykardi kan være en normal reaksjon på feber, smerte, dehydrering eller stress – eller et tegn på alvorlig sykdom som sepsis."
+    },
+    {
+      "id": "syk_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hvilket antidot (motgift) gis for å reversere en livstruende overdose med morfin, heroin eller andre opioider?",
+      "answer": "Nalokson",
+      "accepted": ["Nalokson", "Naloxone", "Nyxoid"],
+      "choices": ["Nalokson", "Flumazenil", "Atropin", "Vitamin K"],
+      "fact": "Nalokson blokkerer opioidreseptorene og har ofte kortere virketid enn opioidet, så pasienten må overvåkes etterpå."
+    },
+    {
+      "id": "syk_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hva er det normale referanseområdet for pH i arterielt blod hos et friskt menneske?",
+      "answer": "7,35–7,45",
+      "accepted": ["7,35–7,45", "7,35-7,45", "7.35-7.45", "7.35–7.45"],
+      "choices": ["7,35–7,45", "7,00–7,10", "7,50–7,65", "6,80–7,00"],
+      "fact": "Verdier under 7,35 regnes som acidose, mens verdier over 7,45 regnes som alkalose."
+    },
+    {
+      "id": "syk_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilket internasjonalt skåringsverktøy (skår 3–15) brukes for å vurdere bevissthetsnivå ut fra øyeåpning, verbal respons og motorisk respons?",
+      "answer": "Glasgow Coma Scale",
+      "accepted": ["Glasgow Coma Scale", "GCS", "Glascow Coma Scale"],
+      "choices": ["Glasgow Coma Scale", "NEWS2", "RASS", "MELD"],
+      "fact": "En GCS-skår på 8 eller lavere regnes som alvorlig nedsatt bevissthet der luftveiene ofte er truet."
+    },
+    {
+      "id": "syk_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilket enkelt hurtigverktøy vurderer respirasjonsfrekvens ≥ 22, endret mental status og systolisk BT ≤ 100 ved mistanke om sepsis?",
+      "answer": "qSOFA",
+      "accepted": ["qSOFA", "Quick SOFA", "q-SOFA"],
+      "choices": ["qSOFA", "APACHE", "CHA2DS2-VASc", "Braden"],
+      "fact": "Et qSOFA-resultat på 2 eller 3 poeng tyder på økt risiko for alvorlig forløp hos pasienter med infeksjon."
+    },
+    {
+      "id": "syk_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken blodprøve brukes rutinemessig for å styre doseringen av det blodfortynnende legemiddelet warfarin (Marevan)?",
+      "answer": "INR",
+      "accepted": ["INR", "PK-INR", "International Normalized Ratio"],
+      "choices": ["INR", "HbA1c", "CRP", "D-dimer"],
+      "fact": "Terapeutisk mål for INR ved atrieflimmer ligger vanligvis mellom 2,0 og 3,0."
+    },
+    {
+      "id": "syk_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilket målområde for oksygenmetning (SpO2) anbefales vanligvis for KOLS-pasienter med risiko for CO₂-retensjon (NEWS2 Skala 2)?",
+      "answer": "88–92 %",
+      "accepted": ["88–92 %", "88-92%", "88–92%", "88-92 %", "88-92"],
+      "choices": ["88–92 %", "94–98 %", "80–84 %", "96–100 %"],
+      "fact": "For høy oksygentilførsel til pasienter med kronisk CO₂-retensjon kan svekke ventilasjonen og gi hyperkapnisk respirasjonssvikt."
+    },
+    {
+      "id": "syk_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilken hjertespesifikk biomarkør måles i blodprøve for å avdekke skade på hjertemuskelen ved mistanke om hjerteinfarkt?",
+      "answer": "Troponin",
+      "accepted": ["Troponin", "Troponin T", "Troponin I", "TnT", "TnI"],
+      "choices": ["Troponin", "Bilirubin", "Amylase", "Ferritin"],
+      "fact": "Høysensitiv troponin stiger vanligvis innen få timer etter akutt hjertemuskelskade og følges ofte med gjentatte prøver."
+    },
+    {
+      "id": "syk_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hvilket antidot gis intravenøst ved alvorlig paracetamolforgiftning for å beskytte leveren?",
+      "answer": "Acetylcystein",
+      "accepted": ["Acetylcystein", "N-acetylcystein", "NAC", "Mucomyst"],
+      "choices": ["Acetylcystein", "Aktivt kull", "Nalokson", "Glukagon"],
+      "fact": "Acetylcystein gjenoppretter leverens glutationlager slik at det giftige nedbrytningsproduktet fra paracetamol kan uskadeliggjøres."
+    },
+    {
+      "id": "syk_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hva kalles det karakteristiske dype og raske pustemønsteret som ses når kroppen prøver å kvitte seg med CO₂ ved diabetisk ketoacidose?",
+      "answer": "Kussmaul-respirasjon",
+      "accepted": ["Kussmaul-respirasjon", "Kussmaul", "Kussmauls respirasjon", "Kussmaul-pust"],
+      "choices": ["Kussmaul-respirasjon", "Cheyne-Stokes", "Agonal pust", "Apné"],
+      "fact": "Pasienter med diabetisk ketoacidose kan samtidig ha en fruktig acetonlukt fra pusten på grunn av ketoner."
+    },
+    {
+      "id": "syk_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken elektrolyttforstyrrelse gir økt risiko for farlige hjerterytmeforstyrrelser og klassisk høye, spisse T-bølger på EKG?",
+      "answer": "Hyperkalemi",
+      "accepted": ["Hyperkalemi", "Høyt kalium", "Hyperkaliemi"],
+      "choices": ["Hyperkalemi", "Hyponatremi", "Hypokalsemi", "Hypermagnesemi"],
+      "fact": "Alvorlig hyperkalemi behandles akutt med blant annet kalsium for å stabilisere hjertemuskelcellene, samt insulin og glukose."
+    }
+  ]
+}

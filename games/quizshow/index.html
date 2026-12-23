@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quizshow – Storskjerm | NTNU Games</title>
   <link rel="icon" type="image/svg+xml" href="/assets/icons/quiz.svg" />
-  <link rel="stylesheet" href="/quizshow/host.css?v=3.3" />
+  <link rel="stylesheet" href="/quizshow/host.css?v=3.4" />
 </head>
 
 <body class="qs-body mode-jeopardy">
@@ -116,6 +116,11 @@
       <div class="qs-podium-strip" id="bzwScoreboard"></div>
     </section>
 
+    <!-- ========== 3B. PAPPSKALLE VIEW ========== -->
+    <section class="qs-game-view hidden" id="viewPappskalle">
+      <div class="qs-pappskalle-stage" id="pappskalleStage"></div>
+    </section>
+
     <!-- ========== 4. VICTORY PODIUM VIEW ========== -->
     <section class="qs-finished hidden" id="viewFinished">
       <div class="qs-finished-head">
@@ -158,7 +163,7 @@
         <section class="qs-drawer-section">
           <div class="qs-drawer-subhead">
             <div>
-              <h3>Felles kategorier</h3>
+              <h3 id="categorySectionTitle">Felles kategorier</h3>
               <span class="qs-drawer-note" id="categoryCountNote">Deles på tvers av alle spill</span>
             </div>
             <div class="qs-drawer-actions">
@@ -193,7 +198,7 @@
 
   <script src="/qr.js?v=1.0"></script>
   <script src="/character/character-creator.js?v=1.0"></script>
-  <script src="/quizshow/host.js?v=3.7"></script>
+  <script src="/quizshow/host.js?v=3.9"></script>
 </body>
 
 </html>

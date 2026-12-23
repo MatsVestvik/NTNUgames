@@ -16,6 +16,7 @@ from games.f1.controller import detect_lan_ip
 from games.quizshow.categories import get_category, list_categories
 from games.quizshow.modes import create_mode, get_mode_class, list_modes
 from games.quizshow.modes.base import BaseQuizMode
+from games.quizshow.modes.pappskalle import list_pappskalle_decks
 
 ROOM_CODE_WORDS = [
     "QUIZ", "SHOW", "GULL", "BZWZ", "SPIL", "LURT", "GIRA", "STAR",
@@ -489,6 +490,7 @@ class QuizshowAPI:
             return 200, {
                 "modes": list_modes(),
                 "categories": list_categories(),
+                "pappskalleDecks": list_pappskalle_decks(),
                 "lanIp": detect_lan_ip(),
                 "playerColors": PLAYER_COLORS,
             }

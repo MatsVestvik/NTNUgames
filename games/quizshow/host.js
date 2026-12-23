@@ -22,6 +22,9 @@
     graduation_cap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/><path d="M22 10v6"/></svg>',
     gamepad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="18" cy="13" r=".8" fill="currentColor"/></svg>',
     bird: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    forehead: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="6" rx="2"/><circle cx="12" cy="14" r="5"/><path d="M9.5 14h.01M14.5 14h.01"/><path d="M10 16.5c.6.6 1.3.9 2 .9s1.4-.3 2-.9"/></svg>',
+    heart_pulse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l1.5-3 2 6 1.5-3h6.27"/></svg>',
   };
 
   function iconSvg(name) {
@@ -59,7 +62,7 @@
   const params = new URLSearchParams(window.location.search);
 
   const app = {
-    meta: { modes: [], categories: [], lanIp: null },
+    meta: { modes: [], categories: [], pappskalleDecks: [], lanIp: null },
     roomCode: "",
     hostToken: "",
     state: null,
@@ -120,6 +123,7 @@
     modeGrid: document.getElementById("modeGrid"),
     settingsModeLabel: document.getElementById("settingsModeLabel"),
     modeSettingsGrid: document.getElementById("modeSettingsGrid"),
+    categorySectionTitle: document.getElementById("categorySectionTitle"),
     categoryCountNote: document.getElementById("categoryCountNote"),
     categoryGrid: document.getElementById("categoryGrid"),
     btnCatsAll: document.getElementById("btnCatsAll"),
@@ -134,6 +138,9 @@
     bzwBoardWrap: document.getElementById("bzwBoardWrap"),
     bzwStage: document.getElementById("bzwStage"),
     bzwScoreboard: document.getElementById("bzwScoreboard"),
+
+    viewPappskalle: document.getElementById("viewPappskalle"),
+    pappskalleStage: document.getElementById("pappskalleStage"),
 
     viewFinished: document.getElementById("viewFinished"),
     finishedTitle: document.getElementById("finishedTitle"),
@@ -410,7 +417,10 @@
     const inLobby = st.status === "lobby";
     el.topbarModeTabs.classList.toggle("hidden", !inLobby);
     el.btnOpenSettings.classList.toggle("hidden", !inLobby);
-    el.settingsCountTag.textContent = String((st.selectedCategories || []).length);
+    const badgeCount = st.modeId === "pappskalle"
+      ? ((st.modeSettings && st.modeSettings.decks) || []).length
+      : (st.selectedCategories || []).length;
+    el.settingsCountTag.textContent = String(badgeCount);
     if (!inLobby) return;
 
     el.topbarModeTabs.innerHTML = app.meta.modes
@@ -512,7 +522,54 @@
       });
     });
 
-    // Shared categories
+    // Categories (Pappskalle decks vs shared quiz categories)
+    if (st.modeId === "pappskalle") {
+      const decks = app.meta.pappskalleDecks || [];
+      const activeDecks = new Set((cur.decks && cur.decks.length ? cur.decks : decks.map((d) => d.id)));
+      const totalCards = decks
+        .filter((d) => activeDecks.has(d.id))
+        .reduce((acc, d) => acc + (d.itemCount || 0), 0);
+      if (el.categorySectionTitle) el.categorySectionTitle.textContent = "Pappskalle-kategorier";
+      el.btnCatsRandom.textContent = "Tilfeldig 3";
+      el.btnCatsClear.textContent = "Kun Kjent folk";
+      el.categoryCountNote.textContent = `${activeDecks.size}/${decks.length} valgt • ${totalCards} kort`;
+
+      el.categoryGrid.innerHTML = decks
+        .map(
+          (d) => `
+          <button type="button" class="qs-cat-pill ${activeDecks.has(d.id) ? "selected" : ""}" data-deck-id="${esc(d.id)}" style="--cat-color:${esc(d.color)}">
+            <span class="qs-cat-icon">${iconSvg(d.icon)}</span>
+            <span class="qs-cat-meta">
+              <span class="qs-cat-name">${esc(d.name)}</span>
+              <span class="qs-cat-count">${d.itemCount} kort</span>
+            </span>
+          </button>
+        `
+        )
+        .join("");
+
+      el.categoryGrid.querySelectorAll("[data-deck-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.deckId;
+          const next = new Set(activeDecks);
+          if (next.has(id)) {
+            if (next.size <= 1) {
+              showToast("Minst én kategori må være valgt!");
+              return;
+            }
+            next.delete(id);
+          } else {
+            next.add(id);
+          }
+          updateSettings({ modeSettings: { decks: Array.from(next) } });
+        });
+      });
+      return;
+    }
+
+    if (el.categorySectionTitle) el.categorySectionTitle.textContent = "Felles kategorier";
+    el.btnCatsRandom.textContent = "Tilfeldig 6";
+    el.btnCatsClear.textContent = "Nullstill";
     const diff = cur.difficulty || "mixed";
     const selectedSet = new Set(st.selectedCategories || []);
     const totalQ = app.meta.categories
@@ -554,6 +611,16 @@
 
   function buildSummaryText(st) {
     const ms = st.modeSettings || {};
+    if (st.modeId === "pappskalle") {
+      const decks = app.meta.pappskalleDecks || [];
+      const chosenIds = (ms.decks && ms.decks.length ? ms.decks : decks.map((d) => d.id));
+      const chosen = decks.filter((d) => chosenIds.includes(d.id));
+      const totalCards = chosen.reduce((acc, d) => acc + (d.itemCount || 0), 0);
+      const label = chosen.length <= 2 && chosen.length > 0
+        ? chosen.map((d) => d.name).join(" + ")
+        : `${chosen.length} kategorier`;
+      return `${label} • ${totalCards} kort`;
+    }
     const bits = [`${(st.selectedCategories || []).length} kategorier`, difficultyLabel(ms.difficulty || "mixed")];
     bits.push(ms.answerMode === "text" ? "Fritekst" : "Flervalg");
     if (st.modeId === "jeopardy") {
@@ -1288,6 +1355,69 @@
     }
   }
 
+  function renderPappskalle(st) {
+    const g = st.game;
+    if (!g) return;
+    const key = JSON.stringify({
+      decks: g.activeDecks,
+      rem: g.deckRemaining,
+      players: g.players,
+    });
+    if (key === app.lastStageKey) return;
+    app.lastStageKey = key;
+
+    const statusLabel = (p) => {
+      if (p.status === "showing") return { cls: "is-showing", txt: "På pannen!" };
+      if (p.status === "solved") return { cls: "is-solved", txt: p.lastSolved ? `Klarte «${p.lastSolved}»!` : "Riktig!" };
+      return { cls: "is-hidden", txt: "Klar til panne" };
+    };
+
+    const decks = g.activeDecks || [];
+    const players = g.players || [];
+
+    el.pappskalleStage.innerHTML = `
+      <div class="qs-stage-bar">
+        <div class="qs-stage-status">
+          <span class="qs-turn-pill" style="background:#ec4899;color:#fff;">PAPPSKALLE</span>
+          <span>${decks.map((d) => esc(d.name)).join(" • ")}</span>
+          <span class="qs-subtle">(${g.deckRemaining}/${g.deckTotal} kort igjen)</span>
+        </div>
+        <div class="qs-host-actions">
+          <button type="button" class="qs-action-btn" id="btnPappNewAll">Nye kort til alle</button>
+          <button type="button" class="qs-action-btn primary" id="btnPappFinish">Avslutt &amp; vis vinner</button>
+        </div>
+      </div>
+
+      <div class="qs-pappskalle-note">
+        Hold telefonen mot pannen så de andre ser kortet ditt. Kortene holdes skjult her på storskjermen!
+      </div>
+
+      <div class="qs-pappskalle-grid">
+        ${players
+          .map((p) => {
+            const stInfo = statusLabel(p);
+            return `
+              <div class="qs-pappskalle-card ${stInfo.cls}" style="--p-color:${esc(p.color)}">
+                <div class="qs-pappskalle-card-top">
+                  <div class="qs-pappskalle-avatar">${avatarImg(p.avatar, p.color, 72)}</div>
+                  <div class="qs-pappskalle-score">${p.score}<span>riktige</span></div>
+                </div>
+                <div class="qs-pappskalle-name">${esc(p.name)}</div>
+                <div class="qs-pappskalle-deck">${esc(p.deckName || "")}</div>
+                <div class="qs-pappskalle-status ${stInfo.cls}">${esc(stInfo.txt)}</div>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+
+    const btnNewAll = document.getElementById("btnPappNewAll");
+    if (btnNewAll) btnNewAll.addEventListener("click", () => hostAction("new_cards_all"));
+    const btnFin = document.getElementById("btnPappFinish");
+    if (btnFin) btnFin.addEventListener("click", () => hostAction("finish"));
+  }
+
   function renderFinished(st) {
     const g = st.game || {};
     const rows = g.leaderboard || [...(st.players || [])].sort((a, b) => b.score - a.score);
@@ -1296,7 +1426,7 @@
     app.lastFinishedKey = key;
 
     const winner = rows[0];
-    const unit = st.modeId === "bezzerwizzer" ? "felt" : "p";
+    const unit = st.modeId === "bezzerwizzer" ? "felt" : (st.modeId === "pappskalle" ? "riktige" : "p");
     el.finishedTitle.textContent = winner ? `Gratulerer, ${winner.name}!` : "Resultatliste";
 
     const podiumOrder = [rows[1], rows[0], rows[2]].filter(Boolean);
@@ -1341,6 +1471,7 @@
 
     document.body.classList.toggle("mode-jeopardy", st.modeId === "jeopardy");
     document.body.classList.toggle("mode-bezzerwizzer", st.modeId === "bezzerwizzer");
+    document.body.classList.toggle("mode-pappskalle", st.modeId === "pappskalle");
     document.body.classList.toggle("in-game", !inLobby);
 
     renderTopbarModes(st);
@@ -1348,6 +1479,7 @@
     el.viewLobby.classList.toggle("hidden", !inLobby);
     el.viewJeopardy.classList.toggle("hidden", inLobby || isFinished || st.modeId !== "jeopardy");
     el.viewBezzerwizzer.classList.toggle("hidden", inLobby || isFinished || st.modeId !== "bezzerwizzer");
+    if (el.viewPappskalle) el.viewPappskalle.classList.toggle("hidden", inLobby || isFinished || st.modeId !== "pappskalle");
     el.viewFinished.classList.toggle("hidden", !isFinished);
 
     const pc = (st.players || []).length;
@@ -1394,6 +1526,11 @@
       app.lastLobbyKey = "";
       updateQrDisplays(st.roomCode, st.lanIp || app.meta.lanIp);
       renderBezzerwizzer(st);
+    } else if (st.modeId === "pappskalle") {
+      app.lastLobbyKey = "";
+      clearBzwBoard();
+      updateQrDisplays(st.roomCode, st.lanIp || app.meta.lanIp);
+      renderPappskalle(st);
     }
   }
 
@@ -1460,12 +1597,28 @@
     if (e.target === el.drawerSettings) closeDrawer();
   });
 
-  el.btnCatsAll.addEventListener("click", () => updateSettings({ selectedCategories: app.meta.categories.map((c) => c.id) }));
+  el.btnCatsAll.addEventListener("click", () => {
+    if (app.state?.modeId === "pappskalle") {
+      const ids = (app.meta.pappskalleDecks || []).map((d) => d.id);
+      if (ids.length) updateSettings({ modeSettings: { decks: ids } });
+      return;
+    }
+    updateSettings({ selectedCategories: app.meta.categories.map((c) => c.id) });
+  });
   el.btnCatsRandom.addEventListener("click", () => {
+    if (app.state?.modeId === "pappskalle") {
+      const ids = (app.meta.pappskalleDecks || []).map((d) => d.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      if (ids.length) updateSettings({ modeSettings: { decks: ids } });
+      return;
+    }
     const ids = app.meta.categories.map((c) => c.id).sort(() => Math.random() - 0.5).slice(0, 6);
     updateSettings({ selectedCategories: ids });
   });
   el.btnCatsClear.addEventListener("click", () => {
+    if (app.state?.modeId === "pappskalle") {
+      updateSettings({ modeSettings: { decks: ["kjent_folk"] } });
+      return;
+    }
     if (app.meta.categories.length) updateSettings({ selectedCategories: [app.meta.categories[0].id] });
   });
 
