@@ -1,0 +1,310 @@
+{
+  "id": "fugler",
+  "name": "Fugler",
+  "shortName": "Fugler",
+  "icon": "bird",
+  "color": "#14b8a6",
+  "description": "Norske fugler, rovfugler, trekkfugler, fuglesang og ekstreme arter verden over.",
+  "questions": [
+    {
+      "id": "fug_1",
+      "tier": "easy",
+      "difficulty": 1,
+      "question": "Hva heter verdens største nålevende fugl, som ikke kan fly men løper svært raskt?",
+      "answer": "Struts",
+      "accepted": ["Struts", "Strutsen", "Afrikansk struts"],
+      "choices": ["Struts", "Emu", "Kasuar", "Flamingo"],
+      "fact": "En struts kan bli opptil 2,7 meter høy, legge verdens største egg og løpe rundt 70 km/t."
+    },
+    {
+      "id": "fug_2",
+      "tier": "easy",
+      "difficulty": 1,
+      "question": "Hvilken kjent gruppe sjøfugler fra den sørlige halvkule har utviklet vingene til svømmeluffer i stedet for å fly?",
+      "answer": "Pingvin",
+      "accepted": ["Pingvin", "Pingviner", "Pingvinen"],
+      "choices": ["Pingvin", "Alke", "Lunde", "Skarv"],
+      "fact": "Keiserpingvinen kan dykke mer enn 500 meter dypt og holde pusten i over 20 minutter."
+    },
+    {
+      "id": "fug_3",
+      "tier": "easy",
+      "difficulty": 2,
+      "question": "Hvilken bitteliten fuglegruppe fra Amerika er den eneste som kan fly baklengs?",
+      "answer": "Kolibri",
+      "accepted": ["Kolibri", "Kolibrier", "Kolibrien"],
+      "choices": ["Kolibri", "Svale", "Spurv", "Bokfink"],
+      "fact": "Kolibrier kan slå med vingene opptil 80 ganger i sekundet mens de drikker nektar."
+    },
+    {
+      "id": "fug_4",
+      "tier": "easy",
+      "difficulty": 2,
+      "question": "Hvilken rovfugl regnes som verdens raskeste dyr når den stuper etter bytte?",
+      "answer": "Vandrefalk",
+      "accepted": ["Vandrefalk", "Vandrefalken"],
+      "choices": ["Vandrefalk", "Kongeørn", "Spurvehauk", "Fiskeørn"],
+      "fact": "Under et jaktstup kan vandrefalken komme opp i over 300 km/t."
+    },
+    {
+      "id": "fug_5",
+      "tier": "easy",
+      "difficulty": 3,
+      "question": "Hvilken trekkfugl er kjent for å legge eggene sine i reiret til andre fuglearter?",
+      "answer": "Gjøk",
+      "accepted": ["Gjøk", "Gjøken"],
+      "choices": ["Gjøk", "Trost", "Stær", "Kråke"],
+      "fact": "Gjøkungen klekkes ofte først og vipper vertsfuglens egne egg ut av reiret."
+    },
+    {
+      "id": "fug_6",
+      "tier": "easy",
+      "difficulty": 3,
+      "question": "Hvilken langbeint vadefugl får den karakteristiske rosa fargen sin fra maten den spiser?",
+      "answer": "Flamingo",
+      "accepted": ["Flamingo", "Flamingoer", "Flamingoen"],
+      "choices": ["Flamingo", "Pelikan", "Stork", "Hegre"],
+      "fact": "Flamingoer fødes gråhvite og blir rosa av karotenoider i alger og små krepsdyr."
+    },
+    {
+      "id": "fug_7",
+      "tier": "easy",
+      "difficulty": 4,
+      "question": "Hvilken norsk sjøfugl kalles ofte «havets klovn» eller «sjøpapegøye» på grunn av sitt fargerike nebb i hekketiden?",
+      "answer": "Lunde",
+      "accepted": ["Lunde", "Lundefugl", "Lundefuglen", "Sjøpapegøye"],
+      "choices": ["Lunde", "Alke", "Teist", "Lomvi"],
+      "fact": "Etter hekkesesongen feller lundefuglen de fargerike ytre platene på nebbet, som blir mindre og gråere."
+    },
+    {
+      "id": "fug_8",
+      "tier": "easy",
+      "difficulty": 4,
+      "question": "Hvilken svart-hvit kråkefugl i Norge har lang stjert og er kjent for sine store overbygde kvistreir?",
+      "answer": "Skjære",
+      "accepted": ["Skjære", "Skjæra"],
+      "choices": ["Skjære", "Ravn", "Kaie", "Nøtteskrike"],
+      "fact": "Skjæra er en av få fuglearter som har bestått speiltesten og kan kjenne igjen sitt eget speilbilde."
+    },
+    {
+      "id": "fug_9",
+      "tier": "easy",
+      "difficulty": 5,
+      "question": "Hvilken gruppe nattaktive rovfugler kan fly nesten lydløst og vri hodet rundt omtrent 270 grader?",
+      "answer": "Ugle",
+      "accepted": ["Ugle", "Ugler", "Uglen"],
+      "choices": ["Ugle", "Hauk", "Falk", "Kråke"],
+      "fact": "Uglenes fremre vingefjær har myke, kamformede kanter som demper luftvirvlene og gjør flukten lydløs."
+    },
+    {
+      "id": "fug_10",
+      "tier": "easy",
+      "difficulty": 5,
+      "question": "Hvilken fuglefamilie trommer mot trestammer for å finne insekter og lage reirhull?",
+      "answer": "Hakkespett",
+      "accepted": ["Hakkespett", "Hakkespetter", "Spett", "Flaggspett"],
+      "choices": ["Hakkespett", "Kjøttmeis", "Rødstrupe", "Spettmeis"],
+      "fact": "Hakkespettens ekstra lange tunge slynger seg rundt bakdelen av hodeskallen og hjelper til med å dempe støt."
+    },
+    {
+      "id": "fug_m1",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken fugl er kåret til Norges nasjonalfugl?",
+      "answer": "Fossekall",
+      "accepted": ["Fossekall", "Fossekallen"],
+      "choices": ["Fossekall", "Dompap", "Kjøttmeis", "Linerle"],
+      "fact": "Fossekallen ble valgt til Norges nasjonalfugl i 1963 og er den eneste spurvefuglen som dykker og går langs elvebunnen."
+    },
+    {
+      "id": "fug_m2",
+      "tier": "medium",
+      "difficulty": 1,
+      "question": "Hvilken sjøfugl har verdens største dokumenterte vingespenn på opptil rundt 3,5 meter?",
+      "answer": "Vandrealbatross",
+      "accepted": ["Vandrealbatross", "Albatross", "Vandrealbatrossen"],
+      "choices": ["Vandrealbatross", "Andeskondor", "Havørn", "Kvitpelikan"],
+      "fact": "Vandrealbatrossen bruker dynamisk seiling i havvindene og kan fly hundrevis av kilometer nesten uten et eneste vingeslag."
+    },
+    {
+      "id": "fug_m3",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hva heter Norges og Nord-Europas største rovfugl målt i vingespenn?",
+      "answer": "Havørn",
+      "accepted": ["Havørn", "Havørna"],
+      "choices": ["Havørn", "Kongeørn", "Fjellvåk", "Fiskeørn"],
+      "fact": "Havørna kalles ofte «den flygende døra» og kan få et vingespenn på opptil 2,4 meter."
+    },
+    {
+      "id": "fug_m4",
+      "tier": "medium",
+      "difficulty": 2,
+      "question": "Hvilken norsk hønsefugl skifter fra brun til hvit fjærdrakt om vinteren for å gå i ett med snøen?",
+      "answer": "Rype",
+      "accepted": ["Rype", "Lirype", "Fjellrype", "Ryper"],
+      "choices": ["Rype", "Orrfugl", "Storfugl", "Jerpe"],
+      "fact": "Om vinteren får ryper også tette fjær på føttene som fungerer som innebygde truger i løs snø."
+    },
+    {
+      "id": "fug_m5",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken mørk, sigdvinget fugl som hekker i Norge tilbringer nesten hele livet i lufta og kan sove mens den flyr?",
+      "answer": "Tårnseiler",
+      "accepted": ["Tårnseiler", "Tårnseileren", "Tårnsvale"],
+      "choices": ["Tårnseiler", "Låvesvale", "Taksvale", "Sandsvale"],
+      "fact": "Tårnseileren kan være i sammenhengende flukt i over ti måneder uten å lande en eneste gang."
+    },
+    {
+      "id": "fug_m6",
+      "tier": "medium",
+      "difficulty": 3,
+      "question": "Hvilken vingeløs nattaktiv fugl fra New Zealand er den eneste fuglen i verden med neseborene helt ytterst på nebbspissen?",
+      "answer": "Kiwi",
+      "accepted": ["Kiwi", "Kiwifugl", "Kivifugl", "Kivi"],
+      "choices": ["Kiwi", "Kea", "Emu", "Takahe"],
+      "fact": "Kiwien lukter seg frem til meitemark og insekter under bakken og legger et egg som veier opptil 20 prosent av kroppsvekten."
+    },
+    {
+      "id": "fug_m7",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hva het den utryddede, ikke-flygende duefuglen som bare levde på øya Mauritius og forsvant på slutten av 1600-tallet?",
+      "answer": "Dronte",
+      "accepted": ["Dronte", "Dronten", "Dodo"],
+      "choices": ["Dronte", "Geirfugl", "Moa", "Vandredue"],
+      "fact": "Dronten manglet naturlige rovdyr på Mauritius og ble utryddet under hundre år etter at mennesker bosatte seg på øya."
+    },
+    {
+      "id": "fug_m8",
+      "tier": "medium",
+      "difficulty": 4,
+      "question": "Hva heter fagfeltet innen zoologien som studerer fugler?",
+      "answer": "Ornitologi",
+      "accepted": ["Ornitologi", "Ornitologien"],
+      "choices": ["Ornitologi", "Entomologi", "Iktyologi", "Herpetologi"],
+      "fact": "Ordet kommer fra gresk 'ornis' (fugl) og 'logos' (lære)."
+    },
+    {
+      "id": "fug_m9",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken tettbygd fink med svart hette og knallrødt bryst hos hannen er et klassisk motiv på norske julekort?",
+      "answer": "Dompap",
+      "accepted": ["Dompap", "Dompapen"],
+      "choices": ["Dompap", "Sidensvans", "Korsnebb", "Grønnfink"],
+      "fact": "Navnet 'dompap' kommer fra tysk og henspiller på de røde kappene til katolske domherrer."
+    },
+    {
+      "id": "fug_m10",
+      "tier": "medium",
+      "difficulty": 5,
+      "question": "Hvilken stor vannfugl er kjent for den elastiske hudposen under undernebbet som den bruker som håv når den fisker?",
+      "answer": "Pelikan",
+      "accepted": ["Pelikan", "Pelikaner", "Pelikanen"],
+      "choices": ["Pelikan", "Skarv", "Måke", "Sule"],
+      "fact": "Nebbet til en pelikan kan romme over ti liter vann på én gang – ofte mer enn selve magesekken."
+    },
+    {
+      "id": "fug_h1",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hva heter det unike lydorganet nederst i luftrøret som gjør at fugler kan synge – og noen ganger lage to toner samtidig?",
+      "answer": "Syrinx",
+      "accepted": ["Syrinx", "Syringen"],
+      "choices": ["Syrinx", "Larynx", "Trachea", "Glottis"],
+      "fact": "Fordi syrinx ligger ved forgreningen til begge lungene, kan enkelte sangfugler styre høyre og venstre side uavhengig."
+    },
+    {
+      "id": "fug_h2",
+      "tier": "hard",
+      "difficulty": 1,
+      "question": "Hva heter det berømte fossilet fra juratiden som kombinerer dinosaurtrekk som tenner og beinete hale med fuglefjær?",
+      "answer": "Archaeopteryx",
+      "accepted": ["Archaeopteryx", "Urfugl", "Urfuglen"],
+      "choices": ["Archaeopteryx", "Pteranodon", "Velociraptor", "Microraptor"],
+      "fact": "Fossilet ble funnet i kalkstein i Bayern i 1861, bare to år etter at Darwin ga ut 'Artenes opprinnelse'."
+    },
+    {
+      "id": "fug_h3",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken vadefugl holder rekorden for lengste dokumenterte non-stop flyging uten å lande – over 13 000 km fra Alaska til Tasmania?",
+      "answer": "Lappspove",
+      "accepted": ["Lappspove", "Lappspoven"],
+      "choices": ["Lappspove", "Polarsnipe", "Sandløper", "Steinvender"],
+      "fact": "Før den lange turen over Stillehavet reduserer lappspoven størrelsen på fordøyelsesorganene for å spare vekt og gjøre plass til fettreserver."
+    },
+    {
+      "id": "fug_h4",
+      "tier": "hard",
+      "difficulty": 2,
+      "question": "Hvilken søramerikansk fugl er berømt for at ungene har klør på vingene som de bruker til å klatre i trær?",
+      "answer": "Hoatzin",
+      "accepted": ["Hoatzin", "Hoatsin"],
+      "choices": ["Hoatzin", "Turako", "Kagu", "Løvhyttefugl"],
+      "fact": "Hoatzinen er også en av svært få fugler som gjærer blader i en forstørret kro, litt som en ku."
+    },
+    {
+      "id": "fug_h5",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken stor fjellgribb slipper bein og skilpadder fra stor høyde ned på stein for å knuse dem og spise margen?",
+      "answer": "Lammegribb",
+      "accepted": ["Lammegribb", "Lammegribben", "Skjeggribb"],
+      "choices": ["Lammegribb", "Gåsegribb", "Munkegribb", "Åtselgribb"],
+      "fact": "Lammegribbens magesyre er så sterk at den kan fordøye store beinbiter uten problemer."
+    },
+    {
+      "id": "fug_h6",
+      "tier": "hard",
+      "difficulty": 3,
+      "question": "Hvilken langbeint, landlevende rovfugl fra Afrika jakter slanger ved å trampe dem i hjel med føttene?",
+      "answer": "Sekretærfugl",
+      "accepted": ["Sekretærfugl", "Sekretærfuglen"],
+      "choices": ["Sekretærfugl", "Seriema", "Trane", "Marabustork"],
+      "fact": "Et spark fra en sekretærfugl kan ha en kraft på flere ganger fuglens egen kroppsvekt på under 15 millisekunder."
+    },
+    {
+      "id": "fug_h7",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hva heter Europas største ugleart, kjent for sine tydelige fjærtuster («ører») og dype «u-hu»-rop?",
+      "answer": "Hubro",
+      "accepted": ["Hubro", "Hubroen"],
+      "choices": ["Hubro", "Lappugle", "Snøugle", "Kattugle"],
+      "fact": "Hubroen er totalfredet i Norge og kan ta så store byttedyr som hare, rev og andre rovfugler."
+    },
+    {
+      "id": "fug_h8",
+      "tier": "hard",
+      "difficulty": 4,
+      "question": "Hva kalles fettkjertelen ved halerota som de fleste fugler henter olje fra for å impregnere fjærdrakten?",
+      "answer": "Gumpkjertel",
+      "accepted": ["Gumpkjertel", "Gumpkjertelen", "Uropygialkjertel", "Uropygialkjertelen"],
+      "choices": ["Gumpkjertel", "Tårekjertel", "Saltkjertel", "Kro"],
+      "fact": "Vannfugler har særlig velutviklet gumpkjertel slik at fjærene holder seg tørre og isolerende i kaldt vann."
+    },
+    {
+      "id": "fug_h9",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hva kalles den utstikkende kammen på fuglenes brystbein der de kraftige flygemusklene er festet?",
+      "answer": "Brystbeinskjøl",
+      "accepted": ["Brystbeinskjøl", "Brystbeinskjølen", "Brystkjøl", "Carina"],
+      "choices": ["Brystbeinskjøl", "Kragebein", "Ribbebue", "Pygostyl"],
+      "fact": "Ikke-flygende løpefugler som struts og emu mangler brystbeinskjøl og har et helt flatt brystbein."
+    },
+    {
+      "id": "fug_h10",
+      "tier": "hard",
+      "difficulty": 5,
+      "question": "Hvilken australsk spurvefugl er kjent for sine lange halefjær og evne til å herme nesten perfekt etter både andre fugler, motorsager og kameralukkere?",
+      "answer": "Lyrefugl",
+      "accepted": ["Lyrefugl", "Lyrefuglen", "Lyrebird", "Praktlyrefugl"],
+      "choices": ["Lyrefugl", "Paradisfugl", "Løvhyttefugl", "Spottefugl"],
+      "fact": "Hannens halefjær danner formen av et antikt strengeinstrument – lyre – når den spiller under paringsdansen."
+    }
+  ]
+}
