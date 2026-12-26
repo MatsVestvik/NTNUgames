@@ -95,6 +95,12 @@
     sportBowlLastGamma: 0,
     sportBowlHoldStartAt: 0,
     sportHud: null,
+    phonePitch: 0,
+    phoneRoll: 0,
+    phoneYaw: 0,
+    motionEnergy: 0,
+    swingArm: 0,
+    yawBaseAlpha: null,
   };
 
   const el = {
@@ -1472,7 +1478,21 @@
   }
 
   function onSportOrient(e) {
-    if (e.gamma != null) app.sportBowlLastGamma = Number(e.gamma) || 0;
+    if (e.gamma != null) {
+      app.sportBowlLastGamma = Number(e.gamma) || 0;
+      app.phoneRoll = Math.max(-1, Math.min(1, Number(e.gamma) / 50));
+    }
+    if (e.beta != null) {
+      app.phonePitch = Math.max(-1, Math.min(1, (Number(e.beta) - 45) / 55));
+    }
+    if (e.alpha != null) {
+      const a = Number(e.alpha) || 0;
+      if (app.yawBaseAlpha === null) app.yawBaseAlpha = a;
+      let diff = ((a - app.yawBaseAlpha + 540) % 360) - 180;
+      app.yawBaseAlpha = (app.yawBaseAlpha + diff * 0.015 + 360) % 360;
+      diff = ((a - app.yawBaseAlpha + 540) % 360) - 180;
+      app.phoneYaw = Math.max(-1, Math.min(1, -diff / 55));
+    }
   }
 
   function onSportMotion(e) {
@@ -1489,6 +1509,10 @@
     const rBeta = Number(rot?.beta || 0);
     const rGamma = Number(rot?.gamma || 0);
     const rotMag = Math.hypot(rAlpha, rBeta, rGamma);
+    const liveEnergy = Math.max(0, Math.min(1, Math.max(linMag / 16, rotMag / 340)));
+    if (liveEnergy > app.motionEnergy) app.motionEnergy = liveEnergy;
+    const liveArm = Math.max(-1, Math.min(1, (ay / 14) + (rBeta / 240)));
+    app.swingArm = app.swingArm * 0.45 + liveArm * 0.55;
 
     if (app.sportMode === "bowling" && app.sportBowlingHold) {
       if (linMag > app.sportBowlPeakAccel) app.sportBowlPeakAccel = linMag;
@@ -1628,8 +1652,15 @@
           swingSpin: Number(app.sportSwingSpin.toFixed(3)),
           swingDir: Number(app.sportSwingDir.toFixed(3)),
           swingType: app.sportSwingType,
+          phonePitch: Number(app.phonePitch.toFixed(3)),
+          phoneRoll: Number(app.phoneRoll.toFixed(3)),
+          phoneYaw: Number(app.phoneYaw.toFixed(3)),
+          motionEnergy: Number(app.motionEnergy.toFixed(3)),
+          swingArm: Number(app.swingArm.toFixed(3)),
         }),
       });
+      app.motionEnergy *= 0.84;
+      app.swingArm *= 0.78;
       const data = await resp.json().catch(() => ({}));
       if (data && data.ok && data.hud) {
         updateSportHudUi(data.hud);
@@ -1753,6 +1784,10 @@
         pad.addEventListener("pointermove", (e) => {
           if (ptr !== e.pointerId) return;
           midX = midX * 0.7 + e.clientX * 0.3;
+          app.phoneRoll = Math.max(-1, Math.min(1, (e.clientX - startX) / 110));
+          app.phonePitch = Math.max(-1, Math.min(1, (e.clientY - startY) / 120));
+          app.motionEnergy = Math.max(app.motionEnergy, Math.min(1, Math.hypot(e.clientX - startX, e.clientY - startY) / 130));
+          app.swingArm = Math.max(-1, Math.min(1, (startY - e.clientY) / 120));
         });
         const endBowl = (e) => {
           if (ptr !== e.pointerId) return;
@@ -1828,6 +1863,15 @@
           sat = performance.now();
           try { pad.setPointerCapture(e.pointerId); } catch (_) {}
           pad.classList.add("is-holding");
+        });
+        pad.addEventListener("pointermove", (e) => {
+          if (ptr !== e.pointerId) return;
+          const dx = e.clientX - sx;
+          const dy = sy - e.clientY;
+          app.phoneRoll = Math.max(-1, Math.min(1, dx / 110));
+          app.phonePitch = Math.max(-1, Math.min(1, dy / 110));
+          app.motionEnergy = Math.max(app.motionEnergy, Math.min(1, Math.hypot(dx, dy) / 120));
+          app.swingArm = Math.max(-1, Math.min(1, dy / 110));
         });
         const endT = (e) => {
           if (ptr !== e.pointerId) return;

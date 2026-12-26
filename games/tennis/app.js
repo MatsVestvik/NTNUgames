@@ -9,8 +9,12 @@
   // ---------------------------------------------------------------------------
   // CONSTANTS & COURT GEOMETRY (METERS)
   // ---------------------------------------------------------------------------
-  const CANVAS_W = 1280;
-  const CANVAS_H = 720;
+  let viewW = 1280;
+  let viewH = 720;
+  let dpr = 1;
+  let fov = 980;
+  let projCx = 640;
+  let projCy = 345;
 
   const HALF_W_DOUBLES = 5.485;
   const HALF_W_SINGLES = 4.115;
@@ -31,9 +35,6 @@
   const CAM_PITCH = 0.295;
   const COS_P = Math.cos(CAM_PITCH);
   const SIN_P = Math.sin(CAM_PITCH);
-  const FOV = 980;
-  const PROJ_CX = CANVAS_W * 0.5;
-  const PROJ_CY = 345;
 
   const POINT_LABELS = ["0", "15", "30", "40"];
 
@@ -82,6 +83,13 @@
     iconSoundOn: document.getElementById("iconSoundOn"),
     iconSoundOff: document.getElementById("iconSoundOff"),
     soundToggleLabel: document.getElementById("soundToggleLabel"),
+    btnGameSettings: document.getElementById("btnGameSettings"),
+    gameSettingsPopover: document.getElementById("gameSettingsPopover"),
+    btnToggleHints: document.getElementById("btnToggleHints"),
+    hintsLabel: document.getElementById("hintsLabel"),
+    btnSettingsRematch: document.getElementById("btnSettingsRematch"),
+    tnControlsHint: document.getElementById("tnControlsHint"),
+    backToLobbyLabel: document.getElementById("backToLobbyLabel"),
     btnBackToLobby: document.getElementById("btnBackToLobby"),
     canvas: document.getElementById("tennisCanvas"),
     tennisCallout: document.getElementById("tennisCallout"),
@@ -149,6 +157,8 @@
     pairingTargetId: null,
     lastSeqByPlayer: new Map(), // playerId -> last consumed swingSeq
     controllerActiveByPlayer: new Map(),
+    phoneLiveByPlayer: new Map(), // playerId -> { connected, pitch, roll, yaw, energy, swingArm, tPitch, tRoll, tYaw, tEnergy, tSwingArm }
+    netRipple: 0,
     statePollTimer: null,
     ctrlPollTimer: null,
     ctrlInFlight: false,
@@ -367,18 +377,31 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 3D PERSPECTIVE PROJECTION
+  // 3D PERSPECTIVE PROJECTION & HIDPI FULLSCREEN RESIZE
   // ---------------------------------------------------------------------------
+  function resizeCanvas() {
+    if (!el.canvas) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = Math.max(320, window.innerWidth || 1280);
+    viewH = Math.max(240, window.innerHeight || 720);
+    el.canvas.width = Math.round(viewW * dpr);
+    el.canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    projCx = viewW * 0.5;
+    projCy = viewH * 0.47;
+    fov = Math.min(viewW * 0.78, viewH * 1.42);
+  }
+
   function project(wx, wy, wz) {
     const dx = wx - CAM_X;
     const dy = wy - CAM_Y;
     const dz = CAM_Z - wz;
     const ry = dy * COS_P + dz * SIN_P;
     const rz = Math.max(0.5, dz * COS_P - dy * SIN_P);
-    const scale = FOV / rz;
+    const scale = fov / rz;
     return {
-      x: PROJ_CX + dx * scale,
-      y: PROJ_CY - ry * scale,
+      x: projCx + dx * scale,
+      y: projCy - ry * scale,
       scale,
       rz,
     };
@@ -1062,6 +1085,7 @@
       if (Math.abs(xCross) <= HALF_W_DOUBLES + 0.5 && yCross < netH + BALL_RADIUS * 0.55) {
         match.netHitThisShot = true;
         playNetSound();
+        state.netRipple = 1.0;
         // Slight net deflection
         if (yCross > netH - 0.14 && Math.random() < 0.35) {
           // Clips tape and tumbles over!
@@ -1136,6 +1160,19 @@
     const diff = DIFF_CFG[state.botDifficulty] || DIFF_CFG.medium;
     const hw = courtHalfWidth();
     const b = match.ball;
+    if (state.netRipple > 0) state.netRipple = Math.max(0, state.netRipple - dt * 2.8);
+
+    // Smoothly interpolate live phone motion telemetry for every human player
+    const lerpK = Math.min(1, dt * 15);
+    for (const pl of state.phoneLiveByPlayer.values()) {
+      pl.pitch += (pl.tPitch - pl.pitch) * lerpK;
+      pl.roll += (pl.tRoll - pl.roll) * lerpK;
+      pl.yaw += (pl.tYaw - pl.yaw) * lerpK;
+      pl.energy += (pl.tEnergy - pl.energy) * Math.min(1, dt * 17);
+      pl.swingArm += (pl.tSwingArm - pl.swingArm) * lerpK;
+      pl.tEnergy *= Math.pow(0.91, dt * 60);
+      pl.tSwingArm *= Math.pow(0.89, dt * 60);
+    }
 
     for (const a of match.actors) {
       if (a.swingTimer > 0) a.swingTimer = Math.max(0, a.swingTimer - dt);
@@ -1283,113 +1320,156 @@
     }
     for (const c of match.ambientClouds) {
       c.x += c.spd * dt;
-      if (c.x > CANVAS_W + 140) c.x = -140;
+      if (c.x > viewW + 160) c.x = -160;
     }
   }
 
   // ---------------------------------------------------------------------------
-  // RENDERING: RESORT TENNIS COURT (1280×720)
+  // RENDERING: FULLSCREEN RESORT TENNIS STADIUM
   // ---------------------------------------------------------------------------
   function drawSkyAndResort() {
-    // 1. Sky gradient
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, 220);
-    skyGrad.addColorStop(0, "#0284c7");
-    skyGrad.addColorStop(0.55, "#38bdf8");
-    skyGrad.addColorStop(1, "#bae6fd");
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, CANVAS_W, 225);
+    const t = match.simTime;
+    const seaTop = viewH * 0.19;
+    const apronTop = viewH * 0.285;
 
-    // Warm sun glow
-    const sunGrad = ctx.createRadialGradient(1080, 62, 12, 1080, 62, 180);
-    sunGrad.addColorStop(0, "rgba(254, 249, 195, 0.96)");
-    sunGrad.addColorStop(0.22, "rgba(253, 224, 71, 0.55)");
+    // 1. Sky gradient
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, apronTop + 10);
+    skyGrad.addColorStop(0, "#0284c7");
+    skyGrad.addColorStop(0.5, "#38bdf8");
+    skyGrad.addColorStop(0.88, "#bae6fd");
+    skyGrad.addColorStop(1, "#fef3c7");
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, viewW, apronTop + 14);
+
+    // Warm sun + subtle rotating god-rays
+    const sunX = viewW * 0.82;
+    const sunY = viewH * 0.095;
+    ctx.save();
+    ctx.translate(sunX, sunY);
+    ctx.rotate(t * 0.045);
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = "rgba(254, 249, 195, 0.09)";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-18, -viewW * 0.3);
+      ctx.lineTo(18, -viewW * 0.3);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const sunR = Math.max(140, viewH * 0.24);
+    const sunGrad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, sunR);
+    sunGrad.addColorStop(0, "rgba(255, 253, 214, 0.98)");
+    sunGrad.addColorStop(0.24, "rgba(253, 224, 71, 0.5)");
     sunGrad.addColorStop(1, "rgba(253, 224, 71, 0)");
     ctx.fillStyle = sunGrad;
     ctx.beginPath();
-    ctx.arc(1080, 62, 180, 0, Math.PI * 2);
+    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
     ctx.fill();
 
-    // Soft clouds
-    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    // Volumetric soft clouds
+    ctx.fillStyle = "rgba(255,255,255,0.78)";
     for (const c of match.ambientClouds) {
+      const cy = c.y * (viewH / 720);
       ctx.beginPath();
-      ctx.ellipse(c.x, c.y, 52 * c.s, 17 * c.s, 0, 0, Math.PI * 2);
-      ctx.ellipse(c.x - 28 * c.s, c.y + 6 * c.s, 30 * c.s, 13 * c.s, 0, 0, Math.PI * 2);
-      ctx.ellipse(c.x + 30 * c.s, c.y + 6 * c.s, 32 * c.s, 12 * c.s, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.x, cy, 52 * c.s, 17 * c.s, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.x - 28 * c.s, cy + 6 * c.s, 30 * c.s, 13 * c.s, 0, 0, Math.PI * 2);
+      ctx.ellipse(c.x + 30 * c.s, cy + 6 * c.s, 32 * c.s, 12 * c.s, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // 2. Tropical ocean strip
-    const seaGrad = ctx.createLinearGradient(0, 148, 0, 225);
+    const seaGrad = ctx.createLinearGradient(0, seaTop, 0, apronTop + 14);
     seaGrad.addColorStop(0, "#0369a1");
-    seaGrad.addColorStop(0.5, "#0ea5e9");
+    seaGrad.addColorStop(0.5, "#06b6d4");
     seaGrad.addColorStop(1, "#0d9488");
     ctx.fillStyle = seaGrad;
-    ctx.fillRect(0, 148, CANVAS_W, 82);
+    ctx.fillRect(0, seaTop, viewW, apronTop - seaTop + 16);
 
-    // Distant resort island hills
+    // Layered volcanic resort island hills
     ctx.fillStyle = "#047857";
     ctx.beginPath();
-    ctx.moveTo(0, 152);
-    ctx.quadraticCurveTo(150, 118, 320, 146);
-    ctx.quadraticCurveTo(460, 128, 600, 152);
-    ctx.lineTo(0, 152);
+    ctx.moveTo(0, seaTop + 10);
+    ctx.quadraticCurveTo(viewW * 0.12, seaTop - 42, viewW * 0.28, seaTop + 6);
+    ctx.quadraticCurveTo(viewW * 0.4, seaTop - 24, viewW * 0.52, seaTop + 10);
+    ctx.lineTo(0, seaTop + 10);
     ctx.fill();
 
     ctx.fillStyle = "#059669";
     ctx.beginPath();
-    ctx.moveTo(760, 152);
-    ctx.quadraticCurveTo(920, 122, 1080, 146);
-    ctx.quadraticCurveTo(1190, 130, 1280, 150);
-    ctx.lineTo(1280, 152);
+    ctx.moveTo(viewW * 0.58, seaTop + 10);
+    ctx.quadraticCurveTo(viewW * 0.72, seaTop - 48, viewW * 0.86, seaTop + 4);
+    ctx.quadraticCurveTo(viewW * 0.94, seaTop - 22, viewW, seaTop + 8);
+    ctx.lineTo(viewW, seaTop + 10);
     ctx.fill();
 
-    // Animated water sparkles
-    ctx.fillStyle = "rgba(255,255,255,0.42)";
-    for (let i = 0; i < 18; i++) {
-      const wx = ((i * 97 + match.simTime * (12 + (i % 4) * 5)) % (CANVAS_W + 40)) - 20;
-      const wy = 158 + (i % 5) * 9;
+    // Animated water sparkles + sailboats
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    for (let i = 0; i < 22; i++) {
+      const wx = ((i * 97 + t * (12 + (i % 4) * 5)) % (viewW + 40)) - 20;
+      const wy = seaTop + 8 + (i % 5) * 9;
       ctx.fillRect(wx, wy, 22 + (i % 3) * 10, 2);
+    }
+    for (const sb of [{ x0: 0.26, spd: 5.5, sc: 1 }, { x0: 0.68, spd: -4.2, sc: 0.82 }]) {
+      const sx = ((viewW * sb.x0 + t * sb.spd) % viewW + viewW) % viewW;
+      const sy = seaTop + 18 + Math.sin(t * 1.9 + sb.x0 * 10) * 1.5;
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx, sy - 15 * sb.sc);
+      ctx.lineTo(sx + 9 * sb.sc, sy - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#7c2d12";
+      ctx.fillRect(sx - 5 * sb.sc, sy, 14 * sb.sc, 3 * sb.sc);
     }
 
     // 3. Resort coastal apron (vivid emerald)
-    const apronGrad = ctx.createLinearGradient(0, 210, 0, CANVAS_H);
-    apronGrad.addColorStop(0, "#059669");
-    apronGrad.addColorStop(0.45, "#10b981");
-    apronGrad.addColorStop(1, "#047857");
+    const apronGrad = ctx.createLinearGradient(0, apronTop, 0, viewH);
+    apronGrad.addColorStop(0, "#047857");
+    apronGrad.addColorStop(0.38, "#10b981");
+    apronGrad.addColorStop(1, "#065f46");
     ctx.fillStyle = apronGrad;
-    ctx.fillRect(0, 210, CANVAS_W, CANVAS_H - 210);
+    ctx.fillRect(0, apronTop, viewW, viewH - apronTop);
 
-    // Subtle stadium low back wall & white railing behind far baseline
+    // Subtle stadium low back wall & RESORT OPEN perimeter banner
     const wl = project(-13.5, 0, -HALF_L - 4.2);
-    const wr = project(13.5, 0, -HALF_L - 4.2);
     const wt = project(-13.5, 1.35, -HALF_L - 4.2);
     ctx.fillStyle = "#0c4a6e";
-    ctx.fillRect(0, wt.y, CANVAS_W, wl.y - wt.y + 4);
-    // Resort banner stripe
+    ctx.fillRect(0, wt.y, viewW, wl.y - wt.y + 6);
     ctx.fillStyle = "#0284c7";
-    ctx.fillRect(0, wt.y + 4, CANVAS_W, 8);
+    ctx.fillRect(0, wt.y + 4, viewW, 12);
     ctx.fillStyle = "#f8fafc";
-    ctx.fillRect(0, wt.y - 3, CANVAS_W, 4);
+    ctx.fillRect(0, wt.y - 3, viewW, 4);
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = '800 10px "JetBrains Mono", monospace';
+    ctx.textAlign = "center";
+    for (let bx = 120; bx < viewW; bx += 320) {
+      ctx.fillText("RESORT OPEN", bx, wt.y + 13);
+    }
 
-    // Spectator silhouettes swaying gently
-    for (let i = 0; i < 28; i++) {
-      const sx = 24 + i * 45 + (i % 2) * 8;
-      const bob = Math.sin(match.simTime * 3.1 + i * 1.3) * 1.8;
-      const shirt = i % 3 === 0 ? "#38bdf8" : i % 3 === 1 ? "#fef08a" : "#fb7185";
+    // Spectator silhouettes swaying gently (cheering louder after points!)
+    const cheerBoost = match.phase === "point_over" ? 3.5 : 1.0;
+    const crowdCount = Math.ceil(viewW / 40);
+    for (let i = 0; i < crowdCount; i++) {
+      const sx = 18 + i * 40 + (i % 2) * 6;
+      const bob = Math.abs(Math.sin(t * (2.6 + cheerBoost * 1.4) + i * 1.3)) * (2.2 * cheerBoost);
+      const shirt = i % 4 === 0 ? "#38bdf8" : i % 4 === 1 ? "#fef08a" : i % 4 === 2 ? "#fb7185" : "#a7f3d0";
       ctx.fillStyle = shirt;
       ctx.beginPath();
-      ctx.roundRect(sx - 6, wt.y - 12 + bob, 12, 10, 3);
+      ctx.roundRect(sx - 6, wt.y - 12 - bob, 12, 10, 3);
       ctx.fill();
       ctx.fillStyle = "#fde68a";
       ctx.beginPath();
-      ctx.arc(sx, wt.y - 16 + bob, 4.2, 0, Math.PI * 2);
+      ctx.arc(sx, wt.y - 16 - bob, 4.2, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Palm silhouettes framing top-left and top-right corners
-    drawPalmFrond(0, 240, 1, -0.35);
-    drawPalmFrond(CANVAS_W, 240, -1, -0.35);
+    // Palm silhouettes framing left and right corners
+    drawPalmFrond(0, apronTop + 34, 1, -0.35);
+    drawPalmFrond(viewW, apronTop + 34, -1, -0.35);
   }
 
   function drawPalmFrond(ox, oy, dir, angle) {
@@ -1567,10 +1647,11 @@
       ctx.stroke();
     }
 
-    // Crisp white top tape
+    // Crisp white top tape (ripples on net hits!)
+    const rippleY = state.netRipple > 0 ? Math.sin(match.simTime * 42) * state.netRipple * 8 : 0;
     ctx.beginPath();
     ctx.moveTo(tl.x, tl.y);
-    ctx.quadraticCurveTo(tc.x, tc.y, tr.x, tr.y);
+    ctx.quadraticCurveTo(tc.x, tc.y + rippleY, tr.x, tr.y);
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 5;
     ctx.stroke();
@@ -1681,7 +1762,10 @@
     ctx.fillStyle = "rgba(255,255,255,0.45)";
     ctx.fillRect(-12 * s, -47 * s - bob, 24 * s, 4 * s);
 
-    // Racket & arm swing animation
+    // Racket & arm swing animation (reflects LIVE phone movement between swings!)
+    const pl = !a.isBot ? state.phoneLiveByPlayer.get(a.id) : null;
+    const liveSide = pl && pl.connected ? (pl.roll * 0.7 + pl.yaw * 0.5) : 0;
+    const dynSide = pl && pl.connected && Math.abs(liveSide) > 0.12 ? (liveSide < 0 ? -1 : 1) : a.swingSide;
     let armAngle = isNear ? -0.55 : 0.45;
     if (a.swingTimer > 0) {
       const t = 1 - a.swingTimer / a.swingDur;
@@ -1692,30 +1776,44 @@
       } else {
         armAngle = a.swingSide * (-1.35 + t * 2.9);
       }
+    } else if (pl && pl.connected) {
+      // Live 1:1 racket follow from continuous phone pitch / roll / swing velocity
+      armAngle = (isNear ? -0.5 : 0.4) + (pl.roll * 0.95) - (pl.pitch * 0.75) + (pl.swingArm * 0.45);
     }
     ctx.save();
-    ctx.translate(12 * s * a.swingSide, -45 * s - bob);
+    ctx.translate(12 * s * dynSide, -45 * s - bob);
     ctx.rotate(armAngle);
     // Arm
     ctx.strokeStyle = "#fde68a";
     ctx.lineWidth = Math.max(2, 5 * s);
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(18 * s * a.swingSide, -4 * s);
+    ctx.lineTo(18 * s * dynSide, -4 * s);
     ctx.stroke();
     // Racket handle
     ctx.strokeStyle = "#0f172a";
     ctx.lineWidth = Math.max(1.8, 3.6 * s);
     ctx.beginPath();
-    ctx.moveTo(18 * s * a.swingSide, -4 * s);
-    ctx.lineTo(31 * s * a.swingSide, -16 * s);
+    ctx.moveTo(18 * s * dynSide, -4 * s);
+    ctx.lineTo(31 * s * dynSide, -16 * s);
     ctx.stroke();
     // Racket head
-    ctx.translate(36 * s * a.swingSide, -22 * s);
-    ctx.rotate(a.swingSide * 0.5);
-    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.translate(36 * s * dynSide, -22 * s);
+    ctx.rotate(dynSide * 0.5 + (pl && pl.connected ? pl.roll * 0.35 : 0));
+    // Luminous live swing swoosh arc when phone is moving
+    if (pl && pl.connected && pl.energy > 0.14) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(190, 242, 100, ${Math.min(0.8, pl.energy * 0.9)})`;
+      ctx.lineWidth = Math.max(2, 6 * s * pl.energy);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, 0, 18 * s, -1.1, 0.9);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = pl && pl.connected && pl.energy > 0.2 ? "rgba(190,242,100,0.42)" : "rgba(255,255,255,0.28)";
     ctx.strokeStyle = a.team === "A" ? "#38bdf8" : "#fb7185";
-    ctx.lineWidth = Math.max(1.8, 3.2 * s);
+    ctx.lineWidth = Math.max(1.8, 3.4 * s);
     ctx.beginPath();
     ctx.ellipse(0, 0, 9.5 * s, 12.5 * s, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -1864,6 +1962,70 @@
     }
   }
 
+  function drawPhoneRacketWidgets() {
+    const active = match.actors.filter((a) => {
+      if (a.isBot) return false;
+      const pl = state.phoneLiveByPlayer.get(a.id);
+      return pl && pl.connected;
+    });
+    if (!active.length) return;
+    const w = 118;
+    const h = 88;
+    const gap = 10;
+    const pad = 16;
+    active.forEach((a, idx) => {
+      const pl = state.phoneLiveByPlayer.get(a.id);
+      const x = a.team === "B" ? viewW - w - pad - Math.floor(idx / 2) * (w + gap) : pad + idx * (w + gap);
+      const y = viewH - h - pad;
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.64)";
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 14);
+      ctx.fill();
+      ctx.strokeStyle = a.team === "A" ? "rgba(56, 189, 248, 0.72)" : "rgba(251, 113, 133, 0.72)";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = '800 10px "JetBrains Mono", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText(String(a.name || "Spiller").slice(0, 12).toUpperCase(), x + w * 0.5, y + 15);
+
+      // Live-tilting mini racket mirroring phone orientation
+      ctx.save();
+      ctx.translate(x + w * 0.5, y + 50 + pl.pitch * 6);
+      ctx.rotate(pl.roll * 0.9 + pl.swingArm * 0.35);
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 16);
+      ctx.lineTo(0, 2);
+      ctx.stroke();
+      ctx.fillStyle = pl.energy > 0.2 ? "rgba(190,242,100,0.45)" : "rgba(255,255,255,0.22)";
+      ctx.strokeStyle = a.team === "A" ? "#38bdf8" : "#fb7185";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(0, -8, 10, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Swing energy bar
+      const bx = x + 12;
+      const by = y + h - 13;
+      const bw = w - 24;
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, 5, 2.5);
+      ctx.fill();
+      ctx.fillStyle = pl.energy > 0.6 ? "#facc15" : "#a3e635";
+      ctx.beginPath();
+      ctx.roundRect(bx, by, Math.max(4, bw * Math.min(1, pl.energy)), 5, 2.5);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
   function render() {
     ctx.save();
     if (match.shake > 0.2) {
@@ -1895,6 +2057,7 @@
     if (match.ball.z >= 0) drawBall();
 
     drawSparks();
+    drawPhoneRacketWidgets();
     ctx.restore();
   }
 
@@ -1942,6 +2105,7 @@
     el.viewLobby.classList.toggle("hidden", viewName !== "lobby");
     el.viewGame.classList.toggle("hidden", viewName !== "game");
     el.viewFinish.classList.toggle("hidden", viewName !== "finish");
+    if (viewName === "game") resizeCanvas();
   }
 
   function escapeHtml(str) {
@@ -2176,9 +2340,22 @@
       if (resp.ok) {
         const data = await resp.json();
         const controllers = data && data.controllers ? data.controllers : {};
+        for (const pl of state.phoneLiveByPlayer.values()) pl.connected = false;
         for (const [pid, info] of Object.entries(controllers)) {
           if (!info || !info.input) continue;
           const inp = info.input;
+          let pl = state.phoneLiveByPlayer.get(pid);
+          if (!pl) {
+            pl = { connected: true, pitch: 0, roll: 0, yaw: 0, energy: 0, swingArm: 0, tPitch: 0, tRoll: 0, tYaw: 0, tEnergy: 0, tSwingArm: 0 };
+            state.phoneLiveByPlayer.set(pid, pl);
+          }
+          pl.connected = Boolean(info.connected);
+          pl.tPitch = Number(inp.phonePitch || 0);
+          pl.tRoll = Number(inp.phoneRoll || 0);
+          pl.tYaw = Number(inp.phoneYaw || 0);
+          pl.tEnergy = Math.max(pl.tEnergy, Number(inp.motionEnergy || 0));
+          pl.tSwingArm = Number(inp.swingArm || 0);
+
           const seq = Number(inp.swingSeq || 0);
           if (!state.lastSeqByPlayer.has(pid)) {
             // Initialize baseline so stale pre-game swings don't trigger immediately
@@ -2329,8 +2506,8 @@
         el.btnFinishLounge.textContent = "Tilbake til Living Room";
         el.btnFinishLounge.addEventListener("click", returnToLivingRoom);
       }
-      if (el.btnBackToLobby) {
-        el.btnBackToLobby.textContent = "Living Room";
+      if (el.backToLobbyLabel) {
+        el.backToLobbyLabel.textContent = "Tilbake til Living Room";
       }
     } else {
       const leaveOpts = {
@@ -2444,8 +2621,48 @@
       state.muted = !state.muted;
       el.iconSoundOn.classList.toggle("hidden", state.muted);
       el.iconSoundOff.classList.toggle("hidden", !state.muted);
-      el.soundToggleLabel.textContent = state.muted ? "Stille" : "Lyd";
+      el.soundToggleLabel.textContent = state.muted ? "Lyd: Av" : "Lyd: På";
     });
+
+    // Settings gear popover
+    const closeSettings = () => {
+      el.gameSettingsPopover?.classList.add("hidden");
+      el.btnGameSettings?.setAttribute("aria-expanded", "false");
+    };
+    el.btnGameSettings?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = el.gameSettingsPopover?.classList.contains("hidden");
+      el.gameSettingsPopover?.classList.toggle("hidden", !willOpen);
+      el.btnGameSettings?.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+    document.addEventListener("click", (e) => {
+      if (!el.gameSettingsPopover || el.gameSettingsPopover.classList.contains("hidden")) return;
+      if (!el.gameSettingsPopover.contains(e.target) && !el.btnGameSettings?.contains(e.target)) {
+        closeSettings();
+      }
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSettings();
+    });
+    el.btnToggleHints?.addEventListener("click", () => {
+      const hidden = el.tnControlsHint?.classList.toggle("hidden");
+      if (el.hintsLabel) el.hintsLabel.textContent = hidden ? "Tastaturtips: Av" : "Tastaturtips: På";
+    });
+    el.btnSettingsRematch?.addEventListener("click", async () => {
+      closeSettings();
+      ensureAudio();
+      try {
+        const res = await postJson("/api/tennis/rematch", {
+          roomCode: state.roomCode,
+          playerId: state.playerId,
+        });
+        if (res && res.state) {
+          state.lastSyncedScoreKey = "";
+          applyServerState(res.state);
+        }
+      } catch (_) {}
+    });
+    window.addEventListener("resize", resizeCanvas);
 
     // Click/tap canvas to swing for Team A
     el.canvas.addEventListener("pointerdown", () => {
@@ -2562,6 +2779,7 @@
       console.error("Resort Tennis init error:", err);
     }
 
+    resizeCanvas();
     bindEvents();
     state.statePollTimer = setInterval(pollState, 900);
     render();

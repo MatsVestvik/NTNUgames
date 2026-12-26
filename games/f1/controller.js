@@ -65,6 +65,13 @@
     bowlHoldStartY: 0,
     bowlHoldStartX: 0,
     bowlHoldMidX: 0,
+    // Live continuous phone motion telemetry
+    phonePitch: 0,
+    phoneRoll: 0,
+    phoneYaw: 0,
+    motionEnergy: 0,
+    swingArm: 0,
+    yawBaseAlpha: null,
 
     gyroZero: 0,
     gyroReady: false,
@@ -654,7 +661,22 @@
 
   function onDeviceOrientation(e) {
     if (e.beta == null && e.gamma == null) return;
-    if (e.gamma != null) state.bowlLastGamma = Number(e.gamma) || 0;
+    if (e.gamma != null) {
+      state.bowlLastGamma = Number(e.gamma) || 0;
+      state.phoneRoll = Math.max(-1, Math.min(1, Number(e.gamma) / 50));
+    }
+    if (e.beta != null) {
+      state.phonePitch = Math.max(-1, Math.min(1, (Number(e.beta) - 45) / 55));
+    }
+    if (e.alpha != null) {
+      const a = Number(e.alpha) || 0;
+      if (state.yawBaseAlpha === null) state.yawBaseAlpha = a;
+      let diff = ((a - state.yawBaseAlpha + 540) % 360) - 180;
+      // Gently re-center yaw baseline so horizontal turns stay natural
+      state.yawBaseAlpha = (state.yawBaseAlpha + diff * 0.015 + 360) % 360;
+      diff = ((a - state.yawBaseAlpha + 540) % 360) - 180;
+      state.phoneYaw = Math.max(-1, Math.min(1, -diff / 55));
+    }
     const wasReady = state.gyroReady;
     state.gyroReady = true;
     state.gyroPermissionState = "granted";
@@ -743,6 +765,10 @@
     const rBeta = Number(rot?.beta || 0);
     const rGamma = Number(rot?.gamma || 0);
     const rotMag = Math.hypot(rAlpha, rBeta, rGamma);
+    const liveEnergy = Math.max(0, Math.min(1, Math.max(linMag / 16, rotMag / 340)));
+    if (liveEnergy > state.motionEnergy) state.motionEnergy = liveEnergy;
+    const liveArm = Math.max(-1, Math.min(1, (ay / 14) + (rBeta / 240)));
+    state.swingArm = state.swingArm * 0.45 + liveArm * 0.55;
 
     // Bowling: sample peak motion while holding the grip pad
     if (state.activeGame === "bowling" && state.bowlingHold) {
@@ -1055,8 +1081,15 @@
           swingSpin: Number(state.swingSpin.toFixed(3)),
           swingDir: Number(state.swingDir.toFixed(3)),
           swingType: state.swingType,
+          phonePitch: Number(state.phonePitch.toFixed(3)),
+          phoneRoll: Number(state.phoneRoll.toFixed(3)),
+          phoneYaw: Number(state.phoneYaw.toFixed(3)),
+          motionEnergy: Number(state.motionEnergy.toFixed(3)),
+          swingArm: Number(state.swingArm.toFixed(3)),
         }),
       });
+      state.motionEnergy *= 0.84;
+      state.swingArm *= 0.78;
       const data = await resp.json();
       if (resp.status === 401 || data.disconnected) {
         disconnectLocal();
@@ -1377,6 +1410,10 @@
     el.bowlSwingPad.addEventListener("pointermove", (e) => {
       if (bowlPtr !== e.pointerId) return;
       state.bowlHoldMidX = (state.bowlHoldMidX * 0.7) + (e.clientX * 0.3);
+      state.phoneRoll = Math.max(-1, Math.min(1, (e.clientX - state.bowlHoldStartX) / 110));
+      state.phonePitch = Math.max(-1, Math.min(1, (e.clientY - state.bowlHoldStartY) / 120));
+      state.motionEnergy = Math.max(state.motionEnergy, Math.min(1, Math.hypot(e.clientX - state.bowlHoldStartX, e.clientY - state.bowlHoldStartY) / 130));
+      state.swingArm = Math.max(-1, Math.min(1, (state.bowlHoldStartY - e.clientY) / 120));
     });
     const endBowl = (e) => {
       if (bowlPtr !== e.pointerId) return;
@@ -1420,6 +1457,15 @@
       tnStartAt = performance.now();
       try { el.tennisSwingPad.setPointerCapture(e.pointerId); } catch (_) {}
       el.tennisSwingPad.classList.add("is-holding");
+    });
+    el.tennisSwingPad.addEventListener("pointermove", (e) => {
+      if (tnPtr !== e.pointerId) return;
+      const dx = e.clientX - tnStartX;
+      const dy = tnStartY - e.clientY;
+      state.phoneRoll = Math.max(-1, Math.min(1, dx / 110));
+      state.phonePitch = Math.max(-1, Math.min(1, dy / 110));
+      state.motionEnergy = Math.max(state.motionEnergy, Math.min(1, Math.hypot(dx, dy) / 120));
+      state.swingArm = Math.max(-1, Math.min(1, dy / 110));
     });
     const endTennis = (e) => {
       if (tnPtr !== e.pointerId) return;

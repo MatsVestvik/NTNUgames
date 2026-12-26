@@ -511,6 +511,12 @@ class KartControllerHub:
             "swingSpin": 0.0,
             "swingDir": 0.0,
             "swingType": "normal",
+            # Live continuous phone motion telemetry
+            "phonePitch": 0.0,
+            "phoneRoll": 0.0,
+            "phoneYaw": 0.0,
+            "motionEnergy": 0.0,
+            "swingArm": 0.0,
         }
 
     @classmethod
@@ -729,6 +735,11 @@ class KartControllerHub:
                 bmode = str(payload.get("bowlingMode", inp.get("bowlingMode", "move")) or "move").strip().lower()
                 inp["bowlingMode"] = bmode if bmode in ("move", "angle") else "move"
                 inp["bowlingHold"] = bool(payload.get("bowlingHold", False))
+                inp["phonePitch"] = _clamp(payload.get("phonePitch", inp.get("phonePitch", 0.0)), -1.0, 1.0)
+                inp["phoneRoll"] = _clamp(payload.get("phoneRoll", inp.get("phoneRoll", 0.0)), -1.0, 1.0)
+                inp["phoneYaw"] = _clamp(payload.get("phoneYaw", inp.get("phoneYaw", 0.0)), -1.0, 1.0)
+                inp["motionEnergy"] = _clamp(payload.get("motionEnergy", inp.get("motionEnergy", 0.0)), 0.0, 1.0)
+                inp["swingArm"] = _clamp(payload.get("swingArm", inp.get("swingArm", 0.0)), -1.0, 1.0)
                 try:
                     in_swing_seq = int(payload.get("swingSeq", 0) or 0)
                 except (TypeError, ValueError):

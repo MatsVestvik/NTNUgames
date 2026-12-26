@@ -9,8 +9,9 @@
   // ---------------------------------------------------------------------------
   // CONSTANTS & LANE GEOMETRY (world meters, y = distance down lane, z = height)
   // ---------------------------------------------------------------------------
-  const CANVAS_W = 1280;
-  const CANVAS_H = 720;
+  let viewW = 1280;
+  let viewH = 720;
+  let dpr = 1;
   const LANE_HALF_W = 0.54;      // 1.08m playable maple lane width
   const GUTTER_W = 0.24;         // Each gutter width
   const TOTAL_DECK_HALF_W = LANE_HALF_W + GUTTER_W;
@@ -73,8 +74,15 @@
     bowlCalloutTitle: document.getElementById("bowlCalloutTitle"),
     bowlCalloutSub: document.getElementById("bowlCalloutSub"),
     btnToggleMute: document.getElementById("btnToggleMute"),
+    muteLabel: document.getElementById("muteLabel"),
     iconAudioOn: document.getElementById("iconAudioOn"),
     iconAudioOff: document.getElementById("iconAudioOff"),
+    btnGameSettings: document.getElementById("btnGameSettings"),
+    gameSettingsPopover: document.getElementById("gameSettingsPopover"),
+    btnToggleHints: document.getElementById("btnToggleHints"),
+    hintsLabel: document.getElementById("hintsLabel"),
+    btnSettingsRematch: document.getElementById("btnSettingsRematch"),
+    bowlLegend: document.getElementById("bowlLegend"),
     legendPhoneHint: document.getElementById("legendPhoneHint"),
     finishTitle: document.getElementById("finishTitle"),
     finishSubtitle: document.getElementById("finishSubtitle"),
@@ -147,7 +155,53 @@
     cameraShake: 0,
     rollSoundHandle: null,
     particles: [],
+    // Live interpolated phone motion telemetry for the active bowler
+    phoneLive: {
+      connected: false,
+      pitch: 0,
+      roll: 0,
+      yaw: 0,
+      energy: 0,
+      swingArm: 0,
+      hold: false,
+      targetPitch: 0,
+      targetRoll: 0,
+      targetYaw: 0,
+      targetEnergy: 0,
+      targetSwingArm: 0,
+    },
   };
+
+  function resizeCanvas() {
+    if (!el.bowlCanvas) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = Math.max(320, window.innerWidth || 1280);
+    viewH = Math.max(240, window.innerHeight || 720);
+    el.bowlCanvas.width = Math.round(viewW * dpr);
+    el.bowlCanvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const avatarImgCache = new Map();
+  function getAvatarImg(av) {
+    const key = String(av || "__default__");
+    if (avatarImgCache.has(key)) return avatarImgCache.get(key);
+    let src = "";
+    try {
+      if (window.CharacterCreator && typeof window.CharacterCreator.getAvatarImgSrc === "function") {
+        src = window.CharacterCreator.getAvatarImgSrc(av || undefined);
+      }
+    } catch (_) {
+      src = "";
+    }
+    if (!src) {
+      avatarImgCache.set(key, null);
+      return null;
+    }
+    const img = new Image();
+    img.src = src;
+    avatarImgCache.set(key, img);
+    return img;
+  }
 
   const keys = Object.create(null);
 
@@ -516,6 +570,17 @@
     // Camera shake decay
     lane.cameraShake = Math.max(0, lane.cameraShake - dt * 18);
 
+    // Smoothly interpolate live phone motion telemetry at 60fps
+    const pl = lane.phoneLive;
+    const lerpK = Math.min(1, dt * 14);
+    pl.pitch += (pl.targetPitch - pl.pitch) * lerpK;
+    pl.roll += (pl.targetRoll - pl.roll) * lerpK;
+    pl.yaw += (pl.targetYaw - pl.yaw) * lerpK;
+    pl.energy += (pl.targetEnergy - pl.energy) * Math.min(1, dt * 16);
+    pl.swingArm += (pl.targetSwingArm - pl.swingArm) * lerpK;
+    pl.targetEnergy *= Math.pow(0.92, dt * 60);
+    pl.targetSwingArm *= Math.pow(0.90, dt * 60);
+
     // Particles
     for (let i = lane.particles.length - 1; i >= 0; i--) {
       const pt = lane.particles[i];
@@ -541,6 +606,11 @@
 
       if (keys.KeyQ) lane.aimSpin -= 1.8 * dt;
       if (keys.KeyE) lane.aimSpin += 1.8 * dt;
+      if (pl.connected && !keys.KeyQ && !keys.KeyE) {
+        // Twisting phone left/right visibly bends the live hook trajectory!
+        const targetSpin = Math.max(-1, Math.min(1, pl.roll * 1.15));
+        lane.aimSpin += (targetSpin - lane.aimSpin) * Math.min(1, dt * 7.5);
+      }
       lane.aimSpin = Math.max(-1.0, Math.min(1.0, lane.aimSpin));
 
       if (lane.charging) {
@@ -847,115 +917,211 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 3D PERSPECTIVE PROJECTION & RENDERING
+  // 3D PERSPECTIVE PROJECTION & RESORT GRAPHICS OVERHAUL
   // ---------------------------------------------------------------------------
   function project(wx, wy, wz) {
     // Dynamic camera smoothly follows ball down the lane!
-    const camTrack = lane.ball.active ? Math.min(lane.ball.y * 0.56, 11.2) : 0;
-    const camX = lane.ball.active ? lane.ball.x * 0.34 : lane.aimX * 0.32;
-    const camY = -2.45 + camTrack;
-    const camZ = 1.48 - Math.min(camTrack * 0.032, 0.32);
+    const camTrack = lane.ball.active ? Math.min(lane.ball.y * 0.56, 11.4) : 0;
+    const camX = lane.ball.active ? lane.ball.x * 0.34 : lane.aimX * 0.3;
+    const camY = -2.55 + camTrack;
+    const camZ = 1.52 - Math.min(camTrack * 0.032, 0.34);
     const depth = wy - camY;
     if (depth < 0.25) return null;
 
-    const focal = 1090;
-    const horizonY = CANVAS_H * 0.31;
-    const sx = CANVAS_W * 0.5 + ((wx - camX) / depth) * focal;
+    const focal = Math.min(viewW * 0.88, viewH * 1.52);
+    const horizonY = viewH * 0.29;
+    const sx = viewW * 0.5 + ((wx - camX) / depth) * focal;
     const sy = horizonY + ((camZ - wz) / depth) * focal;
     const scale = focal / depth;
     return { x: sx, y: sy, s: scale, d: depth };
   }
 
-  function drawResortBackdrop() {
-    // Sunlit tropical sky gradient
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_H * 0.38);
-    skyGrad.addColorStop(0, "#0284c7");
-    skyGrad.addColorStop(0.55, "#38bdf8");
-    skyGrad.addColorStop(1, "#bae6fd");
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H * 0.42);
+  function drawSidePalm(ox, oy, dir, t) {
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.scale(dir, 1);
+    const sway = Math.sin(t * 0.9 + ox * 0.01) * 0.035;
+    ctx.fillStyle = "#5c3415";
+    ctx.beginPath();
+    ctx.moveTo(-14, 18);
+    ctx.quadraticCurveTo(18, -viewH * 0.14, 48, -viewH * 0.27);
+    ctx.lineTo(62, -viewH * 0.26);
+    ctx.quadraticCurveTo(32, -viewH * 0.12, 12, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.translate(54, -viewH * 0.26);
+    const angles = [-1.15, -0.62, -0.1, 0.42, 0.92];
+    for (const a of angles) {
+      ctx.save();
+      ctx.rotate(a + sway);
+      const fg = ctx.createLinearGradient(0, 0, 145, 0);
+      fg.addColorStop(0, "#047857");
+      fg.addColorStop(1, "#10b981");
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(68, -28, 148, 16);
+      ctx.quadraticCurveTo(72, 2, 0, 0);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
 
-    // Warm sun halo
-    const sunX = CANVAS_W * 0.78;
-    const sunY = CANVAS_H * 0.14;
-    const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 190);
-    sunGlow.addColorStop(0, "rgba(255, 251, 200, 0.98)");
+  function drawResortBackdrop() {
+    const t = performance.now() * 0.001;
+    const horizonY = viewH * 0.29;
+    const oceanTop = viewH * 0.22;
+
+    // 1. Sunlit tropical sky gradient
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 30);
+    skyGrad.addColorStop(0, "#0284c7");
+    skyGrad.addColorStop(0.45, "#38bdf8");
+    skyGrad.addColorStop(0.85, "#bae6fd");
+    skyGrad.addColorStop(1, "#fef3c7");
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, viewW, oceanTop + 4);
+
+    // Warm sun + subtle rotating god-rays
+    const sunX = viewW * 0.77;
+    const sunY = viewH * 0.12;
+    ctx.save();
+    ctx.translate(sunX, sunY);
+    ctx.rotate(t * 0.04);
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = "rgba(254, 249, 195, 0.09)";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-18, -viewW * 0.32);
+      ctx.lineTo(18, -viewW * 0.32);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.max(150, viewH * 0.26));
+    sunGlow.addColorStop(0, "rgba(255, 253, 214, 0.98)");
     sunGlow.addColorStop(0.28, "rgba(253, 224, 71, 0.45)");
     sunGlow.addColorStop(1, "rgba(253, 224, 71, 0)");
     ctx.fillStyle = sunGlow;
     ctx.beginPath();
-    ctx.arc(sunX, sunY, 190, 0, Math.PI * 2);
+    ctx.arc(sunX, sunY, Math.max(150, viewH * 0.26), 0, Math.PI * 2);
     ctx.fill();
 
-    // Soft clouds
-    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
-    const drawCloud = (cx, cy, r) => {
+    // Volumetric drifting clouds
+    const drawCloud = (cx, cy, sc) => {
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.76)";
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.arc(cx + r * 0.9, cy - r * 0.25, r * 0.82, 0, Math.PI * 2);
-      ctx.arc(cx + r * 1.75, cy + r * 0.05, r * 0.7, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 24 * sc, 0, Math.PI * 2);
+      ctx.arc(cx + 22 * sc, cy - 8 * sc, 22 * sc, 0, Math.PI * 2);
+      ctx.arc(cx + 46 * sc, cy + 1 * sc, 18 * sc, 0, Math.PI * 2);
+      ctx.arc(cx - 20 * sc, cy + 5 * sc, 16 * sc, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     };
-    drawCloud(190, 92, 26);
-    drawCloud(560, 68, 20);
-    drawCloud(1050, 98, 24);
+    drawCloud(((t * 7 + 160) % (viewW + 220)) - 110, viewH * 0.11, 1.15);
+    drawCloud(((t * 5 + viewW * 0.45) % (viewW + 220)) - 110, viewH * 0.08, 0.85);
+    drawCloud(((t * 6 + viewW * 0.82) % (viewW + 220)) - 110, viewH * 0.14, 1.0);
 
-    // Turquoise resort ocean horizon
-    const oceanY = CANVAS_H * 0.26;
-    const oceanGrad = ctx.createLinearGradient(0, oceanY, 0, CANVAS_H * 0.44);
-    oceanGrad.addColorStop(0, "#0369a1");
+    // 2. Turquoise resort ocean
+    const oceanGrad = ctx.createLinearGradient(0, oceanTop, 0, horizonY + viewH * 0.12);
+    oceanGrad.addColorStop(0, "#0284c7");
     oceanGrad.addColorStop(0.5, "#06b6d4");
     oceanGrad.addColorStop(1, "#67e8f9");
     ctx.fillStyle = oceanGrad;
-    ctx.fillRect(0, oceanY, CANVAS_W, CANVAS_H * 0.18);
+    ctx.fillRect(0, oceanTop, viewW, viewH * 0.19);
 
-    // Sparkling sun reflections on water
-    ctx.fillStyle = "rgba(255, 251, 220, 0.45)";
-    const t = performance.now() * 0.002;
-    for (let i = 0; i < 8; i++) {
-      const rw = 26 + Math.sin(t + i * 1.3) * 14;
-      const ry = oceanY + 8 + i * 6;
-      ctx.fillRect(sunX - rw * 0.5 + Math.cos(t + i) * 6, ry, rw, 2.5);
-    }
-
-    // Distant tropical island silhouettes
+    // Distant volcanic Wuhu-style islands + white lighthouse
     ctx.fillStyle = "#0e7490";
     ctx.beginPath();
-    ctx.moveTo(0, oceanY + 14);
-    ctx.quadraticCurveTo(130, oceanY - 26, 260, oceanY + 14);
+    ctx.moveTo(0, oceanTop + 14);
+    ctx.quadraticCurveTo(viewW * 0.11, oceanTop - 44, viewW * 0.24, oceanTop + 14);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "#155e75";
+    ctx.fillStyle = "#0f766e";
     ctx.beginPath();
-    ctx.moveTo(960, oceanY + 14);
-    ctx.quadraticCurveTo(1110, oceanY - 30, CANVAS_W, oceanY + 12);
-    ctx.lineTo(CANVAS_W, oceanY + 20);
+    ctx.moveTo(viewW * 0.68, oceanTop + 14);
+    ctx.quadraticCurveTo(viewW * 0.82, oceanTop - 52, viewW * 0.96, oceanTop + 14);
     ctx.closePath();
     ctx.fill();
+    // Tiny white lighthouse
+    const lhX = viewW * 0.15;
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(lhX - 3, oceanTop - 26, 6, 18);
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(lhX - 3.5, oceanTop - 20, 7, 4);
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.arc(lhX, oceanTop - 28, 3, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Resort interior timber side walls & floor surround
-    const floorGrad = ctx.createLinearGradient(0, CANVAS_H * 0.31, 0, CANVAS_H);
-    floorGrad.addColorStop(0, "#0e4d6d");
-    floorGrad.addColorStop(0.32, "#155e75");
-    floorGrad.addColorStop(1, "#0c354c");
+    // Sparkling ocean waves
+    ctx.fillStyle = "rgba(255, 253, 224, 0.5)";
+    for (let i = 0; i < 16; i++) {
+      const rw = 20 + Math.sin(t * 2.1 + i * 1.4) * 14;
+      const ry = oceanTop + 7 + (i % 6) * 7;
+      const rx = ((i * 117 + t * 8) % viewW);
+      ctx.fillRect(rx, ry, rw, 2.2);
+    }
+
+    // Two drifting sailboats
+    for (const sb of [{ x0: 0.34, spd: 5.5, sc: 1 }, { x0: 0.62, spd: -4.2, sc: 0.8 }]) {
+      const sx = ((viewW * sb.x0 + t * sb.spd) % viewW + viewW) % viewW;
+      const sy = oceanTop + 16 + Math.sin(t * 1.8 + sb.x0 * 10) * 1.6;
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx, sy - 16 * sb.sc);
+      ctx.lineTo(sx + 10 * sb.sc, sy - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#7c2d12";
+      ctx.fillRect(sx - 6 * sb.sc, sy, 15 * sb.sc, 3.2 * sb.sc);
+    }
+
+    // 3. Resort coastal pavilion interior floor & wooden surround
+    const floorGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
+    floorGrad.addColorStop(0, "#0b3b54");
+    floorGrad.addColorStop(0.28, "#0f4c64");
+    floorGrad.addColorStop(1, "#08293a");
     ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, CANVAS_H * 0.31, CANVAS_W, CANVAS_H * 0.69);
+    ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
 
-    // Overhead wooden resort canopy beams
-    ctx.fillStyle = "#7c3f14";
-    ctx.fillRect(0, 0, CANVAS_W, 20);
-    for (let i = 0; i < 5; i++) {
-      const bx = i * 320 + 60;
-      ctx.fillStyle = "#92400e";
-      ctx.fillRect(bx, 18, 12, 34);
+    // Subtle sunlight window sheen on interior floor
+    const glowGrad = ctx.createLinearGradient(0, horizonY, 0, viewH * 0.65);
+    glowGrad.addColorStop(0, "rgba(186, 230, 253, 0.22)");
+    glowGrad.addColorStop(1, "rgba(186, 230, 253, 0)");
+    ctx.fillStyle = glowGrad;
+    ctx.fillRect(0, horizonY, viewW, viewH * 0.38);
+
+    // Swaying coastal palms framing left & right edges
+    drawSidePalm(0, viewH * 0.38, 1, t);
+    drawSidePalm(viewW, viewH * 0.38, -1, t);
+
+    // Overhead wooden resort canopy beam + warm pendant lights
+    ctx.fillStyle = "#6b3410";
+    ctx.fillRect(0, 0, viewW, 18);
+    ctx.fillStyle = "#854d0e";
+    ctx.fillRect(0, 14, viewW, 5);
+    const lampCount = 5;
+    for (let i = 0; i < lampCount; i++) {
+      const bx = (viewW / (lampCount + 0.4)) * (i + 0.7);
+      ctx.fillStyle = "#451a03";
+      ctx.fillRect(bx - 1.5, 16, 3, 28);
+      const lg = ctx.createRadialGradient(bx, 48, 2, bx, 48, 26);
+      lg.addColorStop(0, "rgba(254, 249, 195, 0.96)");
+      lg.addColorStop(0.35, "rgba(253, 224, 71, 0.32)");
+      lg.addColorStop(1, "rgba(253, 224, 71, 0)");
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.arc(bx, 48, 26, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = "#fef3c7";
       ctx.beginPath();
-      ctx.arc(bx + 6, 56, 8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(254, 243, 199, 0.2)";
-      ctx.beginPath();
-      ctx.arc(bx + 6, 56, 22, 0, Math.PI * 2);
+      ctx.arc(bx, 46, 6.5, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -977,28 +1143,41 @@
   }
 
   function drawLane() {
-    const yNear = -0.8;
+    const yNear = -1.2;
     const yFar = PIN_DECK_END_Y + 0.35;
+
+    // Neighboring left & right lanes for edge-to-edge resort bowling alley depth
+    for (const side of [-1, 1]) {
+      const off = side * 2.18;
+      const gOff = side * (LANE_HALF_W + GUTTER_W);
+      drawQuad(off - LANE_HALF_W, yNear, -0.01, off + LANE_HALF_W, yNear, -0.01, off + LANE_HALF_W, yFar, -0.01, off - LANE_HALF_W, yFar, -0.01, "rgba(217, 159, 72, 0.42)");
+      drawQuad(off - TOTAL_DECK_HALF_W, yNear, -0.07, off - LANE_HALF_W, yNear, -0.07, off - LANE_HALF_W, yFar, -0.07, off - TOTAL_DECK_HALF_W, yFar, -0.07, "rgba(15, 23, 42, 0.55)");
+      drawQuad(off + LANE_HALF_W, yNear, -0.07, off + TOTAL_DECK_HALF_W, yNear, -0.07, off + TOTAL_DECK_HALF_W, yFar, -0.07, off + LANE_HALF_W, yFar, -0.07, "rgba(15, 23, 42, 0.55)");
+      // Subtle ball return divider ridge
+      drawQuad(gOff + side * 0.22, yNear, 0.06, gOff + side * 0.48, yNear, 0.06, gOff + side * 0.48, yFar, 0.06, gOff + side * 0.22, yFar, 0.06, "#78350f");
+      // Neighboring pinsetter dark recess
+      drawQuad(off - TOTAL_DECK_HALF_W, HEADPIN_Y + 0.95, 0, off + TOTAL_DECK_HALF_W, HEADPIN_Y + 0.95, 0, off + TOTAL_DECK_HALF_W, HEADPIN_Y + 0.95, 0.95, off - TOTAL_DECK_HALF_W, HEADPIN_Y + 0.95, 0.95, "rgba(15, 23, 42, 0.65)");
+    }
 
     // Outer wooden walkway shoulders (resort boardwalk style)
     drawQuad(-TOTAL_DECK_HALF_W - 0.55, yNear, 0.04, -TOTAL_DECK_HALF_W, yNear, 0.04, -TOTAL_DECK_HALF_W, yFar, 0.04, -TOTAL_DECK_HALF_W - 0.55, yFar, 0.04, "#a16207");
     drawQuad(TOTAL_DECK_HALF_W, yNear, 0.04, TOTAL_DECK_HALF_W + 0.55, yNear, 0.04, TOTAL_DECK_HALF_W + 0.55, yFar, 0.04, TOTAL_DECK_HALF_W, yFar, 0.04, "#a16207");
 
     // Recessed gutters
-    drawQuad(-TOTAL_DECK_HALF_W, yNear, -0.06, -LANE_HALF_W, yNear, -0.06, -LANE_HALF_W, yFar, -0.06, -TOTAL_DECK_HALF_W, yFar, -0.06, "#1e293b");
-    drawQuad(LANE_HALF_W, yNear, -0.06, TOTAL_DECK_HALF_W, yNear, -0.06, TOTAL_DECK_HALF_W, yFar, -0.06, LANE_HALF_W, yFar, -0.06, "#1e293b");
+    drawQuad(-TOTAL_DECK_HALF_W, yNear, -0.06, -LANE_HALF_W, yNear, -0.06, -LANE_HALF_W, yFar, -0.06, -TOTAL_DECK_HALF_W, yFar, -0.06, "#0f172a");
+    drawQuad(LANE_HALF_W, yNear, -0.06, TOTAL_DECK_HALF_W, yNear, -0.06, TOTAL_DECK_HALF_W, yFar, -0.06, LANE_HALF_W, yFar, -0.06, "#0f172a");
 
-    // Gutter inner trim lip
-    drawQuad(-LANE_HALF_W - 0.02, yNear, 0.01, -LANE_HALF_W, yNear, 0.01, -LANE_HALF_W, yFar, 0.01, -LANE_HALF_W - 0.02, yFar, 0.01, "#0ea5e9");
-    drawQuad(LANE_HALF_W, yNear, 0.01, LANE_HALF_W + 0.02, yNear, 0.01, LANE_HALF_W + 0.02, yFar, 0.01, LANE_HALF_W, yFar, 0.01, "#0ea5e9");
+    // Glowing cyan LED gutter inner trim lip
+    drawQuad(-LANE_HALF_W - 0.025, yNear, 0.015, -LANE_HALF_W, yNear, 0.015, -LANE_HALF_W, yFar, 0.015, -LANE_HALF_W - 0.025, yFar, 0.015, "#38bdf8");
+    drawQuad(LANE_HALF_W, yNear, 0.015, LANE_HALF_W + 0.025, yNear, 0.015, LANE_HALF_W + 0.025, yFar, 0.015, LANE_HALF_W, yFar, 0.015, "#38bdf8");
 
     // Main sunlit maple wood lane base
     const pNearL = project(-LANE_HALF_W, yNear, 0);
     const pFarL = project(-LANE_HALF_W, yFar, 0);
-    const woodGrad = ctx.createLinearGradient(0, pFarL ? pFarL.y : 200, 0, pNearL ? pNearL.y : CANVAS_H);
-    woodGrad.addColorStop(0, "#f5d08a");
-    woodGrad.addColorStop(0.5, "#e6b86a");
-    woodGrad.addColorStop(1, "#d99f48");
+    const woodGrad = ctx.createLinearGradient(0, pFarL ? pFarL.y : 200, 0, pNearL ? pNearL.y : viewH);
+    woodGrad.addColorStop(0, "#fae1a6");
+    woodGrad.addColorStop(0.45, "#ebc074");
+    woodGrad.addColorStop(1, "#d5963e");
     drawQuad(-LANE_HALF_W, yNear, 0, LANE_HALF_W, yNear, 0, LANE_HALF_W, yFar, 0, -LANE_HALF_W, yFar, 0, woodGrad);
 
     // Individual maple planks for crisp perspective depth
@@ -1007,12 +1186,26 @@
     for (let i = 0; i < boardCount; i++) {
       const bx0 = -LANE_HALF_W + i * bw;
       const bx1 = bx0 + bw;
-      const shade = i % 2 === 0 ? "rgba(255, 245, 214, 0.16)" : "rgba(120, 53, 15, 0.07)";
+      const shade = i % 2 === 0 ? "rgba(255, 248, 224, 0.19)" : "rgba(120, 53, 15, 0.08)";
       drawQuad(bx0, yNear, 0.001, bx1, yNear, 0.001, bx1, yFar, 0.001, bx0, yFar, 0.001, shade);
     }
 
     // Center glossy oil sheen reflection
-    drawQuad(-0.18, 0.1, 0.002, 0.18, 0.1, 0.002, 0.12, HEADPIN_Y, 0.002, -0.12, HEADPIN_Y, 0.002, "rgba(255, 255, 255, 0.16)");
+    drawQuad(-0.22, 0.1, 0.002, 0.22, 0.1, 0.002, 0.14, HEADPIN_Y, 0.002, -0.14, HEADPIN_Y, 0.002, "rgba(255, 255, 255, 0.22)");
+
+    // Subtle live inverted translucent pin reflections on the polished lane wood!
+    for (const pin of lane.pins) {
+      if (pin.removed || !pin.standing) continue;
+      const pRef = project(pin.x, pin.y - 0.18, 0.003);
+      if (!pRef) continue;
+      const rh = Math.max(8, pRef.s * 0.26);
+      const rw = Math.max(2, pRef.s * 0.044);
+      const rg = ctx.createLinearGradient(pRef.x, pRef.y, pRef.x, pRef.y + rh);
+      rg.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+      rg.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(pRef.x - rw * 0.5, pRef.y, rw, rh);
+    }
 
     // Glowing foul line at y = 0.0
     drawQuad(-LANE_HALF_W, -0.04, 0.003, LANE_HALF_W, -0.04, 0.003, LANE_HALF_W, 0.04, 0.003, -LANE_HALF_W, 0.04, 0.003, "#ef4444");
@@ -1047,13 +1240,35 @@
       }
     }
 
-    // Pinsetter dark pit & ocean-resort hood arch at back
+    // Pinsetter dark pit & illuminated overhead scoreboard hood
     const hoodY = HEADPIN_Y + 0.95;
-    drawQuad(-TOTAL_DECK_HALF_W, hoodY, 0, TOTAL_DECK_HALF_W, hoodY, 0, TOTAL_DECK_HALF_W, hoodY, 0.95, -TOTAL_DECK_HALF_W, hoodY, 0.95, "#0f172a");
-    // Top decorative hood fascia
-    drawQuad(-TOTAL_DECK_HALF_W - 0.14, hoodY - 0.1, 0.85, TOTAL_DECK_HALF_W + 0.14, hoodY - 0.1, 0.85, TOTAL_DECK_HALF_W + 0.14, hoodY - 0.1, 1.18, -TOTAL_DECK_HALF_W - 0.14, hoodY - 0.1, 1.18, "#0284c7");
-    // Glowing cyan light bar inside pinsetter
+    drawQuad(-TOTAL_DECK_HALF_W, hoodY, 0, TOTAL_DECK_HALF_W, hoodY, 0, TOTAL_DECK_HALF_W, hoodY, 0.96, -TOTAL_DECK_HALF_W, hoodY, 0.96, "#0f172a");
+    drawQuad(-TOTAL_DECK_HALF_W - 0.16, hoodY - 0.1, 0.85, TOTAL_DECK_HALF_W + 0.16, hoodY - 0.1, 0.85, TOTAL_DECK_HALF_W + 0.16, hoodY - 0.1, 1.38, -TOTAL_DECK_HALF_W - 0.16, hoodY - 0.1, 1.38, "#0284c7");
     drawQuad(-LANE_HALF_W, hoodY - 0.08, 0.82, LANE_HALF_W, hoodY - 0.08, 0.82, LANE_HALF_W, hoodY - 0.08, 0.86, -LANE_HALF_W, hoodY - 0.08, 0.86, "#7dd3fc");
+
+    // Live overhead pin-deck diamond readout
+    const pBoard = project(0, hoodY - 0.12, 1.12);
+    if (pBoard) {
+      const cur = currentPlayer();
+      const standing = lane.pins.filter((p) => !p.removed && p.standing).length;
+      const bw2 = Math.max(96, pBoard.s * 0.98);
+      const bh2 = Math.max(32, pBoard.s * 0.34);
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+      ctx.beginPath();
+      ctx.roundRect(pBoard.x - bw2 * 0.5, pBoard.y - bh2 * 0.5, bw2, bh2, 6);
+      ctx.fill();
+      ctx.strokeStyle = "#7dd3fc";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#fef08a";
+      ctx.font = `800 ${Math.max(10, Math.round(bh2 * 0.42))}px "JetBrains Mono", monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const f = cur ? Math.min(state.server?.totalFrames || 5, cur.currentFrame + 1) : 1;
+      ctx.fillText(`F${f} • ${standing}/10`, pBoard.x, pBoard.y);
+      ctx.restore();
+    }
   }
 
   function drawAimGuide() {
@@ -1099,13 +1314,13 @@
       ctx.stroke();
     }
 
-    // Power charge gauge (vertical bar right of the canvas when charging)
+    // Power charge gauge (vertical bar right of the viewport when charging)
     if (lane.charging || lane.phoneHoldActive) {
-      const pct = lane.charging ? lane.chargePower : 0.78;
-      const gx = CANVAS_W - 64;
-      const gy = 180;
-      const gw = 26;
-      const gh = 260;
+      const pct = lane.charging ? lane.chargePower : Math.max(0.35, Math.min(1, 0.55 + lane.phoneLive.energy * 0.45));
+      const gx = viewW - 58;
+      const gy = Math.max(110, viewH * 0.25);
+      const gw = 24;
+      const gh = Math.min(240, viewH * 0.36);
       ctx.save();
       ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
       ctx.beginPath();
@@ -1139,8 +1354,8 @@
     }
 
     // Spin indicator pill bottom-left
-    const spinBarX = 28;
-    const spinBarY = CANVAS_H - 44;
+    const spinBarX = 24;
+    const spinBarY = viewH - 40;
     ctx.save();
     ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
     ctx.beginPath();
@@ -1324,6 +1539,173 @@
     }
   }
 
+  function drawBowlerAndPhoneMotion() {
+    if (lane.phase !== "aim") return;
+    const cur = currentPlayer();
+    if (!cur) return;
+    const pl = lane.phoneLive;
+    const base = project(lane.aimX, -0.15, 0);
+    if (!base) return;
+    const bx = base.x;
+    const by = Math.min(viewH - 28, base.y + 42);
+    const sc = Math.max(0.85, Math.min(1.45, viewH / 640));
+
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(pl.connected ? pl.roll * 0.14 : 0);
+
+    // Kinetic aura when phone is moving
+    if (pl.connected && pl.energy > 0.08) {
+      const ag = ctx.createRadialGradient(0, -56 * sc, 10, 0, -56 * sc, 96 * sc);
+      ag.addColorStop(0, `rgba(56, 189, 248, ${Math.min(0.45, pl.energy * 0.55)})`);
+      ag.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = ag;
+      ctx.beginPath();
+      ctx.arc(0, -56 * sc, 96 * sc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Translucent Wii-style bowler torso from behind so the lane remains crystal clear
+    ctx.save();
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = cur.color || "#0ea5e9";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(-24 * sc, -96 * sc, 48 * sc, 64 * sc, 14 * sc);
+    ctx.fill();
+    ctx.stroke();
+
+    // Party pixel avatar / head badge on bowler
+    const img = getAvatarImg(cur.avatar);
+    const hr = 22 * sc;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, -118 * sc, hr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = cur.color || "#0ea5e9";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, -118 * sc, hr - 2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, -(hr - 2), -118 * sc - (hr - 2), (hr - 2) * 2, (hr - 2) * 2);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Articulated right bowling arm & ball reacting LIVE to phonePitch, phoneRoll & swingArm!
+    const armAngle = pl.connected
+      ? (-0.18 + pl.roll * 0.45)
+      : (lane.aimSpin * 0.25);
+    const armReach = pl.connected
+      ? (44 + (pl.hold ? 20 : 0) + pl.pitch * 26 - pl.swingArm * 18) * sc
+      : 46 * sc;
+    const armY = pl.connected
+      ? (-50 - pl.pitch * 30 + pl.swingArm * 20) * sc
+      : -48 * sc;
+    const handX = (32 * sc) + Math.sin(armAngle) * armReach * 0.55;
+    const handY = armY + Math.cos(armAngle) * 18 * sc;
+
+    ctx.strokeStyle = "#fde68a";
+    ctx.lineWidth = 11 * sc;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(20 * sc, -82 * sc);
+    ctx.lineTo(handX, handY);
+    ctx.stroke();
+
+    // Live-tilting bowling ball gripped at the hand
+    const br = (20 + (pl.hold ? 3 : 0)) * sc;
+    ctx.save();
+    ctx.translate(handX, handY);
+    ctx.rotate(pl.connected ? pl.roll * 0.9 : lane.aimSpin * 0.5);
+    const bg = ctx.createRadialGradient(-br * 0.3, -br * 0.3, br * 0.1, 0, 0, br);
+    bg.addColorStop(0, "#ffffff");
+    bg.addColorStop(0.28, cur.color || "#0ea5e9");
+    bg.addColorStop(0.9, cur.color || "#0ea5e9");
+    bg.addColorStop(1, "#0f172a");
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.arc(0, 0, br, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // Finger holes rotating live with phone pitch/roll
+    ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+    const hy = (pl.connected ? pl.pitch : 0) * br * 0.3;
+    ctx.beginPath();
+    ctx.arc(-br * 0.18, hy - br * 0.18, br * 0.11, 0, Math.PI * 2);
+    ctx.arc(br * 0.18, hy - br * 0.18, br * 0.11, 0, Math.PI * 2);
+    ctx.arc(0, hy + br * 0.14, br * 0.13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawPhoneMotionMirror() {
+    const pl = lane.phoneLive;
+    if (!pl.connected) return;
+    const pad = 18;
+    const w = 132;
+    const h = 112;
+    const x = viewW - w - pad;
+    const y = viewH - h - pad;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.66)";
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 16);
+    ctx.fill();
+    ctx.strokeStyle = pl.hold ? "#38bdf8" : "rgba(255, 255, 255, 0.24)";
+    ctx.lineWidth = pl.hold ? 2.5 : 1.4;
+    ctx.stroke();
+
+    ctx.fillStyle = "#bae6fd";
+    ctx.font = '800 10px "JetBrains Mono", monospace';
+    ctx.textAlign = "center";
+    ctx.fillText(pl.hold ? "HOLD & SVING" : "MOBIL LIVE", x + w * 0.5, y + 16);
+
+    // Live-tilting mini phone silhouette
+    const cx = x + w * 0.5;
+    const cy = y + 58;
+    ctx.save();
+    ctx.translate(cx, cy + pl.pitch * 9);
+    ctx.rotate(pl.roll * 0.85);
+    const pw = 30;
+    const ph = 50 - Math.abs(pl.pitch) * 14;
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = pl.energy > 0.2 ? "#bef264" : "#38bdf8";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(-pw * 0.5, -ph * 0.5, pw, ph, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = pl.hold ? "#38bdf8" : "#0ea5e9";
+    ctx.fillRect(-pw * 0.32, -ph * 0.34, pw * 0.64, ph * 0.56);
+    ctx.restore();
+
+    // Motion energy bar
+    const bw = w - 24;
+    const bx = x + 12;
+    const by = y + h - 16;
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, 6, 3);
+    ctx.fill();
+    const fillW = Math.max(4, bw * Math.min(1, pl.energy));
+    ctx.fillStyle = pl.energy > 0.65 ? "#facc15" : "#38bdf8";
+    ctx.beginPath();
+    ctx.roundRect(bx, by, fillW, 6, 3);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function renderCanvas() {
     ctx.save();
     if (lane.cameraShake > 0.15) {
@@ -1343,7 +1725,9 @@
 
     drawSweepBar();
     drawBall();
+    drawBowlerAndPhoneMotion();
     drawParticles();
+    drawPhoneMotionMirror();
     ctx.restore();
   }
 
@@ -1482,6 +1866,7 @@
       stopRollRumble();
       renderLobby();
     } else if (status === "playing") {
+      resizeCanvas();
       renderScoreboard();
       prepareTurnFromServer(false);
     } else if (status === "finished") {
@@ -1626,9 +2011,19 @@
       const cur = currentPlayer();
       if (!cur) return;
       const ctrl = state.controllers[cur.id];
-      if (!ctrl || !ctrl.connected || !ctrl.input) return;
+      if (!ctrl || !ctrl.connected || !ctrl.input) {
+        lane.phoneLive.connected = false;
+        return;
+      }
 
       const inp = ctrl.input;
+      lane.phoneLive.connected = true;
+      lane.phoneLive.targetPitch = Number(inp.phonePitch || 0);
+      lane.phoneLive.targetRoll = Number(inp.phoneRoll || 0);
+      lane.phoneLive.targetYaw = Number(inp.phoneYaw || 0);
+      lane.phoneLive.targetEnergy = Math.max(lane.phoneLive.targetEnergy, Number(inp.motionEnergy || 0));
+      lane.phoneLive.targetSwingArm = Number(inp.swingArm || 0);
+      lane.phoneLive.hold = Boolean(inp.bowlingHold);
       const seq = Number(inp.swingSeq || 0);
       if (!(cur.id in state.lastSwingSeq)) {
         // Seed baseline on first sight so a stale swing doesn't misfire immediately
@@ -1756,7 +2151,9 @@
         el.btnLobbyBack.addEventListener("click", returnToLivingRoom);
       }
       if (el.btnGameBack) {
-        el.btnGameBack.textContent = "← Living Room";
+        const lbl = el.btnGameBack.querySelector("span");
+        if (lbl) lbl.textContent = "Tilbake til Living Room";
+        else el.btnGameBack.textContent = "Tilbake til Living Room";
         el.btnGameBack.addEventListener("click", returnToLivingRoom);
       }
       if (el.btnFinishLounge) {
@@ -1860,8 +2257,51 @@
       state.muted = !state.muted;
       el.iconAudioOn.classList.toggle("hidden", state.muted);
       el.iconAudioOff.classList.toggle("hidden", !state.muted);
+      if (el.muteLabel) el.muteLabel.textContent = state.muted ? "Lyd: Av" : "Lyd: På";
       if (state.muted) stopRollRumble();
     });
+
+    // Settings gear popover
+    const closeSettings = () => {
+      el.gameSettingsPopover?.classList.add("hidden");
+      el.btnGameSettings?.setAttribute("aria-expanded", "false");
+    };
+    el.btnGameSettings?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = el.gameSettingsPopover?.classList.contains("hidden");
+      el.gameSettingsPopover?.classList.toggle("hidden", !willOpen);
+      el.btnGameSettings?.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+    document.addEventListener("click", (e) => {
+      if (!el.gameSettingsPopover || el.gameSettingsPopover.classList.contains("hidden")) return;
+      if (!el.gameSettingsPopover.contains(e.target) && !el.btnGameSettings?.contains(e.target)) {
+        closeSettings();
+      }
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSettings();
+    });
+    el.btnToggleHints?.addEventListener("click", () => {
+      const hidden = el.bowlLegend?.classList.toggle("hidden");
+      if (el.hintsLabel) el.hintsLabel.textContent = hidden ? "Tastaturtips: Av" : "Tastaturtips: På";
+    });
+    el.btnSettingsRematch?.addEventListener("click", async () => {
+      closeSettings();
+      if (!state.isHost || !state.roomCode) return;
+      ensureAudio();
+      const resp = await fetch("/api/bowling/rematch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),
+      });
+      const data = await resp.json();
+      if (data && data.ok && data.state) {
+        state.server = data.state;
+        prepareTurnFromServer(true);
+        renderAllFromState();
+      }
+    });
+    window.addEventListener("resize", resizeCanvas);
 
     // Keyboard controls
     window.addEventListener("keydown", (e) => {
@@ -1904,6 +2344,7 @@
   }
 
   // Boot
+  resizeCanvas();
   resetPinsFromSet([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   bindEvents();
   initRoomSession();

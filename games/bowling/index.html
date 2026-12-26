@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/hub.css" />
   <link rel="stylesheet" href="/game-lobby.css" />
   <link rel="stylesheet" href="/parallax-bg.css" />
-  <link rel="stylesheet" href="styles.css?v=1.1" />
+  <link rel="stylesheet" href="styles.css?v=1.2" />
 </head>
 
 <body class="bowl-page">
@@ -133,40 +133,14 @@
     </main>
   </div>
 
-  <!-- GAME VIEW -->
+  <!-- FULLSCREEN GAME VIEW -->
   <div class="bowl-game-wrap hidden" id="viewGame">
-    <div class="bowl-top-bar">
-      <button type="button" class="bowl-top-btn" id="btnGameBack">← Lounge</button>
+    <canvas id="bowlCanvas" width="1280" height="720"></canvas>
 
-      <div class="bowl-scoreboard-strip" id="bowlScoreboard" aria-label="Poengtavle"></div>
-
-      <div class="bowl-top-actions">
-        <button type="button" class="bowl-top-btn" id="btnGamePhone" title="Koble til mobilkontroll">
-          <svg viewBox="0 0 24 24" class="bowl-svg-icon" aria-hidden="true">
-            <rect x="7" y="2.5" width="10" height="19" rx="2.4" fill="none" stroke="currentColor" stroke-width="2" />
-            <circle cx="12" cy="18.2" r="1" fill="currentColor" />
-          </svg>
-          <span id="gamePhoneLabel">Mobil</span>
-        </button>
-        <button type="button" class="bowl-top-btn bowl-icon-only" id="btnToggleMute" title="Lyd av/på" aria-label="Lyd av eller på">
-          <svg viewBox="0 0 24 24" class="bowl-svg-icon" id="iconAudioOn" aria-hidden="true">
-            <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" fill="currentColor" />
-            <path d="M17 8.5c1.5 1.5 1.5 5.5 0 7M19.8 6c2.8 2.8 2.8 9.2 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-          <svg viewBox="0 0 24 24" class="bowl-svg-icon hidden" id="iconAudioOff" aria-hidden="true">
-            <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" fill="currentColor" />
-            <line x1="17" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            <line x1="22" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="bowl-stage">
-      <div class="bowl-canvas-frame">
-        <canvas id="bowlCanvas" width="1280" height="720"></canvas>
-
-        <!-- Active bowler badge -->
+    <!-- Floating corner HUD layer (passes clicks straight through to canvas) -->
+    <div class="bowl-hud-overlay">
+      <div class="bowl-hud-tl">
+        <div class="bowl-scoreboard-strip" id="bowlScoreboard" aria-label="Poengtavle"></div>
         <div class="bowl-turn-banner" id="bowlTurnBanner">
           <span class="bowl-turn-dot" id="turnColorDot"></span>
           <span class="bowl-turn-text">
@@ -175,23 +149,80 @@
           </span>
           <span class="bowl-input-chip" id="turnInputChip">Tastatur / Mobil</span>
         </div>
+      </div>
 
-        <!-- Animated Strike / Spare / Gutter Callout -->
-        <div class="bowl-callout hidden" id="bowlCallout" aria-live="assertive">
-          <div class="bowl-callout-ring"></div>
-          <span class="bowl-callout-title" id="bowlCalloutTitle">STRIKE!</span>
-          <span class="bowl-callout-sub" id="bowlCalloutSub">Alle 10 kjegler nede</span>
+      <div class="bowl-hud-tr">
+        <button type="button" class="bowl-gear-btn" id="btnGameSettings" aria-label="Innstillinger" aria-expanded="false" aria-controls="gameSettingsPopover" title="Innstillinger">
+          <svg viewBox="0 0 24 24" class="bowl-gear-svg" aria-hidden="true">
+            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.9 4.5-.1-2-2.2-.5a6.6 6.6 0 0 0-.7-1.6l1.2-1.9-1.4-1.4-1.9 1.2a6.6 6.6 0 0 0-1.6-.7L13 3h-2l-.5 2.2a6.6 6.6 0 0 0-1.6.7L7 4.7 5.6 6.1l1.2 1.9a6.6 6.6 0 0 0-.7 1.6L3.9 10v2l2.2.5c.2.6.4 1.1.7 1.6l-1.2 1.9 1.4 1.4 1.9-1.2c.5.3 1 .5 1.6.7L11 21h2l.5-2.2c.6-.2 1.1-.4 1.6-.7l1.9 1.2 1.4-1.4-1.2-1.9c.3-.5.5-1 .7-1.6l2-.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <div class="bowl-settings-popover hidden" id="gameSettingsPopover" role="menu" aria-label="Spillinnstillinger">
+          <button type="button" class="bowl-pop-item" id="btnToggleMute" role="menuitem">
+            <svg viewBox="0 0 24 24" class="bowl-svg-icon" id="iconAudioOn" aria-hidden="true">
+              <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" fill="currentColor" />
+              <path d="M17 8.5c1.5 1.5 1.5 5.5 0 7M19.8 6c2.8 2.8 2.8 9.2 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <svg viewBox="0 0 24 24" class="bowl-svg-icon hidden" id="iconAudioOff" aria-hidden="true">
+              <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" fill="currentColor" />
+              <line x1="17" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <line x1="22" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span id="muteLabel">Lyd: På</span>
+          </button>
+
+          <button type="button" class="bowl-pop-item" id="btnGamePhone" role="menuitem">
+            <svg viewBox="0 0 24 24" class="bowl-svg-icon" aria-hidden="true">
+              <rect x="7" y="2.5" width="10" height="19" rx="2.4" fill="none" stroke="currentColor" stroke-width="2" />
+              <circle cx="12" cy="18.2" r="1" fill="currentColor" />
+            </svg>
+            <span id="gamePhoneLabel">Koble til mobil</span>
+          </button>
+
+          <button type="button" class="bowl-pop-item" id="btnToggleHints" role="menuitem">
+            <svg viewBox="0 0 24 24" class="bowl-svg-icon" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="2.4" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span id="hintsLabel">Tastaturtips: Av</span>
+          </button>
+
+          <button type="button" class="bowl-pop-item" id="btnSettingsRematch" role="menuitem">
+            <svg viewBox="0 0 24 24" class="bowl-svg-icon" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Ny runde</span>
+          </button>
+
+          <div class="bowl-pop-sep"></div>
+
+          <button type="button" class="bowl-pop-item is-danger" id="btnGameBack" role="menuitem">
+            <svg viewBox="0 0 24 24" class="bowl-svg-icon" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Tilbake til Lounge</span>
+          </button>
         </div>
       </div>
+    </div>
 
-      <div class="bowl-legend">
-        <span><kbd>←</kbd><kbd>→</kbd> Flytt</span>
-        <span><kbd>A</kbd><kbd>D</kbd> Vinkel</span>
-        <span><kbd>Q</kbd><kbd>E</kbd> Skru</span>
-        <span><kbd>Space</kbd> Hold &amp; slipp for kast</span>
-        <span class="bowl-legend-sep">|</span>
-        <span id="legendPhoneHint">Mobil: vipp for å sikte, hold &amp; sving for å kaste</span>
-      </div>
+    <!-- Animated Strike / Spare / Gutter Callout -->
+    <div class="bowl-callout hidden" id="bowlCallout" aria-live="assertive">
+      <div class="bowl-callout-ring"></div>
+      <span class="bowl-callout-title" id="bowlCalloutTitle">STRIKE!</span>
+      <span class="bowl-callout-sub" id="bowlCalloutSub">Alle 10 kjegler nede</span>
+    </div>
+
+    <!-- Optional Keyboard Legend (hidden by default, toggled from Settings) -->
+    <div class="bowl-legend hidden" id="bowlLegend">
+      <span><kbd>←</kbd><kbd>→</kbd> Flytt</span>
+      <span><kbd>A</kbd><kbd>D</kbd> Vinkel</span>
+      <span><kbd>Q</kbd><kbd>E</kbd> Skru</span>
+      <span><kbd>Space</kbd> Hold &amp; slipp for kast</span>
+      <span class="bowl-legend-sep">|</span>
+      <span id="legendPhoneHint">Mobil: vipp for å sikte, hold &amp; sving for å kaste</span>
     </div>
   </div>
 
@@ -259,7 +290,7 @@
   <script src="/qr.js"></script>
   <script src="/character/character-creator.js"></script>
   <script src="/game-lobby.js?v=2.0"></script>
-  <script src="app.js?v=1.1"></script>
+  <script src="app.js?v=1.2"></script>
 </body>
 
 </html>

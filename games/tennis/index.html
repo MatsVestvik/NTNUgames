@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/hub.css" />
   <link rel="stylesheet" href="/game-lobby.css" />
   <link rel="stylesheet" href="/parallax-bg.css" />
-  <link rel="stylesheet" href="styles.css?v=1.1" />
+  <link rel="stylesheet" href="styles.css?v=1.2" />
 </head>
 
 <body class="tennis-page">
@@ -171,65 +171,100 @@
     </main>
   </div>
 
-  <!-- ==================== VIEW 2: GAME ==================== -->
+  <!-- ==================== VIEW 2: FULLSCREEN GAME ==================== -->
   <div class="tn-game-wrap hidden" id="viewGame">
-    <header class="tn-scoreboard-bar">
-      <div class="tn-sb-table">
-        <div class="tn-sb-team team-a">
-          <span class="tn-sb-serve-dot is-serving" id="sbServeA" aria-label="Serve Lag Blå"></span>
-          <span class="tn-sb-name" id="sbNameA">Lag Blå</span>
-          <span class="tn-sb-games" id="sbGamesA">0</span>
-          <span class="tn-sb-points" id="sbPointsA">0</span>
-        </div>
+    <canvas id="tennisCanvas" class="tn-canvas" width="1280" height="720"></canvas>
 
-        <div class="tn-sb-mid">
-          <span id="sbFormatLabel">BEST AV 3</span>
-          <span id="sbRallyLabel">0 SLAG</span>
-        </div>
+    <!-- Minimal floating corner HUD layer -->
+    <div class="tn-hud-overlay">
+      <div class="tn-hud-tl">
+        <div class="tn-sb-table">
+          <div class="tn-sb-team team-a">
+            <span class="tn-sb-serve-dot is-serving" id="sbServeA" aria-label="Serve Lag Blå"></span>
+            <span class="tn-sb-name" id="sbNameA">Lag Blå</span>
+            <span class="tn-sb-games" id="sbGamesA">0</span>
+            <span class="tn-sb-points" id="sbPointsA">0</span>
+          </div>
 
-        <div class="tn-sb-team team-b">
-          <span class="tn-sb-points" id="sbPointsB">0</span>
-          <span class="tn-sb-games" id="sbGamesB">0</span>
-          <span class="tn-sb-name" id="sbNameB">Lag Rød</span>
-          <span class="tn-sb-serve-dot" id="sbServeB" aria-label="Serve Lag Rød"></span>
+          <div class="tn-sb-mid">
+            <span id="sbFormatLabel">BEST AV 3</span>
+            <span id="sbRallyLabel">0 SLAG</span>
+          </div>
+
+          <div class="tn-sb-team team-b">
+            <span class="tn-sb-points" id="sbPointsB">0</span>
+            <span class="tn-sb-games" id="sbGamesB">0</span>
+            <span class="tn-sb-name" id="sbNameB">Lag Rød</span>
+            <span class="tn-sb-serve-dot" id="sbServeB" aria-label="Serve Lag Rød"></span>
+          </div>
         </div>
       </div>
 
-      <div class="tn-sb-actions">
-        <button type="button" class="tn-hud-btn" id="btnGamePair">
-          <svg viewBox="0 0 24 24" class="tn-svg-icon sm" aria-hidden="true">
-            <rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="2" />
-            <circle cx="12" cy="18.2" r="0.9" fill="currentColor" />
+      <div class="tn-hud-tr">
+        <button type="button" class="tn-gear-btn" id="btnGameSettings" aria-label="Innstillinger" aria-expanded="false" aria-controls="gameSettingsPopover" title="Innstillinger">
+          <svg viewBox="0 0 24 24" class="tn-gear-svg" aria-hidden="true">
+            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.9 4.5-.1-2-2.2-.5a6.6 6.6 0 0 0-.7-1.6l1.2-1.9-1.4-1.4-1.9 1.2a6.6 6.6 0 0 0-1.6-.7L13 3h-2l-.5 2.2a6.6 6.6 0 0 0-1.6.7L7 4.7 5.6 6.1l1.2 1.9a6.6 6.6 0 0 0-.7 1.6L3.9 10v2l2.2.5c.2.6.4 1.1.7 1.6l-1.2 1.9 1.4 1.4 1.9-1.2c.5.3 1 .5 1.6.7L11 21h2l.5-2.2c.6-.2 1.1-.4 1.6-.7l1.9 1.2 1.4-1.4-1.2-1.9c.3-.5.5-1 .7-1.6l2-.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
           </svg>
-          <span id="gamePhoneLabel">Mobil</span>
         </button>
-        <button type="button" class="tn-hud-btn" id="btnMuteToggle">
-          <svg viewBox="0 0 24 24" class="tn-svg-icon sm" id="iconSoundOn" aria-hidden="true">
-            <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" />
-            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-          <svg viewBox="0 0 24 24" class="tn-svg-icon sm hidden" id="iconSoundOff" aria-hidden="true">
-            <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" />
-            <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-          <span id="soundToggleLabel">Lyd</span>
-        </button>
-        <button type="button" class="tn-hud-btn" id="btnBackToLobby">Lobby</button>
+
+        <div class="tn-settings-popover hidden" id="gameSettingsPopover" role="menu" aria-label="Spillinnstillinger">
+          <button type="button" class="tn-pop-item" id="btnMuteToggle" role="menuitem">
+            <svg viewBox="0 0 24 24" class="tn-svg-icon sm" id="iconSoundOn" aria-hidden="true">
+              <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <svg viewBox="0 0 24 24" class="tn-svg-icon sm hidden" id="iconSoundOff" aria-hidden="true">
+              <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" />
+              <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span id="soundToggleLabel">Lyd: På</span>
+          </button>
+
+          <button type="button" class="tn-pop-item" id="btnGamePair" role="menuitem">
+            <svg viewBox="0 0 24 24" class="tn-svg-icon sm" aria-hidden="true">
+              <rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="2" />
+              <circle cx="12" cy="18.2" r="0.9" fill="currentColor" />
+            </svg>
+            <span id="gamePhoneLabel">Koble til mobil</span>
+          </button>
+
+          <button type="button" class="tn-pop-item" id="btnToggleHints" role="menuitem">
+            <svg viewBox="0 0 24 24" class="tn-svg-icon sm" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="2.4" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span id="hintsLabel">Tastaturtips: Av</span>
+          </button>
+
+          <button type="button" class="tn-pop-item" id="btnSettingsRematch" role="menuitem">
+            <svg viewBox="0 0 24 24" class="tn-svg-icon sm" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Ny kamp</span>
+          </button>
+
+          <div class="tn-pop-sep"></div>
+
+          <button type="button" class="tn-pop-item is-danger" id="btnBackToLobby" role="menuitem">
+            <svg viewBox="0 0 24 24" class="tn-svg-icon sm" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span id="backToLobbyLabel">Tilbake til Lobby</span>
+          </button>
+        </div>
       </div>
-    </header>
-
-    <div class="tn-stage">
-      <canvas id="tennisCanvas" class="tn-canvas" width="1280" height="720"></canvas>
-
-      <div class="tn-callout" id="tennisCallout" aria-live="polite">
-        <div class="tn-callout-main" id="calloutMain">SERV!</div>
-        <div class="tn-callout-sub hidden" id="calloutSub"></div>
-      </div>
-
-      <div class="tn-serve-prompt hidden" id="servePrompt"></div>
     </div>
 
-    <div class="tn-controls-hint">
+    <div class="tn-callout" id="tennisCallout" aria-live="polite">
+      <div class="tn-callout-main" id="calloutMain">SERV!</div>
+      <div class="tn-callout-sub hidden" id="calloutSub"></div>
+    </div>
+
+    <div class="tn-serve-prompt hidden" id="servePrompt"></div>
+
+    <!-- Optional keyboard controls hint (hidden by default, toggled from Settings) -->
+    <div class="tn-controls-hint hidden" id="tnControlsHint">
       <span><kbd>Space</kbd>/<kbd>J</kbd> Sving</span>
       <span><kbd>K</kbd> Lob</span>
       <span><kbd>L</kbd> Smash</span>
@@ -306,7 +341,7 @@
   <script src="/qr.js"></script>
   <script src="/character/character-creator.js"></script>
   <script src="/game-lobby.js?v=2.0"></script>
-  <script src="app.js?v=1.1"></script>
+  <script src="app.js?v=1.2"></script>
 </body>
 
 </html>
