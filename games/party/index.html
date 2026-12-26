@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
   <link rel="stylesheet" href="/game-lobby.css?v=2.2" />
-  <link rel="stylesheet" href="/party/styles.css?v=4.0" />
+  <link rel="stylesheet" href="/party/styles.css?v=4.2" />
   <link rel="stylesheet" href="/character/character-creator.css?v=2.1" />
   <link rel="stylesheet" href="/parallax-bg.css?v=2.1" />
 </head>
@@ -105,7 +105,10 @@
                 </svg>
                 <span>Mobilkontroller</span>
               </h3>
-              <span class="phone-status-pill" id="phoneCtrlStatus">Ikke tilkoblet</span>
+              <span class="phone-status-pill" id="phoneCtrlStatus">0 tilkoblet</span>
+            </div>
+            <div class="connected-phones-bar" id="connectedPhonesBar">
+              <span class="connected-phones-empty">Ingen telefoner tilkoblet ennå</span>
             </div>
             <div class="lobby-phone-row">
               <div class="lobby-phone-meta">
@@ -114,9 +117,14 @@
                   <span class="ctrl-mini-chip is-f1">F1</span>
                   <span class="ctrl-mini-chip is-ts">Turbosladd</span>
                   <span class="ctrl-mini-chip is-kr">Stridsvogn</span>
+                  <span class="ctrl-mini-chip is-bw">Bowling</span>
+                  <span class="ctrl-mini-chip is-tn">Tennis</span>
                 </div>
               </div>
-              <button type="button" class="copy-btn is-phone-cta" id="btnOpenPhonePair">Koble til mobil</button>
+              <div class="phone-action-btns">
+                <button type="button" class="copy-btn is-phone-cta" id="btnOpenRoomPhoneQr">Rom-QR (Mobil)</button>
+                <button type="button" class="copy-btn is-phone-secondary" id="btnOpenPhonePair">Min mobil</button>
+              </div>
             </div>
           </section>
 
@@ -134,9 +142,62 @@
               <span class="section-hint">Trykk på et spill for å starte for hele rommet</span>
             </div>
 
+            <div class="game-mode-filter-bar" id="gameModeFilterBar" role="tablist" aria-label="Filtrer etter spillmodus">
+              <button type="button" class="mode-filter-btn is-active" data-mode="all" role="tab" aria-selected="true">Alle</button>
+              <button type="button" class="mode-filter-btn" data-mode="shared_phone" role="tab" aria-selected="false">
+                <svg viewBox="0 0 24 24" class="mode-tab-svg" aria-hidden="true"><rect x="2.5" y="4" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 18h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="17.5" y="9" width="4" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span>Delt skjerm + Mobil</span>
+              </button>
+              <button type="button" class="mode-filter-btn" data-mode="both" role="tab" aria-selected="false">
+                <svg viewBox="0 0 24 24" class="mode-tab-svg" aria-hidden="true"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5M13.5 5l-3 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Begge deler</span>
+              </button>
+              <button type="button" class="mode-filter-btn" data-mode="multi_pc" role="tab" aria-selected="false">
+                <svg viewBox="0 0 24 24" class="mode-tab-svg" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span>Flere PC-er</span>
+              </button>
+            </div>
+            <p class="play-mode-hint" id="playModeHint">Alle partyspill — velg etter om dere deler én skjerm med telefoner eller sitter på hver sin PC.</p>
+
             <div class="lobby-games-list" id="lobbyGamesList">
+              <!-- Game 0a: Resort Bowling -->
+              <div class="lobby-game-card active-playable" id="gameCardBowling" data-min-players="1" data-accent="sky" data-play-mode="shared_phone">
+                <div class="lg-card-thumb">
+                  <img src="/assets/icons/bowling.svg?v=1.0" alt="Bowling" aria-hidden="true" />
+                </div>
+                <div class="lg-card-body">
+                  <div class="lg-card-title-row">
+                    <h4 class="lg-card-title">Bowling</h4>
+                    <span class="lg-card-badge badge-ready">Klar til spill</span>
+                  </div>
+                  <p class="lg-card-desc">Wii-stil bowling! Sving telefonen som en kule med skru, strike og spare.</p>
+                  <div class="lg-card-meta">
+                    <span>1–8 spillere</span>
+                    <span class="lg-mode-tag is-shared-phone">Delt skjerm + Mobil</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Game 0b: Resort Tennis -->
+              <div class="lobby-game-card active-playable" id="gameCardTennis" data-min-players="1" data-accent="emerald" data-play-mode="shared_phone">
+                <div class="lg-card-thumb">
+                  <img src="/assets/icons/tennis.svg?v=1.0" alt="Tennis" aria-hidden="true" />
+                </div>
+                <div class="lg-card-body">
+                  <div class="lg-card-title-row">
+                    <h4 class="lg-card-title">Tennis</h4>
+                    <span class="lg-card-badge badge-ready">Klar til spill</span>
+                  </div>
+                  <p class="lg-card-desc">Bruk mobilen som tennisracket i 1v1 eller 2v2 med serve, lob og smash.</p>
+                  <div class="lg-card-meta">
+                    <span>1–4 spillere</span>
+                    <span class="lg-mode-tag is-shared-phone">Delt skjerm + Mobil</span>
+                  </div>
+                </div>
+              </div>
+
               <!-- Game 1: F1 -->
-              <div class="lobby-game-card active-playable" id="gameCardF1" data-min-players="1" data-accent="red">
+              <div class="lobby-game-card active-playable" id="gameCardF1" data-min-players="1" data-accent="red" data-play-mode="both">
                 <div class="lg-card-thumb">
                   <img src="/assets/icons/f1.svg?v=1.0" alt="F1" aria-hidden="true" />
                 </div>
@@ -148,13 +209,13 @@
                   <p class="lg-card-desc">Førstepersons 3D F1-racing med 2P splitscreen og trådløst ratt.</p>
                   <div class="lg-card-meta">
                     <span>1–16 spillere</span>
-                    <span class="lg-ctrl-tag">Mobilratt</span>
+                    <span class="lg-mode-tag is-both">Delt skjerm / Flere PC-er</span>
                   </div>
                 </div>
               </div>
 
               <!-- Game 2: Turbosladd -->
-              <div class="lobby-game-card active-playable" id="gameCardTurbosladd" data-min-players="1" data-accent="orange">
+              <div class="lobby-game-card active-playable" id="gameCardTurbosladd" data-min-players="1" data-accent="orange" data-play-mode="both">
                 <div class="lg-card-thumb">
                   <img src="/assets/icons/turbosladd.png" alt="Turbosladd" aria-hidden="true" />
                 </div>
@@ -166,13 +227,13 @@
                   <p class="lg-card-desc">Topp-ned 2D arkaderacing med sladd, boost og mobilratt.</p>
                   <div class="lg-card-meta">
                     <span>1–16 spillere</span>
-                    <span class="lg-ctrl-tag">Mobilratt</span>
+                    <span class="lg-mode-tag is-both">Delt skjerm / Flere PC-er</span>
                   </div>
                 </div>
               </div>
 
               <!-- Game 3: Stridsvogn -->
-              <div class="lobby-game-card active-playable" id="gameCardKuleregn" data-min-players="1" data-accent="amber">
+              <div class="lobby-game-card active-playable" id="gameCardKuleregn" data-min-players="1" data-accent="amber" data-play-mode="both">
                 <div class="lg-card-thumb">
                   <img src="/assets/icons/kuleregn.png?v=4.0" alt="Stridsvogn" aria-hidden="true" />
                 </div>
@@ -184,13 +245,13 @@
                   <p class="lg-card-desc">Topp-ned panserkamp mot venner eller bots med to-spaks mobilkontroll.</p>
                   <div class="lg-card-meta">
                     <span>1–16 spillere</span>
-                    <span class="lg-ctrl-tag">Mobilkontroll</span>
+                    <span class="lg-mode-tag is-both">Delt skjerm / Flere PC-er</span>
                   </div>
                 </div>
               </div>
 
               <!-- Game 4: Ordbombe -->
-              <div class="lobby-game-card active-playable" id="gameCardOrdbombe" data-min-players="1" data-accent="pink">
+              <div class="lobby-game-card active-playable" id="gameCardOrdbombe" data-min-players="1" data-accent="pink" data-play-mode="multi_pc">
                 <div class="lg-card-thumb">
                   <img src="/ordbombe/assets/icon.png?v=2.0" alt="Ordbombe" aria-hidden="true" />
                 </div>
@@ -202,13 +263,13 @@
                   <p class="lg-card-desc">Skriv et norsk ord som inneholder stavelsen før bomben smeller!</p>
                   <div class="lg-card-meta">
                     <span>1–16 spillere</span>
-                    <span>• 495 000+ ord</span>
+                    <span class="lg-mode-tag is-multi-pc">Flere PC-er</span>
                   </div>
                 </div>
               </div>
 
               <!-- Game 5: Tegn & Gjett -->
-              <div class="lobby-game-card active-playable" id="gameCardTegnOgGjett" data-min-players="2" data-accent="cyan">
+              <div class="lobby-game-card active-playable" id="gameCardTegnOgGjett" data-min-players="2" data-accent="cyan" data-play-mode="multi_pc">
                 <div class="lg-card-thumb">
                   <img src="/tegn-og-gjett/assets/icon.png" alt="Tegn og Gjett" aria-hidden="true" />
                 </div>
@@ -220,13 +281,13 @@
                   <p class="lg-card-desc">Én tegner det hemmelige ordet i sanntid, resten gjetter i chatten.</p>
                   <div class="lg-card-meta">
                     <span>2–16 spillere</span>
-                    <span>• Live tegning</span>
+                    <span class="lg-mode-tag is-multi-pc">Flere PC-er</span>
                   </div>
                 </div>
               </div>
 
               <!-- Game 6: Verdenskart -->
-              <div class="lobby-game-card active-playable" id="gameCardVerdenskart" data-min-players="1" data-accent="emerald">
+              <div class="lobby-game-card active-playable" id="gameCardVerdenskart" data-min-players="1" data-accent="emerald" data-play-mode="multi_pc">
                 <div class="lg-card-thumb">
                   <img src="/assets/icons/verdenskart.png" alt="Verdenskart" aria-hidden="true" />
                 </div>
@@ -238,13 +299,13 @@
                   <p class="lg-card-desc">Tast inn verdens land i kappløp mens kartet fylles ut live.</p>
                   <div class="lg-card-meta">
                     <span>1–16 spillere</span>
-                    <span>• Kartquiz</span>
+                    <span class="lg-mode-tag is-multi-pc">Flere PC-er</span>
                   </div>
                 </div>
               </div>
 
               <!-- Game 7: Korridorer -->
-              <div class="lobby-game-card active-playable" id="gameCardKorridorer" data-min-players="2" data-accent="purple">
+              <div class="lobby-game-card active-playable" id="gameCardKorridorer" data-min-players="2" data-accent="purple" data-play-mode="multi_pc">
                 <div class="lg-card-thumb">
                   <img src="/hub/assets/icons/korridorer.png" alt="Korridorer" aria-hidden="true" />
                 </div>
@@ -256,13 +317,13 @@
                   <p class="lg-card-desc">Taktisk labyrintduell der du flytter og sperrer med vegger.</p>
                   <div class="lg-card-meta">
                     <span>2–16 spillere</span>
-                    <span>• Brettspill</span>
+                    <span class="lg-mode-tag is-multi-pc">Flere PC-er</span>
                   </div>
                 </div>
               </div>
 
               <!-- Game 8: Sjakk -->
-              <div class="lobby-game-card active-playable" id="gameCardSjakk" data-min-players="2" data-accent="slate">
+              <div class="lobby-game-card active-playable" id="gameCardSjakk" data-min-players="2" data-accent="slate" data-play-mode="multi_pc">
                 <div class="lg-card-thumb">
                   <img src="/sjakk/assets/icon.png" alt="Sjakk" aria-hidden="true" />
                 </div>
@@ -274,7 +335,7 @@
                   <p class="lg-card-desc">Klassisk 2-spillers sjakkduell i pikselstil med tilskuere.</p>
                   <div class="lg-card-meta">
                     <span>2 spillere + tilskuere</span>
-                    <span>• 3–10 min</span>
+                    <span class="lg-mode-tag is-multi-pc">Flere PC-er</span>
                   </div>
                 </div>
               </div>
@@ -294,22 +355,28 @@
             <rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="2" />
             <circle cx="12" cy="18.2" r="0.9" fill="currentColor" />
           </svg>
-          <span>Koble til mobilkontroller</span>
+          <span>Koble til mobil</span>
         </h3>
         <button type="button" class="copy-btn" id="btnClosePhoneModal">Lukk</button>
       </div>
-      <p class="phone-modal-desc">
-        Skann QR-koden med mobilen (samme Wi-Fi). Koble til én gang — kontrolleren følger deg automatisk i <strong>F1</strong>, <strong>Turbosladd</strong> og <strong>Stridsvogn</strong> (tips: slå på portrett-rotasjonslås på mobilen).
+
+      <div class="phone-modal-tabs" role="tablist">
+        <button type="button" class="phone-modal-tab is-active" id="tabModalRoomQr" role="tab" aria-selected="true">Rom-QR for alle</button>
+        <button type="button" class="phone-modal-tab" id="tabModalPersonalPair" role="tab" aria-selected="false">Personlig kode</button>
+      </div>
+
+      <p class="phone-modal-desc" id="phoneModalDesc">
+        Alle kan skanne denne QR-koden med mobilen (samme Wi-Fi) for å <strong>bli med i rommet og lage sin figur</strong> — eller koble til en eksisterende spiller. Fungerer i <strong>Bowling</strong>, <strong>Tennis</strong>, <strong>F1</strong>, <strong>Turbosladd</strong> og <strong>Stridsvogn</strong>.
       </p>
       <div class="phone-qr-box" id="phoneQrWrap">Laster QR-kode…</div>
       <div class="phone-code-row">
         <div class="phone-pair-code-box">
-          <span>PARINGSKODE</span>
+          <span id="phonePairCodeLabel">ROMKODE</span>
           <strong id="phonePairCode">----</strong>
         </div>
         <div class="phone-pair-status-box">
-          <span>STATUS</span>
-          <strong id="phoneModalStatus">Venter på telefon…</strong>
+          <span id="phonePairStatusLabel">TILKOBLET</span>
+          <strong id="phoneModalStatus">0 mobiler</strong>
         </div>
       </div>
       <div class="phone-url-row">
@@ -325,7 +392,7 @@
   <script src="/qr.js?v=1.0"></script>
   <script src="/character/character-creator.js?v=2.2"></script>
   <script src="/game-lobby.js?v=2.0"></script>
-  <script src="/party/app.js?v=4.0"></script>
+  <script src="/party/app.js?v=4.2"></script>
   <script src="/parallax-bg.js?v=2.3"></script>
 </body>
 

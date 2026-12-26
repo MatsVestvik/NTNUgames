@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Titillium+Web:wght@600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="controller.css?v=3.0" />
+  <link rel="stylesheet" href="/character/character-creator.css?v=2.1" />
+  <link rel="stylesheet" href="controller.css?v=4.1" />
 </head>
 
 <body class="ctrl-body">
@@ -27,7 +28,7 @@
         </div>
         <div>
           <h1>PARTY MOBILKONTROLLER</h1>
-          <p>Følger partyet automatisk i F1, Turbosladd &amp; Stridsvogn</p>
+          <p>Følger partyet automatisk i F1, Turbosladd, Stridsvogn, Bowling &amp; Tennis</p>
         </div>
       </div>
 
@@ -47,8 +48,8 @@
         <span>Tips: Slå på <strong>portrett-rotasjonslås</strong> på mobilen. Kontrolleren roterer automatisk +90° til landskap når et spill starter, så skjermen aldri flipper!</span>
       </div>
 
-      <details class="ctrl-alt-pair">
-        <summary>Har du bare romkode?</summary>
+      <details class="ctrl-alt-pair" id="altRoomDetails">
+        <summary>Har du romkode? Bli med eller lag figur her</summary>
         <form id="formRoomLookup" class="ctrl-section" style="margin-top:0.75rem;">
           <label class="ctrl-lbl" for="inputRoomCode">Romkode i Pause Lounge</label>
           <div class="ctrl-row">
@@ -56,12 +57,38 @@
             <button type="submit" class="ctrl-btn-secondary" id="btnFindPlayers">Finn</button>
           </div>
         </form>
-
-        <div class="ctrl-player-picker hidden" id="roomPlayersWrap">
-          <div class="ctrl-lbl">Velg din bruker i rommet:</div>
-          <div class="ctrl-players-list" id="roomPlayersList"></div>
-        </div>
       </details>
+
+      <!-- ROOM JOIN & PHONE CHARACTER CREATOR PANEL -->
+      <section class="ctrl-join-panel hidden" id="roomJoinPanel" aria-label="Bli med i party-rom">
+        <div class="ctrl-join-head">
+          <div>
+            <span class="ctrl-join-kicker">ROMKODE</span>
+            <strong id="joinPanelRoomCode">----</strong>
+          </div>
+          <button type="button" class="ctrl-mini-btn" id="btnCloseJoinPanel">Lukk</button>
+        </div>
+
+        <div class="ctrl-join-tabs" role="tablist">
+          <button type="button" class="ctrl-join-tab is-active" id="tabJoinNew" role="tab" aria-selected="true">Bli med som ny</button>
+          <button type="button" class="ctrl-join-tab" id="tabJoinExisting" role="tab" aria-selected="false">Koble til bruker</button>
+        </div>
+
+        <div class="ctrl-join-pane" id="paneJoinNew">
+          <label class="ctrl-lbl" for="inputPhoneNewName">Ditt navn</label>
+          <input type="text" id="inputPhoneNewName" class="ctrl-input is-name" maxlength="18" placeholder="F.eks. Mats" autocomplete="nickname" />
+          <div class="ctrl-lbl" style="margin-top:0.75rem;">Lag din figur</div>
+          <div class="ctrl-char-mount" id="phoneJoinCharCreator"></div>
+          <button type="button" class="ctrl-btn-primary ctrl-join-submit" id="btnJoinNewFromPhone">Bli med i rommet</button>
+        </div>
+
+        <div class="ctrl-join-pane hidden" id="paneJoinExisting">
+          <div class="ctrl-player-picker" id="roomPlayersWrap">
+            <div class="ctrl-lbl">Velg din bruker i rommet:</div>
+            <div class="ctrl-players-list" id="roomPlayersList"></div>
+          </div>
+        </div>
+      </section>
 
       <div class="ctrl-error hidden" id="pairError"></div>
     </div>
@@ -81,6 +108,9 @@
         </div>
 
         <div class="ctrl-standby-status">
+          <div class="ctrl-standby-avatar-wrap" id="standbyAvatarWrap">
+            <img id="standbyAvatarImg" class="ctrl-standby-avatar" src="/assets/mons/charbear.png" alt="Din figur" />
+          </div>
           <span class="ctrl-standby-pulse"></span>
           <span class="ctrl-standby-kicker">TILKOBLET PARTYET</span>
           <h2 id="standbyTitle">Pause Lounge</h2>
@@ -91,9 +121,12 @@
           <span class="ctrl-game-chip is-f1">F1</span>
           <span class="ctrl-game-chip is-ts">Turbosladd</span>
           <span class="ctrl-game-chip is-kr">Stridsvogn</span>
+          <span class="ctrl-game-chip is-bw">Bowling</span>
+          <span class="ctrl-game-chip is-tn">Tennis</span>
         </div>
 
         <div class="ctrl-standby-actions">
+          <button type="button" class="ctrl-mini-btn is-customize" id="btnStandbyCustomize">Tilpass figur</button>
           <button type="button" class="ctrl-mini-btn is-active hidden" id="btnStandbyEnableGyro">Aktiver Gyro</button>
           <button type="button" class="ctrl-mini-btn" id="btnStandbySettings">Innstillinger</button>
           <button type="button" class="ctrl-mini-btn is-danger" id="btnStandbyDisconnect">Koble fra</button>
@@ -273,6 +306,63 @@
       </section>
     </div>
 
+    <!-- BOWLING WII-REMOTE COCKPIT (upright portrait) -->
+    <div class="ctrl-sport-cockpit is-bowling hidden" id="ctrlBowlingCockpit">
+      <div class="ctrl-sport-banner" id="bowlTurnBanner">Venter på tur…</div>
+
+      <div class="ctrl-bowl-aim-box">
+        <div class="ctrl-bowl-aim-top">
+          <button type="button" class="ctrl-mini-btn is-active" id="btnBowlAimMode">Posisjon</button>
+          <span class="ctrl-bowl-aim-val" id="bowlAimVal">Senter</span>
+        </div>
+        <div class="ctrl-bowl-aim-row">
+          <button type="button" class="ctrl-aim-nudge" id="btnBowlLeft" aria-label="Venstre">
+            <svg viewBox="0 0 24 24" class="ctrl-chevron-icon" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <input type="range" id="bowlAimSlider" class="ctrl-bowl-slider" min="-1" max="1" step="0.02" value="0" aria-label="Sikting" />
+          <button type="button" class="ctrl-aim-nudge" id="btnBowlRight" aria-label="Høyre">
+            <svg viewBox="0 0 24 24" class="ctrl-chevron-icon" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="ctrl-sport-pad is-bowling" id="bowlSwingPad" aria-label="Hold inne og sving eller dra oppover">
+        <div class="ctrl-bowl-ball-visual" id="bowlBallVisual">
+          <span class="ctrl-hole h1"></span>
+          <span class="ctrl-hole h2"></span>
+          <span class="ctrl-hole h3"></span>
+        </div>
+        <svg viewBox="0 0 24 24" class="ctrl-swipe-arrow" aria-hidden="true">
+          <path d="M12 19V6M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="ctrl-sport-pad-title" id="bowlPadTitle">HOLD &amp; SVING</div>
+        <div class="ctrl-sport-pad-sub">Eller dra fingeren rett opp</div>
+      </div>
+    </div>
+
+    <!-- TENNIS WII-REMOTE COCKPIT (upright portrait) -->
+    <div class="ctrl-sport-cockpit is-tennis hidden" id="ctrlTennisCockpit">
+      <div class="ctrl-sport-banner is-tennis" id="tennisPromptBanner">Klar til å svinge!</div>
+
+      <div class="ctrl-sport-pad is-tennis" id="tennisSwingPad" aria-label="Sving mobilen eller sveip for å slå">
+        <div class="ctrl-racket-visual" id="tennisRacketVisual">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <rect x="52" y="70" width="16" height="42" rx="5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.5"/>
+            <path d="M44 62L60 76L76 62" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <ellipse cx="60" cy="40" rx="28" ry="33" fill="rgba(255,255,255,0.12)" stroke="#f8fafc" stroke-width="6"/>
+            <path d="M42 18v44M51 9v62M60 7v66M69 9v62M78 18v44M34 26h52M32 40h56M34 54h52" stroke="#f8fafc" stroke-width="2" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="ctrl-sport-pad-title" id="tennisPadTitle">SVING MOBILEN</div>
+        <div class="ctrl-sport-pad-sub">Eller sveip venstre / opp / høyre</div>
+      </div>
+
+      <div class="ctrl-tennis-quick-row">
+        <button type="button" class="ctrl-mini-btn is-lob" id="btnTennisLob">LOB</button>
+        <button type="button" class="ctrl-mini-btn is-smash" id="btnTennisSmash">SMASH</button>
+      </div>
+    </div>
+
     <!-- COMPACT SETTINGS MODAL (lives inside #viewWheel so it stays upright when rotated) -->
     <div class="ctrl-settings-modal hidden" id="ctrlSettingsModal" role="dialog" aria-modal="true" aria-label="Kontrollinnstillinger">
       <div class="ctrl-settings-card">
@@ -288,9 +378,21 @@
         </div>
       </div>
     </div>
+    <!-- PHONE CHARACTER CUSTOMIZER MODAL (upright inside #viewWheel) -->
+    <div class="ctrl-settings-modal hidden" id="ctrlCharModal" role="dialog" aria-modal="true" aria-label="Tilpass figur">
+      <div class="ctrl-settings-card is-char-card">
+        <div class="ctrl-settings-head">
+          <strong>Tilpass figur</strong>
+          <button type="button" class="ctrl-mini-btn" id="btnCloseCharModal">Lukk</button>
+        </div>
+        <div class="ctrl-char-mount" id="phoneStandbyCharCreator"></div>
+        <div class="ctrl-error hidden" id="charModalError"></div>
+      </div>
+    </div>
   </div>
 
-  <script src="controller.js?v=3.1"></script>
+  <script src="/character/character-creator.js?v=2.2"></script>
+  <script src="controller.js?v=4.1"></script>
 </body>
 
 </html>

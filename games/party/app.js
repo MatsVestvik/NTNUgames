@@ -73,7 +73,12 @@
     isPolling: false,
     hasRenderedLobby: false,
     lastPlayersKey: null,
+    lastPhoneSig: null,
     lastRoomData: null,
+    activePlayModeFilter: "all",
+    phoneModalMode: "room",
+    phoneModalTargetPlayerId: null,
+    phoneModalTargetPlayerName: null,
     pendingAvatar: null,
     pendingDataUrl: null,
     pendingCfg: null,
@@ -101,16 +106,26 @@
     connStatusPill: document.getElementById("connStatusPill"),
     connStatusText: document.getElementById("connStatusText"),
     phoneCtrlStatus: document.getElementById("phoneCtrlStatus"),
+    connectedPhonesBar: document.getElementById("connectedPhonesBar"),
+    btnOpenRoomPhoneQr: document.getElementById("btnOpenRoomPhoneQr"),
     btnOpenPhonePair: document.getElementById("btnOpenPhonePair"),
     modalPhonePair: document.getElementById("modalPhonePair"),
     btnClosePhoneModal: document.getElementById("btnClosePhoneModal"),
+    tabModalRoomQr: document.getElementById("tabModalRoomQr"),
+    tabModalPersonalPair: document.getElementById("tabModalPersonalPair"),
+    phoneModalTitle: document.getElementById("phoneModalTitle"),
+    phoneModalDesc: document.getElementById("phoneModalDesc"),
     phoneQrWrap: document.getElementById("phoneQrWrap"),
+    phonePairCodeLabel: document.getElementById("phonePairCodeLabel"),
     phonePairCode: document.getElementById("phonePairCode"),
+    phonePairStatusLabel: document.getElementById("phonePairStatusLabel"),
     phoneModalStatus: document.getElementById("phoneModalStatus"),
     phonePairUrl: document.getElementById("phonePairUrl"),
     btnCopyPhoneUrl: document.getElementById("btnCopyPhoneUrl"),
     phoneDisconnectWrap: document.getElementById("phoneDisconnectWrap"),
     btnDisconnectPhone: document.getElementById("btnDisconnectPhone"),
+    gameModeFilterBar: document.getElementById("gameModeFilterBar"),
+    playModeHint: document.getElementById("playModeHint"),
   };
 
   let lobbyWidget = null;
@@ -260,6 +275,8 @@
       sessionStorage.removeItem("party_preferred_game");
       setTimeout(() => {
         const gameCardMap = {
+          bowling: "gameCardBowling",
+          tennis: "gameCardTennis",
           kuleregn: "gameCardKuleregn",
           f1: "gameCardF1",
           turbosladd: "gameCardTurbosladd",
@@ -561,11 +578,19 @@
             return;
           }
 
-          // Update live mobile controller indicator on every poll
-          updatePhoneStatusUi(Boolean(data.phoneControllerConnected));
+          // Update live mobile controller indicators on every poll
+          const connectedPhones = Array.isArray(data.connectedPhones) ? data.connectedPhones : [];
+          const phoneSig = JSON.stringify({
+            me: Boolean(data.phoneControllerConnected),
+            phones: connectedPhones.map((c) => [c.playerId, c.name, c.color]),
+            players: (data.players || []).map((p) => [p.id, Boolean(p.phoneConnected), Boolean(p.joinedViaPhone), p.avatar, p.color]),
+          });
+          const phoneChanged = phoneSig !== state.lastPhoneSig;
+          state.lastPhoneSig = phoneSig;
+          updatePhoneStatusUi(Boolean(data.phoneControllerConnected), connectedPhones);
 
-          // Only mutate DOM if room state actually changed or initial render
-          if (hasVersionChanged || !state.hasRenderedLobby) {
+          // Re-render when room version, phone connections, or avatars change
+          if (hasVersionChanged || phoneChanged || !state.hasRenderedLobby) {
             state.hasRenderedLobby = true;
             updateLobbyUI(data);
           }
@@ -643,7 +668,7 @@
 
     // Render players grid only if players list changed
     const effectiveMeAvatar = state.avatar || (me ? me.avatar : "");
-    const playersKey = JSON.stringify((room.players || []).map(p => [p.id, p.name, p.color, (p.id === state.playerId ? effectiveMeAvatar : p.avatar), p.isHost, Boolean(p.phoneConnected)]));
+    const playersKey = JSON.stringify((room.players || []).map(p => [p.id, p.name, p.color, (p.id === state.playerId ? effectiveMeAvatar : p.avatar), p.isHost, Boolean(p.phoneConnected), Boolean(p.joinedViaPhone)]));
     if (state.lastPlayersKey !== playersKey) {
       state.lastPlayersKey = playersKey;
       el.playersGrid.innerHTML = "";
@@ -651,16 +676,21 @@
         const isMe = p.id === state.playerId;
         const canKick = state.isHost && !isMe && !p.isHost;
         const hasPhone = Boolean(p.phoneConnected);
+        const joinedViaPhone = Boolean(p.joinedViaPhone);
         const playerAvatar = (isMe && state.avatar) ? state.avatar : p.avatar;
         const tile = document.createElement("div");
-        tile.className = `player-tile ${p.isHost ? "is-host" : ""} ${isMe ? "is-me" : ""}`;
+        tile.className = `player-tile ${p.isHost ? "is-host" : ""} ${isMe ? "is-me" : ""} ${hasPhone ? "has-phone" : ""}`;
         tile.innerHTML = `
           ${p.isHost ? '<span class="player-crown-badge">VERT</span>' : ''}
           ${isMe ? '<span class="player-me-badge">DEG</span>' : ''}
           ${canKick ? `<button type="button" class="player-kick-btn" title="Fjern ${escapeHtml(p.name)} fra rommet" aria-label="Fjern ${escapeHtml(p.name)}">✕</button>` : ''}
           <div class="player-avatar-wrap">${renderAvatarHtml(playerAvatar)}</div>
           <div class="player-name-text">${escapeHtml(p.name)}</div>
-          ${hasPhone ? '<span class="player-phone-badge">MOBIL</span>' : ''}
+          ${joinedViaPhone && !hasPhone ? '<span class="player-joined-phone-tag">Via mobil</span>' : ''}
+          ${hasPhone
+            ? `<span class="player-phone-badge is-connected" title="${escapeHtml(p.name)} har koblet til mobilkontroller"><span class="phone-live-dot"></span>Mobil</span>`
+            : `<button type="button" class="player-pair-btn" title="Koble mobil til ${escapeHtml(p.name)}" aria-label="Koble mobil til ${escapeHtml(p.name)}"><svg viewBox="0 0 24 24" class="player-pair-svg" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18.2" r="1" fill="currentColor"/></svg></button>`
+          }
         `;
         if (canKick) {
           const kickBtn = tile.querySelector(".player-kick-btn");
@@ -670,6 +700,23 @@
               if (confirm(`Vil du fjerne ${p.name} fra party-rommet?`)) {
                 kickPlayer(p.id, p.name);
               }
+            });
+          }
+        }
+        const pairBtn = tile.querySelector(".player-pair-btn");
+        if (pairBtn) {
+          pairBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openPhonePairingModal({ mode: "personal", targetPlayerId: p.id, targetPlayerName: p.name });
+          });
+        }
+        if (hasPhone) {
+          const badgeEl = tile.querySelector(".player-phone-badge");
+          if (badgeEl) {
+            badgeEl.style.cursor = "pointer";
+            badgeEl.addEventListener("click", (e) => {
+              e.stopPropagation();
+              openPhonePairingModal({ mode: "personal", targetPlayerId: p.id, targetPlayerName: p.name });
             });
           }
         }
@@ -709,6 +756,14 @@
     cards.forEach((card) => {
       const minPlayers = parseInt(card.dataset.minPlayers || "2", 10);
       const badge = card.querySelector(".lg-card-badge");
+      const playMode = card.dataset.playMode || "multi_pc";
+      const filter = state.activePlayModeFilter || "all";
+      const matchesFilter =
+        filter === "all" ||
+        (filter === "shared_phone" && (playMode === "shared_phone" || playMode === "both")) ||
+        (filter === "both" && playMode === "both") ||
+        (filter === "multi_pc" && (playMode === "multi_pc" || playMode === "both"));
+      card.classList.toggle("is-filtered-out", !matchesFilter);
 
       if (badge && !badge.dataset.origText) {
         badge.dataset.origText = badge.textContent.trim();
@@ -894,6 +949,8 @@
   }
 
   const GAME_LAUNCHERS = [
+    { cardId: "gameCardBowling", id: "bowling", settings: () => ({}) },
+    { cardId: "gameCardTennis", id: "tennis", settings: () => ({}) },
     { cardId: "gameCardOrdbombe", id: "ordbombe", settings: () => ({}) },
     { cardId: "gameCardTegnOgGjett", id: "tegn_og_gjett", settings: () => ({}) },
     { cardId: "gameCardSjakk", id: "sjakk", settings: () => ({}) },
@@ -1120,47 +1177,178 @@
     enterEntryView();
   }
 
-  let lastPhoneConnectedState = null;
+  const PLAY_MODE_HINTS = {
+    all: "Alle partyspill — velg etter om dere deler én skjerm med telefoner eller sitter på hver sin PC.",
+    shared_phone: "Én felles skjerm + hver spiller styrer med telefonen (viser også hybridspill).",
+    both: "Kan spilles både på delt skjerm med mobilkontroller og på flere PC-er.",
+    multi_pc: "Alle spiller fra hver sin PC/nettleser (viser også hybridspill).",
+  };
 
-  function updatePhoneStatusUi(connected) {
-    if (lastPhoneConnectedState === connected) return;
-    lastPhoneConnectedState = connected;
+  function applyPlayModeFilter(mode) {
+    const next = PLAY_MODE_HINTS[mode] ? mode : "all";
+    state.activePlayModeFilter = next;
+    if (el.gameModeFilterBar) {
+      el.gameModeFilterBar.querySelectorAll(".mode-filter-btn").forEach((btn) => {
+        const active = btn.dataset.mode === next;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+    if (el.playModeHint) el.playModeHint.textContent = PLAY_MODE_HINTS[next];
+    updatePartyGamesListByPlayerCount(state.lastPlayerCount || 1, state.isHost);
+  }
+
+  if (el.gameModeFilterBar) {
+    el.gameModeFilterBar.querySelectorAll(".mode-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyPlayModeFilter(btn.dataset.mode || "all"));
+    });
+  }
+
+  let lastPhoneUiSig = null;
+
+  function updatePhoneStatusUi(connected, connectedPhones = []) {
+    const phones = Array.isArray(connectedPhones) ? connectedPhones : [];
+    const uiSig = JSON.stringify([connected, phones.map((c) => [c.playerId, c.name, c.color]), state.phoneModalMode, state.phoneModalTargetPlayerId]);
+    if (lastPhoneUiSig === uiSig) return;
+    lastPhoneUiSig = uiSig;
+
+    const count = phones.length;
     if (el.phoneCtrlStatus) {
-      el.phoneCtrlStatus.textContent = connected ? "Tilkoblet" : "Ikke tilkoblet";
-      el.phoneCtrlStatus.classList.toggle("is-on", connected);
+      el.phoneCtrlStatus.textContent = count > 0 ? `${count} tilkoblet` : "0 tilkoblet";
+      el.phoneCtrlStatus.classList.toggle("is-on", count > 0);
     }
+
+    if (el.connectedPhonesBar) {
+      if (count === 0) {
+        el.connectedPhonesBar.innerHTML = '<span class="connected-phones-empty">Ingen telefoner tilkoblet ennå — skann Rom-QR for å koble til</span>';
+      } else {
+        el.connectedPhonesBar.innerHTML = phones.map((cp) => `
+          <button type="button" class="connected-phone-chip" data-pid="${escapeHtml(cp.playerId)}" title="Vis mobilstatus for ${escapeHtml(cp.name)}">
+            <span class="phone-live-dot" style="background:${escapeHtml(cp.color || "#10b981")};"></span>
+            <span>${escapeHtml(cp.name)}</span>
+          </button>
+        `).join("");
+        el.connectedPhonesBar.querySelectorAll("[data-pid]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = phones.find((x) => x.playerId === btn.dataset.pid);
+            openPhonePairingModal({
+              mode: "personal",
+              targetPlayerId: btn.dataset.pid,
+              targetPlayerName: target ? target.name : "Spiller",
+            });
+          });
+        });
+      }
+    }
+
     if (el.btnOpenPhonePair) {
-      el.btnOpenPhonePair.textContent = connected ? "Mobil-status" : "Koble til mobil";
+      el.btnOpenPhonePair.textContent = connected ? "Min mobil (På)" : "Min mobil";
     }
-    if (el.phoneModalStatus) {
-      el.phoneModalStatus.textContent = connected ? "Tilkoblet!" : "Venter på telefon…";
-      el.phoneModalStatus.style.color = connected ? "#34d399" : "#fbbf24";
-    }
-    if (el.phoneDisconnectWrap) {
-      el.phoneDisconnectWrap.classList.toggle("hidden", !connected);
+
+    if (state.phoneModalMode === "room") {
+      if (el.phoneModalStatus) {
+        el.phoneModalStatus.textContent = count === 1 ? "1 mobil tilkoblet" : `${count} mobiler tilkoblet`;
+        el.phoneModalStatus.style.color = count > 0 ? "#34d399" : "#fbbf24";
+      }
+      if (el.phoneDisconnectWrap) el.phoneDisconnectWrap.classList.add("hidden");
+    } else {
+      const targetId = state.phoneModalTargetPlayerId || state.playerId;
+      const targetConnected = targetId === state.playerId
+        ? connected
+        : phones.some((c) => c.playerId === targetId);
+      if (el.phoneModalStatus) {
+        el.phoneModalStatus.textContent = targetConnected ? "Tilkoblet!" : "Venter på telefon…";
+        el.phoneModalStatus.style.color = targetConnected ? "#34d399" : "#fbbf24";
+      }
+      if (el.phoneDisconnectWrap) {
+        el.phoneDisconnectWrap.classList.toggle("hidden", !targetConnected);
+      }
     }
   }
 
-  function buildPhonePairUrl(pairCode, lanIp) {
+  function getPhoneBaseOrigin(lanIp) {
     const loc = window.location;
     const isLocalHost = loc.hostname === "localhost" || loc.hostname === "127.0.0.1" || loc.hostname === "0.0.0.0";
     const host = (isLocalHost && lanIp) ? lanIp : loc.hostname;
     const portPart = loc.port ? `:${loc.port}` : "";
-    return `${loc.protocol}//${host}${portPart}/f1/controller.html?pair=${encodeURIComponent(pairCode)}`;
+    return `${loc.protocol}//${host}${portPart}`;
   }
 
-  async function openPhonePairingModal() {
-    if (!state.roomCode || !state.playerId || !el.modalPhonePair) return;
+  function buildPhonePairUrl(pairCode, lanIp) {
+    return `${getPhoneBaseOrigin(lanIp)}/f1/controller.html?pair=${encodeURIComponent(pairCode)}`;
+  }
+
+  function buildRoomPhoneUrl(roomCode, lanIp) {
+    return `${getPhoneBaseOrigin(lanIp)}/f1/controller.html?room=${encodeURIComponent(roomCode)}`;
+  }
+
+  function syncPhoneModalTabs(mode) {
+    const isRoom = mode === "room";
+    el.tabModalRoomQr?.classList.toggle("is-active", isRoom);
+    el.tabModalRoomQr?.setAttribute("aria-selected", isRoom ? "true" : "false");
+    el.tabModalPersonalPair?.classList.toggle("is-active", !isRoom);
+    el.tabModalPersonalPair?.setAttribute("aria-selected", !isRoom ? "true" : "false");
+  }
+
+  function openRoomPhoneQrModal() {
+    if (!state.roomCode || !el.modalPhonePair) return;
+    state.phoneModalMode = "room";
+    state.phoneModalTargetPlayerId = null;
+    state.phoneModalTargetPlayerName = null;
+    syncPhoneModalTabs("room");
     el.modalPhonePair.classList.remove("hidden");
+
+    const lanIp = state.lastRoomData ? state.lastRoomData.lanIp : null;
+    const url = buildRoomPhoneUrl(state.roomCode, lanIp);
+    const titleSpan = el.phoneModalTitle ? el.phoneModalTitle.querySelector("span") : null;
+    if (titleSpan) titleSpan.textContent = "Rom-QR for mobiler";
+    if (el.phoneModalDesc) {
+      el.phoneModalDesc.innerHTML = "Alle kan skanne denne QR-koden med mobilen (samme Wi-Fi) for å <strong>bli med i rommet og lage sin figur</strong> — eller koble til en eksisterende spiller. Fungerer i <strong>Bowling</strong>, <strong>Tennis</strong>, <strong>F1</strong>, <strong>Turbosladd</strong> og <strong>Stridsvogn</strong>.";
+    }
+    if (el.phonePairCodeLabel) el.phonePairCodeLabel.textContent = "ROMKODE";
+    if (el.phonePairCode) el.phonePairCode.textContent = state.roomCode;
+    if (el.phonePairStatusLabel) el.phonePairStatusLabel.textContent = "TILKOBLET";
+    if (el.phonePairUrl) el.phonePairUrl.value = url;
+    if (el.phoneQrWrap && window.NTNUGamesQR) {
+      el.phoneQrWrap.innerHTML = window.NTNUGamesQR.renderSvg(url, 192);
+    }
+    lastPhoneUiSig = null;
+    const phones = (state.lastRoomData && Array.isArray(state.lastRoomData.connectedPhones)) ? state.lastRoomData.connectedPhones : [];
+    updatePhoneStatusUi(Boolean(state.lastRoomData && state.lastRoomData.phoneControllerConnected), phones);
+  }
+
+  async function openPhonePairingModal(opts = {}) {
+    if (opts.mode === "room") {
+      openRoomPhoneQrModal();
+      return;
+    }
+    const targetPlayerId = opts.targetPlayerId || state.playerId;
+    const targetPlayerName = opts.targetPlayerName || state.playerName || "Spiller";
+    if (!state.roomCode || !targetPlayerId || !el.modalPhonePair) return;
+
+    state.phoneModalMode = "personal";
+    state.phoneModalTargetPlayerId = targetPlayerId;
+    state.phoneModalTargetPlayerName = targetPlayerName;
+    syncPhoneModalTabs("personal");
+    el.modalPhonePair.classList.remove("hidden");
+
+    const titleSpan = el.phoneModalTitle ? el.phoneModalTitle.querySelector("span") : null;
+    if (titleSpan) titleSpan.textContent = `Koble mobil til ${targetPlayerName}`;
+    if (el.phoneModalDesc) {
+      el.phoneModalDesc.innerHTML = `Skann QR-koden for å koble en telefon direkte til <strong>${escapeHtml(targetPlayerName)}</strong>. Kontrolleren følger spilleren i <strong>Bowling</strong>, <strong>Tennis</strong>, <strong>F1</strong>, <strong>Turbosladd</strong> og <strong>Stridsvogn</strong> — og du kan også tilpasse figuren fra mobilen.`;
+    }
+    if (el.phonePairCodeLabel) el.phonePairCodeLabel.textContent = "PARINGSKODE";
+    if (el.phonePairStatusLabel) el.phonePairStatusLabel.textContent = "STATUS";
     if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Laster QR-kode…";
+
     try {
       const resp = await fetch("/api/f1/controller/create-pair", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           roomCode: state.roomCode,
-          playerId: state.playerId,
-          playerName: state.playerName || "Spiller",
+          playerId: targetPlayerId,
+          playerName: targetPlayerName,
         }),
       });
       const data = await resp.json();
@@ -1174,15 +1362,34 @@
       if (el.phoneQrWrap && window.NTNUGamesQR) {
         el.phoneQrWrap.innerHTML = window.NTNUGamesQR.renderSvg(url, 188);
       }
-      lastPhoneConnectedState = null;
-      updatePhoneStatusUi(Boolean(data.connected));
+      lastPhoneUiSig = null;
+      const phones = (state.lastRoomData && Array.isArray(state.lastRoomData.connectedPhones)) ? state.lastRoomData.connectedPhones : [];
+      const meConn = targetPlayerId === state.playerId
+        ? Boolean(data.connected)
+        : Boolean(state.lastRoomData && state.lastRoomData.phoneControllerConnected);
+      updatePhoneStatusUi(meConn, phones);
     } catch (_) {
       if (el.phoneQrWrap) el.phoneQrWrap.textContent = "Feil ved opprettelse av paringskode.";
     }
   }
 
+  if (el.btnOpenRoomPhoneQr) {
+    el.btnOpenRoomPhoneQr.addEventListener("click", openRoomPhoneQrModal);
+  }
   if (el.btnOpenPhonePair) {
-    el.btnOpenPhonePair.addEventListener("click", openPhonePairingModal);
+    el.btnOpenPhonePair.addEventListener("click", () => openPhonePairingModal({ mode: "personal" }));
+  }
+  if (el.tabModalRoomQr) {
+    el.tabModalRoomQr.addEventListener("click", openRoomPhoneQrModal);
+  }
+  if (el.tabModalPersonalPair) {
+    el.tabModalPersonalPair.addEventListener("click", () => {
+      openPhonePairingModal({
+        mode: "personal",
+        targetPlayerId: state.phoneModalTargetPlayerId || state.playerId,
+        targetPlayerName: state.phoneModalTargetPlayerName || state.playerName || "Spiller",
+      });
+    });
   }
   if (el.btnClosePhoneModal) {
     el.btnClosePhoneModal.addEventListener("click", () => el.modalPhonePair?.classList.add("hidden"));
@@ -1202,12 +1409,17 @@
   }
   if (el.btnDisconnectPhone) {
     el.btnDisconnectPhone.addEventListener("click", async () => {
+      const targetId = state.phoneModalTargetPlayerId || state.playerId;
       await fetch("/api/f1/controller/disconnect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),
+        body: JSON.stringify({ roomCode: state.roomCode, playerId: targetId }),
       }).catch(() => {});
-      updatePhoneStatusUi(false);
+      const remaining = (state.lastRoomData && Array.isArray(state.lastRoomData.connectedPhones))
+        ? state.lastRoomData.connectedPhones.filter((c) => c.playerId !== targetId)
+        : [];
+      lastPhoneUiSig = null;
+      updatePhoneStatusUi(targetId === state.playerId ? false : Boolean(state.lastRoomData?.phoneControllerConnected), remaining);
       showToast("Mobilkontroller frakoblet.");
     });
   }

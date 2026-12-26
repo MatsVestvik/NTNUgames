@@ -44,6 +44,22 @@ def detect_lan_ip() -> Optional[str]:
     return None
 
 
+def _bump_party_room(room_code: str) -> None:
+    """Safely bump the PartyRoom version so lobby clients immediately reflect phone connect/disconnect."""
+    code = (room_code or "").strip().upper()
+    if not code:
+        return
+    try:
+        from games.party.api import _rooms as party_rooms, _rooms_lock as party_lock
+        with party_lock:
+            p_room = party_rooms.get(code)
+        if p_room:
+            with p_room.lock:
+                p_room.bump()
+    except Exception:
+        pass
+
+
 def _resolve_f1_ctx(code: str, pid: str) -> Optional[Dict[str, Any]]:
     try:
         from games.f1.api import _rooms as kk_rooms, _rooms_lock as kk_lock
@@ -162,8 +178,84 @@ def _resolve_kuleregn_ctx(code: str, pid: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+def _resolve_bowling_ctx(code: str, pid: str) -> Optional[Dict[str, Any]]:
+    try:
+        from games.bowling.api import _rooms as bw_rooms, _rooms_lock as bw_lock
+        with bw_lock:
+            b_room = bw_rooms.get(code)
+            if not b_room:
+                return None
+            with b_room.lock:
+                p = b_room.players.get(pid)
+                if not p or p.get("left"):
+                    return None
+                turn_pid = b_room.current_player_id()
+                turn_p = b_room.players.get(turn_pid or "") or {}
+                is_my_turn = bool(b_room.status == "playing" and turn_pid == pid)
+                frame_num = min(b_room.total_frames, int(p.get("currentFrame", 0)) + 1)
+                roll_num = int(p.get("currentRoll", 0)) + 1
+                prompt = f"DIN TUR! Frame {frame_num} • Kast {roll_num}" if is_my_turn else f"Venter på {turn_p.get('name', 'spiller')}…"
+                return {
+                    "activeGame": "bowling",
+                    "gameTitle": "Bowling",
+                    "location": b_room.status,
+                    "status": b_room.status,
+                    "roomCode": code,
+                    "playerId": pid,
+                    "playerName": p.get("name", "Bowler"),
+                    "color": p.get("color", "#0ea5e9"),
+                    "isHost": bool(p.get("isHost")),
+                    "bowlingFrame": frame_num,
+                    "bowlingRoll": roll_num,
+                    "bowlingTotalFrames": int(b_room.total_frames),
+                    "bowlingScore": int(p.get("totalScore", 0)),
+                    "isMyTurn": is_my_turn,
+                    "turnPlayerName": turn_p.get("name", ""),
+                    "sportPrompt": prompt,
+                }
+    except Exception:
+        return None
+
+
+def _resolve_tennis_ctx(code: str, pid: str) -> Optional[Dict[str, Any]]:
+    try:
+        from games.tennis.api import _rooms as tn_rooms, _rooms_lock as tn_lock
+        with tn_lock:
+            t_room = tn_rooms.get(code)
+            if not t_room:
+                return None
+            with t_room.lock:
+                p = t_room.players.get(pid)
+                if not p or p.get("left"):
+                    return None
+                team = str(p.get("team", "A"))
+                sc = t_room.scoreboard or {}
+                can_serve = bool(sc.get("awaitingServe") and sc.get("serverPlayerId") == pid)
+                pts_txt = f"{sc.get('pointLabelA', '0')} – {sc.get('pointLabelB', '0')}"
+                prompt = "SERV! Sving for å serve!" if can_serve else (sc.get("banner") or "Klar til å svinge!")
+                return {
+                    "activeGame": "tennis",
+                    "gameTitle": "Tennis",
+                    "location": t_room.status,
+                    "status": t_room.status,
+                    "roomCode": code,
+                    "playerId": pid,
+                    "playerName": p.get("name", "Spiller"),
+                    "color": p.get("color", "#10b981"),
+                    "isHost": bool(p.get("isHost")),
+                    "tennisGamesA": int(sc.get("gamesA", 0)),
+                    "tennisGamesB": int(sc.get("gamesB", 0)),
+                    "tennisPoints": pts_txt,
+                    "tennisTeam": team,
+                    "canServe": can_serve,
+                    "sportPrompt": prompt,
+                }
+    except Exception:
+        return None
+
+
 def resolve_player_context(room_code: str, player_id: str) -> Optional[Dict[str, Any]]:
-    """Look up player & live active game across Party Lounge, F1, Turbosladd, and Stridsvogn."""
+    """Look up player & live active game across Party Lounge, F1, Turbosladd, Stridsvogn, Bowling, and Tennis."""
     code = (room_code or "").strip().upper()
     pid = (player_id or "").strip()
     if not code or not pid:
@@ -188,6 +280,7 @@ def resolve_player_context(room_code: str, player_id: str) -> Optional[Dict[str,
                             "playerId": pid,
                             "playerName": p.get("name", "Spiller"),
                             "color": p.get("color", "#f59e0b"),
+                            "avatar": p.get("avatar", ""),
                             "isHost": bool(pid == p_room.host_id),
                             "playerCount": max(1, len(p_room.players)),
                         }
@@ -248,6 +341,41 @@ def resolve_player_context(room_code: str, player_id: str) -> Optional[Dict[str,
                 "tank": "medium",
                 "isDead": False,
             }
+        if party_game == "bowling":
+            ctx = _resolve_bowling_ctx(code, pid)
+            if ctx:
+                return ctx
+            return {
+                **party_base,
+                "activeGame": "bowling",
+                "gameTitle": "Bowling",
+                "location": "party:bowling",
+                "status": "lobby",
+                "bowlingFrame": 1,
+                "bowlingRoll": 1,
+                "bowlingTotalFrames": 5,
+                "bowlingScore": 0,
+                "isMyTurn": False,
+                "turnPlayerName": "",
+                "sportPrompt": "Venter på start…",
+            }
+        if party_game == "tennis":
+            ctx = _resolve_tennis_ctx(code, pid)
+            if ctx:
+                return ctx
+            return {
+                **party_base,
+                "activeGame": "tennis",
+                "gameTitle": "Tennis",
+                "location": "party:tennis",
+                "status": "lobby",
+                "tennisGamesA": 0,
+                "tennisGamesB": 0,
+                "tennisPoints": "0 – 0",
+                "tennisTeam": "A",
+                "canServe": False,
+                "sportPrompt": "Venter på start…",
+            }
         if party_game is None:
             return {
                 **party_base,
@@ -266,7 +394,13 @@ def resolve_player_context(room_code: str, player_id: str) -> Optional[Dict[str,
         }
 
     # 2. Standalone fallback (not inside a Party Lounge room)
-    for resolver in (_resolve_f1_ctx, _resolve_turbosladd_ctx, _resolve_kuleregn_ctx):
+    for resolver in (
+        _resolve_f1_ctx,
+        _resolve_turbosladd_ctx,
+        _resolve_kuleregn_ctx,
+        _resolve_bowling_ctx,
+        _resolve_tennis_ctx,
+    ):
         ctx = resolver(code, pid)
         if ctx:
             return ctx
@@ -305,6 +439,7 @@ def list_room_players(room_code: str) -> List[Dict[str, Any]]:
                         "id": pid,
                         "name": p.get("name", "Spiller"),
                         "color": p.get("color", "#f59e0b"),
+                        "avatar": p.get("avatar", ""),
                         "isHost": bool(p.get("isHost") or p.get("is_host") or pid == getattr(room, "host_id", None)),
                         "phoneConnected": KartControllerHub.is_connected(code, pid),
                     }
@@ -315,6 +450,8 @@ def list_room_players(room_code: str) -> List[Dict[str, Any]]:
     _collect("games.f1.api", skip_bots=True)
     _collect("games.turbosladd.api")
     _collect("games.kuleregn.api", skip_bots=True)
+    _collect("games.bowling.api")
+    _collect("games.tennis.api", skip_bots=True)
 
     return sorted(found.values(), key=lambda x: (0 if x.get("isHost") else 1, x["name"].lower()))
 
@@ -365,6 +502,15 @@ class KartControllerHub:
             "aimY": 0.0,
             "shoot": False,
             "alignTurret": False,
+            # Wii Sports Resort (Bowling & Tennis)
+            "aim": 0.0,
+            "bowlingMode": "move",
+            "bowlingHold": False,
+            "swingSeq": 0,
+            "swingPower": 0.0,
+            "swingSpin": 0.0,
+            "swingDir": 0.0,
+            "swingType": "normal",
         }
 
     @classmethod
@@ -386,6 +532,18 @@ class KartControllerHub:
             "hitSeq": 0,
             "boostSeq": 0,
             "pickupSeq": 0,
+            "bowlingFrame": 1,
+            "bowlingRoll": 1,
+            "bowlingTotalFrames": 5,
+            "bowlingScore": 0,
+            "isMyTurn": False,
+            "turnPlayerName": "",
+            "tennisGamesA": 0,
+            "tennisGamesB": 0,
+            "tennisPoints": "0 – 0",
+            "tennisTeam": "A",
+            "canServe": False,
+            "sportPrompt": "",
             "status": "lobby",
         }
 
@@ -396,6 +554,9 @@ class KartControllerHub:
         for k in (
             "rank", "totalRacers", "lap", "totalLaps", "speedKmh", "driftCharge",
             "health", "maxHealth", "kills", "deaths", "tank", "status",
+            "bowlingFrame", "bowlingRoll", "bowlingTotalFrames", "bowlingScore",
+            "isMyTurn", "turnPlayerName", "tennisGamesA", "tennisGamesB",
+            "tennisPoints", "tennisTeam", "canServe", "sportPrompt",
         ):
             if hud.get(k) is None and k in cached:
                 hud[k] = cached[k]
@@ -493,8 +654,7 @@ class KartControllerHub:
             ent["lastInputAt"] = now
             ent["input"] = cls._default_input(session_id)
             cls._tokens[token] = key
-
-            return {
+            result = {
                 "ok": True,
                 "controllerToken": token,
                 "sessionId": session_id,
@@ -504,6 +664,23 @@ class KartControllerHub:
                 "playerName": ent["playerName"],
                 "hud": cls._merged_hud(ent, ctx),
             }
+
+        _bump_party_room(rcode)
+        return result
+
+    @classmethod
+    def resolve_token(cls, token: str) -> Optional[Tuple[str, str]]:
+        tok = (token or "").strip()
+        if not tok:
+            return None
+        with cls._lock:
+            key = cls._tokens.get(tok)
+            if not key:
+                return None
+            ent = cls._by_key.get(key)
+            if not ent or ent.get("token") != tok:
+                return None
+            return key
 
     @classmethod
     def submit_input(cls, token: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -548,6 +725,23 @@ class KartControllerHub:
                 inp["aimY"] = _clamp(payload.get("aimY", 0.0), -1.0, 1.0)
                 inp["shoot"] = bool(payload.get("shoot", False))
                 inp["alignTurret"] = bool(payload.get("alignTurret", False))
+                inp["aim"] = _clamp(payload.get("aim", inp.get("aim", 0.0)), -1.0, 1.0)
+                bmode = str(payload.get("bowlingMode", inp.get("bowlingMode", "move")) or "move").strip().lower()
+                inp["bowlingMode"] = bmode if bmode in ("move", "angle") else "move"
+                inp["bowlingHold"] = bool(payload.get("bowlingHold", False))
+                try:
+                    in_swing_seq = int(payload.get("swingSeq", 0) or 0)
+                except (TypeError, ValueError):
+                    in_swing_seq = 0
+                if in_swing_seq > int(inp.get("swingSeq", 0) or 0):
+                    stype = str(payload.get("swingType", "normal") or "normal").strip().lower()
+                    if stype not in ("normal", "forehand", "backhand", "lob", "smash", "serve"):
+                        stype = "normal"
+                    inp["swingSeq"] = in_swing_seq
+                    inp["swingPower"] = _clamp(payload.get("swingPower", 0.7), 0.0, 1.0, 0.7)
+                    inp["swingSpin"] = _clamp(payload.get("swingSpin", 0.0), -1.0, 1.0)
+                    inp["swingDir"] = _clamp(payload.get("swingDir", 0.0), -1.0, 1.0)
+                    inp["swingType"] = stype
             ent["lastInputAt"] = now
 
             rcode, pid = key
@@ -577,16 +771,20 @@ class KartControllerHub:
                 ("rank", 1), ("totalRacers", 1), ("lap", 1), ("totalLaps", 1),
                 ("speedKmh", 0), ("driftCharge", 0), ("health", 0), ("maxHealth", 1),
                 ("kills", 0), ("deaths", 0), ("itemCharges", 0), ("driftTier", 0),
+                ("bowlingFrame", 1), ("bowlingRoll", 1), ("bowlingTotalFrames", 1),
+                ("bowlingScore", 0), ("tennisGamesA", 0), ("tennisGamesB", 0),
             ):
                 if int_key in hud_patch:
                     try:
                         hud[int_key] = max(lo, int(hud_patch[int_key]))
                     except (TypeError, ValueError):
                         pass
-            if "tank" in hud_patch:
-                hud["tank"] = str(hud_patch["tank"])
-            if "status" in hud_patch:
-                hud["status"] = str(hud_patch["status"])
+            for str_key in ("tank", "status", "turnPlayerName", "tennisPoints", "tennisTeam", "sportPrompt"):
+                if str_key in hud_patch:
+                    hud[str_key] = str(hud_patch[str_key])
+            for bool_key in ("isMyTurn", "canServe"):
+                if bool_key in hud_patch:
+                    hud[bool_key] = bool(hud_patch[bool_key])
             for seq_key in ("hitSeq", "boostSeq", "pickupSeq"):
                 if seq_key in hud_patch:
                     try:
@@ -632,6 +830,23 @@ class KartControllerHub:
             }
 
     @classmethod
+    def poll_room_for_host(cls, room_code: str) -> Dict[str, Any]:
+        code = (room_code or "").strip().upper()
+        now = time.time()
+        controllers: Dict[str, Dict[str, Any]] = {}
+        with cls._lock:
+            for (rc, pid), ent in cls._by_key.items():
+                if rc != code:
+                    continue
+                if cls._is_entry_connected(ent, now):
+                    controllers[pid] = {
+                        "connected": True,
+                        "sessionId": ent["sessionId"],
+                        "input": dict(ent["input"]),
+                    }
+        return {"ok": True, "controllers": controllers}
+
+    @classmethod
     def disconnect(
         cls,
         room_code: Optional[str] = None,
@@ -657,4 +872,7 @@ class KartControllerHub:
             ent["token"] = ""
             ent["sessionId"] = ""
             ent["lastInputAt"] = 0.0
-            return True
+            rcode_to_bump = key[0]
+
+        _bump_party_room(rcode_to_bump)
+        return True

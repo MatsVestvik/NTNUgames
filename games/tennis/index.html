@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="no">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="game-id" content="tennis" />
+  <title>Resort Tennis • Party Spillhjørnet</title>
+
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/tennis.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/hub.css" />
+  <link rel="stylesheet" href="/game-lobby.css" />
+  <link rel="stylesheet" href="/parallax-bg.css" />
+  <link rel="stylesheet" href="styles.css?v=1.0" />
+</head>
+
+<body class="tennis-page">
+  <div class="resort-backdrop" aria-hidden="true"></div>
+  <div class="dynamic-parallax-bg" id="dynamicParallaxBg" aria-hidden="true">
+    <div class="parallax-layer layer-1-sky" id="plSky" data-depth="0.04"></div>
+    <div class="parallax-layer layer-2-fjord" id="plFjord" data-depth="0.10"></div>
+    <div class="parallax-layer layer-3-campus" id="plCampus" data-depth="0.22"></div>
+    <div class="parallax-layer layer-4-lawn" id="plLawn" data-depth="0.50"></div>
+    <div class="parallax-vignette-overlay"></div>
+  </div>
+
+  <!-- ==================== VIEW 1: LOBBY ==================== -->
+  <div class="tn-shell" id="viewLobby">
+    <header class="tn-header">
+      <div class="tn-header-left">
+        <a href="/party/" class="tn-back-btn" id="btnHeaderBack">← Lounge</a>
+        <div class="tn-brand">
+          <div class="tn-brand-badge">
+            <img src="/assets/icons/tennis.svg" alt="Resort Tennis" class="tn-brand-icon" />
+          </div>
+          <div>
+            <h1 class="tn-brand-title">RESORT TENNIS</h1>
+            <span class="tn-brand-sub">Sving mobilen som racket • 1v1 eller 2v2 dobbel</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tn-header-right">
+        <button type="button" class="tn-phone-btn" id="btnOpenPairHeader">
+          <svg viewBox="0 0 24 24" class="tn-svg-icon" aria-hidden="true">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="18.2" r="0.9" fill="currentColor" />
+          </svg>
+          <span id="phoneHeaderLabel">Koble til mobil</span>
+        </button>
+        <div class="tn-room-pill">
+          <span class="tn-room-lbl">ROM</span>
+          <strong id="lobbyRoomCode">----</strong>
+          <button type="button" class="tn-copy-btn" id="btnCopyRoom">Kopier</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="tn-lobby-grid">
+      <section class="tn-panel">
+        <div class="tn-panel-head">
+          <h2>Kampoppsett</h2>
+          <span class="tn-host-badge hidden" id="hostBadge">Du er vert</span>
+        </div>
+
+        <div class="tn-teams-grid">
+          <div class="tn-team-card team-a">
+            <div class="tn-team-head">
+              <span>Lag Blå</span>
+              <span class="tn-team-side-tag">Nærsiden</span>
+            </div>
+            <div class="tn-player-list" id="teamAList"></div>
+          </div>
+
+          <div class="tn-vs-badge">VS</div>
+
+          <div class="tn-team-card team-b">
+            <div class="tn-team-head">
+              <span>Lag Rød</span>
+              <span class="tn-team-side-tag">Bortsiden</span>
+            </div>
+            <div class="tn-player-list" id="teamBList"></div>
+          </div>
+        </div>
+
+        <div class="tn-settings-grid">
+          <div class="tn-setting-group">
+            <span class="tn-setting-label">Kamplengde</span>
+            <div class="tn-seg-row" id="segGames">
+              <button type="button" class="tn-seg-btn" data-games="1">1 game</button>
+              <button type="button" class="tn-seg-btn is-active" data-games="2">Best av 3</button>
+              <button type="button" class="tn-seg-btn" data-games="3">Best av 5</button>
+            </div>
+          </div>
+
+          <div class="tn-setting-group">
+            <span class="tn-setting-label">Format</span>
+            <div class="tn-seg-row" id="segFormat">
+              <button type="button" class="tn-seg-btn is-active" data-format="auto">Auto</button>
+              <button type="button" class="tn-seg-btn" data-format="singles">1v1</button>
+              <button type="button" class="tn-seg-btn" data-format="doubles">2v2</button>
+            </div>
+          </div>
+
+          <div class="tn-setting-group">
+            <span class="tn-setting-label">Bot-nivå</span>
+            <div class="tn-seg-row" id="segDifficulty">
+              <button type="button" class="tn-seg-btn" data-diff="easy">Lett</button>
+              <button type="button" class="tn-seg-btn is-active" data-diff="medium">Middels</button>
+              <button type="button" class="tn-seg-btn" data-diff="hard">Vanskelig</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tn-lobby-actions">
+          <button type="button" class="tn-btn tn-btn-primary" id="btnStartMatch">
+            <svg viewBox="0 0 24 24" class="tn-svg-icon" aria-hidden="true">
+              <polygon points="6,4 20,12 6,20" fill="currentColor" />
+            </svg>
+            <span>Start Tennis!</span>
+          </button>
+          <button type="button" class="tn-btn tn-btn-ghost" id="btnLeaveLobby">← Lounge</button>
+        </div>
+        <div class="tn-wait-note hidden" id="lobbyWaitNote">Venter på at verten starter kampen…</div>
+      </section>
+
+      <aside class="tn-panel">
+        <div class="tn-phone-hero">
+          <div class="tn-phone-hero-head">
+            <span class="tn-chip">Mobilracket</span>
+            <span class="tn-phone-state" id="phoneHeroState">0 tilkoblet</span>
+          </div>
+          <h3>Sving mobilen som en ekte racket</h3>
+          <p>
+            Koble telefonen med QR-kode. Første sving kaster ballen opp til serve — andre sving nær toppen gir Power Serve og ess!
+          </p>
+          <button type="button" class="tn-btn tn-btn-amber" id="btnOpenPairSide">
+            <svg viewBox="0 0 24 24" class="tn-svg-icon" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2" />
+              <rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2" />
+              <rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 19h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span>Koble til mobil</span>
+          </button>
+        </div>
+
+        <div class="tn-info-card">
+          <h4>Tastatur-backup</h4>
+          <div class="tn-keys-grid">
+            <div><kbd>Space</kbd>/<kbd>J</kbd> Lag Blå sving / serve</div>
+            <div><kbd>K</kbd> Lag Blå lob</div>
+            <div><kbd>L</kbd> Lag Blå smash / hard serve</div>
+            <div><kbd>Enter</kbd> Lag Rød sving (2P lokalt)</div>
+            <div><kbd>↑</kbd>/<kbd>↓</kbd> Lag Rød lob / smash</div>
+          </div>
+        </div>
+
+        <div class="tn-info-card">
+          <h4>Tips for seier</h4>
+          <div class="tn-keys-grid">
+            <div>Tidlig sving slår mot venstre; sen sving mot høyre.</div>
+            <div>Høy ball over nettet? Slå en smash rett i bakken!</div>
+            <div>Automatisk fotarbeid flytter spilleren mot ballen.</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 2: GAME ==================== -->
+  <div class="tn-game-wrap hidden" id="viewGame">
+    <header class="tn-scoreboard-bar">
+      <div class="tn-sb-table">
+        <div class="tn-sb-team team-a">
+          <span class="tn-sb-serve-dot is-serving" id="sbServeA" aria-label="Serve Lag Blå"></span>
+          <span class="tn-sb-name" id="sbNameA">Lag Blå</span>
+          <span class="tn-sb-games" id="sbGamesA">0</span>
+          <span class="tn-sb-points" id="sbPointsA">0</span>
+        </div>
+
+        <div class="tn-sb-mid">
+          <span id="sbFormatLabel">BEST AV 3</span>
+          <span id="sbRallyLabel">0 SLAG</span>
+        </div>
+
+        <div class="tn-sb-team team-b">
+          <span class="tn-sb-points" id="sbPointsB">0</span>
+          <span class="tn-sb-games" id="sbGamesB">0</span>
+          <span class="tn-sb-name" id="sbNameB">Lag Rød</span>
+          <span class="tn-sb-serve-dot" id="sbServeB" aria-label="Serve Lag Rød"></span>
+        </div>
+      </div>
+
+      <div class="tn-sb-actions">
+        <button type="button" class="tn-hud-btn" id="btnGamePair">
+          <svg viewBox="0 0 24 24" class="tn-svg-icon sm" aria-hidden="true">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="18.2" r="0.9" fill="currentColor" />
+          </svg>
+          <span id="gamePhoneLabel">Mobil</span>
+        </button>
+        <button type="button" class="tn-hud-btn" id="btnMuteToggle">
+          <svg viewBox="0 0 24 24" class="tn-svg-icon sm" id="iconSoundOn" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="tn-svg-icon sm hidden" id="iconSoundOff" aria-hidden="true">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" />
+            <path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span id="soundToggleLabel">Lyd</span>
+        </button>
+        <button type="button" class="tn-hud-btn" id="btnBackToLobby">Lobby</button>
+      </div>
+    </header>
+
+    <div class="tn-stage">
+      <canvas id="tennisCanvas" class="tn-canvas" width="1280" height="720"></canvas>
+
+      <div class="tn-callout" id="tennisCallout" aria-live="polite">
+        <div class="tn-callout-main" id="calloutMain">SERV!</div>
+        <div class="tn-callout-sub hidden" id="calloutSub"></div>
+      </div>
+
+      <div class="tn-serve-prompt hidden" id="servePrompt"></div>
+    </div>
+
+    <div class="tn-controls-hint">
+      <span><kbd>Space</kbd>/<kbd>J</kbd> Sving</span>
+      <span><kbd>K</kbd> Lob</span>
+      <span><kbd>L</kbd> Smash</span>
+      <span><kbd>A</kbd>/<kbd>D</kbd> Sikt</span>
+      <span><kbd>Enter</kbd> Spiller 2 (Lag Rød)</span>
+      <span>Mobil: Sving for å serve og returnere!</span>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 3: FINISH ==================== -->
+  <div class="tn-finish-wrap hidden" id="viewFinish">
+    <div class="tn-finish-card">
+      <div class="tn-finish-trophy">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4h12v3a6 6 0 0 1-12 0V4z" fill="none" stroke="currentColor" stroke-width="2.2" />
+          <path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M12 13v5M8 20h8M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <h2 class="tn-finish-title" id="finishWinnerTitle">Lag Blå vant!</h2>
+      <p class="tn-finish-sub" id="finishWinnerSub">For en kamp på Resort Tennis!</p>
+
+      <div class="tn-finish-winners" id="finishWinners"></div>
+
+      <div class="tn-finish-score">
+        <span class="score-a" id="finishGamesA">2</span>
+        <span>–</span>
+        <span class="score-b" id="finishGamesB">0</span>
+      </div>
+
+      <div class="tn-finish-stats">
+        <div class="tn-stat-box">
+          <strong id="statAces">0</strong>
+          <span>Ess</span>
+        </div>
+        <div class="tn-stat-box">
+          <strong id="statWinners">0</strong>
+          <span>Vinnere</span>
+        </div>
+        <div class="tn-stat-box">
+          <strong id="statLongestRally">0</strong>
+          <span>Lengste ballveksling</span>
+        </div>
+      </div>
+
+      <div class="tn-finish-actions">
+        <button type="button" class="tn-btn tn-btn-primary" id="btnRematch">Spill igjen</button>
+        <button type="button" class="tn-btn tn-btn-ghost" id="btnFinishLounge">Tilbake til Lounge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PHONE PAIRING ==================== -->
+  <div class="tn-modal-backdrop hidden" id="modalPhonePair" role="dialog" aria-modal="true" aria-labelledby="pairModalTitle">
+    <div class="tn-modal">
+      <div class="tn-modal-head">
+        <h3 id="pairModalTitle">Koble til mobilracket</h3>
+        <button type="button" class="tn-modal-close" id="btnClosePairModal" aria-label="Lukk">
+          <svg viewBox="0 0 24 24" class="tn-svg-icon" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="tn-pair-tabs" id="pairPlayerTabs"></div>
+      <div class="tn-qr-wrap" id="phoneQrWrap">Laster QR-kode…</div>
+      <div class="tn-pair-code" id="phonePairCode">----</div>
+      <div class="tn-pair-status" id="phonePairStatus">Venter på telefon…</div>
+      <input type="text" class="tn-pair-url" id="phonePairUrl" readonly aria-label="Paringslenke" />
+    </div>
+  </div>
+
+  <script src="/qr.js"></script>
+  <script src="/character/character-creator.js"></script>
+  <script src="/game-lobby.js?v=2.0"></script>
+  <script src="app.js?v=1.0"></script>
+</body>
+
+</html>

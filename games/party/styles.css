@@ -2282,6 +2282,8 @@ body.party-in-lobby .ctrl-mini-chip {
 body.party-in-lobby .ctrl-mini-chip.is-f1 { border-color: rgba(225, 6, 0, 0.5); color: #fecaca; }
 body.party-in-lobby .ctrl-mini-chip.is-ts { border-color: rgba(249, 115, 22, 0.5); color: #fed7aa; }
 body.party-in-lobby .ctrl-mini-chip.is-kr { border-color: rgba(250, 204, 21, 0.5); color: #fef08a; }
+body.party-in-lobby .ctrl-mini-chip.is-bw { border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; }
+body.party-in-lobby .ctrl-mini-chip.is-tn { border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
 
 body.party-in-lobby .copy-btn.is-phone-cta {
   background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
@@ -2324,6 +2326,7 @@ body.party-in-lobby .lobby-game-card {
 }
 
 body.party-in-lobby .lobby-game-card[data-accent="red"] { border-left-color: #e10600 !important; }
+body.party-in-lobby .lobby-game-card[data-accent="sky"] { border-left-color: #0ea5e9 !important; }
 body.party-in-lobby .lobby-game-card[data-accent="orange"] { border-left-color: #f97316 !important; }
 body.party-in-lobby .lobby-game-card[data-accent="amber"] { border-left-color: #f59e0b !important; }
 body.party-in-lobby .lobby-game-card[data-accent="pink"] { border-left-color: #ec4899 !important; }
@@ -2360,4 +2363,246 @@ body.party-in-lobby .lg-card-meta {
 body.party-in-lobby .is-guest-view #sectionGameSelector .section-hint {
   color: #34d399;
   font-weight: 700;
+}
+
+/* ==========================================================================
+   V4.2 PLAY-MODE FILTER, LIVE PHONE INDICATORS & MODAL TABS
+   ========================================================================== */
+body.party-in-lobby .game-mode-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin: 0.1rem 0 0.35rem;
+}
+
+body.party-in-lobby .mode-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.8);
+  color: #cbd5e1;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+body.party-in-lobby .mode-filter-btn:hover {
+  border-color: rgba(250, 204, 21, 0.5);
+  color: #f8fafc;
+}
+
+body.party-in-lobby .mode-filter-btn.is-active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(234, 88, 12, 0.22));
+  border-color: rgba(250, 204, 21, 0.65);
+  color: #fef08a;
+}
+
+body.party-in-lobby .mode-tab-svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+body.party-in-lobby .play-mode-hint {
+  margin: 0 0 0.6rem;
+  font-size: 0.76rem;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+body.party-in-lobby .lobby-game-card.is-filtered-out {
+  display: none !important;
+}
+
+body.party-in-lobby .lg-mode-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.11rem 0.48rem;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.8);
+  color: #cbd5e1;
+}
+
+body.party-in-lobby .lg-mode-tag.is-shared-phone {
+  background: rgba(14, 165, 233, 0.18);
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #7dd3fc;
+}
+
+body.party-in-lobby .lg-mode-tag.is-both {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.48);
+  color: #fde68a;
+}
+
+body.party-in-lobby .lg-mode-tag.is-multi-pc {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(167, 139, 250, 0.45);
+  color: #ddd6fe;
+}
+
+body.party-in-lobby .connected-phones-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+  margin-bottom: 0.62rem;
+  padding: 0.44rem 0.56rem;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  min-height: 34px;
+}
+
+body.party-in-lobby .connected-phones-empty {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+body.party-in-lobby .connected-phone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.18rem 0.54rem;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  background: rgba(16, 185, 129, 0.18);
+  color: #d1fae5;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+body.party-in-lobby .connected-phone-chip:hover {
+  background: rgba(16, 185, 129, 0.3);
+}
+
+body.party-in-lobby .phone-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+  animation: partyPhonePulse 1.8s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes partyPhonePulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+  70% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+body.party-in-lobby .phone-action-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+  flex-shrink: 0;
+}
+
+body.party-in-lobby .copy-btn.is-phone-secondary {
+  background: rgba(30, 41, 59, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  color: #e2e8f0 !important;
+  font-size: 0.74rem !important;
+  padding: 0.38rem 0.8rem !important;
+  border-radius: 10px !important;
+}
+
+body.party-in-lobby .player-phone-badge.is-connected {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.11rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.28);
+  border: 1px solid rgba(52, 211, 153, 0.7);
+  color: #a7f3d0;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+}
+
+body.party-in-lobby .player-joined-phone-tag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #7dd3fc;
+  opacity: 0.9;
+  line-height: 1;
+}
+
+body.party-in-lobby .player-pair-btn {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+body.party-in-lobby .player-pair-btn:hover {
+  border-color: rgba(250, 204, 21, 0.7);
+  color: #fef08a;
+  background: rgba(245, 158, 11, 0.2);
+}
+
+body.party-in-lobby .player-pair-svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+body.party-in-lobby .player-tile.has-phone {
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), 0 6px 20px rgba(16, 185, 129, 0.22) !important;
+}
+
+.phone-modal-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.38rem;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.phone-modal-tab {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.46rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.phone-modal-tab.is-active {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fef08a;
+  box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.45);
 }

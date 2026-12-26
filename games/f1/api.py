@@ -881,6 +881,12 @@ class F1API:
                 return 400, {"ok": False, "error": "Mangler room eller playerId."}
             return 200, KartControllerHub.poll_for_host(code, pid)
 
+        if path == "/api/f1/controller/poll-room":
+            code = ((query.get("room") or query.get("code") or [""])[0]).strip().upper()
+            if not code:
+                return 400, {"ok": False, "error": "Mangler room."}
+            return 200, KartControllerHub.poll_room_for_host(code)
+
         if path == "/api/f1/controller/room-players":
             code = ((query.get("room") or query.get("code") or [""])[0]).strip().upper()
             if not code:
@@ -1029,6 +1035,101 @@ class F1API:
             if not res:
                 return 404, {"ok": False, "error": "Fant ikke paringskode eller aktiv spiller i rommet."}
             return 200, res
+
+        if path == "/api/f1/controller/join-room":
+            code = (body.get("roomCode") or body.get("code") or "").strip().upper()
+            pname = (body.get("playerName") or "").strip()[:18]
+            avatar = str(body.get("avatar") or "").strip()[:200000]
+            if not code:
+                return 400, {"ok": False, "error": "Oppgi en romkode."}
+            if not pname:
+                return 400, {"ok": False, "error": "Skriv inn navnet ditt."}
+            try:
+                from games.party.api import PartyAPI, _rooms as party_rooms, _rooms_lock as party_lock
+            except Exception:
+                return 500, {"ok": False, "error": "Party API er ikke tilgjengelig."}
+            join_res = PartyAPI.handle_post("/api/join", {
+                "roomCode": code,
+                "playerName": pname,
+                "avatar": avatar,
+            })
+            if not join_res:
+                return 500, {"ok": False, "error": "Kunne ikke koble til rommet."}
+            status_code, join_data = join_res
+            if status_code != 200 or not isinstance(join_data, dict) or not join_data.get("ok"):
+                return status_code, join_data
+            pid = str(join_data.get("playerId") or "")
+            with party_lock:
+                p_room = party_rooms.get(code)
+            if p_room and pid:
+                with p_room.lock:
+                    if pid in p_room.players:
+                        p_room.players[pid]["joined_via_phone"] = True
+                        p_room.bump()
+            pair_data = KartControllerHub.pair_device(room_code=code, player_id=pid)
+            if not pair_data:
+                return 500, {"ok": False, "error": "Ble med i rommet, men kunne ikke koble kontroller."}
+            return 200, {
+                **pair_data,
+                "ok": True,
+                "avatar": join_data.get("avatar", avatar),
+                "color": join_data.get("color", ""),
+            }
+
+        if path == "/api/f1/controller/update-avatar":
+            tok = (body.get("controllerToken") or "").strip()
+            avatar = str(body.get("avatar") or "").strip()[:200000]
+            resolved = KartControllerHub.resolve_token(tok)
+            if not resolved:
+                return 401, {"ok": False, "error": "Ugyldig eller utløpt kontrollertoken."}
+            rcode, pid = resolved
+            try:
+                from games.party.api import PartyAPI
+            except Exception:
+                return 500, {"ok": False, "error": "Party API er ikke tilgjengelig."}
+            upd_res = PartyAPI.handle_post("/api/update-avatar", {
+                "roomCode": rcode,
+                "playerId": pid,
+                "avatar": avatar,
+            })
+            if not upd_res:
+                return 500, {"ok": False, "error": "Kunne ikke oppdatere figur."}
+            status_code, upd_data = upd_res
+            if status_code != 200 or not isinstance(upd_data, dict) or not upd_data.get("ok"):
+                return status_code, upd_data
+            final_avatar = str(upd_data.get("avatar") or avatar)
+            final_color = str(upd_data.get("color") or "")
+            # Best-effort sync into active game rooms
+            for mod_name in ("games.f1.api", "games.bowling.api", "games.tennis.api"):
+                try:
+                    mod = __import__(mod_name, fromlist=["_rooms", "_rooms_lock"])
+                    rooms = getattr(mod, "_rooms", {})
+                    lock = getattr(mod, "_rooms_lock", None)
+                    if lock:
+                        lock.acquire()
+                    try:
+                        groom = rooms.get(rcode)
+                    finally:
+                        if lock:
+                            lock.release()
+                    if groom:
+                        with groom.lock:
+                            gp = groom.players.get(pid)
+                            if gp:
+                                gp["avatar"] = final_avatar
+                                if final_color:
+                                    gp["color"] = final_color
+                                if hasattr(groom, "bump"):
+                                    groom.bump()
+                except Exception:
+                    pass
+            ctx = resolve_player_context(rcode, pid)
+            return 200, {
+                "ok": True,
+                "avatar": final_avatar,
+                "color": final_color,
+                "hud": ctx,
+            }
 
         if path == "/api/f1/controller/input":
             tok = (body.get("controllerToken") or "").strip()

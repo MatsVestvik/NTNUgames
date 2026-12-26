@@ -179,6 +179,20 @@ PARTY_REGISTRY: Dict[str, Dict[str, Any]] = {
         "max_players": 16,
         "is_internal": False,
     },
+    "bowling": {
+        "name": "Bowling",
+        "url_path": "/bowling/",
+        "min_players": 1,
+        "max_players": 8,
+        "is_internal": False,
+    },
+    "tennis": {
+        "name": "Tennis",
+        "url_path": "/tennis/",
+        "min_players": 1,
+        "max_players": 4,
+        "is_internal": False,
+    },
     "verdenskart": {
         "name": "Verdenskart",
         "url_path": "/verdenskart/",
@@ -264,6 +278,36 @@ def cleanup_external_game_session(code: str, game_id: Optional[str], player_id: 
                             k_room.bump()
         except Exception as err:
             print("Cleanup f1 error:", err)
+
+    elif game_id == "bowling":
+        try:
+            from games.bowling.api import _rooms as bw_rooms, _rooms_lock as bw_lock
+            with bw_lock:
+                b_room = bw_rooms.get(code)
+                if b_room:
+                    with b_room.lock:
+                        if player_id and player_id in b_room.players:
+                            b_room.players[player_id]["left"] = True
+                        else:
+                            b_room.status = "returned"
+                        b_room.bump()
+        except Exception as err:
+            print("Cleanup bowling error:", err)
+
+    elif game_id == "tennis":
+        try:
+            from games.tennis.api import _rooms as tn_rooms, _rooms_lock as tn_lock
+            with tn_lock:
+                t_room = tn_rooms.get(code)
+                if t_room:
+                    with t_room.lock:
+                        if player_id and player_id in t_room.players:
+                            t_room.players[player_id]["left"] = True
+                        else:
+                            t_room.status = "returned"
+                        t_room.bump()
+        except Exception as err:
+            print("Cleanup tennis error:", err)
 
     elif game_id == "verdenskart":
         try:
@@ -369,6 +413,7 @@ class PartyRoom:
                     "isHost": p["is_host"],
                     "isReady": p["is_ready"],
                     "phoneConnected": p_phone_conn,
+                    "joinedViaPhone": bool(p.get("joined_via_phone", False)),
                     "score": p["score"],
                     "lives": p["lives"],
                     "eliminated": p["eliminated"],
@@ -479,6 +524,48 @@ class PartyRoom:
                         self.bump()
                 except Exception as k_err:
                     print("Error checking f1 room state in party:", k_err)
+            elif self.current_game == "bowling":
+                effective_game_state = dict(self.game_state)
+                try:
+                    from games.bowling.api import _rooms as bw_rooms, _rooms_lock as bw_lock
+                    with bw_lock:
+                        bw_room = bw_rooms.get(self.code)
+                    if bw_room:
+                        with bw_room.lock:
+                            effective_game_state["status"] = bw_room.status
+                            if bw_room.status == "returned":
+                                self.current_game = None
+                                self.game_state = {}
+                                self.lounge_seq += 1
+                                self.bump()
+                    else:
+                        self.current_game = None
+                        self.game_state = {}
+                        self.lounge_seq += 1
+                        self.bump()
+                except Exception as b_err:
+                    print("Error checking bowling room state in party:", b_err)
+            elif self.current_game == "tennis":
+                effective_game_state = dict(self.game_state)
+                try:
+                    from games.tennis.api import _rooms as tn_rooms, _rooms_lock as tn_lock
+                    with tn_lock:
+                        tn_room = tn_rooms.get(self.code)
+                    if tn_room:
+                        with tn_room.lock:
+                            effective_game_state["status"] = tn_room.status
+                            if tn_room.status == "returned":
+                                self.current_game = None
+                                self.game_state = {}
+                                self.lounge_seq += 1
+                                self.bump()
+                    else:
+                        self.current_game = None
+                        self.game_state = {}
+                        self.lounge_seq += 1
+                        self.bump()
+                except Exception as t_err:
+                    print("Error checking tennis room state in party:", t_err)
             elif self.current_game == "verdenskart":
                 effective_game_state = dict(self.game_state)
                 try:
@@ -502,12 +589,20 @@ class PartyRoom:
 
             is_host_client = bool(client_player and client_player.get("is_host"))
             phone_connected = False
-            if client_player_id:
-                try:
-                    from games.f1.controller import KartControllerHub
+            lan_ip = None
+            try:
+                from games.f1.controller import KartControllerHub, detect_lan_ip
+                lan_ip = detect_lan_ip()
+                if client_player_id:
                     phone_connected = KartControllerHub.is_connected(self.code, client_player_id)
-                except Exception:
-                    phone_connected = False
+            except Exception:
+                phone_connected = False
+
+            connected_phones = [
+                {"playerId": p["id"], "name": p["name"], "color": p["color"]}
+                for p in players_list
+                if p.get("phoneConnected")
+            ]
 
             return {
                 "ok": True,
@@ -527,6 +622,8 @@ class PartyRoom:
                 "me": client_player,
                 "kicked": bool(client_player_id and client_player_id in self.kicked_players),
                 "phoneControllerConnected": phone_connected,
+                "connectedPhones": connected_phones,
+                "lanIp": lan_ip,
                 "gameState": effective_game_state,
                 "serverTime": time.time(),
             }
@@ -2376,6 +2473,7 @@ class PartyAPI:
                         "status": "ready",
                         "badge": "Klar til å spilles",
                         "players": "2–16 spillere",
+                        "playMode": "multi_pc",
                         "icon": "/assets/icons/ordbombe.png",
                         "route": "/ordbombe/",
                     },
@@ -2387,6 +2485,7 @@ class PartyAPI:
                         "status": "ready",
                         "badge": "Klar til å spilles",
                         "players": "2–16 spillere",
+                        "playMode": "multi_pc",
                         "icon": "/assets/icons/tegn_og_gjett.png",
                         "route": "/tegn-og-gjett/",
                     },
@@ -2398,6 +2497,7 @@ class PartyAPI:
                         "status": "ready",
                         "badge": "Klar til å spilles",
                         "players": "2 spillere + tilskuere",
+                        "playMode": "multi_pc",
                         "icon": "/assets/icons/sjakk.png",
                         "route": "/sjakk/",
                     },
@@ -2409,6 +2509,7 @@ class PartyAPI:
                         "status": "ready",
                         "badge": "Klar til å spilles",
                         "players": "2–16 spillere",
+                        "playMode": "multi_pc",
                         "icon": "/assets/icons/korridorer.png",
                         "route": "/korridorer/",
                     },
@@ -2420,6 +2521,7 @@ class PartyAPI:
                         "status": "ready",
                         "badge": "Klar til å spilles",
                         "players": "2–16 spillere",
+                        "playMode": "both",
                         "icon": "/assets/icons/turbosladd.png",
                         "route": "/turbosladd/",
                     },
@@ -2431,6 +2533,7 @@ class PartyAPI:
                         "status": "ready",
                         "badge": "Klar til å spilles",
                         "players": "1–16 spillere",
+                        "playMode": "both",
                         "icon": "/assets/icons/kuleregn.png",
                         "route": "/kuleregn/",
                     },
@@ -2442,8 +2545,33 @@ class PartyAPI:
                         "status": "ready",
                         "badge": "Klar til å spilles",
                         "players": "1–16 spillere",
+                        "playMode": "both",
                         "icon": "/assets/icons/f1.svg",
                         "route": "/f1/",
+                    },
+                    {
+                        "id": "bowling",
+                        "title": "Bowling",
+                        "subtitle": "Wii-stil bowling med mobilkontroll",
+                        "desc": "Sving telefonen som en ekte bowlingkule! Spill 3, 5 eller 10 runder med skru, strike og spare.",
+                        "status": "ready",
+                        "badge": "Klar til å spilles",
+                        "players": "1–8 spillere",
+                        "playMode": "shared_phone",
+                        "icon": "/assets/icons/bowling.svg",
+                        "route": "/bowling/",
+                    },
+                    {
+                        "id": "tennis",
+                        "title": "Tennis",
+                        "subtitle": "Wii-stil tennis med mobilracket",
+                        "desc": "Bruk mobilen som tennisracket i 1v1 eller 2v2! Serve, forehand, backhand, lob og smash med ekte bevegelse.",
+                        "status": "ready",
+                        "badge": "Klar til å spilles",
+                        "players": "1–4 spillere",
+                        "playMode": "shared_phone",
+                        "icon": "/assets/icons/tennis.svg",
+                        "route": "/tennis/",
                     },
                     {
                         "id": "verdenskart",
@@ -2453,6 +2581,7 @@ class PartyAPI:
                         "status": "ready",
                         "badge": "Klar til å spilles",
                         "players": "1–16 spillere",
+                        "playMode": "multi_pc",
                         "icon": "/assets/icons/verdenskart.png",
                         "route": "/verdenskart/",
                     },
@@ -3164,6 +3293,70 @@ class PartyAPI:
                             kk_rooms[code] = k_room
                     except Exception as err:
                         print("Error creating f1 party room bridge:", err)
+                    room.bump()
+                elif game_id == "bowling":
+                    room.current_game = "bowling"
+                    room.game_state = {"settings": settings, "status": "lobby"}
+                    try:
+                        from games.bowling.api import _rooms as bw_rooms, _rooms_lock as bw_lock, BowlingRoom
+                        with bw_lock:
+                            host_player = room.players.get(room.host_id, {})
+                            host_color = host_player.get("color") or extract_color_from_avatar(host_player.get("avatar", "")) or "#0ea5e9"
+                            total_frames = int(settings.get("totalFrames", 5))
+                            b_room = BowlingRoom(
+                                code=code,
+                                host_id=room.host_id,
+                                host_name=host_player.get("name", "Vert"),
+                                host_color=host_color,
+                                host_avatar=host_player.get("avatar", ""),
+                                total_frames=total_frames,
+                            )
+                            for pid, pdata in room.players.items():
+                                if pid != room.host_id and len(b_room.players) < 8:
+                                    p_color = pdata.get("color") or extract_color_from_avatar(pdata.get("avatar", "")) or "#38bdf8"
+                                    b_room.add_player(
+                                        player_id=pid,
+                                        name=pdata.get("name", "Spiller")[:18],
+                                        color=p_color,
+                                        avatar=pdata.get("avatar", ""),
+                                    )
+                            bw_rooms[code] = b_room
+                    except Exception as err:
+                        print("Error creating bowling party room bridge:", err)
+                    room.bump()
+                elif game_id == "tennis":
+                    room.current_game = "tennis"
+                    room.game_state = {"settings": settings, "status": "lobby"}
+                    try:
+                        from games.tennis.api import _rooms as tn_rooms, _rooms_lock as tn_lock, TennisRoom
+                        with tn_lock:
+                            host_player = room.players.get(room.host_id, {})
+                            host_color = host_player.get("color") or extract_color_from_avatar(host_player.get("avatar", "")) or "#10b981"
+                            games_to_win = int(settings.get("gamesToWin", 2))
+                            bot_difficulty = str(settings.get("botDifficulty", "medium"))
+                            match_format = str(settings.get("matchFormat", "auto"))
+                            t_room = TennisRoom(
+                                code=code,
+                                host_id=room.host_id,
+                                host_name=host_player.get("name", "Vert"),
+                                host_color=host_color,
+                                host_avatar=host_player.get("avatar", ""),
+                                games_to_win=games_to_win,
+                                bot_difficulty=bot_difficulty,
+                                match_format=match_format,
+                            )
+                            for pid, pdata in room.players.items():
+                                if pid != room.host_id and len(t_room.players) < 4:
+                                    p_color = pdata.get("color") or extract_color_from_avatar(pdata.get("avatar", "")) or "#34d399"
+                                    t_room.add_player(
+                                        player_id=pid,
+                                        name=pdata.get("name", "Spiller")[:18],
+                                        color=p_color,
+                                        avatar=pdata.get("avatar", ""),
+                                    )
+                            tn_rooms[code] = t_room
+                    except Exception as err:
+                        print("Error creating tennis party room bridge:", err)
                     room.bump()
                 elif game_id == "verdenskart":
                     room.current_game = "verdenskart"

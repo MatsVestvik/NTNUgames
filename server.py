@@ -27,6 +27,8 @@ from games.wavelength import WavelengthAPI
 from games.turbosladd import TurbosladdAPI
 from games.kuleregn import KuleregnAPI
 from games.f1 import F1API
+from games.bowling import BowlingAPI
+from games.tennis import TennisAPI
 from games.verdenskart import VerdenskartAPI
 from games.Quiz import QuizAPI
 from games.quizshow import QuizshowAPI
@@ -40,7 +42,7 @@ HUB_DIR = os.path.join(BASE_DIR, "hub")
 GAMES_DIR = os.path.join(BASE_DIR, "games")
 
 DISABLED_GAMES = {"imposter", "fargekoden", "wavelength"}
-PARTY_GAMES = {"ordbombe", "tegn_og_gjett", "sjakk", "korridorer", "turbosladd", "kuleregn", "f1", "verdenskart"}
+PARTY_GAMES = {"ordbombe", "tegn_og_gjett", "sjakk", "korridorer", "turbosladd", "kuleregn", "f1", "bowling", "tennis", "verdenskart"}
 
 mimetypes.add_type("font/ttf", ".ttf")
 mimetypes.add_type("image/svg+xml", ".svg")
@@ -181,6 +183,17 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
                 if res:
                     return self._send_json(res[1], status=res[0])
 
+            # 10c. Check Bowling & Tennis APIs (Wii-style party sports)
+            if path.startswith("/api/bowling/"):
+                res = BowlingAPI.handle_get(path, query)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
+            if path.startswith("/api/tennis/"):
+                res = TennisAPI.handle_get(path, query)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
             # 11. Check Verdenskart API
             if path.startswith("/api/verdenskart/"):
                 res = VerdenskartAPI.handle_get(path, query)
@@ -295,6 +308,17 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
             # 10b. Check F1 API
             if path.startswith("/api/f1/"):
                 res = F1API.handle_post(path, body)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
+            # 10c. Check Bowling & Tennis APIs (Wii-style party sports)
+            if path.startswith("/api/bowling/"):
+                res = BowlingAPI.handle_post(path, body)
+                if res:
+                    return self._send_json(res[1], status=res[0])
+
+            if path.startswith("/api/tennis/"):
+                res = TennisAPI.handle_post(path, body)
                 if res:
                     return self._send_json(res[1], status=res[0])
 
@@ -616,6 +640,8 @@ def main() -> None:
     print(f"   • Turbosladd:   http://{HOST}:{PORT}/turbosladd/ (1-16 spillere)")
     print(f"   • Stridsvogn:   http://{HOST}:{PORT}/kuleregn/ (1-16 spillere)")
     print(f"   • F1:           http://{HOST}:{PORT}/f1/ (Førstepersons 3D F1 + Mobilratt)")
+    print(f"   • Bowling:      http://{HOST}:{PORT}/bowling/ (Wii-stil Bowling + Mobilkontroll)")
+    print(f"   • Tennis:       http://{HOST}:{PORT}/tennis/ (Wii-stil Tennis + Mobilracket)")
     print(f"   • Verdenskart:  http://{HOST}:{PORT}/verdenskart/ (1-16 spillere)")
     print(f"   • Studere:      http://{HOST}:{PORT}/studere/ (Quiz, Skriverace & Kombo)")
     print(f"   • Quizshow:     http://{HOST}:{PORT}/quizshow/ (Jeopardy & Bezzerwizzer + Mobil)")

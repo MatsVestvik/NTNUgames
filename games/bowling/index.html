@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="no">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="game-id" content="bowling" />
+  <title>Resort Bowling • 10-pin Party</title>
+
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/bowling.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/hub.css" />
+  <link rel="stylesheet" href="/game-lobby.css" />
+  <link rel="stylesheet" href="/parallax-bg.css" />
+  <link rel="stylesheet" href="styles.css?v=1.0" />
+</head>
+
+<body class="bowl-page">
+  <!-- Bright coastal backdrop -->
+  <div class="bowl-sky-bg" aria-hidden="true">
+    <div class="bowl-sun-glow"></div>
+    <div class="bowl-wave-band"></div>
+  </div>
+
+  <!-- LOBBY VIEW -->
+  <div class="bowl-shell" id="viewLobby">
+    <header class="bowl-header">
+      <div class="bowl-header-left">
+        <button type="button" class="bowl-back-btn" id="btnLobbyBack">← Lounge</button>
+        <div class="bowl-brand">
+          <div class="bowl-brand-badge">
+            <img src="/assets/icons/bowling.svg" alt="Resort Bowling" class="bowl-brand-icon" />
+          </div>
+          <div>
+            <h1 class="bowl-brand-title">Resort Bowling</h1>
+            <span class="bowl-brand-sub">10-pin strandbowling med mobilkontroll eller tastatur</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bowl-header-right">
+        <button type="button" class="bowl-phone-pill-btn" id="btnOpenPhonePair">
+          <svg viewBox="0 0 24 24" class="bowl-svg-icon" aria-hidden="true">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.4" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="18.2" r="1" fill="currentColor" />
+          </svg>
+          <span id="lobbyPhoneLabel">Koble til mobil</span>
+        </button>
+
+        <div class="bowl-room-pill">
+          <span class="bowl-room-lbl">ROM</span>
+          <strong id="lobbyRoomCode">----</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="bowl-lobby-grid">
+      <section class="bowl-card bowl-lobby-main">
+        <div class="bowl-card-head">
+          <h2>Spilloppsett</h2>
+          <span class="bowl-host-chip hidden" id="hostChip">Du er vert</span>
+        </div>
+
+        <div class="bowl-field">
+          <span class="bowl-field-label">Antall runder (frames)</span>
+          <div class="bowl-frame-selector" id="frameSelector" role="group" aria-label="Antall runder">
+            <button type="button" class="bowl-frame-btn" data-frames="3">
+              <strong>3</strong>
+              <span>Lynrask</span>
+            </button>
+            <button type="button" class="bowl-frame-btn is-active" data-frames="5">
+              <strong>5</strong>
+              <span>Klassisk</span>
+            </button>
+            <button type="button" class="bowl-frame-btn" data-frames="10">
+              <strong>10</strong>
+              <span>Full kamp</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bowl-field">
+          <div class="bowl-players-head">
+            <span class="bowl-field-label">Spillere (<span id="lobbyPlayerCount">1</span>)</span>
+            <span class="bowl-muted-sm" id="lobbyWaitingHint"></span>
+          </div>
+          <div class="bowl-players-grid" id="lobbyPlayersList"></div>
+        </div>
+
+        <div class="bowl-lobby-actions">
+          <button type="button" class="bowl-btn bowl-btn-primary" id="btnStartBowling">
+            <svg viewBox="0 0 24 24" class="bowl-svg-icon" aria-hidden="true">
+              <polygon points="7,5 19,12 7,19" fill="currentColor" />
+            </svg>
+            Start Bowling!
+          </button>
+          <span class="bowl-guest-wait hidden" id="guestWaitText">Venter på at verten starter spillet…</span>
+        </div>
+      </section>
+
+      <aside class="bowl-card bowl-lobby-side">
+        <div class="bowl-phone-hero">
+          <div class="bowl-phone-hero-top">
+            <span class="bowl-tag-sky">Trådløs kontroll</span>
+            <span class="bowl-phone-status" id="heroPhoneStatus">Klar til paring</span>
+          </div>
+          <h3>Sving med mobilen</h3>
+          <p>Skann QR-koden og hold inne knappen mens du svinger mobilen som en ekte bowlingkule.</p>
+          <button type="button" class="bowl-btn bowl-btn-ocean" id="btnSidePairPhone">
+            <svg viewBox="0 0 24 24" class="bowl-svg-icon" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="2" />
+              <rect x="14" y="3" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="2" />
+              <rect x="3" y="14" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="2" />
+              <rect x="14" y="14" width="3" height="3" fill="currentColor" />
+              <rect x="18" y="18" width="3" height="3" fill="currentColor" />
+            </svg>
+            Koble til mobil
+          </button>
+        </div>
+
+        <div class="bowl-controls-card">
+          <h4>Tastaturkontroll</h4>
+          <div class="bowl-key-rows">
+            <div><kbd>←</kbd> <kbd>→</kbd> <span>Flytt posisjon</span></div>
+            <div><kbd>A</kbd> <kbd>D</kbd> <span>Juster vinkel</span></div>
+            <div><kbd>Q</kbd> <kbd>E</kbd> <span>Skru (spinn)</span></div>
+            <div><kbd>Mellomrom</kbd> <span>Hold inne for kraft, slipp for kast</span></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- GAME VIEW -->
+  <div class="bowl-game-wrap hidden" id="viewGame">
+    <div class="bowl-top-bar">
+      <button type="button" class="bowl-top-btn" id="btnGameBack">← Lounge</button>
+
+      <div class="bowl-scoreboard-strip" id="bowlScoreboard" aria-label="Poengtavle"></div>
+
+      <div class="bowl-top-actions">
+        <button type="button" class="bowl-top-btn" id="btnGamePhone" title="Koble til mobilkontroll">
+          <svg viewBox="0 0 24 24" class="bowl-svg-icon" aria-hidden="true">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.4" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="18.2" r="1" fill="currentColor" />
+          </svg>
+          <span id="gamePhoneLabel">Mobil</span>
+        </button>
+        <button type="button" class="bowl-top-btn bowl-icon-only" id="btnToggleMute" title="Lyd av/på" aria-label="Lyd av eller på">
+          <svg viewBox="0 0 24 24" class="bowl-svg-icon" id="iconAudioOn" aria-hidden="true">
+            <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" fill="currentColor" />
+            <path d="M17 8.5c1.5 1.5 1.5 5.5 0 7M19.8 6c2.8 2.8 2.8 9.2 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <svg viewBox="0 0 24 24" class="bowl-svg-icon hidden" id="iconAudioOff" aria-hidden="true">
+            <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" fill="currentColor" />
+            <line x1="17" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <line x1="22" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="bowl-stage">
+      <div class="bowl-canvas-frame">
+        <canvas id="bowlCanvas" width="1280" height="720"></canvas>
+
+        <!-- Active bowler badge -->
+        <div class="bowl-turn-banner" id="bowlTurnBanner">
+          <span class="bowl-turn-dot" id="turnColorDot"></span>
+          <span class="bowl-turn-text">
+            <strong id="turnPlayerName">Spiller</strong>
+            <small id="turnMeta">Frame 1 • Kast 1</small>
+          </span>
+          <span class="bowl-input-chip" id="turnInputChip">Tastatur / Mobil</span>
+        </div>
+
+        <!-- Animated Strike / Spare / Gutter Callout -->
+        <div class="bowl-callout hidden" id="bowlCallout" aria-live="assertive">
+          <div class="bowl-callout-ring"></div>
+          <span class="bowl-callout-title" id="bowlCalloutTitle">STRIKE!</span>
+          <span class="bowl-callout-sub" id="bowlCalloutSub">Alle 10 kjegler nede</span>
+        </div>
+      </div>
+
+      <div class="bowl-legend">
+        <span><kbd>←</kbd><kbd>→</kbd> Flytt</span>
+        <span><kbd>A</kbd><kbd>D</kbd> Vinkel</span>
+        <span><kbd>Q</kbd><kbd>E</kbd> Skru</span>
+        <span><kbd>Space</kbd> Hold &amp; slipp for kast</span>
+        <span class="bowl-legend-sep">|</span>
+        <span id="legendPhoneHint">Mobil: vipp for å sikte, hold &amp; sving for å kaste</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINISH VIEW -->
+  <div class="bowl-shell hidden" id="viewFinish">
+    <div class="bowl-finish-wrap">
+      <div class="bowl-card bowl-finish-card">
+        <div class="bowl-finish-head">
+          <div class="bowl-trophy-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="bowl-trophy-svg">
+              <path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="currentColor" />
+              <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <path d="M12 14v4M8.5 20h7M10 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2 id="finishTitle">Kampen er over!</h2>
+          <p id="finishSubtitle" class="bowl-muted-sm">Endelige resultater</p>
+        </div>
+
+        <div class="bowl-podium-list" id="finishStandings"></div>
+
+        <div class="bowl-finish-actions">
+          <button type="button" class="bowl-btn bowl-btn-primary hidden" id="btnRematch">Spill igjen</button>
+          <button type="button" class="bowl-btn bowl-btn-ocean" id="btnFinishLounge">Tilbake til Lounge</button>
+        </div>
+        <p class="bowl-muted-sm hidden" id="finishGuestWait">Venter på at verten starter ny kamp eller går tilbake til Lounge…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHONE PAIRING MODAL -->
+  <div class="bowl-modal hidden" id="modalPhonePair" role="dialog" aria-modal="true" aria-labelledby="modalPhoneTitle">
+    <div class="bowl-modal-card">
+      <div class="bowl-modal-head">
+        <h3 id="modalPhoneTitle">Koble til mobil</h3>
+        <button type="button" class="bowl-close-btn" id="btnClosePhoneModal" aria-label="Lukk">Lukk</button>
+      </div>
+
+      <p class="bowl-modal-desc">
+        Velg hvilken spiller telefonen skal styre, og skann QR-koden med kameraet (samme Wi-Fi).
+      </p>
+
+      <div class="bowl-pair-player-tabs" id="pairPlayerTabs"></div>
+
+      <div class="bowl-qr-wrap" id="phoneQrWrap">Laster QR-kode…</div>
+
+      <div class="bowl-pair-meta">
+        <div class="bowl-pair-box">
+          <span>PARINGSKODE</span>
+          <strong id="phonePairCode">----</strong>
+        </div>
+        <div class="bowl-pair-box">
+          <span>STATUS</span>
+          <strong id="phonePairStatus">Venter…</strong>
+        </div>
+      </div>
+
+      <div class="bowl-pair-url-row">
+        <input type="text" id="phonePairUrl" class="bowl-pair-url" readonly />
+        <button type="button" class="bowl-close-btn" id="btnCopyPairUrl">Kopier</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/qr.js"></script>
+  <script src="/character/character-creator.js"></script>
+  <script src="/game-lobby.js?v=2.0"></script>
+  <script src="app.js?v=1.0"></script>
+</body>
+
+</html>

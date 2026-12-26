@@ -16,6 +16,13 @@
     roomCode: null,
     playerId: null,
     playerName: null,
+    avatar: "",
+
+    joinRoomCode: "",
+    joinTab: "new",
+    joinCharWidget: null,
+    standbyCharWidget: null,
+    roomPlayersCache: [],
 
     activeGame: "lounge", // lounge | other | f1 | turbosladd | kuleregn
     seq: 0,
@@ -40,6 +47,25 @@
     movePtrId: null,
     aimPtrId: null,
 
+    // Wii Sports Resort (Bowling & Tennis)
+    aim: 0,
+    bowlingMode: "move", // move | angle
+    bowlingHold: false,
+    swingSeq: 0,
+    swingPower: 0,
+    swingSpin: 0,
+    swingDir: 0,
+    swingType: "normal",
+    motionListenerAttached: false,
+    lastMotionSwingAt: 0,
+    bowlPeakAccel: 0,
+    bowlPeakRot: 0,
+    bowlLastGamma: 0,
+    bowlHoldStartAt: 0,
+    bowlHoldStartY: 0,
+    bowlHoldStartX: 0,
+    bowlHoldMidX: 0,
+
     gyroZero: 0,
     gyroReady: false,
     gyroPermissionState: "unknown", // unknown | prompt | granted | denied | unsupported
@@ -63,19 +89,36 @@
     inputPairCode: document.getElementById("inputPairCode"),
     formRoomLookup: document.getElementById("formRoomLookup"),
     inputRoomCode: document.getElementById("inputRoomCode"),
+    altRoomDetails: document.getElementById("altRoomDetails"),
+    roomJoinPanel: document.getElementById("roomJoinPanel"),
+    joinPanelRoomCode: document.getElementById("joinPanelRoomCode"),
+    btnCloseJoinPanel: document.getElementById("btnCloseJoinPanel"),
+    tabJoinNew: document.getElementById("tabJoinNew"),
+    tabJoinExisting: document.getElementById("tabJoinExisting"),
+    paneJoinNew: document.getElementById("paneJoinNew"),
+    paneJoinExisting: document.getElementById("paneJoinExisting"),
+    inputPhoneNewName: document.getElementById("inputPhoneNewName"),
+    phoneJoinCharCreator: document.getElementById("phoneJoinCharCreator"),
+    btnJoinNewFromPhone: document.getElementById("btnJoinNewFromPhone"),
     roomPlayersWrap: document.getElementById("roomPlayersWrap"),
     roomPlayersList: document.getElementById("roomPlayersList"),
     pairError: document.getElementById("pairError"),
 
     ctrlStandbyView: document.getElementById("ctrlStandbyView"),
     standbyColorDot: document.getElementById("standbyColorDot"),
+    standbyAvatarImg: document.getElementById("standbyAvatarImg"),
     standbyPlayerName: document.getElementById("standbyPlayerName"),
     standbyRoomCode: document.getElementById("standbyRoomCode"),
     standbyTitle: document.getElementById("standbyTitle"),
     standbyDesc: document.getElementById("standbyDesc"),
+    btnStandbyCustomize: document.getElementById("btnStandbyCustomize"),
     btnStandbyEnableGyro: document.getElementById("btnStandbyEnableGyro"),
     btnStandbySettings: document.getElementById("btnStandbySettings"),
     btnStandbyDisconnect: document.getElementById("btnStandbyDisconnect"),
+    ctrlCharModal: document.getElementById("ctrlCharModal"),
+    btnCloseCharModal: document.getElementById("btnCloseCharModal"),
+    phoneStandbyCharCreator: document.getElementById("phoneStandbyCharCreator"),
+    charModalError: document.getElementById("charModalError"),
 
     ctrlGameHudBar: document.getElementById("ctrlGameHudBar"),
     ctrlRpmStrip: document.getElementById("ctrlRpmStrip"),
@@ -119,6 +162,23 @@
     tankAimKnob: document.getElementById("tankAimKnob"),
     btnTankFire: document.getElementById("btnTankFire"),
     btnTankAlign: document.getElementById("btnTankAlign"),
+
+    ctrlBowlingCockpit: document.getElementById("ctrlBowlingCockpit"),
+    bowlTurnBanner: document.getElementById("bowlTurnBanner"),
+    btnBowlAimMode: document.getElementById("btnBowlAimMode"),
+    bowlAimVal: document.getElementById("bowlAimVal"),
+    btnBowlLeft: document.getElementById("btnBowlLeft"),
+    btnBowlRight: document.getElementById("btnBowlRight"),
+    bowlAimSlider: document.getElementById("bowlAimSlider"),
+    bowlSwingPad: document.getElementById("bowlSwingPad"),
+    bowlPadTitle: document.getElementById("bowlPadTitle"),
+
+    ctrlTennisCockpit: document.getElementById("ctrlTennisCockpit"),
+    tennisPromptBanner: document.getElementById("tennisPromptBanner"),
+    tennisSwingPad: document.getElementById("tennisSwingPad"),
+    tennisPadTitle: document.getElementById("tennisPadTitle"),
+    btnTennisLob: document.getElementById("btnTennisLob"),
+    btnTennisSmash: document.getElementById("btnTennisSmash"),
   };
 
   function vibrate(pattern) {
@@ -140,6 +200,160 @@
     return String(str || "").replace(/[&<>"']/g, (m) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;",
     }[m]));
+  }
+
+  function getAvatarSrc(avatar) {
+    if (window.CharacterCreator && typeof window.CharacterCreator.getAvatarImgSrc === "function") {
+      try {
+        const src = window.CharacterCreator.getAvatarImgSrc(avatar);
+        if (src) return src;
+      } catch (_) {}
+    }
+    if (!avatar) return "/assets/mons/charbear.png";
+    if (String(avatar).startsWith("/") || String(avatar).startsWith("data:")) return avatar;
+    return "/assets/mons/charbear.png";
+  }
+
+  function getInitialPhoneAvatar() {
+    if (window.CharacterCreator && typeof window.CharacterCreator.getSavedConfigString === "function") {
+      try {
+        return window.CharacterCreator.getSavedConfigString();
+      } catch (_) {}
+    }
+    return "char:h1:c_00b4d8:r1:e1:m1";
+  }
+
+  function updateStandbyAvatar(avatar) {
+    if (!el.standbyAvatarImg) return;
+    const src = getAvatarSrc(avatar || state.avatar);
+    if (src) el.standbyAvatarImg.src = src;
+  }
+
+  function destroyJoinWidget() {
+    if (state.joinCharWidget && typeof state.joinCharWidget.destroy === "function") {
+      state.joinCharWidget.destroy();
+    }
+    state.joinCharWidget = null;
+    if (el.phoneJoinCharCreator) el.phoneJoinCharCreator.innerHTML = "";
+  }
+
+  function destroyStandbyWidget() {
+    if (state.standbyCharWidget && typeof state.standbyCharWidget.destroy === "function") {
+      state.standbyCharWidget.destroy();
+    }
+    state.standbyCharWidget = null;
+    if (el.phoneStandbyCharCreator) el.phoneStandbyCharCreator.innerHTML = "";
+  }
+
+  function getTakenColorsMap(players) {
+    const taken = {};
+    (players || []).forEach((p) => {
+      if (p.id !== state.playerId && p.color) {
+        taken[String(p.color).toLowerCase()] = p.name || "en annen spiller";
+      }
+    });
+    return taken;
+  }
+
+  function initJoinCharWidget() {
+    if (!el.phoneJoinCharCreator || !window.CharacterCreator || state.joinCharWidget) return;
+    const initial = state.avatar || getInitialPhoneAvatar();
+    state.joinCharWidget = window.CharacterCreator.renderSkribblWidget(el.phoneJoinCharCreator, {
+      initialConfig: initial,
+      showRandomize: false,
+      showConfirmButton: false,
+      autoSave: false,
+    });
+    if (state.joinCharWidget && typeof state.joinCharWidget.setDisabledColors === "function") {
+      state.joinCharWidget.setDisabledColors(getTakenColorsMap(state.roomPlayersCache));
+    }
+  }
+
+  function setJoinTab(tab) {
+    const isNew = tab !== "existing";
+    state.joinTab = isNew ? "new" : "existing";
+    el.tabJoinNew?.classList.toggle("is-active", isNew);
+    el.tabJoinNew?.setAttribute("aria-selected", isNew ? "true" : "false");
+    el.tabJoinExisting?.classList.toggle("is-active", !isNew);
+    el.tabJoinExisting?.setAttribute("aria-selected", !isNew ? "true" : "false");
+    el.paneJoinNew?.classList.toggle("hidden", !isNew);
+    el.paneJoinExisting?.classList.toggle("hidden", isNew);
+    if (isNew) initJoinCharWidget();
+  }
+
+  function renderRoomPlayersList() {
+    if (!el.roomPlayersList) return;
+    const players = state.roomPlayersCache || [];
+    if (!players.length) {
+      el.roomPlayersList.innerHTML = `<div class="ctrl-empty-players">Ingen spillere funnet i rommet ennå.</div>`;
+      return;
+    }
+    el.roomPlayersList.innerHTML = players.map((p) => `
+      <button type="button" class="ctrl-pick-btn" data-pid="${esc(p.id)}">
+        <span class="ctrl-pick-left">
+          <img class="ctrl-pick-avatar" src="${esc(getAvatarSrc(p.avatar))}" alt="" />
+          <span class="ctrl-pick-dot" style="background:${esc(p.color || "#f59e0b")};"></span>
+          <span class="ctrl-pick-name">${esc(p.name)}${p.isHost ? " (Vert)" : ""}</span>
+        </span>
+        <span class="ctrl-pick-right">
+          ${p.phoneConnected ? '<span class="ctrl-pick-phone-pill">Mobil</span>' : ""}
+          <span class="ctrl-pick-arrow">Velg ›</span>
+        </span>
+      </button>
+    `).join("");
+    el.roomPlayersList.querySelectorAll("[data-pid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (needsGyroPermission()) requestGyroPermission();
+        performPair({ roomCode: state.joinRoomCode, playerId: btn.dataset.pid });
+      });
+    });
+  }
+
+  function openStandbyCharModal() {
+    if (!el.ctrlCharModal || !el.phoneStandbyCharCreator || !window.CharacterCreator) return;
+    el.charModalError?.classList.add("hidden");
+    el.ctrlCharModal.classList.remove("hidden");
+    destroyStandbyWidget();
+    state.standbyCharWidget = window.CharacterCreator.renderSkribblWidget(el.phoneStandbyCharCreator, {
+      initialConfig: state.avatar || getInitialPhoneAvatar(),
+      showRandomize: false,
+      showConfirmButton: true,
+      autoSave: false,
+      onConfirm: async (encoded) => {
+        el.charModalError?.classList.add("hidden");
+        const resp = await fetch("/api/f1/controller/update-avatar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            controllerToken: state.controllerToken,
+            avatar: encoded,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          if (el.charModalError) {
+            el.charModalError.textContent = data.error || "Kunne ikke lagre figuren.";
+            el.charModalError.classList.remove("hidden");
+          }
+          throw new Error(data.error || "Kunne ikke lagre figuren.");
+        }
+        state.avatar = data.avatar || encoded;
+        try {
+          localStorage.setItem("party_avatar", state.avatar);
+          localStorage.setItem("party_character", state.avatar);
+        } catch (_) {}
+        updateStandbyAvatar(state.avatar);
+        if (data.hud) updateStandbyCard(data.hud);
+        vibrate(25);
+        closeStandbyCharModal();
+        return state.avatar;
+      },
+    });
+  }
+
+  function closeStandbyCharModal() {
+    el.ctrlCharModal?.classList.add("hidden");
+    destroyStandbyWidget();
   }
 
   // ---------------------------------------------------------------------------
@@ -210,29 +424,76 @@
 
   async function lookupRoomPlayers(roomCode) {
     clearPairError();
-    el.roomPlayersWrap.classList.add("hidden");
+    const cleanCode = (roomCode || "").trim().toUpperCase();
+    if (!cleanCode) return showPairError("Skriv inn romkoden.");
+    state.joinRoomCode = cleanCode;
+    if (el.joinPanelRoomCode) el.joinPanelRoomCode.textContent = cleanCode;
     try {
-      const resp = await fetch(`/api/f1/controller/room-players?room=${encodeURIComponent(roomCode)}`);
+      const resp = await fetch(`/api/f1/controller/room-players?room=${encodeURIComponent(cleanCode)}`);
       const data = await resp.json();
-      if (!data.ok || !data.players?.length) {
+      if (!data.ok) {
+        el.roomJoinPanel?.classList.add("hidden");
         showPairError(data.error || "Fant ingen aktive spillere i rommet.");
         return;
       }
-      el.roomPlayersList.innerHTML = data.players.map((p) => `
-        <button type="button" class="ctrl-pick-btn" data-pid="${esc(p.id)}">
-          <span><span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${esc(p.color)};margin-right:8px;"></span>${esc(p.name)}${p.isHost ? " (Vert)" : ""}</span>
-          <span style="font-size:0.78rem;color:#facc15;">Velg ›</span>
-        </button>
-      `).join("");
-      el.roomPlayersWrap.classList.remove("hidden");
-      el.roomPlayersList.querySelectorAll("[data-pid]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (needsGyroPermission()) requestGyroPermission();
-          performPair({ roomCode: data.roomCode, playerId: btn.dataset.pid });
-        });
-      });
+      state.joinRoomCode = data.roomCode || cleanCode;
+      if (el.joinPanelRoomCode) el.joinPanelRoomCode.textContent = state.joinRoomCode;
+      state.roomPlayersCache = Array.isArray(data.players) ? data.players : [];
+      el.roomJoinPanel?.classList.remove("hidden");
+      el.roomPlayersWrap?.classList.remove("hidden");
+      renderRoomPlayersList();
+      if (state.joinCharWidget && typeof state.joinCharWidget.setDisabledColors === "function") {
+        state.joinCharWidget.setDisabledColors(getTakenColorsMap(state.roomPlayersCache));
+      }
+      setJoinTab(state.joinTab || "new");
     } catch (_) {
       showPairError("Kunne ikke hente spillere i rommet.");
+    }
+  }
+
+  async function joinNewFromPhone() {
+    clearPairError();
+    const code = (state.joinRoomCode || el.inputRoomCode?.value || "").trim().toUpperCase();
+    const pname = (el.inputPhoneNewName?.value || "").trim();
+    if (!code) return showPairError("Skriv inn romkoden.");
+    if (!pname) {
+      el.inputPhoneNewName?.focus();
+      return showPairError("Skriv inn navnet ditt først.");
+    }
+    let avatar = state.avatar || getInitialPhoneAvatar();
+    if (state.joinCharWidget && window.CharacterCreator && typeof window.CharacterCreator.encodeConfig === "function") {
+      try {
+        avatar = window.CharacterCreator.encodeConfig(state.joinCharWidget.getConfig());
+      } catch (_) {}
+    }
+    if (el.btnJoinNewFromPhone) {
+      el.btnJoinNewFromPhone.disabled = true;
+      el.btnJoinNewFromPhone.textContent = "Kobler til…";
+    }
+    try {
+      const resp = await fetch("/api/f1/controller/join-room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomCode: code, playerName: pname, avatar }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        showPairError(data.error || "Kunne ikke bli med i rommet.");
+        return;
+      }
+      try {
+        localStorage.setItem("spillhjornet_player_name", pname);
+        localStorage.setItem("party_avatar", data.avatar || avatar);
+        localStorage.setItem("party_character", data.avatar || avatar);
+      } catch (_) {}
+      enterConnectedView(data);
+    } catch (_) {
+      showPairError("Nettverksfeil mot serveren.");
+    } finally {
+      if (el.btnJoinNewFromPhone) {
+        el.btnJoinNewFromPhone.disabled = false;
+        el.btnJoinNewFromPhone.textContent = "Bli med i rommet";
+      }
     }
   }
 
@@ -244,15 +505,20 @@
   }
 
   function enterConnectedView(data) {
+    destroyJoinWidget();
+    el.roomJoinPanel?.classList.add("hidden");
+
     state.controllerToken = data.controllerToken;
     state.sessionId = data.sessionId;
     state.roomCode = data.roomCode;
     state.playerId = data.playerId;
     state.playerName = data.playerName;
+    state.avatar = data.avatar || (data.hud && data.hud.avatar) || state.avatar || "";
     state.seq = 0;
 
     el.viewPair.classList.add("hidden");
     el.viewWheel.classList.remove("hidden");
+    updateStandbyAvatar(state.avatar);
 
     if (data.hud) {
       state.lastHitSeq = Number(data.hud.hitSeq || 0);
@@ -276,14 +542,18 @@
     const changed = state.activeGame !== mode;
     state.activeGame = mode;
 
-    const isStandby = !GAME_MODES_ROTATABLE.has(mode);
+    const isBowling = mode === "bowling";
+    const isTennis = mode === "tennis";
     const isTank = mode === "kuleregn";
     const isDriving = mode === "f1" || mode === "turbosladd";
+    const isStandby = !(isDriving || isTank || isBowling || isTennis);
 
     el.ctrlStandbyView?.classList.toggle("hidden", !isStandby);
     el.ctrlGameHudBar?.classList.toggle("hidden", isStandby);
     el.ctrlDrivingCockpit?.classList.toggle("hidden", !isDriving);
     el.ctrlTankCockpit?.classList.toggle("hidden", !isTank);
+    el.ctrlBowlingCockpit?.classList.toggle("hidden", !isBowling);
+    el.ctrlTennisCockpit?.classList.toggle("hidden", !isTennis);
 
     if (isStandby || isTank) {
       el.sensorWarn?.classList.add("hidden");
@@ -295,13 +565,19 @@
     el.btnLookBack?.classList.toggle("hidden", mode !== "f1");
 
     if (el.hudGameTag) {
-      el.hudGameTag.classList.remove("is-ts", "is-kr");
+      el.hudGameTag.classList.remove("is-ts", "is-kr", "is-bw", "is-tn");
       if (mode === "turbosladd") {
         el.hudGameTag.textContent = "TURBOSLADD";
         el.hudGameTag.classList.add("is-ts");
       } else if (mode === "kuleregn") {
         el.hudGameTag.textContent = "STRIDSVOGN";
         el.hudGameTag.classList.add("is-kr");
+      } else if (mode === "bowling") {
+        el.hudGameTag.textContent = "BOWLING";
+        el.hudGameTag.classList.add("is-bw");
+      } else if (mode === "tennis") {
+        el.hudGameTag.textContent = "TENNIS";
+        el.hudGameTag.classList.add("is-tn");
       } else {
         el.hudGameTag.textContent = "F1";
       }
@@ -320,6 +596,9 @@
       state.lookBackDown = false;
       state.shootDown = false;
       state.alignDown = false;
+      state.bowlingHold = false;
+      state.bowlPeakAccel = 0;
+      state.bowlPeakRot = 0;
       state.moveX = 0;
       state.moveY = 0;
       state.aimX = 0;
@@ -344,9 +623,13 @@
     if (el.standbyPlayerName) el.standbyPlayerName.textContent = hud.playerName || state.playerName || "Spiller";
     if (el.standbyColorDot && hud.color) el.standbyColorDot.style.background = hud.color;
     if (el.standbyRoomCode) el.standbyRoomCode.textContent = hud.roomCode || state.roomCode || "----";
+    if (hud.avatar) {
+      state.avatar = hud.avatar;
+      updateStandbyAvatar(hud.avatar);
+    }
     if (hud.activeGame === "other") {
       if (el.standbyTitle) el.standbyTitle.textContent = hud.gameTitle || "Pågående spill";
-      if (el.standbyDesc) el.standbyDesc.textContent = "Dette spillet spilles på skjermen. Kontrolleren aktiveres automatisk i F1, Turbosladd og Stridsvogn.";
+      if (el.standbyDesc) el.standbyDesc.textContent = "Dette spillet spilles på skjermen. Kontrolleren aktiveres automatisk i F1, Turbosladd, Stridsvogn, Bowling og Tennis.";
     } else {
       const cnt = hud.playerCount ? `${hud.playerCount} spiller(e) i rommet` : "Klar i rommet";
       if (el.standbyTitle) el.standbyTitle.textContent = "Pause Lounge";
@@ -371,6 +654,7 @@
 
   function onDeviceOrientation(e) {
     if (e.beta == null && e.gamma == null) return;
+    if (e.gamma != null) state.bowlLastGamma = Number(e.gamma) || 0;
     const wasReady = state.gyroReady;
     state.gyroReady = true;
     state.gyroPermissionState = "granted";
@@ -412,9 +696,84 @@
   }
 
   function attachGyroListener() {
-    if (state.gyroListenerAttached) return;
-    window.addEventListener("deviceorientation", onDeviceOrientation);
-    state.gyroListenerAttached = true;
+    if (!state.gyroListenerAttached) {
+      window.addEventListener("deviceorientation", onDeviceOrientation);
+      state.gyroListenerAttached = true;
+    }
+    if (!state.motionListenerAttached && typeof DeviceMotionEvent !== "undefined") {
+      window.addEventListener("devicemotion", onDeviceMotion);
+      state.motionListenerAttached = true;
+    }
+  }
+
+  function flashSportPad(padEl) {
+    if (!padEl) return;
+    padEl.classList.add("is-swing-flash");
+    setTimeout(() => padEl.classList.remove("is-swing-flash"), 190);
+  }
+
+  function fireSportSwing(power, spin, dir, swingType) {
+    state.swingSeq += 1;
+    state.swingPower = Math.max(0.25, Math.min(1.0, Number(power) || 0.72));
+    state.swingSpin = Math.max(-1.0, Math.min(1.0, Number(spin) || 0.0));
+    state.swingDir = Math.max(-1.0, Math.min(1.0, Number(dir) || 0.0));
+    state.swingType = swingType || "normal";
+    state.lastMotionSwingAt = performance.now();
+    vibrate(swingType === "smash" ? [35, 25, 55] : 38);
+    if (state.activeGame === "bowling") flashSportPad(el.bowlSwingPad);
+    if (state.activeGame === "tennis") flashSportPad(el.tennisSwingPad);
+    // Flush right away (retry on next tick if an earlier POST is in flight)
+    if (state.sending) {
+      setTimeout(() => sendControllerInput(), 24);
+    } else {
+      sendControllerInput();
+    }
+  }
+
+  function onDeviceMotion(e) {
+    const acc = e.acceleration || e.accelerationIncludingGravity;
+    const rot = e.rotationRate;
+    if (!acc && !rot) return;
+    const ax = Number(acc?.x || 0);
+    const ay = Number(acc?.y || 0);
+    const az = Number(acc?.z || 0);
+    const hasLinear = Boolean(e.acceleration && (e.acceleration.x != null || e.acceleration.y != null));
+    const linMag = hasLinear ? Math.hypot(ax, ay, az) : Math.max(0, Math.hypot(ax, ay, az) - 9.81);
+    const rAlpha = Number(rot?.alpha || 0);
+    const rBeta = Number(rot?.beta || 0);
+    const rGamma = Number(rot?.gamma || 0);
+    const rotMag = Math.hypot(rAlpha, rBeta, rGamma);
+
+    // Bowling: sample peak motion while holding the grip pad
+    if (state.activeGame === "bowling" && state.bowlingHold) {
+      if (linMag > state.bowlPeakAccel) state.bowlPeakAccel = linMag;
+      if (rotMag > state.bowlPeakRot) state.bowlPeakRot = rotMag;
+      // Forward punch detection (auto-release feel if swinging hard)
+      const now = performance.now();
+      if (now - state.bowlHoldStartAt > 260 && (linMag > 15 || rotMag > 310) && now - state.lastMotionSwingAt > 750) {
+        const power = Math.max(0.45, Math.min(1.0, Math.max(linMag / 22, rotMag / 480)));
+        const spin = Math.max(-1, Math.min(1, (-rGamma / 260) + (state.bowlLastGamma / 55)));
+        const dir = Math.max(-0.85, Math.min(0.85, -ax / 18));
+        state.bowlingHold = false;
+        el.bowlSwingPad?.classList.remove("is-holding");
+        fireSportSwing(power, spin, dir, "normal");
+      }
+      return;
+    }
+
+    // Tennis: automatic Wii-remote swing detection
+    if (state.activeGame === "tennis") {
+      const now = performance.now();
+      if (now - state.lastMotionSwingAt < 320) return;
+      if (linMag > 10.5 || rotMag > 210) {
+        const power = Math.max(0.4, Math.min(1.0, Math.max(linMag / 20, rotMag / 440)));
+        let swingType = rBeta > 160 || ay > 11 ? "smash" : (rGamma < -95 ? "backhand" : "forehand");
+        if (az > 11 && linMag < 16) swingType = "lob";
+        const dir = Math.max(-1, Math.min(1, rAlpha / 240));
+        const spin = Math.max(-1, Math.min(1, rBeta / 280));
+        fireSportSwing(power, spin, dir, swingType);
+      }
+    }
   }
 
   function syncGyroBanner() {
@@ -423,9 +782,11 @@
       state.gyroCheckTimer = null;
     }
     const isDriving = state.activeGame === "f1" || state.activeGame === "turbosladd";
-    el.btnStandbyEnableGyro?.classList.toggle("hidden", isDriving || state.gyroPermissionState !== "prompt");
+    const isSport = state.activeGame === "bowling" || state.activeGame === "tennis";
+    const needsMotion = isDriving || isSport;
+    el.btnStandbyEnableGyro?.classList.toggle("hidden", needsMotion || state.gyroPermissionState !== "prompt");
 
-    if (!isDriving) {
+    if (!needsMotion) {
       el.sensorWarn?.classList.add("hidden");
       return;
     }
@@ -433,21 +794,25 @@
     if (state.gyroPermissionState === "unsupported") {
       el.sensorWarn?.classList.remove("hidden");
       el.btnEnableGyro?.classList.add("hidden");
-      if (el.sensorWarnText) el.sensorWarnText.textContent = "Nettleseren mangler gyrosensor – Touch-ratt er aktivert.";
+      if (el.sensorWarnText) {
+        el.sensorWarnText.textContent = isSport
+          ? "Mangler bevegelsessensor – bruk touch-sveip for å kaste/slå."
+          : "Nettleseren mangler gyrosensor – Touch-ratt er aktivert.";
+      }
       return;
     }
 
     if (
       state.gyroPermissionState === "prompt" ||
-      (state.gyroPermissionState === "denied" && state.steerMode === "gyro")
+      (state.gyroPermissionState === "denied" && (isSport || state.steerMode === "gyro"))
     ) {
       el.sensorWarn?.classList.remove("hidden");
       el.btnEnableGyro?.classList.remove("hidden");
-      if (el.sensorWarnText) el.sensorWarnText.textContent = "iOS krever tillatelse for Gyro-ratt:";
+      if (el.sensorWarnText) el.sensorWarnText.textContent = "iOS krever tillatelse for bevegelsessensor:";
       return;
     }
 
-    if (state.steerMode === "gyro" && !state.gyroReady) {
+    if (isDriving && state.steerMode === "gyro" && !state.gyroReady) {
       el.btnEnableGyro?.classList.add("hidden");
       el.sensorWarn?.classList.add("hidden");
       state.gyroCheckTimer = setTimeout(() => {
@@ -467,14 +832,17 @@
   }
 
   async function requestGyroPermission() {
-    if (typeof DeviceOrientationEvent === "undefined") {
+    if (typeof DeviceOrientationEvent === "undefined" && typeof DeviceMotionEvent === "undefined") {
       state.gyroPermissionState = "unsupported";
       setSteerMode("touch");
       syncGyroBanner();
       return false;
     }
 
-    if (typeof DeviceOrientationEvent.requestPermission !== "function") {
+    const reqOrient = typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
+    const reqMotion = typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function";
+
+    if (!reqOrient && !reqMotion) {
       state.gyroPermissionState = "granted";
       attachGyroListener();
       syncGyroBanner();
@@ -482,21 +850,29 @@
     }
 
     try {
-      const res = await DeviceOrientationEvent.requestPermission();
-      if (res === "granted") {
+      let granted = false;
+      if (reqOrient) {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res === "granted") granted = true;
+      }
+      if (reqMotion) {
+        const mres = await DeviceMotionEvent.requestPermission();
+        if (mres === "granted") granted = true;
+      }
+      if (granted) {
         state.gyroPermissionState = "granted";
         attachGyroListener();
-        setSteerMode("gyro");
+        if (state.activeGame === "f1" || state.activeGame === "turbosladd") setSteerMode("gyro");
         syncGyroBanner();
         return true;
       }
       state.gyroPermissionState = "denied";
-      setSteerMode("touch");
+      if (state.activeGame === "f1" || state.activeGame === "turbosladd") setSteerMode("touch");
       syncGyroBanner();
       return false;
     } catch (_) {
       state.gyroPermissionState = "denied";
-      setSteerMode("touch");
+      if (state.activeGame === "f1" || state.activeGame === "turbosladd") setSteerMode("touch");
       syncGyroBanner();
       return false;
     }
@@ -564,6 +940,47 @@
     if (el.hudPlayerName) el.hudPlayerName.textContent = hud.playerName || state.playerName || "Spiller";
     if (el.hudColorDot && hud.color) el.hudColorDot.style.background = hud.color;
 
+    if (g === "bowling") {
+      const frame = Number(hud.bowlingFrame || 1);
+      const tot = Number(hud.bowlingTotalFrames || 5);
+      const roll = Number(hud.bowlingRoll || 1);
+      const score = Number(hud.bowlingScore || 0);
+      if (el.hudStatPrimary) el.hudStatPrimary.textContent = `F ${frame}/${tot}`;
+      if (el.hudStatSecondary) el.hudStatSecondary.textContent = `Kast ${roll}`;
+      if (el.hudStatTertiary) el.hudStatTertiary.textContent = `${score} p`;
+      if (el.bowlTurnBanner) {
+        const myTurn = Boolean(hud.isMyTurn);
+        el.bowlTurnBanner.classList.toggle("is-my-turn", myTurn);
+        el.bowlTurnBanner.textContent = hud.sportPrompt || (myTurn ? `DIN TUR! Frame ${frame} • Kast ${roll}` : `Venter på ${hud.turnPlayerName || "spiller"}…`);
+      }
+      if (el.bowlPadTitle) el.bowlPadTitle.textContent = hud.isMyTurn ? "HOLD & SVING" : "VENT PÅ TUR";
+      if (el.ctrlRpmStrip) {
+        const leds = el.ctrlRpmStrip.querySelectorAll(".ctrl-rpm-led");
+        const lit = Math.round(Math.max(0, Math.min(1, frame / Math.max(1, tot))) * leds.length);
+        leds.forEach((led, idx) => led.classList.toggle("is-lit", idx < lit));
+      }
+      return;
+    }
+
+    if (g === "tennis") {
+      const ga = Number(hud.tennisGamesA || 0);
+      const gb = Number(hud.tennisGamesB || 0);
+      const team = hud.tennisTeam === "B" ? "RØD" : "BLÅ";
+      if (el.hudStatPrimary) el.hudStatPrimary.textContent = `${ga}–${gb}`;
+      if (el.hudStatSecondary) el.hudStatSecondary.textContent = String(hud.tennisPoints || "0 – 0");
+      if (el.hudStatTertiary) el.hudStatTertiary.textContent = `LAG ${team}`;
+      if (el.tennisPromptBanner) {
+        el.tennisPromptBanner.classList.toggle("is-serve", Boolean(hud.canServe));
+        el.tennisPromptBanner.textContent = hud.sportPrompt || (hud.canServe ? "SERV! Sving for å serve!" : "Klar til å svinge!");
+      }
+      if (el.tennisPadTitle) el.tennisPadTitle.textContent = hud.canServe ? "SVING FOR SERV" : "SVING MOBILEN";
+      if (el.ctrlRpmStrip) {
+        const leds = el.ctrlRpmStrip.querySelectorAll(".ctrl-rpm-led");
+        leds.forEach((led, idx) => led.classList.toggle("is-lit", hud.canServe ? idx % 2 === 0 : idx < 4));
+      }
+      return;
+    }
+
     if (g === "kuleregn") {
       const hp = Number(hud.health ?? 100);
       const maxHp = Math.max(1, Number(hud.maxHealth ?? 100));
@@ -630,6 +1047,14 @@
           aimY: Number(state.aimY.toFixed(3)),
           shoot: state.shootDown,
           alignTurret: state.alignDown,
+          aim: Number(state.aim.toFixed(3)),
+          bowlingMode: state.bowlingMode,
+          bowlingHold: state.bowlingHold,
+          swingSeq: state.swingSeq,
+          swingPower: Number(state.swingPower.toFixed(3)),
+          swingSpin: Number(state.swingSpin.toFixed(3)),
+          swingDir: Number(state.swingDir.toFixed(3)),
+          swingType: state.swingType,
         }),
       });
       const data = await resp.json();
@@ -648,6 +1073,7 @@
   }
 
   function disconnectLocal() {
+    closeStandbyCharModal();
     if (state.sendTimer) {
       clearInterval(state.sendTimer);
       state.sendTimer = null;
@@ -737,6 +1163,26 @@
     const code = (el.inputRoomCode?.value || "").trim().toUpperCase();
     if (!code) return showPairError("Skriv inn romkoden.");
     lookupRoomPlayers(code);
+  });
+
+  el.tabJoinNew?.addEventListener("click", () => setJoinTab("new"));
+  el.tabJoinExisting?.addEventListener("click", () => setJoinTab("existing"));
+  el.btnCloseJoinPanel?.addEventListener("click", () => {
+    destroyJoinWidget();
+    el.roomJoinPanel?.classList.add("hidden");
+  });
+  el.btnJoinNewFromPhone?.addEventListener("click", () => {
+    if (needsGyroPermission()) requestGyroPermission();
+    joinNewFromPhone();
+  });
+  el.btnStandbyCustomize?.addEventListener("click", openStandbyCharModal);
+  el.btnCloseCharModal?.addEventListener("click", closeStandbyCharModal);
+  el.ctrlCharModal?.addEventListener("click", (e) => {
+    if (e.target === el.ctrlCharModal) closeStandbyCharModal();
+  });
+  window.addEventListener("character-creator-ready", () => {
+    if (state.avatar) updateStandbyAvatar(state.avatar);
+    if (state.roomPlayersCache.length) renderRoomPlayersList();
   });
 
   el.btnModeToggle?.addEventListener("click", async () => {
@@ -882,16 +1328,148 @@
   bindHoldButton(el.btnTankFire, (down) => { state.shootDown = down; if (down) vibrate(20); });
   bindHoldButton(el.btnTankAlign, (down) => { state.alignDown = down; });
 
+  // Bowling controls (aim + motion throw + upward touch-flick fallback)
+  const updateBowlAimLabel = () => {
+    if (el.bowlAimSlider) el.bowlAimSlider.value = String(state.aim);
+    if (!el.bowlAimVal) return;
+    if (Math.abs(state.aim) < 0.06) el.bowlAimVal.textContent = "Senter";
+    else {
+      const pct = Math.round(Math.abs(state.aim) * 100);
+      el.bowlAimVal.textContent = `${state.aim < 0 ? "Venstre" : "Høyre"} ${pct}%`;
+    }
+  };
+  el.btnBowlAimMode?.addEventListener("click", () => {
+    state.bowlingMode = state.bowlingMode === "move" ? "angle" : "move";
+    el.btnBowlAimMode.textContent = state.bowlingMode === "move" ? "Posisjon" : "Vinkel";
+    vibrate(15);
+  });
+  el.bowlAimSlider?.addEventListener("input", () => {
+    state.aim = Math.max(-1, Math.min(1, Number(el.bowlAimSlider.value) || 0));
+    updateBowlAimLabel();
+  });
+  el.btnBowlLeft?.addEventListener("click", () => {
+    state.aim = Math.max(-1, state.aim - 0.14);
+    updateBowlAimLabel();
+    vibrate(12);
+  });
+  el.btnBowlRight?.addEventListener("click", () => {
+    state.aim = Math.min(1, state.aim + 0.14);
+    updateBowlAimLabel();
+    vibrate(12);
+  });
+  if (el.bowlSwingPad) {
+    let bowlPtr = null;
+    el.bowlSwingPad.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (needsGyroPermission()) requestGyroPermission();
+      bowlPtr = e.pointerId;
+      try { el.bowlSwingPad.setPointerCapture(e.pointerId); } catch (_) {}
+      state.bowlingHold = true;
+      state.bowlPeakAccel = 0;
+      state.bowlPeakRot = 0;
+      state.bowlHoldStartAt = performance.now();
+      state.bowlHoldStartY = e.clientY;
+      state.bowlHoldStartX = e.clientX;
+      state.bowlHoldMidX = e.clientX;
+      el.bowlSwingPad.classList.add("is-holding");
+      vibrate(18);
+    });
+    el.bowlSwingPad.addEventListener("pointermove", (e) => {
+      if (bowlPtr !== e.pointerId) return;
+      state.bowlHoldMidX = (state.bowlHoldMidX * 0.7) + (e.clientX * 0.3);
+    });
+    const endBowl = (e) => {
+      if (bowlPtr !== e.pointerId) return;
+      bowlPtr = null;
+      const wasHolding = state.bowlingHold;
+      state.bowlingHold = false;
+      el.bowlSwingPad.classList.remove("is-holding");
+      if (!wasHolding) return;
+      const dt = Math.max(0.08, (performance.now() - state.bowlHoldStartAt) / 1000);
+      const dy = state.bowlHoldStartY - e.clientY; // positive = flicked upward
+      const dx = e.clientX - state.bowlHoldStartX;
+      const curve = (e.clientX - state.bowlHoldMidX) / 60;
+      if (state.bowlPeakAccel > 7.5 || state.bowlPeakRot > 130) {
+        const power = Math.max(0.42, Math.min(1.0, Math.max(state.bowlPeakAccel / 21, state.bowlPeakRot / 450)));
+        const spin = Math.max(-1, Math.min(1, state.bowlLastGamma / 45));
+        fireSportSwing(power, spin, Math.max(-0.7, Math.min(0.7, dx / 180)), "normal");
+      } else if (dy > 45) {
+        const speed = dy / dt;
+        const power = Math.max(0.42, Math.min(1.0, speed / 950));
+        const dir = Math.max(-0.85, Math.min(0.85, dx / 140));
+        const spin = Math.max(-1, Math.min(1, curve));
+        fireSportSwing(power, spin, dir, "normal");
+      }
+    };
+    el.bowlSwingPad.addEventListener("pointerup", endBowl);
+    el.bowlSwingPad.addEventListener("pointercancel", endBowl);
+  }
+
+  // Tennis controls (motion swing + swipe fallback + Lob/Smash buttons)
+  if (el.tennisSwingPad) {
+    let tnPtr = null;
+    let tnStartX = 0;
+    let tnStartY = 0;
+    let tnStartAt = 0;
+    el.tennisSwingPad.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (needsGyroPermission()) requestGyroPermission();
+      tnPtr = e.pointerId;
+      tnStartX = e.clientX;
+      tnStartY = e.clientY;
+      tnStartAt = performance.now();
+      try { el.tennisSwingPad.setPointerCapture(e.pointerId); } catch (_) {}
+      el.tennisSwingPad.classList.add("is-holding");
+    });
+    const endTennis = (e) => {
+      if (tnPtr !== e.pointerId) return;
+      tnPtr = null;
+      el.tennisSwingPad.classList.remove("is-holding");
+      const dt = Math.max(0.06, (performance.now() - tnStartAt) / 1000);
+      const dx = e.clientX - tnStartX;
+      const dy = tnStartY - e.clientY; // positive = up
+      const dist = Math.hypot(dx, dy);
+      const power = dist > 20 ? Math.max(0.48, Math.min(1.0, (dist / dt) / 1050)) : 0.78;
+      const dir = Math.max(-1, Math.min(1, dx / 120));
+      const spin = Math.max(-1, Math.min(1, (dy - 40) / 140));
+      let stype = dx < -35 ? "backhand" : "forehand";
+      if (dy > 110 && Math.abs(dx) < 55) stype = "smash";
+      fireSportSwing(power, spin, dir, stype);
+    };
+    el.tennisSwingPad.addEventListener("pointerup", endTennis);
+    el.tennisSwingPad.addEventListener("pointercancel", endTennis);
+  }
+  el.btnTennisLob?.addEventListener("click", () => {
+    if (needsGyroPermission()) requestGyroPermission();
+    fireSportSwing(0.62, -0.3, 0, "lob");
+  });
+  el.btnTennisSmash?.addEventListener("click", () => {
+    if (needsGyroPermission()) requestGyroPermission();
+    fireSportSwing(1.0, 0.55, 0, "smash");
+  });
+
   el.viewWheel?.addEventListener("selectstart", (e) => e.preventDefault());
   el.viewWheel?.addEventListener("contextmenu", (e) => e.preventDefault());
 
   updateRotateButtonLabel();
 
-  // Auto-pair if ?pair=XXXX is in query string
+  // Auto-pair if ?pair=XXXX is in query string, or open room join & character creator if ?room=CODE
   const params = new URLSearchParams(window.location.search);
   const autoPair = (params.get("pair") || "").trim().toUpperCase();
+  const roomParam = (params.get("room") || params.get("code") || "").trim().toUpperCase();
+  if (el.inputPhoneNewName) {
+    try {
+      const savedName = localStorage.getItem("spillhjornet_player_name") || "";
+      if (savedName) el.inputPhoneNewName.value = savedName;
+    } catch (_) {}
+  }
   if (autoPair) {
     if (el.inputPairCode) el.inputPairCode.value = autoPair;
     performPair({ pairCode: autoPair });
+  } else if (roomParam) {
+    if (el.inputRoomCode) el.inputRoomCode.value = roomParam;
+    if (el.altRoomDetails) el.altRoomDetails.open = true;
+    setJoinTab("new");
+    lookupRoomPlayers(roomParam);
   }
 })();
