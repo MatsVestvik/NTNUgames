@@ -50,15 +50,21 @@ _rooms_lock = threading.RLock()
 
 
 def _generate_room_code() -> str:
+    avoid: Set[str] = set()
+    try:
+        from games.party.api import _rooms as party_rooms
+        avoid.update(party_rooms.keys())
+    except Exception:
+        pass
     with _rooms_lock:
         words = list(ROOM_CODE_WORDS)
         random.shuffle(words)
         for w in words:
-            if w not in _rooms:
+            if w not in _rooms and w not in avoid:
                 return w
         for _ in range(200):
             code = "".join(random.choice(ROOM_ALPHABET) for _ in range(4))
-            if code not in _rooms:
+            if code not in _rooms and code not in avoid:
                 return code
         return uuid.uuid4().hex[:4].upper()
 
@@ -138,6 +144,8 @@ class QuizshowRoom:
         self.vip_id: Optional[str] = None
         self.used_question_ids: Set[str] = set()
         self.engine: Optional[BaseQuizMode] = None
+        self.controller_tokens: Dict[str, str] = {}
+        self.sport_host_id: Optional[str] = None
 
     def _bump(self, now: Optional[float] = None) -> None:
         self.version += 1
@@ -326,6 +334,30 @@ class QuizshowRoom:
             self._bump(now)
             return True, None
 
+    def _cleanup_sport_room(self) -> None:
+        if self.controller_tokens:
+            try:
+                from games.f1.controller import KartControllerHub
+                for tok in list(self.controller_tokens.values()):
+                    if tok:
+                        KartControllerHub.disconnect(token=tok)
+            except Exception:
+                pass
+            self.controller_tokens.clear()
+        self.sport_host_id = None
+        try:
+            from games.bowling.api import _rooms as bw_rooms, _rooms_lock as bw_lock
+            with bw_lock:
+                bw_rooms.pop(self.room_code, None)
+        except Exception:
+            pass
+        try:
+            from games.tennis.api import _rooms as tn_rooms, _rooms_lock as tn_lock
+            with tn_lock:
+                tn_rooms.pop(self.room_code, None)
+        except Exception:
+            pass
+
     def start_game(self) -> Tuple[bool, Optional[str]]:
         now = time.time()
         with self.lock:
@@ -340,6 +372,78 @@ class QuizshowRoom:
             plist = [self.players[pid] for pid in self.player_order if pid in self.players]
             settings = cls.sanitize_settings(self.mode_settings.get(self.mode_id))
             self.mode_settings[self.mode_id] = settings
+
+            self._cleanup_sport_room()
+
+            if self.mode_id == "bowling":
+                if len(plist) > 8:
+                    return False, "Bowling støtter maks 8 spillere."
+                from games.bowling.api import BowlingRoom, _rooms as bw_rooms, _rooms_lock as bw_lock
+                from games.f1.controller import KartControllerHub
+
+                host_p = self.players.get(self.vip_id or "") or plist[0]
+                b_room = BowlingRoom(
+                    code=self.room_code,
+                    host_id=host_p["id"],
+                    host_name=host_p["name"],
+                    host_color=host_p["color"],
+                    host_avatar=host_p.get("avatar"),
+                    total_frames=int(settings.get("totalFrames", 5)),
+                )
+                for p in plist:
+                    if p["id"] != host_p["id"]:
+                        b_room.add_player(
+                            player_id=p["id"],
+                            name=p["name"],
+                            color=p["color"],
+                            avatar=p.get("avatar"),
+                            is_host=False,
+                        )
+                b_room.start_game()
+                with bw_lock:
+                    bw_rooms[self.room_code] = b_room
+                self.sport_host_id = host_p["id"]
+                for p in plist:
+                    pair = KartControllerHub.pair_device(room_code=self.room_code, player_id=p["id"])
+                    if pair and pair.get("controllerToken"):
+                        self.controller_tokens[p["id"]] = str(pair["controllerToken"])
+
+            elif self.mode_id == "tennis":
+                if len(plist) > 4:
+                    return False, "Tennis støtter maks 4 spillere."
+                from games.tennis.api import TennisRoom, _rooms as tn_rooms, _rooms_lock as tn_lock
+                from games.f1.controller import KartControllerHub
+
+                active_plist = plist[:4]
+                host_p = next((p for p in active_plist if p["id"] == self.vip_id), active_plist[0])
+                t_room = TennisRoom(
+                    code=self.room_code,
+                    host_id=host_p["id"],
+                    host_name=host_p["name"],
+                    host_color=host_p["color"],
+                    host_avatar=host_p.get("avatar"),
+                    games_to_win=int(settings.get("gamesToWin", 2)),
+                    bot_difficulty=str(settings.get("botDifficulty", "medium")),
+                    match_format=str(settings.get("matchFormat", "auto")),
+                )
+                for p in active_plist:
+                    if p["id"] != host_p["id"]:
+                        t_room.add_or_update_player(
+                            player_id=p["id"],
+                            name=p["name"],
+                            color=p["color"],
+                            avatar=p.get("avatar"),
+                        )
+                t_room.assign_teams()
+                t_room.start_match()
+                with tn_lock:
+                    tn_rooms[self.room_code] = t_room
+                self.sport_host_id = host_p["id"]
+                for p in active_plist:
+                    pair = KartControllerHub.pair_device(room_code=self.room_code, player_id=p["id"])
+                    if pair and pair.get("controllerToken"):
+                        self.controller_tokens[p["id"]] = str(pair["controllerToken"])
+
             engine.start(
                 players=plist,
                 selected_categories=list(self.selected_categories),
@@ -355,6 +459,7 @@ class QuizshowRoom:
     def return_lobby(self) -> None:
         now = time.time()
         with self.lock:
+            self._cleanup_sport_room()
             self.engine = None
             self.status = "lobby"
             self._bump(now)
@@ -429,6 +534,9 @@ class QuizshowRoom:
         with self.lock:
             self._tick_locked(now)
             self.last_activity = now
+            launch_url = None
+            if self.status == "playing" and self.mode_id in ("bowling", "tennis") and self.sport_host_id:
+                launch_url = f"/{self.mode_id}/?room={self.room_code}&player={self.sport_host_id}&from=livingroom"
             return {
                 "roomCode": self.room_code,
                 "status": self.status,
@@ -439,6 +547,7 @@ class QuizshowRoom:
                 "players": self._players_list(now),
                 "vipId": self.vip_id,
                 "usedQuestionCount": len(self.used_question_ids),
+                "launchUrl": launch_url,
                 "game": self.engine.serialize_host(now) if self.engine else None,
                 "lanIp": detect_lan_ip(),
                 "version": self.version,
@@ -454,6 +563,15 @@ class QuizshowRoom:
             self._tick_locked(now)
             p = self.players[player_id]
             scores = self.engine.get_scores() if self.engine else {}
+            ctrl_tok = None
+            sport_hud = None
+            if self.status == "playing" and self.mode_id in ("bowling", "tennis"):
+                ctrl_tok = self.controller_tokens.get(player_id)
+                try:
+                    from games.f1.controller import resolve_player_context
+                    sport_hud = resolve_player_context(self.room_code, player_id)
+                except Exception:
+                    sport_hud = None
             return {
                 "roomCode": self.room_code,
                 "status": self.status,
@@ -468,6 +586,8 @@ class QuizshowRoom:
                     "score": int(scores.get(p["id"], 0)),
                 },
                 "players": self._players_list(now),
+                "controllerToken": ctrl_tok,
+                "sportHud": sport_hud,
                 "game": self.engine.serialize_player(player_id, now) if self.engine else None,
                 "version": self.version,
                 "serverTime": now,

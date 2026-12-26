@@ -92,6 +92,28 @@ html, body {
   background: #047857;
 }
 
+.qs-body.mode-bowling .qs-backdrop {
+  background-color: #0c4a6e;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px),
+    linear-gradient(132deg, transparent 0%, transparent 56%, rgba(2, 132, 199, 0.42) 56%, rgba(2, 132, 199, 0.42) 100%);
+}
+
+.qs-body.mode-bowling .qs-show-hero {
+  background: #0284c7;
+}
+
+.qs-body.mode-tennis .qs-backdrop {
+  background-color: #065f46;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px),
+    linear-gradient(132deg, transparent 0%, transparent 56%, rgba(16, 185, 129, 0.34) 56%, rgba(16, 185, 129, 0.34) 100%);
+}
+
+.qs-body.mode-tennis .qs-show-hero {
+  background: #059669;
+}
+
 .qs-body.mode-jeopardy.in-game .qs-backdrop {
   background-color: #12265c;
   background-image:
@@ -106,8 +128,8 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.68rem 1.35rem;
+  gap: 0.5rem;
+  padding: 0.48rem 1rem;
   background: var(--cream);
   color: var(--ink);
   border-bottom: 4px solid var(--ink);
@@ -116,8 +138,16 @@ html, body {
 .qs-topbar-left, .qs-topbar-right {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.qs-topbar-left {
+  flex: 1 1 auto;
+}
+
+.qs-topbar-right {
+  flex-shrink: 0;
 }
 
 .qs-logo-sticker {
@@ -189,6 +219,14 @@ html, body {
   border-radius: 999px;
   padding: 3px;
   gap: 2px;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+  flex-wrap: nowrap;
+}
+
+.qs-topbar-modes::-webkit-scrollbar {
+  display: none;
 }
 
 .qs-mode-tab {
@@ -197,10 +235,12 @@ html, body {
   color: #4a4b55;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 0.82rem;
-  padding: 0.3rem 0.8rem;
+  font-size: 0.78rem;
+  padding: 0.28rem 0.64rem;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.12s ease;
 }
 
@@ -748,6 +788,73 @@ html, body {
 }
 
 /* ========== SLIDE-OVER SETTINGS DRAWER ========== */
+@media (min-width: 960px) {
+  .qs-body:not(.in-game) {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .qs-body:not(.in-game) .qs-stage {
+    min-height: 0;
+    padding: 0.85rem 1.2rem 1rem;
+    overflow: hidden;
+  }
+
+  .qs-body:not(.in-game) .qs-lobby {
+    min-height: 0;
+    gap: 1.05rem;
+    grid-template-columns: minmax(0, 1fr) 316px;
+  }
+
+  .qs-body:not(.in-game) .qs-lobby-stage {
+    min-height: 0;
+    gap: 0.85rem;
+  }
+
+  .qs-body:not(.in-game) .qs-show-hero {
+    padding: 1rem 1.35rem;
+    gap: 0.3rem;
+    flex-shrink: 0;
+  }
+
+  .qs-body:not(.in-game) .qs-hero-title {
+    font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+  }
+
+  .qs-body:not(.in-game) .qs-floor-wrap {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.9rem 1rem;
+    gap: 0.7rem;
+  }
+
+  .qs-body:not(.in-game) .qs-join-sidebar {
+    min-height: 0;
+    gap: 0.7rem;
+  }
+
+  .qs-body:not(.in-game) .qs-pass-ticket {
+    padding: 0.85rem 1rem;
+    gap: 0.52rem;
+  }
+
+  .qs-body:not(.in-game) .qs-qr-frame {
+    width: clamp(144px, 20dvh, 180px);
+    height: clamp(144px, 20dvh, 180px);
+    padding: 7px;
+  }
+
+  .qs-body:not(.in-game) .qs-pass-code {
+    font-size: 1.9rem;
+  }
+
+  .qs-body:not(.in-game) .qs-start-btn {
+    padding: 0.82rem 1rem;
+    font-size: 1.2rem;
+  }
+}
+
 .qs-drawer-backdrop {
   position: fixed;
   inset: 0;

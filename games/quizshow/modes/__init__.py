@@ -9,15 +9,19 @@ from typing import Any, Dict, List, Optional, Type
 
 from games.quizshow.modes.base import BaseQuizMode
 from games.quizshow.modes.bezzerwizzer import BezzerwizzerMode
+from games.quizshow.modes.bowling import BowlingMode
 from games.quizshow.modes.jeopardy import JeopardyMode
 from games.quizshow.modes.pappskalle import PappskalleMode
 from games.quizshow.modes.tegne import TegneMode
+from games.quizshow.modes.tennis import TennisMode
 
 MODES: Dict[str, Type[BaseQuizMode]] = {
     JeopardyMode.mode_id: JeopardyMode,
     BezzerwizzerMode.mode_id: BezzerwizzerMode,
     PappskalleMode.mode_id: PappskalleMode,
     TegneMode.mode_id: TegneMode,
+    BowlingMode.mode_id: BowlingMode,
+    TennisMode.mode_id: TennisMode,
 }
 
 

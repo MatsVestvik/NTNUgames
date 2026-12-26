@@ -26,6 +26,8 @@
     forehead: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="6" rx="2"/><circle cx="12" cy="14" r="5"/><path d="M9.5 14h.01M14.5 14h.01"/><path d="M10 16.5c.6.6 1.3.9 2 .9s1.4-.3 2-.9"/></svg>',
     heart_pulse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l1.5-3 2 6 1.5-3h6.27"/></svg>',
     brush: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>',
+    bowling: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="10" cy="8.5" r="1.1" fill="currentColor"/><circle cx="14" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg>',
+    tennis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M4.6 7.5a7.5 7.5 0 0 1 0 9"/><path d="M19.4 7.5a7.5 7.5 0 0 0 0 9"/></svg>',
   };
 
   function iconSvg(name) {
@@ -427,6 +429,8 @@
     const inLobby = st.status === "lobby";
     el.topbarModeTabs.classList.toggle("hidden", !inLobby);
     el.btnOpenSettings.classList.toggle("hidden", !inLobby);
+    const isSport = st.modeId === "bowling" || st.modeId === "tennis";
+    el.settingsCountTag.classList.toggle("hidden", isSport);
     const badgeCount = (st.modeId === "pappskalle" || st.modeId === "tegne")
       ? ((st.modeSettings && st.modeSettings.decks) || []).length
       : (st.selectedCategories || []).length;
@@ -532,7 +536,14 @@
       });
     });
 
-    // Categories (Pappskalle decks vs Tegn & Gjett decks vs shared quiz categories)
+    // Categories (hidden for Bowling/Tennis; decks for Pappskalle/Tegne; shared categories for quiz modes)
+    const catSectionEl = el.categoryGrid ? el.categoryGrid.closest(".qs-drawer-section") : null;
+    if (st.modeId === "bowling" || st.modeId === "tennis") {
+      if (catSectionEl) catSectionEl.classList.add("hidden");
+      return;
+    }
+    if (catSectionEl) catSectionEl.classList.remove("hidden");
+
     if (st.modeId === "pappskalle" || st.modeId === "tegne") {
       const isTegne = st.modeId === "tegne";
       const decks = (isTegne ? app.meta.tegneDecks : app.meta.pappskalleDecks) || [];
@@ -622,6 +633,14 @@
 
   function buildSummaryText(st) {
     const ms = st.modeSettings || {};
+    if (st.modeId === "bowling") {
+      return `${ms.totalFrames || 5} runder • Mobilkontroll`;
+    }
+    if (st.modeId === "tennis") {
+      const gMap = { 1: "1 game", 2: "Best av 3", 3: "Best av 5" };
+      const fMap = { auto: "Auto", singles: "1v1", doubles: "2v2" };
+      return `${gMap[ms.gamesToWin] || "Best av 3"} • ${fMap[ms.matchFormat] || "Auto"} • Mobilracket`;
+    }
     if (st.modeId === "tegne") {
       const decks = app.meta.tegneDecks || [];
       const chosenIds = (ms.decks && ms.decks.length ? ms.decks : decks.map((d) => d.id));
@@ -1689,7 +1708,18 @@
     document.body.classList.toggle("mode-bezzerwizzer", st.modeId === "bezzerwizzer");
     document.body.classList.toggle("mode-pappskalle", st.modeId === "pappskalle");
     document.body.classList.toggle("mode-tegne", st.modeId === "tegne");
+    document.body.classList.toggle("mode-bowling", st.modeId === "bowling");
+    document.body.classList.toggle("mode-tennis", st.modeId === "tennis");
     document.body.classList.toggle("in-game", !inLobby);
+
+    if (!inLobby && !isFinished && (st.modeId === "bowling" || st.modeId === "tennis") && st.launchUrl) {
+      if (app.pollTimer) {
+        clearInterval(app.pollTimer);
+        app.pollTimer = null;
+      }
+      window.location.href = st.launchUrl;
+      return;
+    }
 
     renderTopbarModes(st);
     el.btnBackToLobby.classList.toggle("hidden", inLobby);

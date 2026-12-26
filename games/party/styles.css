@@ -2183,38 +2183,124 @@ body.party-in-lobby .is-guest-view .lg-card-arrow {
    V4.0 MODERN PARTY LOUNGE UI OVERHAUL
    ========================================================================== */
 body.party-in-lobby .party-shell {
-  max-width: 1280px !important;
-  padding: 1rem 1.25rem 1.2rem !important;
+  max-width: 1320px !important;
+  padding: 0.65rem 1.1rem 0.75rem !important;
 }
 
 body.party-in-lobby .party-header {
-  border-radius: 16px !important;
+  border-radius: 14px !important;
   background: rgba(13, 19, 34, 0.86) !important;
   border: 1px solid rgba(148, 163, 184, 0.2) !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
-  margin-bottom: 1rem !important;
+  margin-bottom: 0.6rem !important;
 }
 
 body.party-in-lobby .party-card.party-lobby-card {
   background: rgba(11, 17, 30, 0.72) !important;
   border: 1px solid rgba(148, 163, 184, 0.16) !important;
-  border-radius: 20px !important;
-  padding: 1.15rem !important;
+  border-radius: 18px !important;
+  padding: 0.85rem 1rem !important;
   box-shadow: 0 20px 56px rgba(0, 0, 0, 0.45) !important;
 }
 
 body.party-in-lobby .lobby-grid-layout {
   display: grid !important;
-  grid-template-columns: minmax(340px, 420px) minmax(0, 1fr) !important;
-  gap: 1.15rem !important;
-  align-items: start !important;
+  grid-template-columns: minmax(330px, 410px) minmax(0, 1fr) !important;
+  gap: 0.95rem !important;
+  align-items: stretch !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+@media (min-width: 900px) {
+  body.party-in-lobby {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  body.party-in-lobby .party-shell {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  body.party-in-lobby .lobby-left-col {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    gap: 0.5rem;
+  }
+
+  body.party-in-lobby .lobby-right-col {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body.party-in-lobby .players-grid {
+    max-height: 168px;
+  }
+
+  body.party-in-lobby #skribblCustomizerLobby .skribbl-canvas-bubble,
+  body.party-in-lobby #skribblCustomizerLobby .skribbl-canvas {
+    width: 92px;
+    height: 92px;
+  }
+
+  body.party-in-lobby #skribblCustomizerLobby .skribbl-arrows-col {
+    height: 92px;
+  }
+
+  body.party-in-lobby #skribblCustomizerLobby .skribbl-colors-section {
+    min-height: 0;
+    padding: 0.5rem 0.65rem;
+  }
+}
+
+@media (max-width: 899px) {
+  body.party-in-lobby {
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+
+  body.party-in-lobby .party-shell {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+body.party-in-lobby .phone-action-btns.is-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+body.party-in-lobby .party-livingroom-link {
+  display: block;
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  text-decoration: none;
+}
+
+body.party-in-lobby .party-livingroom-link strong {
+  color: #fde047;
+}
+
+body.party-in-lobby .party-livingroom-link:hover strong {
+  text-decoration: underline;
 }
 
 body.party-in-lobby .room-banner {
   background: linear-gradient(135deg, rgba(251, 133, 0, 0.18), rgba(15, 23, 42, 0.92)) !important;
   border: 1.5px solid rgba(251, 133, 0, 0.42) !important;
   border-radius: 14px !important;
-  padding: 0.75rem 1rem !important;
+  padding: 0.55rem 0.85rem !important;
 }
 
 body.party-in-lobby .room-code-display {
@@ -2254,7 +2340,7 @@ body.party-in-lobby .lobby-phone-section {
   background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.85)) !important;
   border: 1px solid rgba(148, 163, 184, 0.2) !important;
   border-radius: 14px !important;
-  padding: 0.85rem 1rem !important;
+  padding: 0.65rem 0.85rem !important;
 }
 
 body.party-in-lobby .lobby-phone-meta {

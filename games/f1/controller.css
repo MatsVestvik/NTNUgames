@@ -61,11 +61,12 @@ html, body {
 
 /* --- PAIRING SCREEN --- */
 .ctrl-pair-view {
-  min-height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  padding: max(0.75rem, env(safe-area-inset-top)) 0.85rem max(0.85rem, env(safe-area-inset-bottom));
   overflow-y: auto;
   touch-action: pan-y;
 }
@@ -74,11 +75,12 @@ html, body {
   position: relative;
   width: 100%;
   max-width: 440px;
+  margin: auto 0;
   background: var(--c-surface);
   border: 1px solid var(--c-border);
   border-top: 4px solid var(--c-amber);
   border-radius: 18px;
-  padding: 1.35rem;
+  padding: 1.15rem;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
@@ -461,23 +463,27 @@ html, body {
 /* --- PARTY STANDBY VIEW (upright portrait) --- */
 .ctrl-standby-view {
   flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 0.75rem;
+  padding: 0.55rem;
+  overflow-y: auto;
+  touch-action: pan-y;
 }
 
 .ctrl-standby-card {
   width: 100%;
   max-width: 420px;
+  margin: auto 0;
   background: rgba(13, 19, 34, 0.94);
   border: 1px solid rgba(148, 163, 184, 0.24);
   border-top: 4px solid #10b981;
   border-radius: 20px;
-  padding: 1.35rem;
+  padding: 0.95rem;
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 0.75rem;
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
 }
 
@@ -1278,7 +1284,7 @@ html, body {
 
 .ctrl-sport-pad {
   flex: 1;
-  min-height: 220px;
+  min-height: 0;
   border-radius: 24px;
   border: 2.5px solid rgba(56, 189, 248, 0.52);
   background: radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.25), rgba(7, 13, 25, 0.96));
@@ -1286,8 +1292,8 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
-  padding: 1rem;
+  gap: 0.5rem;
+  padding: 0.75rem;
   touch-action: none;
   cursor: pointer;
   box-shadow: inset 0 8px 32px rgba(0, 0, 0, 0.5);
@@ -1313,8 +1319,8 @@ html, body {
 
 .ctrl-bowl-ball-visual {
   position: relative;
-  width: 118px;
-  height: 118px;
+  width: clamp(66px, 13dvh, 114px);
+  height: clamp(66px, 13dvh, 114px);
   border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, #7dd3fc, #0284c7 58%, #0c4a6e);
   border: 3px solid rgba(255, 255, 255, 0.42);
@@ -1323,27 +1329,27 @@ html, body {
 
 .ctrl-hole {
   position: absolute;
-  width: 16px;
-  height: 16px;
+  width: 14%;
+  height: 14%;
   border-radius: 50%;
   background: #07111e;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
 }
 
-.ctrl-hole.h1 { left: 32px; top: 30px; }
-.ctrl-hole.h2 { left: 58px; top: 28px; }
-.ctrl-hole.h3 { left: 45px; top: 52px; }
+.ctrl-hole.h1 { left: 27%; top: 25%; }
+.ctrl-hole.h2 { left: 50%; top: 23%; }
+.ctrl-hole.h3 { left: 38%; top: 44%; }
 
 .ctrl-swipe-arrow {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   color: #7dd3fc;
   opacity: 0.9;
 }
 
 .ctrl-racket-visual svg {
-  width: 132px;
-  height: 132px;
+  width: clamp(74px, 15dvh, 128px);
+  height: clamp(74px, 15dvh, 128px);
   display: block;
   transition: transform 0.14s ease;
 }

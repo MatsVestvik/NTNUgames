@@ -75,6 +75,26 @@
     tegneLastGuessSeq: -1,
     tegneLastHint: "",
     tegneTurnSeq: -1,
+    sportToken: "",
+    sportMode: "",
+    sportAim: 0,
+    sportBowlingMode: "move",
+    sportBowlingHold: false,
+    sportSwingSeq: 0,
+    sportSwingPower: 0,
+    sportSwingSpin: 0,
+    sportSwingDir: 0,
+    sportSwingType: "normal",
+    sportSendTimer: null,
+    sportSending: false,
+    sportMotionAttached: false,
+    sportMotionPerm: "unknown",
+    sportLastSwingAt: 0,
+    sportBowlPeakAccel: 0,
+    sportBowlPeakRot: 0,
+    sportBowlLastGamma: 0,
+    sportBowlHoldStartAt: 0,
+    sportHud: null,
   };
 
   const el = {
@@ -175,6 +195,7 @@
       app.selectedAvatar = window.CharacterCreator.encodeConfig(initialCfg);
       app.joinCharWidget = window.CharacterCreator.renderSkribblWidget(el.joinCharCreator, {
         initialConfig: initialCfg,
+        showRandomize: false,
         autoSave: true,
         showConfirmButton: false,
         persist: true,
@@ -227,7 +248,19 @@
     if (key === app.lastKey) return;
     app.lastKey = key;
 
-    const modeName = st.modeId === "bezzerwizzer" ? "Bezzerwizzer" : "Jeopardy";
+    const modeNames = {
+      jeopardy: "Jeopardy",
+      bezzerwizzer: "Bezzerwizzer",
+      pappskalle: "Pappskalle",
+      tegne: "Tegn & Gjett",
+      bowling: "Bowling",
+      tennis: "Tennis",
+    };
+    const modeName = modeNames[st.modeId] || "Living Room";
+    const isSport = st.modeId === "bowling" || st.modeId === "tennis";
+    const subText = isSport
+      ? `Sving mobilen som kontroll på storskjermen • ${st.players.length} spiller(e) klar`
+      : `${st.selectedCategories.length} felles kategorier • ${st.players.length} spiller(e) klar`;
     el.qpMain.innerHTML = `
       <div class="qp-card">
         <div class="qp-kicker">Du er på scenen!</div>
@@ -238,10 +271,10 @@
           <button type="button" class="qp-chip-btn" id="btnEditAvatar">Tilpass figur</button>
         </div>
         <div class="qp-title">${esc(modeName)}</div>
-        <div class="qp-subtitle">${st.selectedCategories.length} felles kategorier • ${st.players.length} spiller(e) klar</div>
+        <div class="qp-subtitle">${esc(subText)}</div>
         ${st.me.isVip
           ? `<button type="button" class="qp-btn-primary" id="btnVipStart">START ${esc(modeName.toUpperCase())}!</button>`
-          : `<div class="qp-subtitle">Se på storskjermen. Venter på at showet starter…</div>`}
+          : `<div class="qp-subtitle">Se på storskjermen. Venter på at spillet starter…</div>`}
         <button type="button" class="qp-btn-secondary" id="btnSwitchRoom">Bytt rom</button>
       </div>
     `;
@@ -1428,12 +1461,412 @@
     if (rl) rl.addEventListener("click", () => sendAction("return_lobby"));
   }
 
+  // ---------------------------------------------------------------------------
+  // LIVING ROOM SPORT CONTROLLERS (Bowling & Tennis)
+  // ---------------------------------------------------------------------------
+  function needsSportMotionPermission() {
+    return (
+      (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") ||
+      (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function")
+    ) && app.sportMotionPerm !== "granted";
+  }
+
+  function onSportOrient(e) {
+    if (e.gamma != null) app.sportBowlLastGamma = Number(e.gamma) || 0;
+  }
+
+  function onSportMotion(e) {
+    if (!app.sportMode || !app.sportToken) return;
+    const acc = e.acceleration || e.accelerationIncludingGravity;
+    const rot = e.rotationRate;
+    if (!acc && !rot) return;
+    const ax = Number(acc?.x || 0);
+    const ay = Number(acc?.y || 0);
+    const az = Number(acc?.z || 0);
+    const hasLin = Boolean(e.acceleration && (e.acceleration.x != null || e.acceleration.y != null));
+    const linMag = hasLin ? Math.hypot(ax, ay, az) : Math.max(0, Math.hypot(ax, ay, az) - 9.81);
+    const rAlpha = Number(rot?.alpha || 0);
+    const rBeta = Number(rot?.beta || 0);
+    const rGamma = Number(rot?.gamma || 0);
+    const rotMag = Math.hypot(rAlpha, rBeta, rGamma);
+
+    if (app.sportMode === "bowling" && app.sportBowlingHold) {
+      if (linMag > app.sportBowlPeakAccel) app.sportBowlPeakAccel = linMag;
+      if (rotMag > app.sportBowlPeakRot) app.sportBowlPeakRot = rotMag;
+      const now = performance.now();
+      if (now - app.sportBowlHoldStartAt > 240 && (linMag > 14.5 || rotMag > 300) && now - app.sportLastSwingAt > 750) {
+        const power = Math.max(0.45, Math.min(1.0, Math.max(linMag / 22, rotMag / 480)));
+        const spin = Math.max(-1, Math.min(1, (-rGamma / 260) + (app.sportBowlLastGamma / 55)));
+        const dir = Math.max(-0.85, Math.min(0.85, -ax / 18));
+        app.sportBowlingHold = false;
+        const pad = document.getElementById("qpBowlPad");
+        if (pad) pad.classList.remove("is-holding");
+        fireSportSwing(power, spin, dir, "normal");
+      }
+      return;
+    }
+
+    if (app.sportMode === "tennis") {
+      const now = performance.now();
+      if (now - app.sportLastSwingAt < 320) return;
+      if (linMag > 10.5 || rotMag > 210) {
+        const power = Math.max(0.4, Math.min(1.0, Math.max(linMag / 20, rotMag / 440)));
+        let swingType = rBeta > 160 || ay > 11 ? "smash" : (rGamma < -95 ? "backhand" : "forehand");
+        if (az > 11 && linMag < 16) swingType = "lob";
+        const dir = Math.max(-1, Math.min(1, rAlpha / 240));
+        const spin = Math.max(-1, Math.min(1, rBeta / 280));
+        fireSportSwing(power, spin, dir, swingType);
+      }
+    }
+  }
+
+  function attachSportMotionListeners() {
+    if (app.sportMotionAttached) return;
+    app.sportMotionAttached = true;
+    if (typeof DeviceOrientationEvent !== "undefined") {
+      window.addEventListener("deviceorientation", onSportOrient);
+    }
+    if (typeof DeviceMotionEvent !== "undefined") {
+      window.addEventListener("devicemotion", onSportMotion);
+    }
+  }
+
+  async function requestSportMotionPermission() {
+    const reqM = typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function";
+    const reqO = typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
+    if (!reqM && !reqO) {
+      app.sportMotionPerm = "granted";
+      attachSportMotionListeners();
+      const btn = document.getElementById("btnSportEnableMotion");
+      if (btn) btn.classList.add("hidden");
+      return true;
+    }
+    try {
+      let ok = false;
+      if (reqO) {
+        const r = await DeviceOrientationEvent.requestPermission();
+        if (r === "granted") ok = true;
+      }
+      if (reqM) {
+        const r2 = await DeviceMotionEvent.requestPermission();
+        if (r2 === "granted") ok = true;
+      }
+      app.sportMotionPerm = ok ? "granted" : "denied";
+      if (ok) {
+        attachSportMotionListeners();
+        const btn = document.getElementById("btnSportEnableMotion");
+        if (btn) btn.classList.add("hidden");
+      }
+      return ok;
+    } catch (_) {
+      app.sportMotionPerm = "denied";
+      return false;
+    }
+  }
+
+  function fireSportSwing(power, spin, dir, swingType) {
+    app.sportSwingSeq += 1;
+    app.sportSwingPower = Math.max(0.25, Math.min(1.0, Number(power) || 0.72));
+    app.sportSwingSpin = Math.max(-1.0, Math.min(1.0, Number(spin) || 0.0));
+    app.sportSwingDir = Math.max(-1.0, Math.min(1.0, Number(dir) || 0.0));
+    app.sportSwingType = swingType || "normal";
+    app.sportLastSwingAt = performance.now();
+    vibrate(swingType === "smash" ? [35, 20, 50] : 34);
+    const padId = app.sportMode === "bowling" ? "qpBowlPad" : "qpTennisPad";
+    const pad = document.getElementById(padId);
+    if (pad) {
+      pad.classList.add("is-swing-flash");
+      setTimeout(() => pad.classList.remove("is-swing-flash"), 180);
+    }
+    if (!app.sportSending) sendSportInput();
+  }
+
+  function updateSportHudUi(hud) {
+    if (!hud) return;
+    app.sportHud = hud;
+    if (hud.activeGame === "bowling") {
+      const banner = document.getElementById("qpBowlBanner");
+      const title = document.getElementById("qpBowlPadTitle");
+      if (banner) {
+        const myTurn = Boolean(hud.isMyTurn);
+        banner.classList.toggle("is-active", myTurn);
+        banner.textContent = hud.sportPrompt || (myTurn ? `DIN TUR! Frame ${hud.bowlingFrame || 1} • Kast ${hud.bowlingRoll || 1}` : `Venter på ${hud.turnPlayerName || "spiller"}…`);
+      }
+      if (title) title.textContent = hud.isMyTurn ? "HOLD & SVING" : "VENT PÅ TUR";
+      if (typeof hud.bowlingScore === "number") {
+        el.hudScore.textContent = `${hud.bowlingScore} p`;
+      }
+    } else if (hud.activeGame === "tennis") {
+      const banner = document.getElementById("qpTennisBanner");
+      const title = document.getElementById("qpTennisPadTitle");
+      if (banner) {
+        banner.classList.toggle("is-serve", Boolean(hud.canServe));
+        banner.textContent = hud.sportPrompt || (hud.canServe ? "SERV! Sving for å serve!" : "Klar til å svinge!");
+      }
+      if (title) title.textContent = hud.canServe ? "SVING FOR SERV" : "SVING MOBILEN";
+      if (hud.tennisPoints) {
+        el.hudScore.textContent = `${hud.tennisGamesA ?? 0}–${hud.tennisGamesB ?? 0} (${hud.tennisPoints})`;
+      }
+    }
+  }
+
+  async function sendSportInput() {
+    if (!app.sportToken || !app.sportMode || app.sportSending) return;
+    app.sportSending = true;
+    try {
+      const resp = await fetch("/api/f1/controller/input", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          controllerToken: app.sportToken,
+          seq: app.sportSwingSeq + Math.floor(performance.now()),
+          aim: Number(app.sportAim.toFixed(3)),
+          bowlingMode: app.sportBowlingMode,
+          bowlingHold: app.sportBowlingHold,
+          swingSeq: app.sportSwingSeq,
+          swingPower: Number(app.sportSwingPower.toFixed(3)),
+          swingSpin: Number(app.sportSwingSpin.toFixed(3)),
+          swingDir: Number(app.sportSwingDir.toFixed(3)),
+          swingType: app.sportSwingType,
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (data && data.ok && data.hud) {
+        updateSportHudUi(data.hud);
+      }
+    } catch (_) {
+    } finally {
+      app.sportSending = false;
+    }
+  }
+
+  function startSportLoop(mode, token) {
+    const same = app.sportMode === mode && app.sportToken === token && app.sportSendTimer;
+    app.sportMode = mode;
+    app.sportToken = token || "";
+    if (!same) {
+      if (app.sportSendTimer) clearInterval(app.sportSendTimer);
+      app.sportBowlingHold = false;
+      app.sportAim = 0;
+      if (app.sportToken) {
+        app.sportSendTimer = setInterval(sendSportInput, 33);
+      }
+    }
+    if (!needsSportMotionPermission()) {
+      app.sportMotionPerm = "granted";
+      attachSportMotionListeners();
+    }
+  }
+
+  function stopSportLoop() {
+    if (app.sportSendTimer) {
+      clearInterval(app.sportSendTimer);
+      app.sportSendTimer = null;
+    }
+    app.sportMode = "";
+    app.sportToken = "";
+    app.sportBowlingHold = false;
+  }
+
+  function renderBowlingController(st) {
+    if (st.controllerToken) startSportLoop("bowling", st.controllerToken);
+    const key = `sport:bowling:${st.controllerToken ? "1" : "0"}:${needsSportMotionPermission() ? "p" : "g"}`;
+    if (key !== app.lastKey) {
+      app.lastKey = key;
+      const showMotionBtn = needsSportMotionPermission();
+      el.qpMain.innerHTML = `
+        <div class="qp-sport-wrap is-bowling">
+          <div class="qp-sport-banner" id="qpBowlBanner">Gjør klar på banen…</div>
+          ${showMotionBtn ? `<button type="button" class="qp-motion-btn" id="btnSportEnableMotion">Aktiver bevegelsessensor</button>` : ""}
+          <div class="qp-bowl-aim-box">
+            <div class="qp-bowl-aim-top">
+              <button type="button" class="qp-chip-btn" id="qpBtnBowlMode">Posisjon</button>
+              <span class="qp-bowl-aim-val" id="qpBowlAimVal">Senter</span>
+            </div>
+            <div class="qp-bowl-aim-row">
+              <button type="button" class="qp-nudge-btn" id="qpBtnBowlLeft" aria-label="Venstre">‹</button>
+              <input type="range" id="qpBowlSlider" class="qp-bowl-slider" min="-1" max="1" step="0.02" value="${app.sportAim}" aria-label="Sikting" />
+              <button type="button" class="qp-nudge-btn" id="qpBtnBowlRight" aria-label="Høyre">›</button>
+            </div>
+          </div>
+          <div class="qp-sport-pad is-bowling" id="qpBowlPad" aria-label="Hold inne og sving eller dra oppover">
+            <div class="qp-bowl-ball"><span class="h1"></span><span class="h2"></span><span class="h3"></span></div>
+            <div class="qp-sport-pad-title" id="qpBowlPadTitle">HOLD &amp; SVING</div>
+            <div class="qp-sport-pad-sub">Eller dra fingeren rett opp</div>
+          </div>
+        </div>
+      `;
+
+      const motionBtn = document.getElementById("btnSportEnableMotion");
+      if (motionBtn) motionBtn.addEventListener("click", () => requestSportMotionPermission());
+
+      const modeBtn = document.getElementById("qpBtnBowlMode");
+      const aimVal = document.getElementById("qpBowlAimVal");
+      const slider = document.getElementById("qpBowlSlider");
+      const syncAim = () => {
+        if (slider) slider.value = String(app.sportAim);
+        if (aimVal) {
+          if (Math.abs(app.sportAim) < 0.06) aimVal.textContent = "Senter";
+          else aimVal.textContent = `${app.sportAim < 0 ? "Venstre" : "Høyre"} ${Math.round(Math.abs(app.sportAim) * 100)}%`;
+        }
+      };
+      modeBtn?.addEventListener("click", () => {
+        app.sportBowlingMode = app.sportBowlingMode === "move" ? "angle" : "move";
+        modeBtn.textContent = app.sportBowlingMode === "move" ? "Posisjon" : "Vinkel";
+        vibrate(14);
+      });
+      slider?.addEventListener("input", () => {
+        app.sportAim = Math.max(-1, Math.min(1, Number(slider.value) || 0));
+        syncAim();
+      });
+      document.getElementById("qpBtnBowlLeft")?.addEventListener("click", () => {
+        app.sportAim = Math.max(-1, app.sportAim - 0.14);
+        syncAim();
+        vibrate(12);
+      });
+      document.getElementById("qpBtnBowlRight")?.addEventListener("click", () => {
+        app.sportAim = Math.min(1, app.sportAim + 0.14);
+        syncAim();
+        vibrate(12);
+      });
+      const pad = document.getElementById("qpBowlPad");
+      if (pad) {
+        let ptr = null;
+        let startY = 0;
+        let startX = 0;
+        let midX = 0;
+        pad.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (needsSportMotionPermission()) requestSportMotionPermission();
+          ptr = e.pointerId;
+          try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+          app.sportBowlingHold = true;
+          app.sportBowlPeakAccel = 0;
+          app.sportBowlPeakRot = 0;
+          app.sportBowlHoldStartAt = performance.now();
+          startY = e.clientY;
+          startX = e.clientX;
+          midX = e.clientX;
+          pad.classList.add("is-holding");
+          vibrate(16);
+        });
+        pad.addEventListener("pointermove", (e) => {
+          if (ptr !== e.pointerId) return;
+          midX = midX * 0.7 + e.clientX * 0.3;
+        });
+        const endBowl = (e) => {
+          if (ptr !== e.pointerId) return;
+          ptr = null;
+          const was = app.sportBowlingHold;
+          app.sportBowlingHold = false;
+          pad.classList.remove("is-holding");
+          if (!was) return;
+          const dt = Math.max(0.08, (performance.now() - app.sportBowlHoldStartAt) / 1000);
+          const dy = startY - e.clientY;
+          const dx = e.clientX - startX;
+          const curve = (e.clientX - midX) / 60;
+          if (app.sportBowlPeakAccel > 7.5 || app.sportBowlPeakRot > 130) {
+            const pwr = Math.max(0.42, Math.min(1.0, Math.max(app.sportBowlPeakAccel / 21, app.sportBowlPeakRot / 450)));
+            const spn = Math.max(-1, Math.min(1, app.sportBowlLastGamma / 45));
+            fireSportSwing(pwr, spn, Math.max(-0.7, Math.min(0.7, dx / 180)), "normal");
+          } else if (dy > 40) {
+            const pwr = Math.max(0.42, Math.min(1.0, (dy / dt) / 950));
+            fireSportSwing(pwr, Math.max(-1, Math.min(1, curve)), Math.max(-0.85, Math.min(0.85, dx / 140)), "normal");
+          }
+        };
+        pad.addEventListener("pointerup", endBowl);
+        pad.addEventListener("pointercancel", endBowl);
+      }
+    }
+    if (st.sportHud) updateSportHudUi(st.sportHud);
+  }
+
+  function renderTennisController(st) {
+    if (st.controllerToken) startSportLoop("tennis", st.controllerToken);
+    const key = `sport:tennis:${st.controllerToken ? "1" : "0"}:${needsSportMotionPermission() ? "p" : "g"}`;
+    if (key !== app.lastKey) {
+      app.lastKey = key;
+      const showMotionBtn = needsSportMotionPermission();
+      el.qpMain.innerHTML = `
+        <div class="qp-sport-wrap is-tennis">
+          <div class="qp-sport-banner is-tennis" id="qpTennisBanner">Klar til kamp!</div>
+          ${showMotionBtn ? `<button type="button" class="qp-motion-btn" id="btnSportEnableMotion">Aktiver bevegelsessensor</button>` : ""}
+          <div class="qp-sport-pad is-tennis" id="qpTennisPad" aria-label="Sving mobilen eller sveip for å slå">
+            <div class="qp-racket-visual">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <rect x="52" y="70" width="16" height="42" rx="5" fill="#14151a" stroke="#fff" stroke-width="2.5"/>
+                <path d="M44 62L60 76L76 62" stroke="#14151a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <ellipse cx="60" cy="40" rx="28" ry="33" fill="rgba(255,255,255,0.45)" stroke="#14151a" stroke-width="5"/>
+                <path d="M42 18v44M51 9v62M60 7v66M69 9v62M78 18v44M34 26h52M32 40h56M34 54h52" stroke="#14151a" stroke-width="2" opacity="0.5"/>
+              </svg>
+            </div>
+            <div class="qp-sport-pad-title" id="qpTennisPadTitle">SVING MOBILEN</div>
+            <div class="qp-sport-pad-sub">Eller sveip venstre / opp / høyre</div>
+          </div>
+          <div class="qp-tennis-quick-row">
+            <button type="button" class="qp-sport-action is-lob" id="qpBtnTennisLob">LOB</button>
+            <button type="button" class="qp-sport-action is-smash" id="qpBtnTennisSmash">SMASH</button>
+          </div>
+        </div>
+      `;
+
+      const motionBtn = document.getElementById("btnSportEnableMotion");
+      if (motionBtn) motionBtn.addEventListener("click", () => requestSportMotionPermission());
+
+      const pad = document.getElementById("qpTennisPad");
+      if (pad) {
+        let ptr = null;
+        let sx = 0;
+        let sy = 0;
+        let sat = 0;
+        pad.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          if (needsSportMotionPermission()) requestSportMotionPermission();
+          ptr = e.pointerId;
+          sx = e.clientX;
+          sy = e.clientY;
+          sat = performance.now();
+          try { pad.setPointerCapture(e.pointerId); } catch (_) {}
+          pad.classList.add("is-holding");
+        });
+        const endT = (e) => {
+          if (ptr !== e.pointerId) return;
+          ptr = null;
+          pad.classList.remove("is-holding");
+          const dt = Math.max(0.06, (performance.now() - sat) / 1000);
+          const dx = e.clientX - sx;
+          const dy = sy - e.clientY;
+          const dist = Math.hypot(dx, dy);
+          const pwr = dist > 20 ? Math.max(0.48, Math.min(1.0, (dist / dt) / 1050)) : 0.78;
+          let stype = dx < -35 ? "backhand" : "forehand";
+          if (dy > 110 && Math.abs(dx) < 55) stype = "smash";
+          fireSportSwing(pwr, Math.max(-1, Math.min(1, (dy - 40) / 140)), Math.max(-1, Math.min(1, dx / 120)), stype);
+        };
+        pad.addEventListener("pointerup", endT);
+        pad.addEventListener("pointercancel", endT);
+      }
+      document.getElementById("qpBtnTennisLob")?.addEventListener("click", () => {
+        if (needsSportMotionPermission()) requestSportMotionPermission();
+        fireSportSwing(0.62, -0.3, 0, "lob");
+      });
+      document.getElementById("qpBtnTennisSmash")?.addEventListener("click", () => {
+        if (needsSportMotionPermission()) requestSportMotionPermission();
+        fireSportSwing(1.0, 0.55, 0, "smash");
+      });
+    }
+    if (st.sportHud) updateSportHudUi(st.sportHud);
+  }
+
   function render() {
     const st = app.state;
     if (!st) return;
     updateHud(st);
     el.viewJoin.classList.add("hidden");
     el.viewShell.classList.remove("hidden");
+
+    const isSport = st.status === "playing" && (st.modeId === "bowling" || st.modeId === "tennis");
+    el.viewShell.classList.toggle("is-sport-ctrl", isSport);
+    if (!isSport) stopSportLoop();
 
     if (st.status === "lobby") {
       document.body.classList.remove("is-forehead");
@@ -1465,6 +1898,14 @@
     } else if (st.modeId === "tegne") {
       document.body.classList.remove("is-forehead");
       renderTegne(st);
+    } else if (st.modeId === "bowling") {
+      document.body.classList.remove("is-forehead");
+      resetTegneLocal();
+      renderBowlingController(st);
+    } else if (st.modeId === "tennis") {
+      document.body.classList.remove("is-forehead");
+      resetTegneLocal();
+      renderTennisController(st);
     }
   }
 

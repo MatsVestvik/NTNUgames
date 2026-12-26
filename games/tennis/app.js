@@ -2293,20 +2293,59 @@
     );
   }
 
+  const fromLivingRoom = new URLSearchParams(window.location.search).get("from") === "livingroom";
+
+  async function returnToLivingRoom() {
+    stopControllerPolling();
+    if (state.statePollTimer) clearInterval(state.statePollTimer);
+    if (state.roomCode) {
+      await fetch("/api/quizshow/host-action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomCode: state.roomCode, action: "return_lobby" }),
+      }).catch(() => {});
+      window.location.href = `/quizshow/?room=${encodeURIComponent(state.roomCode)}`;
+    } else {
+      window.location.href = "/quizshow/";
+    }
+  }
+
   function bindEvents() {
-    // PartyBridge leave buttons
-    const leaveOpts = {
-      roomCode: state.roomCode,
-      playerId: state.playerId,
-      beforeLeave: () => {
-        stopControllerPolling();
-        if (state.statePollTimer) clearInterval(state.statePollTimer);
-      },
-    };
-    if (window.PartyBridge && typeof window.PartyBridge.bindLeaveButton === "function") {
-      window.PartyBridge.bindLeaveButton(el.btnHeaderBack, leaveOpts);
-      window.PartyBridge.bindLeaveButton(el.btnLeaveLobby, leaveOpts);
-      window.PartyBridge.bindLeaveButton(el.btnFinishLounge, leaveOpts);
+    // Back / Leave buttons (Living Room Games vs Party Lounge)
+    if (fromLivingRoom) {
+      if (el.btnHeaderBack) {
+        el.btnHeaderBack.textContent = "← Living Room";
+        el.btnHeaderBack.href = `/quizshow/?room=${encodeURIComponent(state.roomCode || "")}`;
+        el.btnHeaderBack.addEventListener("click", (e) => {
+          e.preventDefault();
+          returnToLivingRoom();
+        });
+      }
+      if (el.btnLeaveLobby) {
+        el.btnLeaveLobby.textContent = "← Living Room";
+        el.btnLeaveLobby.addEventListener("click", returnToLivingRoom);
+      }
+      if (el.btnFinishLounge) {
+        el.btnFinishLounge.textContent = "Tilbake til Living Room";
+        el.btnFinishLounge.addEventListener("click", returnToLivingRoom);
+      }
+      if (el.btnBackToLobby) {
+        el.btnBackToLobby.textContent = "Living Room";
+      }
+    } else {
+      const leaveOpts = {
+        roomCode: state.roomCode,
+        playerId: state.playerId,
+        beforeLeave: () => {
+          stopControllerPolling();
+          if (state.statePollTimer) clearInterval(state.statePollTimer);
+        },
+      };
+      if (window.PartyBridge && typeof window.PartyBridge.bindLeaveButton === "function") {
+        window.PartyBridge.bindLeaveButton(el.btnHeaderBack, leaveOpts);
+        window.PartyBridge.bindLeaveButton(el.btnLeaveLobby, leaveOpts);
+        window.PartyBridge.bindLeaveButton(el.btnFinishLounge, leaveOpts);
+      }
     }
 
     el.btnCopyRoom.addEventListener("click", async () => {
@@ -2383,6 +2422,10 @@
     });
 
     el.btnBackToLobby.addEventListener("click", async () => {
+      if (fromLivingRoom) {
+        returnToLivingRoom();
+        return;
+      }
       stopControllerPolling();
       try {
         const res = await postJson("/api/tennis/sync", {
@@ -2477,7 +2520,16 @@
 
     try {
       let data = null;
-      if (state.roomCode) {
+      if (fromLivingRoom && state.roomCode) {
+        const resp = await fetch(`/api/tennis/state?room=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.playerId)}`, { cache: "no-store" });
+        const res = await resp.json().catch(() => null);
+        if (res && res.ok) {
+          state.isHost = true;
+          applyServerState(res);
+          data = { ok: true, alreadyApplied: true };
+        }
+      }
+      if (!data && state.roomCode) {
         const res = await postJson("/api/tennis/join", {
           roomCode: state.roomCode,
           playerId: state.playerId,
@@ -2498,7 +2550,7 @@
           matchFormat: "auto",
         });
       }
-      if (data && data.ok) {
+      if (data && data.ok && !data.alreadyApplied) {
         state.roomCode = data.roomCode;
         state.playerId = data.playerId;
         if (window.PartyBridge && typeof window.PartyBridge.saveSession === "function") {

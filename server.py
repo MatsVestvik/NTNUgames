@@ -42,7 +42,8 @@ HUB_DIR = os.path.join(BASE_DIR, "hub")
 GAMES_DIR = os.path.join(BASE_DIR, "games")
 
 DISABLED_GAMES = {"imposter", "fargekoden", "wavelength"}
-PARTY_GAMES = {"ordbombe", "tegn_og_gjett", "sjakk", "korridorer", "turbosladd", "kuleregn", "f1", "bowling", "tennis", "verdenskart"}
+PARTY_GAMES = {"ordbombe", "tegn_og_gjett", "sjakk", "korridorer", "turbosladd", "kuleregn", "f1", "verdenskart"}
+LIVING_ROOM_GAMES = {"bowling", "tennis"}
 
 mimetypes.add_type("font/ttf", ".ttf")
 mimetypes.add_type("image/svg+xml", ".svg")
@@ -466,12 +467,19 @@ class GameGatewayHandler(BaseHTTPRequestHandler):
             )
 
             is_party_game = (game_lower in PARTY_GAMES or game_slug in PARTY_GAMES)
+            is_living_room_game = (game_lower in LIVING_ROOM_GAMES or game_slug in LIVING_ROOM_GAMES)
             query_lower = {k.lower(): v for k, v in query.items()} if query else {}
             has_room = bool(
                 query_lower.get("room") or query_lower.get("code") or query_lower.get("roomcode")
             )
 
             if matches_route:
+                # Living room sport games must be launched from Living Room Games
+                if is_living_room_game and not has_room:
+                    self.send_response(302)
+                    self.send_header("Location", "/quizshow/")
+                    self.end_headers()
+                    return
                 # Party games must be accessed with a room from the party lounge
                 if is_party_game and not has_room:
                     self.send_response(302)

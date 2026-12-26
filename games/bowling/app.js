@@ -1507,6 +1507,22 @@
   // ---------------------------------------------------------------------------
   // NETWORKING: ROOM INIT, STATE POLL & 30HZ CONTROLLER POLL
   // ---------------------------------------------------------------------------
+  const fromLivingRoom = new URLSearchParams(window.location.search).get("from") === "livingroom";
+
+  async function returnToLivingRoom() {
+    stopRollRumble();
+    if (state.roomCode) {
+      await fetch("/api/quizshow/host-action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomCode: state.roomCode, action: "return_lobby" }),
+      }).catch(() => {});
+      window.location.href = `/quizshow/?room=${encodeURIComponent(state.roomCode)}`;
+    } else {
+      window.location.href = "/quizshow/";
+    }
+  }
+
   async function initRoomSession() {
     const params = new URLSearchParams(window.location.search);
     const bridgeSess = (window.PartyBridge && typeof window.PartyBridge.getSession === "function")
@@ -1520,7 +1536,17 @@
       : (localStorage.getItem("party_avatar") || "");
 
     try {
-      if (state.roomCode) {
+      if (fromLivingRoom && state.roomCode) {
+        const resp = await fetch(`/api/bowling/state?room=${encodeURIComponent(state.roomCode)}&playerId=${encodeURIComponent(state.playerId)}`, { cache: "no-store" });
+        const data = await resp.json();
+        if (data && data.ok) {
+          state.server = data;
+          state.isHost = true;
+          if (data.status === "playing") {
+            prepareTurnFromServer(true);
+          }
+        }
+      } else if (state.roomCode) {
         const resp = await fetch("/api/bowling/join", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1723,28 +1749,43 @@
   // EVENT BINDINGS
   // ---------------------------------------------------------------------------
   function bindEvents() {
-    // PartyBridge leave buttons
-    const leaveOpts = { beforeLeave: () => stopRollRumble() };
-    if (window.PartyBridge && typeof window.PartyBridge.bindLeaveButton === "function") {
-      window.PartyBridge.bindLeaveButton(el.btnLobbyBack, leaveOpts);
-      window.PartyBridge.bindLeaveButton(el.btnGameBack, leaveOpts);
-      window.PartyBridge.bindLeaveButton(el.btnFinishLounge, {
-        beforeLeave: () => {
-          stopRollRumble();
-          if (state.isHost && state.roomCode) {
-            fetch("/api/bowling/return-lounge", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              keepalive: true,
-              body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),
-            }).catch(() => {});
-          }
-        },
-      });
+    // Back / Leave buttons (Living Room Games vs Party Lounge)
+    if (fromLivingRoom) {
+      if (el.btnLobbyBack) {
+        el.btnLobbyBack.textContent = "← Living Room";
+        el.btnLobbyBack.addEventListener("click", returnToLivingRoom);
+      }
+      if (el.btnGameBack) {
+        el.btnGameBack.textContent = "← Living Room";
+        el.btnGameBack.addEventListener("click", returnToLivingRoom);
+      }
+      if (el.btnFinishLounge) {
+        el.btnFinishLounge.textContent = "Tilbake til Living Room";
+        el.btnFinishLounge.addEventListener("click", returnToLivingRoom);
+      }
     } else {
-      [el.btnLobbyBack, el.btnGameBack, el.btnFinishLounge].forEach((btn) => {
-        if (btn) btn.addEventListener("click", () => { window.location.href = "/party/"; });
-      });
+      const leaveOpts = { beforeLeave: () => stopRollRumble() };
+      if (window.PartyBridge && typeof window.PartyBridge.bindLeaveButton === "function") {
+        window.PartyBridge.bindLeaveButton(el.btnLobbyBack, leaveOpts);
+        window.PartyBridge.bindLeaveButton(el.btnGameBack, leaveOpts);
+        window.PartyBridge.bindLeaveButton(el.btnFinishLounge, {
+          beforeLeave: () => {
+            stopRollRumble();
+            if (state.isHost && state.roomCode) {
+              fetch("/api/bowling/return-lounge", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                keepalive: true,
+                body: JSON.stringify({ roomCode: state.roomCode, playerId: state.playerId }),
+              }).catch(() => {});
+            }
+          },
+        });
+      } else {
+        [el.btnLobbyBack, el.btnGameBack, el.btnFinishLounge].forEach((btn) => {
+          if (btn) btn.addEventListener("click", () => { window.location.href = "/party/"; });
+        });
+      }
     }
 
     // Frame selector (host)

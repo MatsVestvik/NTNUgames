@@ -275,8 +275,6 @@
       sessionStorage.removeItem("party_preferred_game");
       setTimeout(() => {
         const gameCardMap = {
-          bowling: "gameCardBowling",
-          tennis: "gameCardTennis",
           kuleregn: "gameCardKuleregn",
           f1: "gameCardF1",
           turbosladd: "gameCardTurbosladd",
@@ -949,8 +947,6 @@
   }
 
   const GAME_LAUNCHERS = [
-    { cardId: "gameCardBowling", id: "bowling", settings: () => ({}) },
-    { cardId: "gameCardTennis", id: "tennis", settings: () => ({}) },
     { cardId: "gameCardOrdbombe", id: "ordbombe", settings: () => ({}) },
     { cardId: "gameCardTegnOgGjett", id: "tegn_og_gjett", settings: () => ({}) },
     { cardId: "gameCardSjakk", id: "sjakk", settings: () => ({}) },
@@ -1335,7 +1331,7 @@
     const titleSpan = el.phoneModalTitle ? el.phoneModalTitle.querySelector("span") : null;
     if (titleSpan) titleSpan.textContent = `Koble mobil til ${targetPlayerName}`;
     if (el.phoneModalDesc) {
-      el.phoneModalDesc.innerHTML = `Skann QR-koden for å koble en telefon direkte til <strong>${escapeHtml(targetPlayerName)}</strong>. Kontrolleren følger spilleren i <strong>Bowling</strong>, <strong>Tennis</strong>, <strong>F1</strong>, <strong>Turbosladd</strong> og <strong>Stridsvogn</strong> — og du kan også tilpasse figuren fra mobilen.`;
+      el.phoneModalDesc.innerHTML = `Skann QR-koden for å koble en telefon direkte til <strong>${escapeHtml(targetPlayerName)}</strong> som valgfri kontroller i <strong>F1</strong>, <strong>Turbosladd</strong> og <strong>Stridsvogn</strong>.`;
     }
     if (el.phonePairCodeLabel) el.phonePairCodeLabel.textContent = "PARINGSKODE";
     if (el.phonePairStatusLabel) el.phonePairStatusLabel.textContent = "STATUS";
